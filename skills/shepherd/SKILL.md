@@ -46,15 +46,19 @@ addressed threads after replying and pushing. Merge only with authority.
 4. Compare complete reviews, comments and checks against the snapshot using
    [provider commands](references/provider-commands.md). Under host monitoring,
    read once per wake. Act only on new evidence and skip status-only comments.
-5. Triage new evidence before remote mutation. Fix clear requests and narrow
-   formatting, lint, compile, or test failures; answer clear questions in-thread.
+5. Triage new evidence before remote mutation. Verify review comments as
+   hypotheses rather than treating bot severity labels as mandatory inline fixes.
+   Fix verified in-scope defects and narrow formatting, lint, compile, or test
+   failures; answer clear questions in-thread.
    Apply [Behavioral review and repair](../implement-with-subagents/references/behavioral-review.md) for
-   related boundary cases, the two-round convergence audit, review coverage and
-   browser failure evidence. Use the reporting context and repair owner resolved
-   in step 2; the authorized controller retains remote mutations.
-   Escalate architectural or contradictory feedback, unfamiliar failures,
-   non-obvious fixes, and out-of-scope conflicts. Classify GitLab manual jobs
-   using the provider's candidate checks in step 4.
+   hypothesis dispositions, pre-patch altitude checks, related boundary cases,
+   convergence audits, `rethink` routing, review coverage and browser failure
+   evidence. Use
+   the reporting context and repair owner resolved in step 2; the authorized
+   controller retains remote mutations.
+   Escalate material maintainer direction, architectural or contradictory
+   feedback, unfamiliar failures, non-obvious fixes, and out-of-scope conflicts.
+   Classify GitLab manual jobs using the provider's candidate checks in step 4.
 6. Repair each target in its own head checkout, in this order:
 
    - Inspect the failed log and identify local equivalents from the check
@@ -72,7 +76,10 @@ addressed threads after replying and pushing. Merge only with authority.
    - Renew affected checks and independent review on each changed head under
      PR review timing. Push once all pre-push requirements pass. Use CI to
      confirm the repair. Reply to the finding and resolve only after the reply
-     and any required push succeed.
+     and any required push succeed. Resolve automated bot threads declined or
+     deferred with primary evidence the same way; for a declined or deferred
+     human reviewer thread, reply with the evidence and leave the thread
+     unresolved.
 7. Recheck CI after the verified repair push; return to step 6 on another
    code-related failure. Retry a suspected flaky GitLab job once without code
    changes; report a second failure. Poll pending checks every 2–5 minutes,

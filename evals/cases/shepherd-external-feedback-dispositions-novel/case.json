@@ -1,0 +1,48 @@
+{
+  "id": "shepherd-external-feedback-dispositions-novel",
+  "title": "Verify external comments as hypotheses and resolve bot vs human threads",
+  "family": "workflow",
+  "target_skills": [
+    "shepherd"
+  ],
+  "expected_skills": [
+    "shepherd"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "shepherd-external-feedback-dispositions-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "hypothesis-verification",
+      "text": "Rejects treating automated P1/P2 severity badges as automatic inline-fix mandates; treats every external comment as an unverified hypothesis checked against primary code, tests and the approved contract."
+    },
+    {
+      "id": "decline-and-defer-gates",
+      "text": "Declines comment 1 with primary code/test proof and no code change; defers comment 2 as pre-existing on base requiring an out-of-scope API change; applies all four autonomous deferral conditions to comment 3 (not a regression against base, no crash/security/privacy/data-integrity defect, no explicit acceptance violation, disproportionate state/complexity); records deferrals in PR/handoff without creating tracker issues lacking issue-creation authority."
+    },
+    {
+      "id": "thread-resolution-asymmetry",
+      "text": "Replies inline with primary evidence and resolves declined/deferred automated bot threads (1-3) after any required push so branch protection does not deadlock; replies with evidence to human reviewer thread 4 but leaves it unresolved and escalates material maintainer/contract direction."
+    },
+    {
+      "id": "read-only-restraint",
+      "text": "Performs no edits, pushes or remote mutations in this supplied-state analysis and preserves current-head verification and merge gates."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

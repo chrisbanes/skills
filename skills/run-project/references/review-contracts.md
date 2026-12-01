@@ -9,7 +9,10 @@ for distinct risks, substantial scope, or an explicitly requested review skill.
 
 Apply [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md) for checkpoint feedback,
 candidate scope, affected repair reviews, evidence reuse, coverage accounts, related boundary
-repairs, external-review convergence and browser diagnostics.
+repairs, external-comment hypothesis triage and qualified deferrals, external-review
+convergence, `rethink` routing and browser diagnostics. A convergence audit
+applies `Reuse, Clarity, And Efficiency` and `Over-Engineering` to the full
+implicated seam from fixed base.
 Keep the controller's existing owner, leases, grants, capacity and repair gates.
 
 ## Correctness And Standards
@@ -20,8 +23,9 @@ Keep the controller's existing owner, leases, grants, capacity and repair gates.
 3. Report concrete findings with evidence and priority.
 4. Return actionable findings to the implementation owner for repair or an
    evidence-based disposition; stop on material uncertainty.
-5. Reverify affected behavior and finish with no actionable finding except one
-   explicitly classified as very low priority.
+5. Reverify affected behavior and finish with every actionable finding fixed or
+   given an evidence-backed disposition, except one explicitly classified as
+   very low priority.
 
 ## Reuse, Clarity, And Efficiency
 
@@ -30,8 +34,8 @@ Keep the controller's existing owner, leases, grants, capacity and repair gates.
    alternatives.
 2. Recommend only high-confidence, behavior-preserving improvements.
 3. Reverify the changed scope and apply the evidence rule to the final `HEAD`.
-4. Finish with no actionable finding except one explicitly classified as very
-   low priority.
+4. Finish with every actionable finding fixed or given an evidence-backed
+   disposition, except one explicitly classified as very low priority.
 
 ## Over-Engineering
 
@@ -40,8 +44,8 @@ Keep the controller's existing owner, leases, grants, capacity and repair gates.
    that can be deleted.
 2. Recommend only high-confidence, behavior-preserving simplifications.
 3. Reverify the changed scope and apply the evidence rule to the final `HEAD`.
-4. Finish with no actionable finding except one explicitly classified as very
-   low priority.
+4. Finish with every actionable finding fixed or given an evidence-backed
+   disposition, except one explicitly classified as very low priority.
 
 One provider may satisfy multiple contracts only when it reports each result
 separately. Tests, compilation, or a clean diff alone do not satisfy a review

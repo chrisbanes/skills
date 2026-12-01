@@ -112,7 +112,7 @@ SUITES = {
         skills=WORKFLOWS_WRITING_SKILLS,
         benchmark_cases=57,
         routing_cases=1,
-        calibration_cases=199,
+        calibration_cases=202,
         require_skill_triads=True,
     ),
 }

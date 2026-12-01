@@ -86,11 +86,12 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
    or found no lead, retain the owner and candidate with the exact resume
    condition. Continue independent authorized work.
 3. Stop affected writes when the mechanical allowance runs out, the approved
-   design fails, or a proposed change exceeds the accepted contract. Investigate
-   uncertain impact. Classify an evidence-backed alternative within the agreed
-   outcome, acceptance criteria, policy and risk as a contract-preserving replan.
-   Changes to those terms, permissions or compatibility commitments require a
-   stakeholder decision. Preserve the candidate and continue independent work.
+   design fails, [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md)
+   escalates a `rethink`, or a proposed change exceeds the accepted contract. Investigate uncertain impact. Classify an evidence-backed
+   alternative within the agreed outcome, acceptance criteria, policy and risk
+   as a contract-preserving replan. Changes to those terms, permissions or
+   compatibility commitments require a stakeholder decision. Preserve the
+   candidate and continue independent work.
 4. For a board ticket, return the [replan packet](project-handoff.md#return-a-replan-packet)
    to the controller and stop. The controller routes the decision or replan.
    In standalone delivery, the controller obtains any required stakeholder decision and
@@ -115,10 +116,10 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
    links and closure intent through the [provider bindings](provider-bindings.md).
    Apply [PR review timing](../../shepherd/references/pr-review-timing.md) to start external review while CI runs.
 2. Use `shepherd` for CI and PR feedback. Apply [ticket failure handling](#resolve-a-ticket-failure)
-   before dispatch. For an in-scope repair, resume the same executor and
-   original implementation owner with the finding, current
-   head and delivery record. Use `shepherd` to push the repaired head after
-   affected pre-push checks and review qualify it. Board tickets use their
+   before dispatch. For an in-scope repair or single in-scope `rethink`, resume
+   the same executor and original implementation owner with the finding, current
+   head and delivery record. Use `shepherd` to push the repaired head
+   after affected pre-push checks and review qualify it. Board tickets use their
    controller’s waiting policy. Standalone runs use
    [wait and resume](issue-lifecycle.md#wait-and-resume).
 3. Merge or close only with the applicable grant and provider readback.
