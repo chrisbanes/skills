@@ -44,10 +44,11 @@ the selected mode retains its approval, authority and finish gates.
 ## Implementation and validation
 
 1. Apply [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md) for implementation
-   checkpoints, batched findings, immediate interruptions, demonstrated boundary
-   failures, review coverage accounts, external-review convergence and
-   browser failure diagnostics. It owns those rules; keep their evidence in the
-   delivery record below.
+   checkpoints, batched findings, immediate interruptions, external-comment
+   hypothesis triage and qualified deferrals, demonstrated boundary
+   failures, review coverage accounts, external-review convergence, `rethink`
+   routing and browser failure diagnostics. It owns those rules; keep their
+   evidence in the delivery record below.
 2. Select affected tests from the changed contract and its existing consumers,
    not only edited files or new tests. For shared structures, inspect field
    inventories and projections such as comparison/reuse keys, serialization and
@@ -218,7 +219,9 @@ the selected mode retains its approval, authority and finish gates.
 4. Require the [behavioral coverage account](../../implement-with-subagents/references/behavioral-review.md) alongside
    each verdict. Return findings to the implementation owner for repair or an
    evidence-based disposition. The bundled independent route requires a `ship`, `fix-first`
-   or `rethink` verdict with separate results for the required contracts. Keep
+   or `rethink` verdict with separate results for the required contracts. Route
+   `rethink` under [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md),
+   escalating through [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure). Keep
    explicitly invoked providers' required output intact and record the delivery
    gate decision separately. After repairs, renew affected validation
    and review, then confirm combined valid coverage of the final clean head

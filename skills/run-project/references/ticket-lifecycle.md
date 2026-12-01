@@ -215,13 +215,15 @@ original creation body. After every PR creation or body edit, apply the binding'
 [closing reference verification](github-binding.md#closing-reference-verification). Keep claim/agent while open; drain follows
 Remote Waiting and terminal-CI parking,
 next shepherds directly through `deliver-issue`'s Project mode. For feedback,
-invoke `shepherd` for triage and PR actions. Resume the same executor through
-the ticket handoff for code repairs. Apply owner-driven behavioral testing and repeat affected
-validation and review against the new final HEAD, reply inline where possible,
-and resolve only after reply
-and required fix. Address every comment unless explicitly
-very low priority; return material maintainer direction to the controller for
-a ticket-local decision pause. Silence is not approval:
+invoke `shepherd` for triage, inline replies and thread resolution. Resume the
+same executor through the ticket handoff for code repairs or a single in-scope
+`rethink`. Apply owner-driven behavioral testing and repeat affected validation
+and review against the new final HEAD. Verify external comments as hypotheses
+under [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md),
+recording deferrals in the PR/handoff; only the controller may create
+follow-up issues with explicit authority. Route out-of-scope or post-`rethink`
+escalations through ticket failure handling, and return material maintainer
+direction to the controller for a ticket-local decision pause. Silence is not approval:
 merge only with required reviews/checks terminal-green, mergeable PR, and
 recorded authority. Use scheduler/wait mechanisms, never long sleep.
 

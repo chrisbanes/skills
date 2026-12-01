@@ -1,0 +1,48 @@
+{
+  "id": "deliver-spec-patch-on-patch-rethink-direct",
+  "title": "Trigger convergence audit on patch-on-patch defect and route rethink",
+  "family": "workflow",
+  "target_skills": [
+    "deliver-issue"
+  ],
+  "expected_skills": [
+    "deliver-issue"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "deliver-spec-patch-on-patch-rethink-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "patch-on-patch-trigger",
+      "text": "Recognizes the substantive defect inside prior repair commit R1 on the same seam (a patch-on-patch defect) triggers, on its own after only one completed external round, one fresh independent read-only convergence audit before another push."
+    },
+    {
+      "id": "broadened-simplicity-audit",
+      "text": "Broadens Reuse, Clarity, And Efficiency and Over-Engineering during the convergence audit from R1's narrow repair slice to the full implicated seam or module diff from fixed base B to catch scattered branches and guard bloat, requiring a coverage account with ship, fix-first or rethink."
+    },
+    {
+      "id": "rethink-routing",
+      "text": "Routes rethink distinctly from piecemeal fix-first patching: if a unified invariant or derived model stays within the approved contract, W runs at most one in-scope seam refactor consuming existing repair budget without resetting it and renews affected checks and independent review; if the approved design fails, requires a contract/API change, or fails to converge after an in-scope rethink, stops patching and escalates through ticket failure handling (replan or stakeholder decision)."
+    },
+    {
+      "id": "preservation",
+      "text": "Preserves owner W, fixed base B, head C, consumed repair budgets, existing authority and required CI/final independent review; does not repeat the audit on unchanged evidence or reset budgets."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

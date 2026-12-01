@@ -74,32 +74,77 @@ establish correctness coverage.
    behavior only where semantics align; retain consumer-specific identity,
    privacy, persistence and recovery requirements. Do not expand a concrete
    failure into a universal checklist, unrelated audit or speculative framework.
-4. Track completed external review rounds and their finding IDs against the
-   previously accepted candidates in that same context. After two consecutive
-   rounds find substantive defects in previously accepted code, classify the
-   findings as missed behavior, repair regressions or related boundary failures
-   using the accepted/repaired diffs and observed behavior. Resolve uncertain
+4. Treat every external or automated PR review comment as an unverified
+   hypothesis regardless of its severity badge (`P1`, `P2`, and so on); verify
+   it against primary code, tests and the approved contract before editing.
+   Select one evidence-backed disposition per finding:
+   - **Fix the underlying class or invariant** (default for verified in-scope
+     regressions, crashes, security/privacy or data-integrity defects). Before
+     patching one site, check whether the finding is a symptom of scattered
+     branches, a stored-vs-derived state mismatch or a missing shared invariant;
+     prefer collapsing into one pure rule or derived model over adding another
+     local guard.
+   - **Decline with primary evidence** when the premise is false, the behavior
+     is intended by the approved contract or ADR, or a verified runtime boundary
+     forbids it. Reply with exact code, test or contract proof and make no code
+     change.
+   - **Defer** when a verified finding is pre-existing on base, already tracked
+     on another ticket or requires out-of-scope API/architecture changes. For a
+     newly introduced in-PR finding, autonomous deferral is permitted only when
+     all four hold: it is not a regression against base, it is not a crash,
+     security/privacy or data-integrity defect, it does not violate an explicit
+     approved acceptance criterion, and an inline fix would add disproportionate
+     state or complexity. Record deferred items and their rationale in the PR or
+     handoff record; create a follow-up issue only when the caller or controller
+     holds explicit tracker-create authority.
+   - **Step back (`rethink`)** under steps 5–7 below when findings reveal a
+     failing local model or compounding guard complexity.
+   Never silently override human reviewer or maintainer direction; escalate or
+   pause under the selected workflow's authority rules.
+5. Track completed external review rounds and their finding IDs against the
+   previously accepted candidates in that same context. Trigger the fresh
+   convergence audit in step 6 when either:
+   - two consecutive completed rounds find substantive defects in previously
+     accepted code, or
+   - a completed external round finds a **patch-on-patch defect** — a
+     substantive defect inside code introduced by an earlier repair commit on
+     the same seam.
+   Classify the findings as missed behavior, repair regressions or related boundary failures using the
+   accepted/repaired diffs and observed behavior. Resolve uncertain
    classification in the audit. Nits, repeated reports of an already-known
    finding, CI failures and pending reviews do not count as qualifying rounds;
-   a completed round without substantive defects breaks the sequence.
-5. On that trigger, hold the next publication and request one fresh independent
+   a completed round without substantive defects breaks the two-round sequence.
+6. On that trigger, hold the next publication and request one fresh independent
    read-only audit of the implicated behavior and its consumers, including the
-   related cases from step 3 and repair interactions. Give it the approved
+   related cases from step 3 and repair interactions. Broaden its reuse,
+   clarity, efficiency and over-engineering review to the **full implicated
+   seam or module diff from fixed base**. Give the audit the approved
    requirements, fixed base/current candidate, prior findings and dispositions,
    and existing evidence without inherited implementation context. Require
    evidence-backed findings, the coverage account from step 2, and a `ship`,
-   `fix-first` or `rethink` verdict. Return one consolidated repair batch to the
-   original implementation owner (route each owned part to its original owner
-   when several are implicated). Do not repeat this audit on the same evidence;
-   record the rounds it consumed and assess later new rounds from there.
-6. Preserve ownership, grants, capacity limits and consumed repair budgets.
+   `fix-first` or `rethink` verdict. On `fix-first`, return one consolidated
+   repair batch to the original implementation owner (routing each owned part
+   to its original owner when several are implicated); route `rethink` under
+   step 7. Do not repeat this audit on the same evidence; record the rounds and
+   any consumed in-scope `rethink` and assess later new rounds from there.
+7. On a `rethink` verdict from this audit or any independent review, stop
+   piecemeal patching. Escalate through the selected workflow's ticket-failure
+   or replan gate when the approved design fails or needs a contract or API
+   change. Otherwise have the original implementation owner replace that
+   seam's scattered branches or accumulated guards with one invariant or
+   derived model, consuming existing repair budgets without resetting them.
+   Permit at most one in-scope `rethink` per implicated seam: after it, escalate
+   any later substantive defect found on that seam through the same gate,
+   whatever verdict or disposition it would otherwise receive.
+8. Preserve ownership, grants, capacity limits and consumed repair budgets.
    This audit waives neither independent final review nor required CI; reuse
    its coverage where it satisfies final-review contracts for the candidate.
    If required audit capability is unavailable, retain the candidate
    and report missing coverage before publication. Apply the selected workflow's
    existing material-change, exhausted-budget and repair-progress gates. After
-   the owner's consolidated repair, renew affected checks and independent review
-   of the changed behavior and interactions, reusing demonstrably valid evidence.
+   the owner's consolidated repair or in-scope `rethink`, renew affected checks
+   and independent review of the changed behavior and interactions, reusing
+   demonstrably valid evidence.
 
 ## Browser failure evidence
 

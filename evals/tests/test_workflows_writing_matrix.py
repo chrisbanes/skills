@@ -94,11 +94,21 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "deliver-spec-review-convergence-direct": (
                 ("references/evidence-and-review.md", behavioral),
             ),
+            "deliver-spec-patch-on-patch-rethink-direct": (
+                ("references/evidence-and-review.md", behavioral),
+            ),
             "shepherd-boundary-diagnostics-novel": (
+                ("SKILL.md", behavioral),
+            ),
+            "shepherd-external-feedback-dispositions-novel": (
                 ("SKILL.md", behavioral),
             ),
             "run-github-project-review-convergence-negative": (
                 ("references/review-contracts.md", behavioral),
+            ),
+            "run-github-project-external-feedback-restraint-negative": (
+                ("references/review-contracts.md", behavioral),
+                ("references/ticket-lifecycle.md", behavioral),
             ),
             "implement-with-subagents-direct": (
                 ("SKILL.md", behavioral),
@@ -445,8 +455,11 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "deliver-spec-github-plan-revision-approval-novel",
                 "run-github-project-live-qualification-preflight-direct",
                 "deliver-spec-review-convergence-direct",
+                "deliver-spec-patch-on-patch-rethink-direct",
                 "shepherd-boundary-diagnostics-novel",
+                "shepherd-external-feedback-dispositions-novel",
                 "run-github-project-review-convergence-negative",
+                "run-github-project-external-feedback-restraint-negative",
                 "to-plan-boundary-validation-direct",
                 "run-github-project-watcher-direct",
                 "run-github-project-watcher-wake-novel",
@@ -2239,6 +2252,13 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             self.assertIn(token, claude_monitoring)
             self.assertNotIn(token, native_watches)
 
+    def _assert_normalized_tokens(self, expected):
+        for rel_path, tokens in expected.items():
+            normalized = " ".join((REPO_ROOT / rel_path).read_text(encoding="utf-8").split())
+            for token in tokens:
+                with self.subTest(path=rel_path, token=token):
+                    self.assertIn(token, normalized)
+
     def test_sharpen_and_primary_evidence_rules(self):
         expected = {
             "skills/sharpen/SKILL.md": (
@@ -2252,11 +2272,41 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "skills/subagent-delegation/references/subagent-selection.md": ("persona roleplay",),
             "skills/to-plan/references/workflow.md": ("primary artifacts",),
         }
-        for rel_path, tokens in expected.items():
-            normalized = " ".join((REPO_ROOT / rel_path).read_text(encoding="utf-8").split())
-            for token in tokens:
-                with self.subTest(path=rel_path, token=token):
-                    self.assertIn(token, normalized)
+        self._assert_normalized_tokens(expected)
+
+    def test_external_feedback_altitude_and_rethink_rules(self):
+        expected = {
+            "skills/implement-with-subagents/references/behavioral-review.md": (
+                "unverified hypothesis",
+                "Fix the underlying class or invariant",
+                "Decline with primary evidence",
+                "autonomous deferral is permitted only when all four hold",
+                "patch-on-patch defect",
+                "full implicated seam or module diff from fixed base",
+                "at most one in-scope `rethink` per implicated seam",
+            ),
+            "skills/shepherd/SKILL.md": (
+                "rather than treating bot severity labels as mandatory inline fixes",
+                "Resolve automated bot threads declined or deferred",
+                "leave the thread unresolved",
+            ),
+            "skills/run-project/references/ticket-lifecycle.md": (
+                "Verify external comments as hypotheses",
+                "only the controller may create follow-up issues with explicit authority",
+            ),
+            "skills/run-project/references/review-contracts.md": (
+                "full implicated seam from fixed base",
+                "`rethink` routing",
+            ),
+            "skills/deliver-issue/references/evidence-and-review.md": (
+                "delivery-lifecycle.md#resolve-a-ticket-failure",
+            ),
+            "skills/deliver-issue/references/delivery-lifecycle.md": (
+                "escalates a `rethink`",
+                "single in-scope `rethink`",
+            ),
+        }
+        self._assert_normalized_tokens(expected)
 
 
 if __name__ == "__main__":
