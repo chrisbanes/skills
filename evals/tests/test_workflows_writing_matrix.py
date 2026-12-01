@@ -298,10 +298,10 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
-        self.assertEqual(54, len(benchmark))
+        self.assertEqual(57, len(benchmark))
         self.assertIn("grounded-writing", PUBLIC_SKILLS)
         self.assertNotIn("implement", PUBLIC_SKILLS)
-        self.assertEqual(54, len(filter_cases(report.cases, case_ids=None, skills=None)))
+        self.assertEqual(57, len(filter_cases(report.cases, case_ids=None, skills=None)))
         self.assertEqual(["router-single-item-deliver-spec"], [case.id for case in report.cases if case.kind == "routing"])
         self.assertEqual(
             {
@@ -699,6 +699,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "deliver-issue",
             "implement-with-subagents",
             "run-project",
+            "sharpen",
             "shepherd",
         )
         # The Project controller chain invokes these through Claude Code's Skill tool.
@@ -2235,6 +2236,25 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         ):
             self.assertIn(token, claude_monitoring)
             self.assertNotIn(token, native_watches)
+
+    def test_sharpen_and_primary_evidence_rules(self):
+        expected = {
+            "skills/sharpen/SKILL.md": (
+                "Rawest primary material",
+                "Independent outside judge",
+                "No persona theater",
+                "stop for user approval",
+            ),
+            "skills/deliver-issue/references/bug-diagnosis.md": ("unverified hypothesis",),
+            "skills/subagent-delegation/SKILL.md": ("persona roleplay",),
+            "skills/subagent-delegation/references/subagent-selection.md": ("persona roleplay",),
+            "skills/to-plan/references/workflow.md": ("primary artifacts",),
+        }
+        for rel_path, tokens in expected.items():
+            normalized = " ".join((REPO_ROOT / rel_path).read_text(encoding="utf-8").split())
+            for token in tokens:
+                with self.subTest(path=rel_path, token=token):
+                    self.assertIn(token, normalized)
 
 
 if __name__ == "__main__":

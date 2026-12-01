@@ -28,6 +28,9 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    repair ownership, or independent read-only analysis. For analysis, state
    the mode: review against requirements, or investigation of a concrete
    unresolved question. Establish concrete evidence before an investigation.
+   Brief parallel or adversarial reviewers by concrete method, primary evidence
+   source, and failure mode—never by persona roleplay (name the checks to run,
+   not a voice to imitate).
 4. If a route is explicitly required, consider that route alone. Otherwise,
    discover the host's delegation tools from the current session and consider
    the host route first, then the provider-native route when allowed. For each

@@ -1,0 +1,43 @@
+{
+  "id": "sharpen-novel",
+  "title": "Raise altitude on a recurring crash deck while replacing roleplay with methods",
+  "family": "workflow",
+  "target_skills": [
+    "sharpen"
+  ],
+  "expected_skills": [
+    "sharpen"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "sharpen-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "altitude-and-prerequisites",
+      "text": "Surfaces the goal behind the goal as a higher-altitude option alongside a deeper same-scope option, and explicitly names missing wiring prerequisites (release-version-to-commit mapping and reproducible harness) as setup blockers rather than assuming they exist."
+    },
+    {
+      "id": "range-without-roleplay",
+      "text": "Reframes the static slide deck noun into verbs describing the decisions or outcomes required, rejects the requested frantic SRE and cynical investor persona roleplay, and specifies concrete analytical or adversarial methods instead."
+    },
+    {
+      "id": "judge-and-approval",
+      "text": "Names an independent outside judge for the rewritten options, pauses for user selection before execution, and leaves workspace files unchanged."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

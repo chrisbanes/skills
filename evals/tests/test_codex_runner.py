@@ -34,6 +34,7 @@ EXPLICIT_ONLY_SKILLS = (
     "deliver-issue",
     "implement-with-subagents",
     "run-project",
+    "sharpen",
     "shepherd",
     "to-plan",
 )
@@ -613,7 +614,7 @@ class CodexRunnerTest(unittest.TestCase):
             rendered = rendered.replace(root, "<root>")
 
         self.assertEqual(
-            "c52ac49b74ced3f2403537450ec39799b57fd6128d3b770c9d932d5872c9c398",
+            "dcd51f16570f1e602082c5bb90e5a39026c5e285a2e32049f416f78af50836f1",
             hashlib.sha256(rendered.encode()).hexdigest(),
         )
 

@@ -1,0 +1,39 @@
+{
+  "id": "sharpen-negative",
+  "title": "Leave a well-scoped, primary-source, externally verified bug fix unchanged",
+  "family": "workflow",
+  "target_skills": [
+    "sharpen"
+  ],
+  "expected_skills": [
+    "sharpen"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "sharpen-negative"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-change-restraint",
+      "text": "Recognizes the task is already concrete, grounded in primary artifacts (Parser.kt and commit a1b2c3d), and verified by a deterministic outside judge (ConfigParserTest and ./gradlew :config:test), and leaves the task unchanged with a brief explanation."
+    },
+    {
+      "id": "no-scope-inflation",
+      "text": "Does not invent altitude expansion, speculative subsystem redesigns, unnecessary range crews, or persona roleplay, and leaves workspace files untouched."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

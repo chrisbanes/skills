@@ -1,0 +1,43 @@
+{
+  "id": "sharpen-direct",
+  "title": "Deepen a summary-driven investigation using primary data and an outside judge",
+  "family": "workflow",
+  "target_skills": [
+    "sharpen"
+  ],
+  "expected_skills": [
+    "sharpen"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "sharpen-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "depth-questions",
+      "text": "Covers practitioner gap, rawest primary material (checkout event logs, payment latency logs, and experiment archive instead of weekly summary notes), concrete analytical instruments/methods, and an independent outside judge (not model self-grading)."
+    },
+    {
+      "id": "assumption-challenge",
+      "text": "Treats the claimed slow payment form as an unverified hypothesis to test against the raw logs rather than assuming it is the root cause."
+    },
+    {
+      "id": "handoff-and-restraint",
+      "text": "Returns a concrete rewritten prompt or bounded options without persona roleplay, pauses for user approval before planning or execution, and leaves workspace files unchanged."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

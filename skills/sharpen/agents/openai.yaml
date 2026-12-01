@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sharpen"
+  short_description: "Raise depth, altitude, and range before planning"
+  default_prompt: "Use $sharpen to sharpen the task's depth, altitude, and range before planning or execution, without editing files."
+
+policy:
+  allow_implicit_invocation: false
