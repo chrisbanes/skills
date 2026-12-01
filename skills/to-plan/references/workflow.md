@@ -64,6 +64,9 @@ real ambiguity or protect a safety boundary; never invent repository facts.
 Before drafting, identify assumptions whose failure would invalidate the chosen
 approach or cause substantial rework. Resolve them with proportionate
 repository evidence or read-only checks when practical, and record the finding.
+Treat secondhand summaries, pasted diagnoses, or unverified metric claims from
+an issue or chat as hypotheses; verify them against primary artifacts (source
+code, git history, CI logs, schemas, or raw data) before locking the plan.
 If only new code, target hardware, or the target runtime can test an assumption,
 make a bounded proof the first prerequisite of dependent implementation. State
 the hypothesis, setup, observable pass/fail condition, and what stops or triggers

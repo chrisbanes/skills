@@ -4,10 +4,10 @@ This directory contains a reproducible, advisory evaluator with a shared core
 and suite-specific catalogs, fixtures, coverage rules, and safety policies. It
 tests concrete scenarios modelled on real-world coding work, with expected
 outcomes, allowed-write boundaries, and no-change controls. The committed suites
-cover six Compose skills, four Kotlin/Gradle skills, and eleven workflow/writing
+cover six Compose skills, four Kotlin/Gradle skills, and twelve workflow/writing
 skills: `android-benchmark-comparison`, `deliver-issue`, `run-project`, `grounded-writing`,
 `implement-with-subagents`, `subagent-delegation`, `changelog`, `release-kotlin-library`,
-`shepherd`, `simplify-changes`, and `to-plan`. It is designed to answer three separate questions:
+`sharpen`, `shepherd`, `simplify-changes`, and `to-plan`. It is designed to answer three separate questions:
 
 1. Does a skill improve the correctness and restraint of the resulting work?
 2. Does automatic activation report the expected implicitly invokable public skill entrypoints?
@@ -224,8 +224,8 @@ Each eligible `case × arm` condition runs three times by default. A case that
 targets no implicitly invokable skill is excluded from the automatic arm before
 execution. The 38-case Compose suite schedules 342 subject calls and 342
 blinded judge calls. The 29-case Kotlin/Gradle suite schedules 261 subject calls
-and 261 blinded judge calls. The 54-case workflows/writing suite schedules 396
-subject calls and 396 blinded judge calls.
+and 261 blinded judge calls. The 57-case workflows/writing suite schedules 414
+subject calls and 414 blinded judge calls.
 
 Codex subject and judge processes use `--ignore-user-config`, explicit
 `skills.config` entries, network-disabled sandboxes, disabled hosted web search,
@@ -353,10 +353,11 @@ The Kotlin/Gradle benchmark contains 29 scored cases:
 - three immutable public-source snapshots across API, Flow, and control-flow
   concerns.
 
-The workflows/writing benchmark contains 54 scored cases: direct, novel, and
-no-change coverage for each of its eleven skills, plus additional workflow
+The workflows/writing benchmark contains 57 scored cases: direct, novel, and
+no-change coverage for each of its twelve skills, plus additional workflow
 scenarios. The surrounding corpus also contains the two calibration-only
 missing-provider challenges described above.
+The three `sharpen` cases cover deepening a summary-driven investigation with primary data and an outside judge, raising altitude and method-based range without persona roleplay while naming missing prerequisites, and leaving an already-sharp, reproducer-backed bug fix unchanged.
 The `subagent-delegation` Codex and Claude benchmark triads—and the
 calibration-only Antigravity triad—cover assignment-level model
 routing, parallel briefs, installed custom-role precedence, fresh independent

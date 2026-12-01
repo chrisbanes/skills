@@ -93,7 +93,8 @@ Fill every field, by value or by an accessible pointer to an existing record;
 mark a non-applicable field `n/a`. Do not create a new plan, packet, or other
 document solely to avoid a short inline detail when no suitable record exists.
 
-- Objective or question.
+- Objective or question. Specify the concrete method, primary evidence source,
+  and checks to run; do not use persona roleplay in place of methods.
 - **Workspace.** Exact checkout path and state, including branch and base
   SHA when applicable. In an editing brief, include “Preserve others' edits,
   including concurrent changes in your owned files.” In every brief, include

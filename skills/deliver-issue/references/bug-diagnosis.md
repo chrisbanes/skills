@@ -8,7 +8,10 @@ implementation route.
    verified plans on their existing delivery route. Skip new investigation
    when applicable evidence already establishes the cause and how to verify the
    fix. A bug label alone does not trigger diagnosis.
-2. Keep diagnosis with the current owner. When `diagnosing-bugs` is available,
+2. Keep diagnosis with the current owner. Treat any root cause stated in the
+   issue body, comments, or a pre-digested summary as an unverified hypothesis;
+   test it against raw logs, traces, source code, or a focused reproduction
+   before accepting it. When `diagnosing-bugs` is available,
    use its reproduction and hypothesis-testing guidance through diagnosis. Prefer
    a focused check that reproduces the reported symptom on the affected baseline.
    When the skill is absent, use repository checks and targeted local probes
