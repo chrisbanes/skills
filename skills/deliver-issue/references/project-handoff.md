@@ -16,9 +16,8 @@ state, merge, closure and checkout retirement throughout the handoff.
    missing or conflicting evidence to the controller before writing.
 2. For a controller fast-path revision, verify the [fast-path conditions](fast-path.md)
    before writes and on resume. Return a [replan packet](#return-a-replan-packet)
-   if a condition fails. For a factual plan mismatch, use only the reserved
-   diagnosis and repair allowance. Return scope changes and exhausted allowances
-   to the controller.
+   if a condition fails. Otherwise apply [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure)
+   within the controller’s reserved allowance.
 3. If the controller approved a drain deferral, omit that edit. Include its path,
    intended content or regeneration steps and inputs in the PR’s `Deferred updates`
    section. Explain an empty contribution, flag any deferral that breaks the
@@ -41,16 +40,10 @@ adjustment exceeds its accepted contract, stop writes and return one packet to t
 - recommended direction;
 - verified base SHA, branch and PR heads, and retained dirty-work summary.
 
-Classify the packet as:
-
-- `autonomous-replan` when accepted behavior, scope, acceptance criteria,
-  upstream policy, and risk posture remain unchanged and repository evidence
-  supports a contract-realizing resolution, even when it affects a public
-  interface, schema, persisted representation, seam, or testing contract;
-- `human-required` only when the accepted stakeholder contract or upstream
-  policy must change, new security, privacy, or permission policy must be
-  established, an unsupported compatibility commitment or irreversible
-  migration must be approved, or credible data-loss risk must be accepted.
+Use `autonomous-replan` for a supported contract-preserving resolution, even
+if the revised approach touches a public interface, schema or testing contract.
+Use `human-required` for a stakeholder decision, including approval for an
+irreversible migration or credible data-loss risk.
 
 For `autonomous-replan`, require the evidence supporting that classification.
 For `human-required`, require the exact decision plus the authoritative issue,

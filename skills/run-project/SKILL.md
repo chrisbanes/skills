@@ -42,11 +42,9 @@ The [controller handoff](../deliver-issue/references/project-handoff.md) uses
 review and repairs. Replans keep
 verified plan state; true human work returns to a decision pause. `drain` parks
 verified authority pauses and qualifying terminal required-CI claims outside
-capacity before refreshing; in `next`, a required-CI stall keeps its slot. A
-wrong plan seam still failing after one diagnosis and two repairs needs the
-replan packet; a repeated non-CI failure stays with its owner, who asks one
-capability-selected read-only evidence helper and resumes only on new direction,
-else reports the exact blocker.
+capacity before refreshing; in `next`, a required-CI stall keeps its slot. Apply
+[shared ticket failure handling](../deliver-issue/references/delivery-lifecycle.md#resolve-a-ticket-failure)
+for repairs, stalls and replans.
 
 ## Procedure
 

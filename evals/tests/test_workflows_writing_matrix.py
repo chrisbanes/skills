@@ -305,6 +305,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual(["router-single-item-deliver-spec"], [case.id for case in report.cases if case.kind == "routing"])
         self.assertEqual(
             {
+                "deliver-issue-ticket-repair-parity-novel",
+                "run-project-ticket-repair-parity-novel",
                 "deliver-issue-tree-direct",
                 "deliver-issue-resume-novel",
                 "deliver-issue-completion-negative",

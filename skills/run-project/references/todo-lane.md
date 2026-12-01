@@ -70,11 +70,8 @@ deliver-issue's [fast path](../../deliver-issue/references/fast-path.md).
 
    For this workflow, require the plan's Guardrails to distinguish a wrong
    approved-plan seam or repository assumption from an implementation defect.
-   The former uses `to-plan`'s one diagnosis and two repair-cycle allowance;
-   ordinary in-scope implementation, integration, test, fixture, documentation,
-   and CI repairs stay with the ticket owner under the progress rules below.
-   The generic `to-plan` compile and fixture examples use its budget here only
-   when a wrong plan assumption caused the failure.
+   Apply the [shared repair allowance](../../deliver-issue/references/delivery-lifecycle.md#resolve-a-ticket-failure)
+   according to the cause, including for compile and fixture failures.
    Do not accept a new plan whose repair wording contradicts that distinction.
 
 4. Follow [Route agents by task](ticket-lifecycle.md#route-agents-by-task)
@@ -234,22 +231,12 @@ or infer support from an issue proposing it.
 
 ### Replan Packet Contract
 
-Classify an unexpected failure by cause, not its file type or whether it occurs
-before or after a push. A wrong factual seam or repository assumption in the
-approved plan is a mechanical plan mismatch: reserve one focused diagnosis and
-at most two repair edit-and-validation cycles under that plan's budget. A wrong
-approved design decision, exhausted mechanical budget, changed accepted
-contract, or uncertain baseline overlap requires the packet below.
-
-A correction preserving requirements, coverage, architecture and authority is an
-ordinary in-scope repair. Record it briefly without a new plan publication or
-per-stage permission packet, including
-integration, CI, test, fixture, and documentation fixes. The owning agent
-records the cause and affected evidence, repairs in its existing slot, and
-repeats affected verification and review. The mechanical plan-mismatch budget
-does not count these repairs. Apply the [repair progress gate](ticket-lifecycle.md#repair-progress-gate)
-when attempts reproduce the same failure; required CI also follows the
-[terminal required-CI rule](drain-scheduler.md#terminal-required-ci-parking).
+Apply [shared ticket failure handling](../../deliver-issue/references/delivery-lifecycle.md#resolve-a-ticket-failure)
+to distinguish ordinary repairs, factual plan mismatches and changes requiring
+a decision. Reserve and persist the plan allowance with the claim. An exhausted
+mechanical budget, wrong approved design, changed accepted contract or uncertain
+baseline overlap requires the packet below. For stalled repairs follow the
+[repair progress gate](ticket-lifecycle.md#repair-progress-gate).
 
 When a repair needs a path or region outside the plan's file list, the owner
 stops and reports it before proceeding. The controller may extend ownership

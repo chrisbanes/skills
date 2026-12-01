@@ -52,7 +52,8 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
 4. Invoke `implement-with-subagents` in implement mode with the checkout,
    branch, fixed base, complete approved graph, check requirements and record
    for the PR. The executor chooses ownership for that graph under its
-   implementation procedure. Where direct invocation is unavailable, follow
+   implementation procedure. Pass the [ticket failure procedure](#resolve-a-ticket-failure)
+   to the owner for implementation and repair. Where direct invocation is unavailable, follow
    its installed entrypoint.
 5. Record the returned commits, owners, clean head, validation, fresh
    independent read-only review and named pending CI checks. Require review
@@ -62,16 +63,62 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
    For an empty final diff, verify full acceptance and follow
    [no-change closure](provider-bindings.md#verified-no-change-closure) before any PR operation.
 
+## Resolve a ticket failure
+
+1. For a fast-path revision, [escalate](fast-path.md#escalate) as soon as a
+   condition fails. Otherwise compare the failure with the approved plan
+   and verified repository. For a wrong factual assumption such as a moved
+   module, reserve one focused
+   diagnosis and at most two repair-and-validation cycles per approved plan.
+   Record usage before each attempt and recover it on resume. If usage is
+   unknown, reconcile it before retrying. Keep ordinary in-scope repairs
+   with the original owner under the existing approval. Only factual plan
+   mismatches consume the mechanical allowance. Verify ownership of any newly affected path before editing.
+   Record the correction and renew affected checks and review.
+2. For ordinary repairs outside required CI, compare terminal failures across
+   attempts and restarts. Exclude expected failures in test-first development.
+   If the same sanitized failure recurs without a new lead, record the failure
+   and reserve one focused read-only investigation in the delivery record before
+   dispatch. Record the helper identity and outcome as they become available.
+   On resume, reconcile that dispatch and recover any result before acting.
+   If its status is unknown, hold the ticket pending reconciliation. Resume the
+   original owner only with a concrete new direction. If the helper is unavailable
+   or found no lead, retain the owner and candidate with the exact resume
+   condition. Continue independent authorized work.
+3. Stop affected writes when the mechanical allowance runs out, the approved
+   design fails, or a proposed change exceeds the accepted contract. Investigate
+   uncertain impact. Classify an evidence-backed alternative within the agreed
+   outcome, acceptance criteria, policy and risk as a contract-preserving replan.
+   Changes to those terms, permissions or compatibility commitments require a
+   stakeholder decision. Preserve the candidate and continue independent work.
+4. For a board ticket, return the [replan packet](project-handoff.md#return-a-replan-packet)
+   to the controller and stop. The controller routes the decision or replan.
+   In standalone delivery, the controller obtains any required stakeholder decision and
+   authoritative source update. For a full replan within the resulting contract,
+   use the [tracker replan request](../../to-plan/references/github-mode.md#build-the-source-packet).
+   Verify the active plan permalink and digest, current base, retained branch,
+   implementation head, dirty work and any open PR against live state. Within
+   publication authority, write the runner-owned marker with that evidence,
+   the invalid assumption, supported direction and `autonomous-replan`
+   disposition. Read it back through the tracker binding. Reuse an exact
+   verified request on resume and reconcile unknown writes before retrying.
+   Pass its permalink and verified scope to tracker-mode `to-plan` in the
+   [planning checkout](#prepare-a-standalone-planning-checkout). Only the exact
+   retained PR and head qualify for the open-PR exception. Missing authority,
+   a competing PR, stale evidence or an unverifiable request holds the affected
+   work with its artifacts. Resume implementation only on the verified successor
+   plan under the applicable approval rules.
+
 ## Publish and follow the PR
 
 1. Open or update one draft PR for the reviewed head. Verify its head, tracker
    links and closure intent through the [provider bindings](provider-bindings.md).
    Apply [PR review timing](../../shepherd/references/pr-review-timing.md) to start external review while CI runs.
-2. Use `shepherd` for CI and PR feedback. For an in-scope repair, resume the
-   same executor and original implementation owner with the finding, current
+2. Use `shepherd` for CI and PR feedback. Apply [ticket failure handling](#resolve-a-ticket-failure)
+   before dispatch. For an in-scope repair, resume the same executor and
+   original implementation owner with the finding, current
    head and delivery record. Use `shepherd` to push the repaired head after
-   affected pre-push checks and review qualify it. Return changes to scope,
-   qualification or permissions to planning. Board tickets use their
+   affected pre-push checks and review qualify it. Board tickets use their
    controller’s waiting policy. Standalone runs use
    [wait and resume](issue-lifecycle.md#wait-and-resume).
 3. Merge or close only with the applicable grant and provider readback.

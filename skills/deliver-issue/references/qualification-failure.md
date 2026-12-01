@@ -35,8 +35,8 @@ persistent write did not happen.
    a store, conversation, archive state, or execution handle when those
    capabilities are absent. Do not replace a persistent production store with an
    in-memory fake. If a required applicable check is absent or fails, withhold
-   live qualification and repair the harness under its existing owner and
-   repair-progress gate.
+   live qualification and repair the harness under its existing owner under
+   [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure).
 3. Before every live attempt, verify conversation identity and archive state
    only when the conversation lifecycle provides them; verify an execution
    handle and current execution state for asynchronous work when the provider
@@ -89,24 +89,12 @@ persistent write did not happen.
    preserve the ticket as blocked and hand it back without releasing the active
    execution or claiming safe recovery. Shut down only after applicable
    terminality, persistence, and recovery state are known and safe.
-7. Keep ordinary implementation, test, fixture, and CI repairs with their
-   existing owner and repair-progress gate; they do not require renewed
-   stakeholder approval when they preserve the accepted contract. A repair or
-   replan does not replenish live attempts or grants. For an approved-plan
-   factual or seam mismatch, allow one focused diagnosis and at most two repair
-   edit-and-validation cycles under the existing plan budget. Ordinary
-   implementation, test, fixture, and CI repairs do not consume that
-   plan-mismatch allowance. Consolidate a material change to requirements,
-   accepted behavior, scope, acceptance, policy, risk, or approved live
-   allowance into one decision request to the approver or Project controller.
-   Stop the affected stage until that decision is recorded; do not implement
-   the changed contract under the old approval. A contract-preserving
-   implementation repair does not need renewed stakeholder approval. Record
-   routine fixture and mechanical corrections in the existing delivery record;
-   renew affected checks and review without requiring revised-plan publication.
-   Material plan changes follow `to-plan`'s mode-specific publication/readback
-   contract and the appropriate stakeholder decision. A compatible environment
-   fix does not itself require approval or replenish attempts.
+7. Apply [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure)
+   to repairs and replans. Neither operation replenishes live attempts or
+   grants. A compatible environment fix needs no new approval. A change to the
+   qualification contract or live allowance requires one recorded decision
+   from the approver, routed through the controller for board-owned work.
+   Keep the affected stage stopped until its prerequisites and allowance are verified.
 
 ## Finish gate
 

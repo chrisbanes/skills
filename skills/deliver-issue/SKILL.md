@@ -33,7 +33,8 @@ for an unresolved decision within the permitted read scope.
    the supplied policy requires them. Verify the draft PR points to the
    reviewed head. For no-change, require verified acceptance and an empty
    final diff after implementation and verification.
-3. **Repair and publication.** Name `shepherd` for CI, PR feedback and the
+3. **Repair and publication.** Apply [ticket failure handling](references/delivery-lifecycle.md#resolve-a-ticket-failure)
+   for repair or replan decisions. Name `shepherd` for CI, PR feedback and the
    verified repair push. Resume the same `implement-with-subagents` executor
    and original implementation owner for edits. Renew affected checks and
    review on the repaired head before `shepherd` pushes it. Reuse unaffected

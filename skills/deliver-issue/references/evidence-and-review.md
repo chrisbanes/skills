@@ -118,13 +118,12 @@ the selected mode retains its approval, authority and finish gates.
    check or intentional fault, restore the candidate and report the actual order.
 2. When user or repository policy requires the installed `tdd` skill, follow
    its confirmed-seam and red-before-green requirements. Record actual evidence.
-3. Record routine implementation, fixture and mechanical plan corrections briefly
-   in the same record and continue when requirements, coverage, architecture and
-   authority are unchanged. Renew affected evidence without a plan-publication
-   cycle. Material design changes require replanning; changed outcomes, weakened
-   qualification, privacy policy, expanded permissions or exhausted budgets need
-   the appropriate authority decision. Uncertain impact requires investigation,
-   not automatic classification as a correction.
+3. Apply [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure)
+   to classify corrections and replans. Record routine corrections in the
+   delivery record and renew affected evidence without a plan publication.
+   Changes to qualification or live allowances follow the
+   [qualification procedure](qualification-failure.md).
+
 4. Default to one independent review of the integrated candidate and focused
    repair reviews. Reuse valid prior plan and implementation reviews. Require an
    earlier review only for a named risk that must be settled before proceeding;
