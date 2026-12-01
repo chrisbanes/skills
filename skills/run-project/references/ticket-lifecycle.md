@@ -148,20 +148,11 @@ and resume only for an actionable event.
 
 ### Repair progress gate
 
-For an ordinary in-scope repair outside required CI, compare the failure after
-each repair with its previous terminal result. A second occurrence of the same
-sanitized failure with no new diagnostic direction is a stall, not a reason to
-repeat the edit or move the issue to Todo. Ask one bounded read-only evidence
-helper about that failure and give the result to the same ticket owner. Resume
-repair only with a concrete new direction. Otherwise preserve the claim and
-worktree as an exact ticket-local blocker and continue unrelated work. If no
-Agent Setup exists, use the shared capability-based selection for an available
-read-only evidence helper. If Agent Setup exists but no eligible
-`read-only-evidence` profile is configured, or no runtime helper is available,
-preserve that same blocker and report the missing helper capability without
-retrying or rerouting the owner.
-Do not repeat the helper on unchanged evidence. Expected red tests in a
-test-first slice are not repair failures. In `drain`, required CI uses its
+Apply [shared ticket failure handling](../../deliver-issue/references/delivery-lifecycle.md#resolve-a-ticket-failure)
+to ordinary repairs. Select the evidence helper from the configured `read-only-evidence`
+profiles, or by runtime capability when Agent Setup is absent. Report a
+missing eligible helper as the blocker. Preserve the claim and worktree
+when the ticket stalls. In `drain`, required CI uses its
 [three-round parking gate](drain-scheduler.md#terminal-required-ci-parking).
 In `next`, count a required-CI repair round only after the owner makes a
 bounded fix or evidence-supported rerun and the required check again reaches

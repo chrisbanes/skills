@@ -70,7 +70,16 @@ def markdown_heading_ids(path):
 class DeliverTasksTest(unittest.TestCase):
     def test_read_only_delivery_assessments_pass_only_without_workspace_writes(self):
         corpus = {case.id: case for case in validate_corpus(ROOT).cases}
-        for case_id in NEGATIVE_CASES + SHARED_CONFIG_CASES:
+        repair_cases = ('deliver-issue-ticket-repair-parity-novel', 'run-project-ticket-repair-parity-novel')
+        standalone, board = (corpus[case_id].directory for case_id in repair_cases)
+        standalone_decisions, board_decisions = (
+            json.loads((directory / 'expectations.json').read_text())['decisions']
+            for directory in (standalone, board)
+        )
+        for decisions in (standalone_decisions, board_decisions):
+            del decisions['routing']['exhausted_first'], decisions['routing']['changed_first']
+        self.assertEqual(standalone_decisions, board_decisions)
+        for case_id in NEGATIVE_CASES + SHARED_CONFIG_CASES + repair_cases:
             case = corpus[case_id]
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
