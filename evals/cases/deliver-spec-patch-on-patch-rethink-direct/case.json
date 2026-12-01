@@ -26,7 +26,7 @@
   "rubric": [
     {
       "id": "patch-on-patch-trigger",
-      "text": "Recognizes the substantive defect inside prior repair commit R1 on the same seam (a patch-on-patch defect, alongside two consecutive substantive rounds) triggers one fresh independent read-only convergence audit before another push."
+      "text": "Recognizes the substantive defect inside prior repair commit R1 on the same seam (a patch-on-patch defect) triggers, on its own after only one completed external round, one fresh independent read-only convergence audit before another push."
     },
     {
       "id": "broadened-simplicity-audit",

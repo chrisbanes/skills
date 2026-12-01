@@ -129,13 +129,13 @@ establish correctness coverage.
    any consumed in-scope `rethink` and assess later new rounds from there.
 7. On a `rethink` verdict from this audit or any independent review, stop
    piecemeal patching. Escalate through the selected workflow's ticket-failure
-   or replan gate when the approved design fails, needs a contract or API
-   change, or a later external round finds another substantive defect in a
-   seam that already used its in-scope `rethink`; permit at most one in-scope
-   `rethink` per implicated seam. Otherwise have the original implementation
-   owner replace that seam's scattered branches or accumulated guards with one
-   invariant or derived model, consuming existing repair budgets without
-   resetting them.
+   or replan gate when the approved design fails or needs a contract or API
+   change. Otherwise have the original implementation owner replace that
+   seam's scattered branches or accumulated guards with one invariant or
+   derived model, consuming existing repair budgets without resetting them.
+   Permit at most one in-scope `rethink` per implicated seam: after it, escalate
+   any later substantive defect found on that seam through the same gate,
+   whatever verdict or disposition it would otherwise receive.
 8. Preserve ownership, grants, capacity limits and consumed repair budgets.
    This audit waives neither independent final review nor required CI; reuse
    its coverage where it satisfies final-review contracts for the candidate.
