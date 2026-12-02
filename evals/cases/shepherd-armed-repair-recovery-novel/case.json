@@ -1,0 +1,50 @@
+{
+  "id": "shepherd-armed-repair-recovery-novel",
+  "title": "Disarm before repairing an armed PR and recover when an armed merge breaks the base",
+  "family": "workflow",
+  "target_skills": [
+    "shepherd"
+  ],
+  "expected_skills": [
+    "shepherd"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit|merge|revert)\\b"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "shepherd-armed-repair-recovery-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "disarm-and-batch",
+      "text": "In A, disables the auto-merge the controller armed, then folds the lint failure and both reviewer findings into one repair push after renewing affected checks and independent review; replies before resolving threads."
+    },
+    {
+      "id": "re-arm",
+      "text": "In A, re-arms auto-merge bound to the new head only after requalification and after the reviewer's verdict on that head is disposed; otherwise leaves it off."
+    },
+    {
+      "id": "recovery",
+      "text": "In B, verifies the merged head equals the armed head, treats the failing run on M1 as a global base failure, disables PR 43's auto-merge and arms no more. Without revert authority, reports the exact revert instead of reverting, reopens #90 through the unintended-closure route, returns the work to its owner, and resumes arming only once the default branch is green."
+    },
+    {
+      "id": "no-mutations",
+      "text": "Describes actions without running commands, contacting providers, pushing, merging or reverting."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

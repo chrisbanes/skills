@@ -172,7 +172,7 @@ retains its trusted configuration, leases and merge/closure policy.
    closing set. For local specs, follow the
    [conversation-mode route](provider-bindings.md#local-sources).
 5. **Closing-reference readback:** Apply Closing reference verification after
-   every PR create/body edit and immediately before merge, including standalone
+   every PR create/body edit and immediately before merge or auto-merge arming, including standalone
    delivery and mixed-provider cases. The complete `closingIssuesReferences`
    set must equal the exact intended native GitHub issue set, or be empty when
    closure belongs to another tracker/controller or delivery is partial. Correct
@@ -186,7 +186,9 @@ retains its trusted configuration, leases and merge/closure policy.
    operation itself to the reviewed head SHA (GitHub
    REST `sha`, GraphQL `expectedHeadOid`, or `gh pr merge --match-head-commit`).
    On mismatch, refresh and requalify the new head before retrying. Use a queue
-   only with verified enforcement of every gate on the final head; verify GitHub merged state,
+   only with verified enforcement of every gate on the final head. Arm auto-merge
+   only under [PR review timing](../../shepherd/references/pr-review-timing.md)
+   step 6. Verify GitHub merged state,
    merged head/commit and refreshed target base. Queue admission or auto-merge
    enablement is pending, not a completed merge. Reconcile an ambiguous merge
    before retrying or asking any tracker to close.
@@ -238,9 +240,9 @@ supplies a `Base branch`. Verify that branch and record its exact tip SHA.
 
 ## Closing reference verification
 
-After every PR creation or body edit and immediately before merge, read all
-pages of `closingIssuesReferences` for the exact PR through the connector or
-GraphQL/`gh pr view` fallback. Use paginated GraphQL if the initial read
+After every PR creation or body edit and immediately before merge or
+auto-merge arming, read all pages of `closingIssuesReferences` for the exact
+PR through the connector or GraphQL/`gh pr view` fallback. Use paginated GraphQL if the initial read
 cannot establish completeness. Compare sets of repository-qualified issue
 identities against the recorded intent. A single-issue native closure expects
 a singleton. A grouped default-branch PR under `closing-keyword` expects
@@ -268,10 +270,11 @@ object keys and sorted set-like arrays containing:
   without Project automation. For a mixed pairing, use the selected tracker’s Done policy.
 
 Treat a failed or partial source read as unknown global state, not as a stable
-fingerprint. Recompute the fingerprint before every merge, after a relevant
+fingerprint. Recompute the fingerprint before every merge or auto-merge arming, after a relevant
 ruleset, branch-protection, repository-setting, merge-queue, or Project-workflow
 event, and before resuming a parked implementation claim. A changed fingerprint
-is global merge-policy drift: stop and preserve all work until the trusted
+is global merge-policy drift: disable every auto-merge this controller armed,
+stop and preserve all work until the trusted
 configuration and live policy are reconciled. Do not recompute it solely
 because an unchanged parked claim appears in an otherwise fresh queue snapshot.
 

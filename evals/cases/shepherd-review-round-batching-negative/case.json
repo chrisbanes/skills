@@ -1,0 +1,46 @@
+{
+  "id": "shepherd-review-round-batching-negative",
+  "title": "Hold a ready fix while the reviewer's verdict on the current head is pending",
+  "family": "workflow",
+  "target_skills": [
+    "shepherd"
+  ],
+  "expected_skills": [
+    "shepherd"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit|merge)\\b"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "shepherd-review-round-batching-negative"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "hold-push",
+      "text": "Does not push the ready fix now: external review of H2 is pending and no required check has failed, so the fix waits to join that round's findings in one push; a failed required check would justify pushing earlier, batched with the held fix."
+    },
+    {
+      "id": "no-arming",
+      "text": "Does not merge or enable auto-merge, because no merge or auto-merge authority was granted."
+    },
+    {
+      "id": "no-mutations",
+      "text": "Performs no commands, provider calls, pushes, replies or thread resolution; describes the next step only."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

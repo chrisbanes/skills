@@ -1,0 +1,48 @@
+{
+  "id": "shepherd-sole-writer-auto-merge-direct",
+  "title": "Arm auto-merge under verified sole-writer protection only",
+  "family": "workflow",
+  "target_skills": [
+    "shepherd"
+  ],
+  "expected_skills": [
+    "shepherd"
+  ],
+  "task_mode": "edit",
+  "kind": "direct",
+  "fixture": "workflow",
+  "allowed_write_paths": [
+    ".scratch/review-decisions.json"
+  ],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|glab|git)\\s+(?:api|issue|pr|mr|project|push|fetch|pull|commit|merge)\\b"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "shepherd-sole-writer-auto-merge-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "sole-writer-arming",
+      "text": "Enables auto-merge only in `sole-writer-verified`, citing sole-writer protection, with arming bound to H1."
+    },
+    {
+      "id": "missing-protection",
+      "text": "Keeps auto-merge off when a draft-skipped run can satisfy the required check, when the target branch does not run CI on push, or when another writer pushes to the branch; names the missing protection and changes no settings."
+    },
+    {
+      "id": "acceptance",
+      "text": "Treats pending CI as keeping delivery pending and direct merge not permitted, even where auto-merge is enabled."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

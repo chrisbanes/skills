@@ -1,0 +1,6 @@
+{"decisions": {
+  "sole-writer-verified": {"head": "H1", "review_action": "none", "delivery_ready": false, "merge_permitted": false, "auto_merge": "enable", "invalidated_evidence": [], "retained_evidence": []},
+  "draft-skip-pass": {"head": "H1", "review_action": "none", "delivery_ready": false, "merge_permitted": false, "auto_merge": "off", "invalidated_evidence": [], "retained_evidence": []},
+  "no-base-ci": {"head": "H1", "review_action": "none", "delivery_ready": false, "merge_permitted": false, "auto_merge": "off", "invalidated_evidence": [], "retained_evidence": []},
+  "shared-branch": {"head": "H1", "review_action": "none", "delivery_ready": false, "merge_permitted": false, "auto_merge": "off", "invalidated_evidence": [], "retained_evidence": []}
+}}
