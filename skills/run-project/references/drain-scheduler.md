@@ -475,8 +475,10 @@ their final-head applicability, terminal-green CI, and mergeability.
 
 Without a queue, arm auto-merge under [PR review timing](../../shepherd/references/pr-review-timing.md)
 steps 6–7 instead of waiting for terminal-green CI, after the revalidation
-above with only host-enforced checks pending. The claim stays in
-[Remote Waiting](#remote-waiting) and its merge event starts the steps below.
+above with only host-enforced checks pending. When the
+[Conflict Admission Gate](#conflict-admission-gate) or a dependency orders two
+claims, arm the younger only after the older's merge readback. The claim stays
+in [Remote Waiting](#remote-waiting) and its merge event starts the steps below.
 
 After a merge:
 

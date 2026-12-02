@@ -58,8 +58,11 @@ merge only with complete evidence applicable to the final head.
    check or approval alone cannot qualify changed code. Renew affected local
    checks and independent review before a repair push, then let external review
    and CI proceed concurrently again. Push once per review round, folding in
-   every finding and failed check; while external review of the current head
-   is pending, push only to repair a failed required check.
+   every finding and failed check. While external review of the current head
+   is pending, hold the push for at most 15 minutes from that review's request
+   unless the repository sets another bound, except to repair a failed
+   required check; then push the qualified repair and fold late findings into
+   the next round.
 6. Refresh the exact PR head and every applicable gate immediately before merge,
    under the selected workflow's authority and merge/queue rules. While required
    remote CI or reviews are pending, authorized host auto-merge may replace that
