@@ -250,8 +250,10 @@ new-work classes in steps 7 and 8.
 1. Apply the label-stop gate before automatic work and recovery. Exclude unlabelled Todo and binding-parked work. Reconcile eligible
    resumable authority pauses and park newly blocked operations
    through their controller procedure before selecting another ticket.
-2. Merge the oldest merge-ready claim, unless an explicit dependency requires a
-   different order. Admit or merge only one at a time.
+2. Merge or arm the oldest merge-ready claim under
+   [Merge And Base Drift](#merge-and-base-drift), unless an explicit
+   dependency requires a different order. Admit, arm or merge only one at a
+   time.
 3. Reconcile explicitly human-authorized epic closures, then
    refresh the complete bound tracker scope before taking another action.
 4. Resume owning ticket agents for actionable review, CI, or base-repair events
@@ -454,7 +456,9 @@ After a reconciled push and the PR review timing step above:
    repository specifies another duration.
 4. Reset only that PR's deadline after a fix push.
 5. Return an actionable event to its ticket agent at the next checkpoint,
-   restoring a released claim to the next free slot ahead of new claims.
+   restoring a released claim to the next free slot ahead of new claims,
+   with auto-merge disarmed under [PR review timing](../../shepherd/references/pr-review-timing.md)
+   step 6.
 6. After three non-converging required-CI repair rounds, apply
    [Terminal Required-CI Parking](#terminal-required-ci-parking).
 
@@ -468,6 +472,13 @@ Serialize every merge and prefer the configured merge queue. Before merging,
 refresh the exact head and revalidate the claim against the latest base,
 authority lease, all required checks and reviews, finding dispositions and
 their final-head applicability, terminal-green CI, and mergeability.
+
+Without a queue, arm auto-merge under [PR review timing](../../shepherd/references/pr-review-timing.md)
+steps 6–7 instead of waiting for terminal-green CI, after the revalidation
+above with only host-enforced checks pending. When the
+[Conflict Admission Gate](#conflict-admission-gate) or a dependency orders two
+claims, arm the younger only after the older's merge readback. The claim stays
+in [Remote Waiting](#remote-waiting) and its merge event starts the steps below.
 
 After a merge:
 

@@ -230,7 +230,8 @@ recorded authority. Use scheduler/wait mechanisms, never long sleep.
 Before merge, refresh the exact head and revalidate authority, required checks,
 reviews, finding dispositions, evidence applicability, mergeability and
 configuration; repeat the binding's closing-reference comparison immediately before
-merge or merge-queue admission. When a merge or associated closure grant is absent,
+merge, merge-queue admission or auto-merge arming. Arm auto-merge only under
+[Merge And Base Drift](drain-scheduler.md#merge-and-base-drift) in `drain`. When a merge or associated closure grant is absent,
 apply the [ticket-pause procedure](authority-and-pauses.md#pause-one-ticket).
 Follow configured merge/queue, serialize oldest ready slot
 unless dependency requires otherwise, and reconcile exact merge. Enforce closure

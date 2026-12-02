@@ -124,6 +124,9 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
    [wait and resume](issue-lifecycle.md#wait-and-resume).
 3. Merge or close only with the applicable grant and provider readback.
    For board tickets, return the outcome to the controller for both operations.
+   A standalone run with a merge grant may arm auto-merge under
+   [PR review timing](../../shepherd/references/pr-review-timing.md) step 6
+   and applies its step 7 after the merge.
 
 ## Account for the standalone checkout
 

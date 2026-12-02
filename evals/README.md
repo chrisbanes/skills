@@ -420,6 +420,9 @@ Two host-monitor calibrations check that `shepherd` handles a Claude desktop
 CI-monitor wake with one read and no self-scheduled polling, and sets up the
 monitor from deferred tools with Auto-fix and authorized auto-merge, using
 supplied state without live execution.
+Three auto-merge calibrations check sole-writer arming, disarming for a
+batched repair with post-merge recovery, and holding a ready fix while review
+of the current head is pending.
 Three delivery calibrations compare manual and Project delegation, safe fork/join
 execution under caller capacity, temporary capacity versus absent worker
 capability, and the trivial-edit exception versus useful overlap and retained

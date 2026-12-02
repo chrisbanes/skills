@@ -74,7 +74,8 @@ addressed threads after replying and pushing. Merge only with authority.
      confirm the locally verified integrated repair, never as an iterative test
      runner.
    - Renew affected checks and independent review on each changed head under
-     PR review timing. Push once all pre-push requirements pass. Use CI to
+     PR review timing. Disable auto-merge this controller armed, then push
+     once all pre-push requirements pass. Use CI to
      confirm the repair. Reply to the finding and resolve only after the reply
      and any required push succeed. Resolve automated bot threads declined or
      deferred with primary evidence the same way; for a declined or deferred
@@ -90,9 +91,10 @@ addressed threads after replying and pushing. Merge only with authority.
 8. Merge only with explicit or standing authority, no conflicts, and passing
    checks, reviews and finding dispositions for the refreshed head. Follow
    the merge routing in step 4 and require that SHA; requalify on mismatch.
-   For queue or auto-merge, verify final-head enforcement. For pending gates,
-   follow PR review timing and check which events the active monitor wakes on.
-   Disable controller-enabled auto-merge on escalation.
+   For a queue, verify final-head enforcement. For pending gates, arm
+   auto-merge only under PR review timing step 6, apply its step 7 after the
+   merge, and check which events the active monitor wakes on. Disable
+   controller-enabled auto-merge on escalation.
 
 ## Finish or escalate
 
