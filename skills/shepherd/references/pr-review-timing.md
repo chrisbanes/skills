@@ -75,10 +75,10 @@ merge only with complete evidence applicable to the final head.
      finding disposition's final-head applicability at merge time.
    - **Sole-writer protection:** all of the following are verified. The run is
      the PR branch's only writer and disables auto-merge before each of its
-     own pushes. Every
-     CI-supplied required check runs on every head and cannot pass from a run
-     that skipped the suite, such as a draft-only or label-skipped run. The
-     target branch runs CI on every push, and step 7 recovery is available.
+     own pushes. Every CI-supplied required check runs on every head and
+     cannot pass from a run that skipped the suite, such as a draft-only or
+     label-skipped run. The target branch runs CI on every push without
+     cancelling earlier runs, and step 7 recovery is available.
 
    CI enforcement alone provides neither protection. Otherwise keep auto-merge
    disabled and report the missing protection. A required approval need not
@@ -86,14 +86,17 @@ merge only with complete evidence applicable to the final head.
    completion can then finish the merge. After a head change, requalify affected
    evidence before re-enabling auto-merge this controller disabled.
 7. After a merge armed under sole-writer protection, require the merged head to
-   equal the armed head. On each wake and before arming another PR, read the
-   target branch's runs for this controller's merge commits in one
-   `gh run list --branch <target>` call; green or pending runs need no further
-   wait. When an unresolved run is the only remaining signal, wait on the
-   oldest with a background `gh run watch <run-id> --exit-status` or the host's
-   wait mechanism. On a head mismatch, or when the earliest failing
-   target-branch run is one of this controller's merges, disable every
-   auto-merge this controller armed on that target and arm no more. Report a
+   equal the armed head. Track each merge commit until all its target-branch
+   runs succeed or a later green target-branch run covers it. On each wake and
+   before arming another PR, read every tracked commit's runs with
+   `gh run list --commit <sha>`; pending runs need no further wait. Treat a
+   cancelled or missing run as unresolved: arm no further PR until a rerun or
+   later green run covers that commit. When a pending run is the only
+   remaining signal, wait on the oldest with a background
+   `gh run watch <run-id> --exit-status` or the host's wait mechanism. On a
+   head mismatch, or when the earliest failing target-branch run is one of
+   this controller's merges, disable every auto-merge this controller armed
+   on that target and arm no more. Report a
    global base failure to the selected workflow. Revert the suspect merge
    through a new PR only with explicit revert authority; otherwise report the
    exact revert needed. Reopen issues that merge closed through
