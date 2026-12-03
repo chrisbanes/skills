@@ -2217,18 +2217,27 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         )
 
         self.assertIn("references/antigravity.md", delegation_skill)
+        self.assertIn("gemini-4-carbon", delegation_skill)
+        self.assertNotIn("gemini-4-argon", delegation_skill)
         for token in (
             "invoke_subagent",
             "flash_lite",
-            "gemini-4-hydrogen-low",
-            "gemini-4-hydrogen-medium",
-            "gemini-4-neon-medium",
-            "gemini-4-neon-high",
-            "gemini-4-neon-xhigh",
-            "gemini-4-argon-*",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "thought_level",
+            "Hydrogen / low",
+            "Hydrogen / medium",
+            "Neon / medium",
+            "Neon / high",
+            "Carbon / medium",
+            "Carbon / high",
+            "Neon / xhigh",
+            "gemini-pro-orchestrator*",
             "subagent-selection.md#antigravity",
         ):
             self.assertIn(token, antigravity_ref)
+        self.assertNotIn("gemini-4-argon", antigravity_ref)
 
         self.assertIn("## Antigravity", selection_ref)
         self.assertIn("send_message", selection_ref)

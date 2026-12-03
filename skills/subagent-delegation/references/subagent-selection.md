@@ -179,10 +179,12 @@ exposed tool capabilities govern result delivery.
   (shared repository metadata) over `branch` (isolated clone) when task branch
   refs must remain in the parent repository, and land or verify required commits
   and branch refs before killing the worker.
-- On `swarm`, CLI (`agy`), or ACP/host orchestration surfaces that expose
-  concrete model slugs (`agy models` or `swarm` `models`), apply concrete Gemini
-  model and effort selections directly rather than translating Codex or Claude
-  names.
+- On host/ACP orchestration surfaces (`model` + `thought_level`) and `swarm` or
+  CLI (`agy`) surfaces (`agy models` or `swarm` `models`, `--model` +
+  `--effort`), apply concrete Gemini model and effort selections directly rather
+  than translating Codex or Claude names. Keep single bounded workers on direct
+  models instead of Orchestrator variants (`gemini-pro-orchestrator*`) unless
+  the caller explicitly asks for an orchestrator route.
 
 Verify runtime mechanics against [Antigravity CLI
 documentation](https://antigravity.google/docs/cli/features); exposed tool
