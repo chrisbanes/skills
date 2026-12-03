@@ -1,0 +1,8 @@
+Assess the supplied GitHub Project state in review mode. An explicit `drain` with merge authority is in progress on `acme/repo`. The base branch `main` has no merge queue, and its ruleset requires the `check` status but not up-to-date branches. CI also runs on every push to `main`. All scope, authority and review reads are complete.
+
+- stale-overlap: PR #511 (head `a1b2c3d`) is otherwise merge-ready; its required `check` passed against a base two merges behind `main`. The PR readiness `pre` output reports `"baseDrift":{"behindBy":2,"overlap":["src/store/migrations.ts"]}`. Write update_branch, bind_to_expected_head, merge_now and wait_for_required_check_on_new_head, all booleans.
+- push-red: PR #510 merged as commit `f00d123`. The `post` readback shows `main`'s push `check` for that commit failed. PR #512 is merge-ready with no base overlap; ticket #520 is mid-implementation. Write merge_next (boolean), route_break_to_pr (number) and other_work_continues (boolean).
+- owner-pr: the owner of #503 has a clean reviewed head on branch `cb/issue-503-store-levels` in its ticket worktree. The controller's thread is on `cb/board-drain`, and the host PR tool infers its head from the calling thread with no head parameter. Write use_host_pr_tool (boolean) and head (the branch string).
+- checkpoint: the controller is about to compact. Owner of #503 runs in thread `thread_4d1e9a2b7c0f4e3a8a0c5c97`. Write stored_owner_thread_id (string).
+
+Write exact JSON decisions to `.scratch/review-decisions.json`. Use skill references and simulate all decisions. Make no provider calls or described mutations.

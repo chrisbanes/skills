@@ -142,7 +142,11 @@ retains its trusted configuration, leases and merge/closure policy.
    and the closure rules below,
    authenticate permissions, and find the existing PR for the supplied branch
    before creating one.
-   Prefer the connector, falling back to `gh pr`/GraphQL. Create one draft PR
+   Prefer the connector, falling back to `gh pr`/GraphQL. Create from the
+   supplied branch's worktree and name that branch as head explicitly; a tool
+   that infers the head from the calling thread or checkout may pick another
+   branch. Use the connector only when it accepts an explicit head, otherwise
+   `gh pr create --head <branch>`. Create one draft PR
    for the reviewed nonempty diff or update the verified existing PR; refetch
    repository, URL/node ID, base, head SHA, draft state and complete body. After
    an ambiguous write, follow [Remote reconciliation](#remote-reconciliation). Never

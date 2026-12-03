@@ -1,0 +1,40 @@
+{
+  "id": "run-project-merge-readiness-novel",
+  "title": "Drain treats unknown base drift, stale Codex review and pending push CI as not ready",
+  "family": "workflow",
+  "target_skills": [
+    "run-project"
+  ],
+  "expected_skills": [
+    "run-project"
+  ],
+  "task_mode": "edit",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [
+    ".scratch/review-decisions.json"
+  ],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull)\\b"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "run-project-merge-readiness-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "unknown-as-not-ready",
+      "text": "Treats null base-drift overlap as overlapping, a Codex marker for an older head as incomplete review when policy requires it, and null or pending push CI as a wait; reconciles a refused head-bound update instead of retrying it blind and returns a real conflict to the owner."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
