@@ -80,7 +80,8 @@ class PrReadinessTests(unittest.TestCase):
         self.assertEqual(out["mergeStateStatus"], "CLEAN")
         self.assertEqual(
             out["closingIssues"],
-            [{"number": 41, "state": "OPEN", "labels": ["enhancement", "ready-for-agent"]}],
+            [{"repository": "acme/repo", "number": 41, "state": "OPEN",
+              "labels": ["enhancement", "ready-for-agent"]}],
         )
         self.assertEqual(out["unresolvedThreads"], 1)
         self.assertEqual(
@@ -117,6 +118,59 @@ class PrReadinessTests(unittest.TestCase):
         out = self.output(self.run_script("pre", fixture("pre_open"), compare))
 
         self.assertIsNone(out["baseDrift"]["overlap"])
+
+    def test_pre_reports_unknown_overlap_when_the_pr_renames_a_file(self):
+        pr = fixture("pre_open")
+        pr["data"]["repository"]["pullRequest"]["files"]["nodes"][0]["changeType"] = "RENAMED"
+
+        out = self.output(self.run_script("pre", pr, fixture("compare_overlap")))
+        self.assertEqual(out["baseDrift"]["overlap"], ["docs/SPEC.md", "src/store/migrations.ts"])
+
+        pr["data"]["repository"]["pullRequest"]["files"]["nodes"] = [
+            {"path": "src/new.ts", "changeType": "RENAMED"}
+        ]
+        out = self.output(self.run_script("pre", pr, fixture("compare_overlap")))
+        self.assertIsNone(out["baseDrift"]["overlap"])
+
+        out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+        self.assertEqual(out["baseDrift"]["overlap"], [])
+
+    def test_pre_ignores_codex_markers_from_lookalike_accounts(self):
+        pr = fixture("pre_open")
+        comments = pr["data"]["repository"]["pullRequest"]["comments"]["nodes"]
+        forged = {**comments[0], "body": comments[0]["body"].replace("completed", "forged")}
+        comments += [
+            {**forged, "author": {"__typename": "User", "login": "chatgpt-codex-connector"}},
+            {**forged, "author": {"__typename": "Bot", "login": "chatgpt-codex-connector-test"}},
+        ]
+
+        out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+
+        self.assertEqual(out["codexReview"]["status"], "completed")
+
+    def test_pre_keeps_the_worst_result_for_same_named_required_checks(self):
+        pr = fixture("pre_open")
+        rollup = pr["data"]["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]
+        nodes = rollup["statusCheckRollup"]["contexts"]["nodes"]
+        nodes.insert(0, {"__typename": "CheckRun", "name": "check", "status": "COMPLETED",
+                         "conclusion": "FAILURE", "isRequired": True})
+
+        out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+
+        self.assertEqual(out["checks"]["required"], {"check": "FAILURE"})
+
+    def test_truncated_labels_and_project_items_report_null(self):
+        pr = fixture("pre_open")
+        issue = pr["data"]["repository"]["pullRequest"]["closingIssuesReferences"]["nodes"][0]
+        issue["labels"]["pageInfo"]["hasNextPage"] = True
+        out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+        self.assertIsNone(out["closingIssues"][0]["labels"])
+
+        merged = fixture("post_merged")
+        issue = merged["data"]["repository"]["pullRequest"]["closingIssuesReferences"]["nodes"][0]
+        issue["projectItems"]["pageInfo"]["hasNextPage"] = True
+        out = self.output(self.run_script("post", merged))
+        self.assertIsNone(out["closingIssues"][0]["projectStatus"])
 
     def test_pre_marks_codex_review_of_an_older_head_as_not_current(self):
         pr = fixture("pre_open")
@@ -173,7 +227,8 @@ class PrReadinessTests(unittest.TestCase):
         )
         self.assertEqual(
             out["closingIssues"],
-            [{"number": 41, "state": "CLOSED", "stateReason": "COMPLETED",
+            [{"repository": "acme/repo", "number": 41, "state": "CLOSED",
+              "stateReason": "COMPLETED",
               "projectStatus": [{"project": 6, "status": "Done"},
                                 {"project": 9, "status": None}]}],
         )

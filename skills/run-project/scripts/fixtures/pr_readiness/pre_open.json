@@ -19,6 +19,9 @@
               "number": 41,
               "state": "OPEN",
               "labels": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
                 "nodes": [
                   {
                     "name": "enhancement"
@@ -27,6 +30,9 @@
                     "name": "ready-for-agent"
                   }
                 ]
+              },
+              "repository": {
+                "nameWithOwner": "acme/repo"
               }
             }
           ]
@@ -50,13 +56,16 @@
           },
           "nodes": [
             {
-              "path": "docs/SPEC.md"
+              "path": "docs/SPEC.md",
+              "changeType": "MODIFIED"
             },
             {
-              "path": "src/standalone/state.ts"
+              "path": "src/standalone/state.ts",
+              "changeType": "MODIFIED"
             },
             {
-              "path": "src/store/migrations.ts"
+              "path": "src/store/migrations.ts",
+              "changeType": "MODIFIED"
             }
           ]
         },
@@ -64,12 +73,14 @@
           "nodes": [
             {
               "author": {
+                "__typename": "Bot",
                 "login": "chatgpt-codex-connector"
               },
               "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"2b3f4316216ddca87989f33b0056ab7057d5c758\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: Completed</summary>\n</details>"
             },
             {
               "author": {
+                "__typename": "User",
                 "login": "chrisbanes"
               },
               "body": "Looks good."

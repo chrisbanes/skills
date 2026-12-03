@@ -486,10 +486,12 @@ After a merge:
 
 1. Reconcile terminal issue and bound-scope state through the selected tracker.
    Verify the Project item's terminal state when the scope is a GitHub Project.
-2. Confirm the base branch's push CI for the merge commit finishes green before
-   the next merge or auto-merge arming; wait under the
-   [Project Watcher](#project-watcher) while it is absent or pending, then read
-   it back once. If it fails, pause merging and route
+2. When the base branch runs CI on push, confirm that CI finishes green for
+   the merge commit before the next merge or auto-merge arming. Track and wait
+   for the merge commit's runs as in
+   [PR review timing](../../shepherd/references/pr-review-timing.md) step 7;
+   the Project Watcher does not observe merge-commit checks. A run that has not
+   appeared yet is pending, not absent. If it fails, pause merging and route
    the break to the owner of the PR that caused it as a repair; other
    non-merge work continues.
 3. Refresh mergeability for every other PR.

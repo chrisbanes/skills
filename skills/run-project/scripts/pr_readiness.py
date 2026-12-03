@@ -17,7 +17,8 @@ import sys
 from typing import Any
 from urllib.parse import quote
 
-CODEX_AUTHOR = "chatgpt-codex-connector"
+CODEX_AUTHOR = {"__typename": "Bot", "login": "chatgpt-codex-connector"}
+PASSING = ("SUCCESS", "NEUTRAL", "SKIPPED")
 CODEX_MARKER = re.compile(r"<!--\s*codex-review-state:v1\s+(\{.*?\})\s*-->", re.S)
 # The compare API lists at most 300 files; a full page may be truncated.
 COMPARE_FILE_LIMIT = 300
@@ -46,7 +47,10 @@ query($owner: String!, $name: String!, $pr: Int!) {
       mergeable mergeStateStatus reviewDecision
       closingIssuesReferences(first: 10) {
         pageInfo { hasNextPage }
-        nodes { number state labels(first: 20) { nodes { name } } }
+        nodes {
+          number state repository { nameWithOwner }
+          labels(first: 20) { pageInfo { hasNextPage } nodes { name } }
+        }
       }
       reviewThreads(first: 100) {
         pageInfo { hasNextPage }
@@ -54,9 +58,9 @@ query($owner: String!, $name: String!, $pr: Int!) {
       }
       files(first: 100) {
         pageInfo { hasNextPage }
-        nodes { path }
+        nodes { path changeType }
       }
-      comments(last: 100) { nodes { author { login } body } }
+      comments(last: 100) { nodes { author { __typename login } body } }
       commits(last: 1) {
         nodes { commit { oid statusCheckRollup { state %s } } }
       }
@@ -74,8 +78,9 @@ query($owner: String!, $name: String!, $pr: Int!, $status: String!) {
       closingIssuesReferences(first: 10) {
         pageInfo { hasNextPage }
         nodes {
-          number state stateReason
+          number state stateReason repository { nameWithOwner }
           projectItems(first: 5) {
+            pageInfo { hasNextPage }
             nodes {
               project { number }
               fieldValueByName(name: $status) {
@@ -140,8 +145,10 @@ def checks(rollup: dict | None) -> dict | None:
         else:
             name, state = node["context"], node["state"]
         if node.get("isRequired"):
-            required[name] = state
-        elif state not in ("SUCCESS", "NEUTRAL", "SKIPPED"):
+            # Same-named required checks report the worst result, not the last.
+            if required.get(name) in PASSING or name not in required:
+                required[name] = state
+        elif state not in PASSING:
             not_passing[name] = state
     return {"rollup": rollup["state"], "required": required, "otherNotPassing": not_passing}
 
@@ -153,8 +160,8 @@ def codex_review(comments: list[dict], head: str) -> dict | None:
     summary comment ever falls outside them.
     """
     for comment in reversed(comments):
-        login = (comment.get("author") or {}).get("login") or ""
-        if not login.startswith(CODEX_AUTHOR):
+        # Only the app's bot account; a user login can imitate the name.
+        if comment.get("author") != CODEX_AUTHOR:
             continue
         match = CODEX_MARKER.search(comment.get("body") or "")
         if not match:
@@ -184,13 +191,26 @@ def base_drift(owner: str, name: str, pr: dict) -> dict:
     changed = {f["filename"] for f in files} | {
         f["previous_filename"] for f in files if f.get("previous_filename")
     }
-    complete = len(files) < COMPARE_FILE_LIMIT and not pr["files"]["pageInfo"]["hasNextPage"]
-    overlap = sorted(changed & {f["path"] for f in pr["files"]["nodes"]})
+    pr_files = pr["files"]["nodes"]
+    # A PR-side rename hides its old path, which the base may have changed.
+    complete = not changed or (
+        len(files) < COMPARE_FILE_LIMIT
+        and not pr["files"]["pageInfo"]["hasNextPage"]
+        and all(f["changeType"] != "RENAMED" for f in pr_files)
+    )
+    overlap = sorted(changed & {f["path"] for f in pr_files})
     return {
         "behindBy": behind,
         # null means unknown: treat it as overlapping.
         "overlap": overlap if complete or overlap else None,
     }
+
+
+def names(labels: dict) -> list[str] | None:
+    """Label names, or None when more labels exist than were read."""
+    if labels["pageInfo"]["hasNextPage"]:
+        return None
+    return [label["name"] for label in labels["nodes"]]
 
 
 def pre(owner: str, name: str, number: int) -> dict:
@@ -210,8 +230,8 @@ def pre(owner: str, name: str, number: int) -> dict:
         "mergeStateStatus": pr["mergeStateStatus"],
         "reviewDecision": pr["reviewDecision"],
         "closingIssues": None if closing["pageInfo"]["hasNextPage"] else [
-            {"number": i["number"], "state": i["state"],
-             "labels": [label["name"] for label in i["labels"]["nodes"]]}
+            {"repository": i["repository"]["nameWithOwner"], "number": i["number"],
+             "state": i["state"], "labels": names(i["labels"])}
             for i in closing["nodes"]
         ],
         "unresolvedThreads": None if threads["pageInfo"]["hasNextPage"] else sum(
@@ -232,8 +252,9 @@ def post(owner: str, name: str, number: int, status_field: str) -> dict:
         "mergeCommit": merge_commit and merge_commit["oid"],
         "mergeCommitChecks": merge_commit and checks(merge_commit["statusCheckRollup"]),
         "closingIssues": None if closing["pageInfo"]["hasNextPage"] else [
-            {"number": i["number"], "state": i["state"], "stateReason": i["stateReason"],
-             "projectStatus": [
+            {"repository": i["repository"]["nameWithOwner"], "number": i["number"],
+             "state": i["state"], "stateReason": i["stateReason"],
+             "projectStatus": None if i["projectItems"]["pageInfo"]["hasNextPage"] else [
                  {"project": item["project"]["number"],
                   "status": (item["fieldValueByName"] or {}).get("name")}
                  for item in i["projectItems"]["nodes"]

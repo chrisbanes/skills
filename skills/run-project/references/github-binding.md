@@ -1235,13 +1235,14 @@ post --repository <owner/name> --pr <N> [--status-field <Status field name>]
 - `pre`: head SHA and ref, draft, `mergeable`, `mergeStateStatus`,
   `reviewDecision`, closing issues with labels, unresolved review-thread
   count, required check states and other non-passing checks on the head,
-  `codexReview` (the latest `chatgpt-codex-connector` review-state marker with
+  `codexReview` (the latest review-state marker from the `chatgpt-codex-connector` bot, with
   `currentHead` and `unresolvedFindings`, or null when absent) and `baseDrift`
   (commits behind and the paths both the PR and the base changed since their
   merge base, which is never newer than the CI base, for the
   [stale CI base](drain-scheduler.md#stale-ci-base) check).
 - `post`: PR state, merge commit, the merge commit's push-CI checks, and each
-  closing issue's `state`, `stateReason` and Project Status per Project.
+  closing issue's repository, `state`, `stateReason` and Project Status per
+  Project. `pre` closing issues also carry their repository.
 
 A null field is unknown or truncated: read it directly or treat it as not
 ready. A non-zero exit prints the error to stderr and nothing to stdout.

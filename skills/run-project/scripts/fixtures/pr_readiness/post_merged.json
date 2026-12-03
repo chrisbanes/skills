@@ -32,6 +32,9 @@
               "state": "CLOSED",
               "stateReason": "COMPLETED",
               "projectItems": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
                 "nodes": [
                   {
                     "project": {
@@ -48,6 +51,9 @@
                     "fieldValueByName": null
                   }
                 ]
+              },
+              "repository": {
+                "nameWithOwner": "acme/repo"
               }
             }
           ]
