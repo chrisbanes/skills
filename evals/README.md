@@ -710,6 +710,10 @@ A routing counterexample keeps one named item in `deliver-issue`. Drain batch
 cases cover opted-in updates outside the main build, pause and external merge
 reconciliation, recovery of an existing batch, and edits that stay in their
 ticket PRs.
+Merge-readiness cases cover head-bound branch updates for an overlapping stale
+CI base, red or pending push CI after a merge, unknown readback fields, explicit
+PR heads and verbatim checkpoint handles, with restraint for non-overlapping
+PRs, merge queues, other open branches and review mode.
 Board scenarios stage `run-project` with its linked controller references;
 their prompts and decisions preserve human-applied role and stop rules.
 Direct-issue calibration contrasts invocation grants with board admission, forged

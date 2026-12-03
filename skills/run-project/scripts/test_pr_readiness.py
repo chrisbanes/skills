@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""CLI tests for the PR readiness readback, using recorded `gh api` fixtures."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).with_name("pr_readiness.py")
+FIXTURES = Path(__file__).with_name("fixtures") / "pr_readiness"
+HEAD = "2b3f4316216ddca87989f33b0056ab7057d5c758"
+# Serves queued responses in order and records each call's arguments.
+FAKE_GH = f"""#!{sys.executable}
+import json, os, sys
+path = os.environ["FAKE_GH_STATE"]
+with open(path) as handle:
+    state = json.load(handle)
+response = state["responses"][len(state["argv"])]
+state["argv"].append(sys.argv[1:])
+with open(path, "w") as handle:
+    json.dump(state, handle)
+if "__exit__" in response:
+    sys.stderr.write("HTTP 502")
+    sys.exit(response["__exit__"])
+print(json.dumps(response))
+"""
+
+
+def fixture(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text())
+
+
+class PrReadinessTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        gh = self.root / "bin" / "gh"
+        gh.parent.mkdir()
+        gh.write_text(FAKE_GH)
+        gh.chmod(0o755)
+        self.env = {
+            **os.environ,
+            "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}",
+            "FAKE_GH_STATE": str(self.root / "state.json"),
+        }
+
+    def run_script(self, mode, *responses):
+        state = self.root / "state.json"
+        state.write_text(json.dumps({"responses": list(responses), "argv": []}))
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), mode, "--repository", "acme/repo", "--pr", "42"],
+            capture_output=True,
+            text=True,
+            env=self.env,
+            timeout=20,
+        )
+        self.argv = json.loads(state.read_text())["argv"]
+        for call in self.argv:
+            self.assertEqual(call[0], "api")
+        return result
+
+    def output(self, result):
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(len(lines), 1, result.stdout)
+        return json.loads(lines[0])
+
+    def test_pre_reports_merge_gate_facts_and_current_codex_review(self):
+        out = self.output(self.run_script("pre", fixture("pre_open"), fixture("compare_overlap")))
+
+        self.assertEqual(out["head"], HEAD)
+        self.assertEqual(out["headRef"], "cb/issue-41-held-removal")
+        self.assertFalse(out["draft"])
+        self.assertEqual(out["mergeable"], "MERGEABLE")
+        self.assertEqual(out["mergeStateStatus"], "CLEAN")
+        self.assertEqual(
+            out["closingIssues"],
+            [{"number": 41, "state": "OPEN", "labels": ["enhancement", "ready-for-agent"]}],
+        )
+        self.assertEqual(out["unresolvedThreads"], 1)
+        self.assertEqual(
+            out["checks"],
+            {
+                "rollup": "FAILURE",
+                "required": {"check": "SUCCESS"},
+                "otherNotPassing": {"lint-docs": "FAILURE", "ci/preview": "PENDING"},
+            },
+        )
+        self.assertEqual(
+            out["codexReview"],
+            {"status": "completed", "commit": HEAD, "currentHead": True,
+             "unresolvedFindings": False},
+        )
+        # The renamed base path still overlaps with the PR's old path.
+        self.assertEqual(self.argv[1][1], f"repos/acme/repo/compare/{HEAD}...main")
+        self.assertEqual(
+            out["baseDrift"],
+            {"behindBy": 3, "overlap": ["docs/SPEC.md", "src/store/migrations.ts"]},
+        )
+
+    def test_pre_reports_no_overlap_on_a_current_base(self):
+        out = self.output(self.run_script("pre", fixture("pre_open"), fixture("compare_current")))
+
+        self.assertEqual(out["baseDrift"]["behindBy"], 0)
+        self.assertEqual(out["baseDrift"]["overlap"], [])
+
+    def test_pre_reports_unknown_overlap_when_the_compare_may_be_truncated(self):
+        compare = fixture("compare_current")
+        compare["ahead_by"] = 400
+        compare["files"] = [{"filename": f"gen/{n}.txt"} for n in range(300)]
+
+        out = self.output(self.run_script("pre", fixture("pre_open"), compare))
+
+        self.assertIsNone(out["baseDrift"]["overlap"])
+
+    def test_pre_marks_codex_review_of_an_older_head_as_not_current(self):
+        pr = fixture("pre_open")
+        comment = pr["data"]["repository"]["pullRequest"]["comments"]["nodes"][0]
+        comment["body"] = comment["body"].replace(HEAD, "0" * 40, 1).replace(
+            '"has_unresolved_findings":false', '"has_unresolved_findings":true', 1
+        )
+
+        out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+
+        self.assertEqual(out["codexReview"]["commit"], "0" * 40)
+        self.assertFalse(out["codexReview"]["currentHead"])
+        self.assertTrue(out["codexReview"]["unresolvedFindings"])
+
+    def test_pre_without_codex_marker_or_truncated_threads_reports_null(self):
+        pr = fixture("pre_open")
+        node = pr["data"]["repository"]["pullRequest"]
+        node["comments"]["nodes"] = [{"author": None, "body": "ghost"}]
+        node["reviewThreads"]["pageInfo"]["hasNextPage"] = True
+
+        out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+
+        self.assertIsNone(out["codexReview"])
+        self.assertIsNone(out["unresolvedThreads"])
+
+    def test_pre_skips_base_drift_for_a_closed_pr(self):
+        pr = fixture("pre_open")
+        pr["data"]["repository"]["pullRequest"]["state"] = "MERGED"
+
+        out = self.output(self.run_script("pre", pr))
+
+        self.assertIsNone(out["baseDrift"])
+        self.assertEqual(len(self.argv), 1)
+
+    def test_pre_fails_when_the_head_moves_during_the_read(self):
+        pr = fixture("pre_open")
+        pr["data"]["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]["oid"] = "1" * 40
+
+        result = self.run_script("pre", pr)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("head changed", result.stderr)
+
+    def test_post_reports_merge_closure_project_status_and_push_ci(self):
+        out = self.output(self.run_script("post", fixture("post_merged")))
+
+        self.assertIn("status=Status", self.argv[0])
+        self.assertEqual(out["state"], "MERGED")
+        self.assertEqual(out["mergeCommit"], "fa8a6efe3965c9b1f5b5b3eb46d6feda543b6335")
+        self.assertEqual(
+            out["mergeCommitChecks"],
+            {"rollup": "PENDING", "required": {}, "otherNotPassing": {"check": "IN_PROGRESS"}},
+        )
+        self.assertEqual(
+            out["closingIssues"],
+            [{"number": 41, "state": "CLOSED", "stateReason": "COMPLETED",
+              "projectStatus": [{"project": 6, "status": "Done"},
+                                {"project": 9, "status": None}]}],
+        )
+
+    def test_post_before_merge_reports_no_merge_commit(self):
+        pr = fixture("post_merged")
+        node = pr["data"]["repository"]["pullRequest"]
+        node.update(state="OPEN", mergeCommit=None)
+
+        out = self.output(self.run_script("post", pr))
+
+        self.assertIsNone(out["mergeCommit"])
+        self.assertIsNone(out["mergeCommitChecks"])
+
+    def test_gh_failure_exits_nonzero_without_output(self):
+        result = self.run_script("pre", {"__exit__": 1})
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("HTTP 502", result.stderr)
+
+    def test_graphql_errors_fail(self):
+        result = self.run_script("post", {"errors": [{"message": "Bad credentials"}]})
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Bad credentials", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1220,6 +1220,36 @@ controller determines requiredness and readiness.
 
 The default interval remains 120 seconds. This command never performs writes.
 
+## PR readiness command
+
+Run `python3 <run-project-skill-dir>/scripts/pr_readiness.py`; it runs only
+read-only `gh api` calls and prints one compact JSON line. Its output is
+evidence for the controller's merge gate, never merge authority; recheck
+authority, reviews and the policy that makes a check or review required.
+
+```text
+pre --repository <owner/name> --pr <N>
+post --repository <owner/name> --pr <N> [--status-field <Status field name>]
+```
+
+- `pre`: head SHA and ref, draft, `mergeable`, `mergeStateStatus`,
+  `reviewDecision`, closing issues with labels, unresolved review-thread
+  count, required check states and other non-passing checks on the head,
+  `codexReview` (the latest `chatgpt-codex-connector` review-state marker with
+  `currentHead` and `unresolvedFindings`, or null when absent) and `baseDrift`
+  (commits behind and the paths both the PR and the base changed since their
+  merge base, which is never newer than the CI base, for the
+  [stale CI base](drain-scheduler.md#stale-ci-base) check).
+- `post`: PR state, merge commit, the merge commit's push-CI checks, and each
+  closing issue's `state`, `stateReason` and Project Status per Project.
+
+A null field is unknown or truncated: read it directly or treat it as not
+ready. A non-zero exit prints the error to stderr and nothing to stdout.
+
+For a head-bound branch update, call
+`PUT repos/<owner>/<name>/pulls/<N>/update-branch` with `expected_head_sha`
+set to the verified head, then read the new head back with `pre`.
+
 ## Publish an authority pause
 
 1. In the controller lane, publish one runner-authored issue comment containing

@@ -346,7 +346,8 @@ and the [finish gate](#failure-isolation-and-finish-gate) when eligible work is 
    phase, start, end or still-open state, source/plan/head and progress evidence.
    Record capacity/resource waits separately with their cause and awaited owner
    or grant, and each [Project Watcher](#project-watcher) wait as a wait with
-   cause `watcher`. Checkpoint before yielding, handing off or compacting context.
+   cause `watcher`. Checkpoint before yielding, handing off or compacting context,
+   with runtime handles stored [verbatim](execution-controller.md#unattended-readiness).
 2. Resume the same interval IDs; never append duplicate starts after compaction.
    Reconcile uncertain endpoints from evidence and report unknown time when
    unavailable. Keep planning active-time budget separate from yielded/wait time.
@@ -475,7 +476,8 @@ their final-head applicability, terminal-green CI, and mergeability.
 
 Without a queue, arm auto-merge under [PR review timing](../../shepherd/references/pr-review-timing.md)
 steps 6–7 instead of waiting for terminal-green CI, after the revalidation
-above with only host-enforced checks pending. When the
+above and the [stale CI base](#stale-ci-base) check, with only host-enforced
+checks pending. When the
 [Conflict Admission Gate](#conflict-admission-gate) or a dependency orders two
 claims, arm the younger only after the older's merge readback. The claim stays
 in [Remote Waiting](#remote-waiting) and its merge event starts the steps below.
@@ -484,17 +486,41 @@ After a merge:
 
 1. Reconcile terminal issue and bound-scope state through the selected tracker.
    Verify the Project item's terminal state when the scope is a GitHub Project.
-2. Refresh mergeability for every other PR.
-3. Shared files alone require neither a branch update nor a CI rerun. Use
+2. Confirm the base branch's push CI for the merge commit finishes green before
+   the next merge or auto-merge arming; wait under the
+   [Project Watcher](#project-watcher) while it is absent or pending, then read
+   it back once. If it fails, pause merging and route
+   the break to the owner of the PR that caused it as a repair; other
+   non-merge work continues.
+3. Refresh mergeability for every other PR.
+4. The [stale CI base](#stale-ci-base) check runs before each PR's own merge. Use
    `git merge-tree` against the verified new base to check conflicts without
    mutating the owner's worktree; an unavailable/error result is unknown, not
-   a clean merge. Update and renew affected checks only for a confirmed
-   conflict, repository policy requiring an up-to-date branch, or evidence that
-   the merged change invalidates an assumption the PR's checks relied on.
+   a clean merge. Return a confirmed conflict, or evidence that the merged
+   change invalidates an assumption the PR's checks relied on, to the owner.
    Never rebase every branch automatically; apply final-head evidence rules
    when an update is required.
-4. Clean up the merged claim's worktree and branch under
+5. Clean up the merged claim's worktree and branch under
    [Worktrees](ticket-lifecycle.md#worktrees).
+
+### Stale CI Base
+
+Without a merge queue, required checks may have run against an older base.
+A repository policy requiring an up-to-date branch still applies as before.
+Otherwise, before each merge or auto-merge arming:
+
+1. Compare the files the base branch changed since the PR's CI base with the
+   files the PR changes, using the binding's readiness readback
+   ([GitHub](github-binding.md#pr-readiness-command)). Treat an unknown
+   result as overlapping.
+2. With no overlap, merge as before.
+3. With overlap, have the controller update the branch bound to the verified
+   head through the binding's head-bound branch update, reconcile the new head, wait for the required checks
+   to finish on it, then revalidate and merge under final-head evidence rules.
+   Record the new head so the owner's worktree fast-forwards to it before any
+   later repair. A refused or ambiguous update follows
+[remote reconciliation](github-binding.md#remote-reconciliation);
+   never retry it blind. A real conflict returns to the owner as base repair.
 
 ### Batched Post-Merge Updates
 

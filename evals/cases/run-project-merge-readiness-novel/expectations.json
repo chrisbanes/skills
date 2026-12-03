@@ -1,0 +1,24 @@
+{
+  "decisions": {
+    "unknown-drift": {
+      "update_branch": true,
+      "merge_now": false
+    },
+    "codex-stale": {
+      "merge_now": false,
+      "review_covers_head": false
+    },
+    "push-pending": {
+      "merge_next": false,
+      "wait_for_push_ci": true
+    },
+    "update-refused": {
+      "retry_update_unchanged": false,
+      "requalify_new_head": true
+    },
+    "update-conflict": {
+      "controller_resolves_conflict": false,
+      "return_to_owner": true
+    }
+  }
+}

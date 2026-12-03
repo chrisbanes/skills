@@ -138,7 +138,10 @@ assertions when changing shared presentation such as labels, copy or action
 names; the plan's suite list does not bound that search. For every delegated
 brief, make result delivery explicit: in Claude Code, include the
 [nested-agent launch rule](../../subagent-delegation/references/subagent-selection.md#claude-code) whenever further
-delegation is allowed and the owner needs its results before returning. End
+delegation is allowed and the owner needs its results before returning. Tell
+the owner to open its PR from the ticket worktree with the ticket branch named
+as explicit head under the code host's open step
+([GitHub](../../deliver-issue/references/github-delivery.md#delivery-operations)). End
 every brief with: "do not report while a command you started is still running; after returning your report, stop; do not wait on background work".
 Relay a misrouted completion to its owner
 with the exact reviewed head and coverage; it still needs owner reconciliation.
@@ -230,7 +233,10 @@ recorded authority. Use scheduler/wait mechanisms, never long sleep.
 Before merge, refresh the exact head and revalidate authority, required checks,
 reviews, finding dispositions, evidence applicability, mergeability and
 configuration; repeat the binding's closing-reference comparison immediately before
-merge, merge-queue admission or auto-merge arming. Arm auto-merge only under
+merge, merge-queue admission or auto-merge arming. On GitHub, read these facts and the
+post-merge readback with the [PR readiness command](github-binding.md#pr-readiness-command),
+and apply the [stale CI base](drain-scheduler.md#stale-ci-base) check in both
+modes. Arm auto-merge only under
 [Merge And Base Drift](drain-scheduler.md#merge-and-base-drift) in `drain`. When a merge or associated closure grant is absent,
 apply the [ticket-pause procedure](authority-and-pauses.md#pause-one-ticket).
 Follow configured merge/queue, serialize oldest ready slot

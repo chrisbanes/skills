@@ -93,7 +93,9 @@ requires that kind of live work; do not add it to unrelated tickets.
    operation. Fresh ranker eligibility is necessary but cannot supply readiness,
    renew a grant, or satisfy a qualification gate.
 
-Keep this inventory in the run checkpoint/frontier. A changed observation
+Keep this inventory in the run checkpoint/frontier. Store owner thread IDs,
+task IDs and other runtime handles verbatim in every checkpoint, never
+shortened; a shortened handle cannot be addressed after compaction. A changed observation
 invalidates only its dependent readiness evidence unless it reveals a global
 access or configuration failure. Do not repeatedly probe unchanged blockers.
 
