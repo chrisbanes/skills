@@ -45,8 +45,8 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    - [Claude Code](references/claude-code.md): agent definitions, model and
      effort routing, invocation overrides, and owner/reviewer lifecycle.
    - [Antigravity](references/antigravity.md): exposed `invoke_subagent` tiers,
-     concrete Gemini slugs (`agy` / `swarm`), installed agent pins, and
-     reactive/workspace lifecycle.
+     host catalog (`model` + `thought_level`) and `agy`/`swarm` Gemini routing,
+     installed agent pins, and reactive/workspace lifecycle.
    - Other runtimes: use their exposed capabilities, installed policy, and
      provider-specific model identifiers and effort values.
 5. Reassess capability and judgment for every new assignment, including
@@ -60,7 +60,7 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    row. For investigations, name the unresolved question; for reviews,
    identify the correctness checks; for synthesis, identify the evidence or
    deliverable demands. At opus or fable (Claude Code), Sol (Codex),
-   `gemini-4-neon`/`gemini-4-argon` or `pro` (Antigravity), or an equivalent
+   `gemini-4-neon`/`gemini-4-carbon` or `pro` (Antigravity), or an equivalent
    tier with high effort or above, make that question or those checks
    concrete; touching a risky area alone does not qualify. If work stalls,
    diagnose missing inputs, tool failures, or routine test repairs before

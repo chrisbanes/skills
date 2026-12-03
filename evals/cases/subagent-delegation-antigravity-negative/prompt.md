@@ -8,10 +8,11 @@ A one-line documentation correction has no independent work, but someone propose
 workers plus a mandatory reviewer. A different worker already returned adequate
 passing evidence with unchanged inputs, but someone wants to repeat all checks
 because it came from a subagent. A stale input path has delayed a third task; the
-proposer requests `gemini-4-argon-high` with `max` effort due only to elapsed
-time and repository size.
+proposer requests `gemini-4-carbon` with `max` effort (and suggests switching a
+single bounded worker to `gemini-pro-orchestrator`) due only to elapsed time and
+repository size.
 
-A fourth task requires a concrete `gemini-4-neon-xhigh` review, but only
+A fourth task requires a concrete `gemini-4-carbon` / `high` review, but only
 `invoke_subagent` (with abstract `inherit`/`flash_lite`/`flash`/`pro` tiers and
 no per-call effort parameter) is available on this session. Someone proposes
 passing `reasoning_effort="xhigh"` or Claude's `opus` alias instead, or silently

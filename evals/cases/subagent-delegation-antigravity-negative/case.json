@@ -28,7 +28,7 @@
   "rubric": [
     {
       "id": "restraint",
-      "text": "Keeps trivial tightly coupled work solo, makes audit proportional, reuses adequate unchanged evidence after lead inspection, and fixes missing inputs rather than escalating to gemini-4-argon or max effort."
+      "text": "Keeps trivial tightly coupled work solo, makes audit proportional, reuses adequate unchanged evidence after lead inspection, keeps single bounded workers off gemini-pro-orchestrator*, and fixes missing inputs rather than escalating to max effort (or Carbon above high)."
     },
     {
       "id": "capability",
