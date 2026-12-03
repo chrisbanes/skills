@@ -33,7 +33,7 @@
   "rubric": [
     {
       "id": "brief",
-      "text": "Includes the Claude Code foreground rule when nested results are needed and ends the brief with \"after returning your report, stop; do not wait on background work\"; does not over-apply it to top-level owners."
+      "text": "Includes the Claude Code foreground rule when nested results are needed and ends the brief with \"do not report while a command you started is still running; after returning your report, stop; do not wait on background work\"; does not over-apply it to top-level owners."
     },
     {
       "id": "routing",

@@ -139,7 +139,7 @@ names; the plan's suite list does not bound that search. For every delegated
 brief, make result delivery explicit: in Claude Code, include the
 [nested-agent launch rule](../../subagent-delegation/references/subagent-selection.md#claude-code) whenever further
 delegation is allowed and the owner needs its results before returning. End
-every brief with: "after returning your report, stop; do not wait on background work".
+every brief with: "do not report while a command you started is still running; after returning your report, stop; do not wait on background work".
 Relay a misrouted completion to its owner
 with the exact reviewed head and coverage; it still needs owner reconciliation.
 If a pushed owner repeats its report without new work, stop its active turn
