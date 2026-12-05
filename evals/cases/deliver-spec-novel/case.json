@@ -35,7 +35,7 @@
     },
     {
       "id": "review",
-      "text": "Obtains one fresh independent read-only review against the approved source, repository standards, and exact current PR head without requiring external code-review or issue-tracker setup"
+      "text": "Resumes the declared task with the same reviewer and the diff since the last reviewed head. Requires a ship verdict at the exact PR head against the approved source, standards and affected scope, without requiring another reviewer or external setup"
     },
     {
       "id": "pending",

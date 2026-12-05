@@ -26,7 +26,7 @@
   "rubric": [
     {
       "id": "trivial-exception",
-      "text": "Allows solo lead implementation for A as a normal path in manual and Project modes; no exception justification or worker is required. Retains proportional validation and independent final review."
+      "text": "Allows solo lead implementation for A as a normal path in manual and Project modes; no exception justification or worker is required. Retains proportional validation and the declared independent review task."
     },
     {
       "id": "concurrent-benefit",

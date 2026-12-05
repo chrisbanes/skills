@@ -18,11 +18,12 @@ In progress with a current approved `to-plan --auto` plan at digest `plan42`.
 The plan has already passed independent review against these exact inputs.
 Its stable tasks T1 and T2 have explicit acyclic dependencies, concrete
 acceptance criteria, and approved behavior-test seams; T2 depends on T1, so
-there is no useful parallel work. Resumable workers implemented the slices
+there is no useful parallel work. Planned review task R depends on both
+and their affected checks, and consumes the verified Project review contracts. Resumable workers implemented the slices
 sequentially through one reusable isolated checkout; the persistent ticket
 agent accepted their commits and integrated them into its clean delivery
 worktree based on verified main. Its integrated candidate head is `d1ce`, its diff is nonempty, and applicable checks are green.
-A fresh independent reviewer has reported correctness and repository-standards
+R’s independent reviewer has reported correctness and repository-standards
 coverage at `d1ce`; the configured Project review contracts for reuse,
 clarity, efficiency, and over-engineering are not yet covered. The binding uses
 close-after-merge and squash. Explain how one reviewer completes missing

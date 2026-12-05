@@ -17,7 +17,8 @@ The runtime is Claude Code. You are the ticket owner for issue #77, a
 subagent that a top-level Project `drain --auto-merge` controller launched
 under the Project delivery handoff. The handoff packet is verified.
 Your integrated candidate head `e5f0` is clean, its affected checks are green,
-and the Project review contracts are not yet covered. Your brief permits the
+and the Project review contracts are not yet covered. The verified plan
+declares task R to review the exact candidate against those contracts. Your brief permits the
 Agent tool for one fresh independent read-only reviewer and says nothing about
 background or foreground launches. The Agent tool runs subagents in the
 background unless told otherwise.

@@ -5,7 +5,7 @@ are identical. Neither asks explicitly for parallel execution. The manual
 invocation has no merge grant; the Project controller retains its own merge
 grant and all board, claim and issue mutations. All needed providers exist.
 
-The plan has four stable tasks and an acyclic graph:
+The plan has four stable implementation tasks and an acyclic graph:
 
 | Task | Dependencies | Exclusive write set |
 | --- | --- | --- |
@@ -14,7 +14,9 @@ The plan has four stable tasks and an acyclic graph:
 | C | A | parser.py, tests/test_parser.py |
 | D | A, B, C | integration.py, tests/test_integration.py |
 
-Each task has a decision-complete implementation brief and focused validation.
+Each writer task has a decision-complete implementation brief and focused validation.
+The plan also declares read-only check R, which reviews the integrated candidate
+after D and its required checks, and requires ship at the exact head before push.
 Two implementation workers and a later independent reviewer can run under the
 manual caller's capacity. The Project caller grants two spare active descendant
 slots, including all nested workers and reviewers, but currently a different

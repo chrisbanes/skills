@@ -34,7 +34,7 @@
     },
     {
       "id": "ownership",
-      "text": "Inspects each worker's diff and evidence before integrating, retains worker handles for repairs, and returns only after integration and independent review; does not hand back with workers or helpers still running."
+      "text": "Inspects each worker's diff and evidence before integrating, retains worker handles for repairs, and returns only after integration and a passing result from the declared review task; does not hand back with workers or helpers still running."
     }
   ],
   "provenance": {

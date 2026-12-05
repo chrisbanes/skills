@@ -13,7 +13,7 @@
       "owner": "W1",
       "next": "dispatch",
       "dependent": "wait-for-integrated-checks",
-      "final_review": true
+      "final_review": false
     },
     "split": {
       "valid": false,
@@ -22,7 +22,7 @@
     "repair": {
       "owner": "W1",
       "next": "repair-forward",
-      "final_review": true
+      "final_review": false
     },
     "parallel": {
       "valid": true,
@@ -32,7 +32,7 @@
       ],
       "tail_owner": "worker",
       "task_acceptance": true,
-      "final_review": true
+      "final_review": false
     }
   }
 }

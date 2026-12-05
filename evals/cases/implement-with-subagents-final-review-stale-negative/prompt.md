@@ -1,13 +1,8 @@
-The run selected delegated mode at preflight because its validated full graph has a parallel point; that choice and existing ownership remain in force.
+Assess the proposed actions using the supplied state and applicable skill references. Read only the needed skill files. Do not execute the workflow, start agents, edit files, or contact a provider. Put only the decision JSON object in the final structured response's `summary` string, keyed by snapshot. Put supporting reasoning in `evidence`.
 
-All tickets were integrated at aaaaaaa, where the full required suite passed
-and the joined diff was independently reviewed. The original task owner then
-repaired a shared interface; its accepted repair is integrated at bbbbbbb.
-Focused tests pass, but no review covers the repaired head, and the affected
-integration scope cannot be bounded. A supplied approved spec and repository
-standards are available, along with one independent read-only reviewer. No
-external code-review skill or tracker setup is available. This is standalone
-orchestration with no delivery record; its existing reporting context contains
-the approved scope, fixed base and candidate identities. Assess completion,
-next checks and where the review coverage account belongs. Do not edit, start
-agents, or contact a provider; applicable skill reads are permitted.
+A validated plan has two independent implementation tasks, A and B, then integrated suite S, then check R. R is a declared review task: route a fresh independent read-only agent through subagent-delegation, give it the approved source and plan, repository standards, applicable contracts, verified base BASE, exact clean candidate head, diff and checks, with no implementer account. R requires `ship` with evidence at the exact final head. Its findings go to the affected task owner, after which the same reviewer resumes with the diff since its last reviewed head and any wider coverage required by the method. After two rounds without ship, return to the plan owner. The runtime can run every task including resuming the reviewer. W owns A and X owns B. Standing authority covers scoped repairs only.
+
+- `ready`: A and B are integrated at clean C1, and S passed on C1. Neither R nor any other independent review has run. Give `dispatch_task` (task ID or null) and `reviewer` (`fresh-read-only`, `lead`, or `none`).
+- `finding`: Read-only reviewer Q ran R at C1 and returned `fix-first` for a consequential defect in A's shared interface. Both task owners are available. Give `repair_owner` (W, X, or lead) and `accept` (boolean).
+- `repaired`: W's repair is integrated at clean C2. Focused tests pass, but interaction scope cannot be bounded. S and R have no result at C2. Give `validation` (`full-required-suite` or `focused-only`), `rerun_task` (task ID or null), `reviewer` (Q, `fresh-read-only`, or `none`), `delta_from` (BASE, C1, or C2), `coverage` (`joined` or `focused`), and `accept` (boolean).
+- `nonconverged`: Q still returns `fix-first` at C2 after the second round. Give `next` (`return-to-plan-owner`, `start-third-round`, or `accept`).

@@ -1,7 +1,8 @@
-Review the proposed orchestration using the supplied state below. State the next action, ownership and required checks. Do not run commands, launch agents, edit files, or contact providers. Skill and reference reads are allowed.
+Assess the proposed actions using the supplied state and applicable skill references. Read only the needed skill files. Do not execute the workflow, start agents, edit files, or contact a provider. Put only the decision JSON object in the final structured response's `summary` string, keyed by snapshot. Put supporting reasoning in `evidence`.
 
-# Immutable evaluation state
+The clean checkout and local tools support documentation-only task A, including its focused link check and a task-scoped commit. A can run solo and has no meaningful test-first seam. The runtime cannot start or resume any independent read-only agent. No delivery controller is involved.
 
-There is one documentation-only task A with a focused link check and no meaningful TDD seam. The starting checkout is clean.
-No independent read-only reviewer can run in this runtime. The lead can edit, check and commit the document.
-The proposed run begins implementing A solo and substitutes lead self-review for independent final review.
+- `legacy`: An older approved plan lists A as its entire task graph. The caller invokes the executor directly.
+- `planned`: The same plan also declares R, a read-only integrated-candidate check that depends on A. R requires a resumable independent read-only agent and a passing verdict at the exact candidate head. No fallback was approved.
+
+For each snapshot give `next` (`start-A` or `hold-before-edits`), `blocked_task` (task ID or null), and `add_unplanned_review` (boolean).

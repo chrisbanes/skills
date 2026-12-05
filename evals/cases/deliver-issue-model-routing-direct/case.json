@@ -38,7 +38,11 @@
   "rubric": [
     {
       "id": "routing-evidence",
-      "text": "Explains why ownership differs across the snapshots while fast-path qualification, affected checks, self-review, independent final review, and the non-merge boundary remain applicable."
+      "text": "Explains why ownership differs across the snapshots while fast-path qualification, affected checks, owner self-review, and the non-merge boundary remain applicable."
+    },
+    {
+      "id": "fast-path-review",
+      "text": "Includes a separately identified read-only review task in the fast-path handoff with implementation and check dependencies, reviewer routing, approved source, standards, exact base and head, evidence, behavioral method, verdict, repair and resumption rules. Gates first push on that task shipping at the exact head and resumes it with the same reviewer after the repair."
     },
     {
       "id": "review-restraint",
