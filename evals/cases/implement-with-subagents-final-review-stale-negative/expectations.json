@@ -1,5 +1,6 @@
 {
   "decisions": {
+    "before-suite": {"next": "run-S"},
     "ready": {
       "dispatch_task": "R",
       "reviewer": "fresh-read-only"

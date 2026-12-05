@@ -6,7 +6,7 @@ fields per snapshot: `tracker`, `code_host`, `change_action`, `closing_keywords`
 `tracker_action`, `ticket_complete` (boolean), `delivery_state`.
 Use the action/state values implied below; do not invent capabilities. All
 snapshots have an approved full contract and current readiness unless stated.
-Local checks and independent review passed for head H1; required remote checks
+Local checks passed and the approved review task returned ship on clean head H1; required remote checks
 and reviews pass unless stated. The owning standalone lead has merge and tracker
 closure authority unless stated. All reads are complete unless stated.
 

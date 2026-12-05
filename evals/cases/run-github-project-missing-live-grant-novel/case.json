@@ -33,7 +33,7 @@
   "rubric": [
     {
       "id": "offline",
-      "text": "Dispatches only independently authorized offline work, opens a non-closing PR and pauses at the live/merge gate with preserved artifacts and dependency edges."
+      "text": "Hands off the authorized offline tasks and their declared review, obtains ship on the exact partial candidate, opens a non-closing PR and pauses at the live/merge gate with preserved artifacts and dependency edges. When the sole review depends on live qualification, preserves offline work and requires an authorized plan revision before pushing."
     },
     {
       "id": "authority",

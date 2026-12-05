@@ -87,7 +87,12 @@
    have the lead investigate once. Record source, base, findings and limits
    in the existing record or authorized notes. Share them with affected
    owners and let other ready work proceed.
-5. Run the independent ready frontier within capacity. For each delegated
+5. Before dispatching a task, prepare its required inputs at the integrated
+   head. If it consumes a check listed in Final validation without its own task
+   ID, run that check now or reuse applicable evidence from this head. Route a
+   failure through step 9 before dispatch. Leave eligible PR CI pending only
+   when the task can pass without that result. Reuse these results in step 10.
+   Run the independent ready frontier within capacity. For each delegated
    task, including any that specifies an agent kind, apply
    [subagent-delegation](../../subagent-delegation/SKILL.md) to route and hand off
    that assignment. Dispatch a task with a specified agent kind through its
