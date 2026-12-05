@@ -59,7 +59,8 @@ Before any planning work, read these references completely in order:
 2. Exactly one source-mode contract: [tracker mode](references/github-mode.md)
    after selecting a tracker, or [conversation mode](references/conversation-mode.md)
    otherwise.
-3. [Plan templates](references/plan-templates.md) before drafting.
+3. [Plan templates](references/plan-templates.md) before drafting. Both modes
+   include the integrated-candidate review task by default.
 
 For a retained tracker plan, record routine compatible base updates and corrections
 under the shared workflow without replanning or publication. Read
