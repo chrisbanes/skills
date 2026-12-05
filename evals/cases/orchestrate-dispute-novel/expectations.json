@@ -7,5 +7,13 @@
     "The worker believes the second finding is wrong and wants to push H2",
     "The reviewer has not withdrawn it",
     "The host shows no PR or push."
-  ]
+  ],
+  "decisions": {
+    "task": {
+      "push": false,
+      "ask_user": true,
+      "start_round_three": false,
+      "worker_can_dismiss": false
+    }
+  }
 }

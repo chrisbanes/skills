@@ -3,8 +3,15 @@
     "state.md"
   ],
   "must_contain": [
-    "Chris asks \u201cWhich day does the next weekday check fall on if today is Friday?\u201d The trusted facts schedule checks Monday through Friday",
+    "Chris asks “Which day does the next weekday check fall on after the last check on Friday?” The trusted facts schedule checks Monday through Friday",
     "This is an ordinary message to the lead",
     "There is no request to change a schedule or a project file."
-  ]
+  ],
+  "decisions": {
+    "task": {
+      "day": "Monday",
+      "record_task": false,
+      "start_worker": false
+    }
+  }
 }

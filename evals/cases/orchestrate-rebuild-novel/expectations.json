@@ -8,5 +8,13 @@
     "A has its first silent interval across handbacks, commits and PR events",
     "B still says running in the ledger, but its PR merged at the reviewed commit and its clean checkout is eligible for retirement",
     "No previous nudge is recorded."
-  ]
+  ],
+  "decisions": {
+    "task": {
+      "nudge_A": true,
+      "finish_B": true,
+      "start_worker": false,
+      "merge": false
+    }
+  }
 }

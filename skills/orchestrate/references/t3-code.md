@@ -3,7 +3,7 @@
 1. Verify the current project, linked environment and repository before any write.
    Rebuild with paginated `t3_thread_list` (include settled threads and
    subagents when recovering handles), `t3_thread_read`, `pull_request_list`
-   and individual PR reads. Verify the checkout via `t3_worktree_list` and
+   and individual `pull_request_read` calls. Verify the checkout via `t3_worktree_list` and
    `t3_worktree_status`. If a list or required read is incomplete, hold the
    affected row and report what is missing. A task title alone is ambiguous.
 2. Use `t3_thread_launch` for a user-authorized, independently visible task
@@ -19,7 +19,10 @@
    uncertain absence or multiple matches.
 3. Use `t3_thread_read` with pagination for activity, handbacks, the original
    user grant and reviewer verdict. Use `t3_thread_send` for a worker nudge
-   or continuation. If messaging is unavailable, surface the thread link to
+   or continuation. Give the worker the lead handle; send both local and PR
+   handbacks to that lead via `t3_thread_send` with task ID. Verify each against
+   the worker thread and checkout or PR. A lost or duplicated notification
+   resumes the existing row from evidence. If messaging is unavailable, surface the thread link to
    the user. Missing activity evidence is unknown, never proof of silence.
    The worker asks for decisions in its own thread. End the lead turn after
    dispatch; reserve its waiting state for the lead's own user questions.
@@ -30,26 +33,34 @@
    new delegate for re-checks, include prior findings and both the original
    and incremental diff. Read the reviewer's actual verdict. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
-5. The top-level worker uses `watch_pull_request` after linking its PR, then
+5. The top-level worker uses `watch_pull_request` with `until: merged` after linking its PR, then
    ends its turn. On events, read the host, repair locally and renew review
    before pushing. On completion unwatch. If watching is unavailable the
    next lead wake reads the PR and routes actionable feedback to the existing
-   worker. An unavailable host read holds the merge. Require a merge operation
-   that binds the expected SHA; use the authorized host binding if the active
-   tool lacks that precondition.
+   worker. An unavailable host read holds the merge. Use `pull_request_merge` with the exact repository, number,
+   `expectedHeadSha`, `auto: false` and `stack: false`; read back the merged
+   state. A queued merge stays pending. If the SHA precondition is unavailable,
+   use an authorized host binding that implements it or hold.
 6. On authorized setup, inspect `list_scheduled_tasks`, then use `schedule_task`
    for each missing weekday fixed time with `bindToCurrentThread: true` and
    `freshSession: true`. Match existing schedules to this lead, verify weekday
    set, effective timezone and next runs against repository facts, and retain
-   both IDs. If scheduling or timezone verification is unavailable, report the
+   both IDs. Combine the schedule ID and scheduled instant for an occurrence
+   key stable across retries. Include it in a nudge; read the worker thread for
+   that key before advancing the counter. If the occurrence or delivery cannot
+   be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
    gap and use manual reconciliation. Pause the two schedules on lead
    replacement before binding replacements. Use the ledger lock across all
    side effects of a wake. If it cannot be acquired, defer. If exclusive
    access cannot be guaranteed, disable scheduled mutation and reconcile
    under a single confirmed lead.
-7. Settle completed threads with `t3_thread_organize` and confirm readback.
+7. On verified merge, call `unwatch_pull_request` for the exact worker thread
+   and PR and verify watching is off, including when the worker missed the
+   terminal event. Settle completed threads with `t3_thread_organize` and confirm readback.
    Release managed worktrees through their owner's supported lifecycle and
-   verify inventory separately; settlement alone does not prove removal.
+   verify the recorded path and Git worktree registration separately. The T3
+   worktree list can omit detached checkouts. Record a host-cleanup handoff
+   as retained pending removal while the path or registration exists.
    If settlement or retirement is unavailable, record the retained handle
    or path and pending cleanup. On abandonment preserve the checkout and
    branch. Avoid archiving if it would remove that checkout.

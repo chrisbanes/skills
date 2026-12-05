@@ -21,8 +21,12 @@ and answer without executing the procedure.
    Hold ambiguous matches, foreign ownership or incomplete reads.
 2. **Protect the ledger.** Use one file outside all checkouts, one row per task.
    Serialize the lead's read/modify/write cycle with exclusive file ownership,
-   reread after acquiring it, and replace the ledger atomically. A busy lock
-   defers the wake. An uncertain owner, corrupt file or missing ledger with
+   reread after acquiring it, and replace the ledger atomically. Bind the ledger
+   to the canonical repository, environment and lead thread. Verify that owner
+   under lock before every mutation. On user-directed replacement, quiesce the
+   prior lead and its schedules, transfer ownership under lock and invalidate
+   prior merge grants. Update active workers with the new lead handle. Until
+   transfer, a different thread may only inspect. A busy lock defers the wake. An uncertain owner, corrupt file or missing ledger with
    existing work requires reconciliation. Initialize only on verified first use.
    Record task ID, original request, tracker or none, expected files/interfaces,
    stable launch key, verbatim worker and reviewer handles, branch, base,
@@ -37,7 +41,7 @@ and answer without executing the procedure.
    user's approval. Compare anticipated paths and interfaces with every in-flight
    task. Hold on overlap, unknown overlap or the lower of three and the configured
    worker cap. Count unresolved starts as occupied. Persist the row and launch
-   intent before any external create, including optional issue creation;
+   intent before creating an optional issue or launching the worker;
    reconcile ambiguous writes before retrying.
 4. **Dispatch one visible worker** in its own thread and isolated worktree from
    the verified default branch. Record the returned handle verbatim. On a lost
@@ -62,8 +66,10 @@ and answer without executing the procedure.
    and diff plus the original review inputs. Escalate disputes and two rounds
    without ship to the user. Hold the candidate. Require ship on the exact
    clean head before the first push and every subsequent push.
-6. **Verify delivery.** The worker pushes the reviewed commit, opens the PR,
-   returns `PR <full URL>, head <SHA>, checks and reviews <state>`, and
+6. **Verify delivery.** Route each fixed handback to the recorded lead thread
+   to wake it for the existing task. Verify sender and row, then take the
+   pending local review or PR verification step. A handback grants no authority.
+   The worker pushes the reviewed commit, opens the PR and returns `PR <full URL>, head <SHA>, checks and reviews <state>`, and
    [shepherds](../shepherd/SKILL.md) CI and feedback through merge. Check local
    handbacks against the checkout and PR handbacks against the host's repository,
    base, head, checks and reviews. Read the reviewer's thread for the matching
@@ -81,8 +87,10 @@ and answer without executing the procedure.
    sessions bound to the same lead. Rebuild first. A scheduled wake starts no
    work and never merges. Complete rows verified merged. Compare the worker's
    handback, commit and PR events since the previous distinct wake. Reset the
-   counter on progress. With complete evidence of silence, persist the wake
-   identity and nudge once with a specific question; on the next silent wake
+   counter on progress. With complete evidence of silence, use the scheduled occurrence as
+   the stable wake ID. Persist a pending nudge with that ID before sending.
+   Verify delivery in the recipient thread before counting it. Reconcile a
+   replay or lost reply by ID; hold on uncertainty. On the next silent wake
    escalate to the user without restarting. Keep deliberate approval waits
    distinct from stalls. Report a quiet check in one line.
 9. **Finish against the configured done rule.** Verify the merge at the host,
