@@ -615,7 +615,7 @@ class CodexRunnerTest(unittest.TestCase):
             rendered = rendered.replace(root, "<root>")
 
         self.assertEqual(
-            "dcd51f16570f1e602082c5bb90e5a39026c5e285a2e32049f416f78af50836f1",
+            "f54779bd175d66d6b17e939d11ca758943dd1d28c5a9d3548239b0337eb134f2",
             hashlib.sha256(rendered.encode()).hexdigest(),
         )
 
