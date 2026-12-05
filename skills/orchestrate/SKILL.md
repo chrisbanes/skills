@@ -15,8 +15,9 @@ and answer without executing the procedure.
    the ledger location, routing, worker cap, done rule, escalation decisions and
    five extension values below. Missing facts stop all writes. Read the external
    ledger, repository threads and open PRs; fetch each recorded PR individually
-   to see merges and closures. Match task, thread, repo, branch and PR identities. The host establishes
-   actual PR state; only the reviewer's own output establishes its verdict.
+   for merges and closures. Match stable task, thread, repo, branch and PR IDs.
+   Prior context only guides lookup. Verify PR state with the host and the
+   verdict from the reviewer’s own output.
    Hold ambiguous matches, foreign ownership or incomplete reads.
 2. **Protect the ledger.** Use one file outside all checkouts, one row per task.
    Serialize the lead's read/modify/write cycle with exclusive file ownership,
@@ -48,9 +49,9 @@ and answer without executing the procedure.
    [routing and worker briefs](../subagent-delegation/references/subagent-selection.md#handoff-brief):
    include the request, acceptance, approved plan or bounded steps, reviewed
    base, local checks, exact review owner and step, allowed checkout and PR,
-   prohibited writes and handbacks. On redispatch, record rejected approaches in the
-   existing next action and pass them in the brief. Workers ask their questions in their own
-   thread. The lead waits on the user only for a decision it has asked for.
+   prohibited writes and handbacks. On redispatch, carry rejected approaches
+   in the existing next action and the brief. Workers ask in their own thread.
+   The lead waits on the user only for its own questions.
 5. **Gate each push.** The worker implements, checks and commits locally,
    then returns `branch <name>, head <SHA>, local checks <state>`. Put one
    independent read-only review task in the plan or bounded brief. Name a
