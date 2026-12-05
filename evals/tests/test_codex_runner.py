@@ -33,6 +33,7 @@ from evals.harness.experiment import write_subject_stdout_artifacts
 EXPLICIT_ONLY_SKILLS = (
     "deliver-issue",
     "implement-with-subagents",
+    "orchestrate",
     "run-project",
     "sharpen",
     "shepherd",

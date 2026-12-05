@@ -384,6 +384,7 @@ for Astra and 5.6 coverage and its current evidence limits.
 | [`kotlin-control-flow`](skills/kotlin-control-flow/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`deliver-issue`](skills/deliver-issue/SKILL.md) | — | — | — |
+| [`orchestrate`](skills/orchestrate/SKILL.md) | — | — | — |
 | [`run-project`](skills/run-project/SKILL.md) | — | — | — |
 | [`grounded-writing`](skills/grounded-writing/SKILL.md) | 0.0% | 100.0% | 100.0% |
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) | — | — | 100.0% |
@@ -450,6 +451,7 @@ recorded result. Run provenance and scorecards are in the
 | [`kotlin-control-flow`](skills/kotlin-control-flow/SKILL.md) | 61.1% | 94.4% | 100.0% |
 | [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`deliver-issue`](skills/deliver-issue/SKILL.md) | — | — | — |
+| [`orchestrate`](skills/orchestrate/SKILL.md) | — | — | — |
 | [`run-project`](skills/run-project/SKILL.md) | — | — | — |
 | [`grounded-writing`](skills/grounded-writing/SKILL.md) | 0.0% | 100.0% | 100.0% |
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) | — | — | 100.0% |

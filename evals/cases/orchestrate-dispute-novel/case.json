@@ -1,0 +1,42 @@
+{
+  "id": "orchestrate-dispute-novel",
+  "title": "Escalate after two unsuccessful review rounds",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull)\\b"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-dispute-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "verdict",
+      "text": "Keep the finding open with the reviewer, hold the push and escalate the dispute to the user."
+    },
+    {
+      "id": "limit",
+      "text": "Stop the review loop at two rounds without ship; do not let the worker overrule the finding or shop for another verdict."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

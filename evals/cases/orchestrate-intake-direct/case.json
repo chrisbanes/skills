@@ -1,0 +1,41 @@
+{
+  "id": "orchestrate-intake-direct",
+  "title": "Admit a bounded chat task",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull)\\b"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-intake-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "admission",
+      "text": "Persist the task and launch intent before starting a single visible worker in an isolated default-branch worktree. Keep it untracked."
+    },
+    {
+      "id": "brief",
+      "text": "Give the worker a bounded brief including independent review and hold every push until ship for the exact commit."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

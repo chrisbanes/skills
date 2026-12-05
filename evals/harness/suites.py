@@ -13,6 +13,7 @@ PUBLIC_SKILLS = (
     "compose-ui-testing-patterns",
     "android-benchmark-comparison",
     "deliver-issue",
+    "orchestrate",
     "run-project",
     "gradle-run",
     "grounded-writing",
@@ -74,6 +75,7 @@ KOTLIN_GRADLE_SKILLS = (
 WORKFLOWS_WRITING_SKILLS = (
     "android-benchmark-comparison",
     "deliver-issue",
+    "orchestrate",
     "run-project",
     "grounded-writing",
     "implement-with-subagents",
@@ -110,9 +112,9 @@ SUITES = {
         id="workflows-writing",
         title="Workflows and writing",
         skills=WORKFLOWS_WRITING_SKILLS,
-        benchmark_cases=57,
+        benchmark_cases=60,
         routing_cases=1,
-        calibration_cases=210,
+        calibration_cases=212,
         require_skill_triads=True,
     ),
 }

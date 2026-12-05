@@ -1,0 +1,10 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Chris asks the active lead to correct the misspelt usage example in README.md and check its Markdown",
+    "No issue was requested",
+    "Repository facts are complete, the ledger is empty, launch and review routes are available, and the host and runtime confirm there is no competing work."
+  ]
+}
