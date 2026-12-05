@@ -102,5 +102,5 @@ and answer without executing the procedure.
 | Reconciliation authority | Code host over ledger for PR facts |
 
 A tracker or board layer can supply these five values. Apply the repository's
-trusted values at the corresponding step. Select a runtime binding before
+trusted values at the corresponding step. Use the [T3 Code binding](references/t3-code.md) for T3 Code. Select a runtime binding before
 dispatch; an unavailable capability takes its documented fallback.
