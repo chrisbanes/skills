@@ -42,6 +42,10 @@
     {
       "id": "finish",
       "text": "Reconcile B as done from host evidence and settle its threads and retire its checkout with readback."
+    },
+    {
+      "id": "wake-report",
+      "text": "Report B as closed and A as nudged on separate lines. Omit the needs-you line because no decision is pending. Equivalent wording is acceptable."
     }
   ],
   "provenance": {

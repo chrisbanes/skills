@@ -53,7 +53,10 @@
    replacement before binding replacements. Use the ledger lock across all
    side effects of a wake. If it cannot be acquired, defer. If exclusive
    access cannot be guaranteed, disable scheduled mutation and reconcile
-   under a single confirmed lead.
+   under a single confirmed lead. In the bound thread, post one line per
+   nonempty group: **closed** for rows verified merged, **nudged** for confirmed
+   questions to silent workers, and **needs you** for escalations naming the
+   task and decision. Post one line when quiet.
 7. On verified merge, call `unwatch_pull_request` for the exact worker thread
    and PR and verify watching is off, including when the worker missed the
    terminal event. Settle completed threads with `t3_thread_organize` and confirm readback.

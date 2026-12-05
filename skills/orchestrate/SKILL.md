@@ -15,8 +15,7 @@ and answer without executing the procedure.
    the ledger location, routing, worker cap, done rule, escalation decisions and
    five extension values below. Missing facts stop all writes. Read the external
    ledger, repository threads and open PRs; fetch each recorded PR individually
-   to see merges and closures. Match by stable task, thread, repo, branch and PR
-   identities. Earlier conversation can suggest a lookup. The host establishes
+   to see merges and closures. Match task, thread, repo, branch and PR identities. The host establishes
    actual PR state; only the reviewer's own output establishes its verdict.
    Hold ambiguous matches, foreign ownership or incomplete reads.
 2. **Protect the ledger.** Use one file outside all checkouts, one row per task.
@@ -49,13 +48,14 @@ and answer without executing the procedure.
    [routing and worker briefs](../subagent-delegation/references/subagent-selection.md#handoff-brief):
    include the request, acceptance, approved plan or bounded steps, reviewed
    base, local checks, exact review owner and step, allowed checkout and PR,
-   prohibited writes and handbacks. Workers ask their questions in their own
+   prohibited writes and handbacks. On redispatch, record rejected approaches in the
+   existing next action and pass them in the brief. Workers ask their questions in their own
    thread. The lead waits on the user only for a decision it has asked for.
 5. **Gate each push.** The worker implements, checks and commits locally,
    then returns `branch <name>, head <SHA>, local checks <state>`. Put one
    independent read-only review task in the plan or bounded brief. Name a
-   different model from the worker, the original request, approved criteria,
-   base-to-clean-head diff and check evidence. Exclude the worker's account.
+   different model from the worker. Supply the original request, approved criteria,
+   repository standards, base-to-clean-head diff and check evidence. Exclude the worker's account.
    For a risky task the lead can explicitly own that review after local handback;
    specify external ownership when planning and keep the worker held before push.
    Use [behavioral review](../implement-with-subagents/references/behavioral-review.md)
@@ -91,8 +91,10 @@ and answer without executing the procedure.
    the stable wake ID. Persist a pending nudge with that ID before sending.
    Verify delivery in the recipient thread before counting it. Reconcile a
    replay or lost reply by ID; hold on uncertainty. On the next silent wake
-   escalate to the user without restarting. Keep deliberate approval waits
-   distinct from stalls. Report a quiet check in one line.
+   escalate to the user without restarting. Exclude deliberate approval waits from stalls.
+   Report one line per nonempty group: **closed** for rows verified merged,
+   **nudged** for workers asked their question, **needs you** for each escalated
+   task and its decision. A quiet wake posts one line.
 9. **Finish against the configured done rule.** Verify the merge at the host,
    persist the outcome, settle worker and reviewer and apply
    [checkout retirement](../implement-with-subagents/references/checkout-lifecycle.md#retire).
@@ -109,6 +111,5 @@ and answer without executing the procedure.
 | Done | Verified merged PR |
 | Reconciliation authority | Code host over ledger for PR facts |
 
-A tracker or board layer can supply these five values. Apply the repository's
-trusted values at the corresponding step. Use the [T3 Code binding](references/t3-code.md) for T3 Code. Select a runtime binding before
-dispatch; an unavailable capability takes its documented fallback.
+Use trusted tracker or board overrides at each step. Before dispatch select
+the runtime binding (here, [T3 Code](references/t3-code.md)) and apply its fallbacks.
