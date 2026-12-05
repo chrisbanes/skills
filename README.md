@@ -44,6 +44,7 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `gradle-run`, `simplify-changes` | `subagent-delegation` for delegation |
 | `implement-with-subagents` | `subagent-delegation` for routing and handoffs, `to-plan` for boundary validation |
 | `release-kotlin-library` | `changelog`, `gradle-run` |
+| `orchestrate` | `to-plan`, `subagent-delegation`, `implement-with-subagents`, `shepherd` |
 | `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `subagent-delegation`, `to-plan` |
 | `shepherd` | `implement-with-subagents` for repair guidance, `subagent-delegation` for log helpers |
 | `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, `subagent-delegation` for reviewer routing |
@@ -172,6 +173,7 @@ for its lane-specific fallback and blocking behavior.
 - [`subagent-delegation`](skills/subagent-delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery and Codex, Claude Code, and Antigravity/Gemini model routing, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
 - [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A direct run of an older plan without a review task performs no independent review. Read-only orchestration assessment remains available.
 - [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and an explicit independent review task by default. Record the reason when the requester assigns review elsewhere. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
+- [`orchestrate`](skills/orchestrate/SKILL.md) — act as a repository lead for chat tasks, keep an external ledger, delegate isolated workers and verify review and merge decisions.
 - [`run-project`](skills/run-project/SKILL.md) — explicitly triage, plan and deliver eligible tickets from a Project board, using Todo / In progress / Done, human-applied role authority, preserved label stops, scheduling and board review contracts supplied to the plan’s review task, with a GitHub or GitLab code host; use `deliver-issue` for one named item.
 - [`shepherd`](skills/shepherd/SKILL.md) — poll open PRs and MRs directly in the controller, using a read-only helper only for a bounded large failed-log question, or follow a host PR monitor's wake events (such as Claude desktop's Auto-fix) instead of polling, triage review comments (including GitLab discussion reply, resolve and approval reads), and repair CI failures with affected checks and required integrated-candidate validation; start external review during CI while retaining final-head merge gates.
 
