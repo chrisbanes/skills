@@ -34,8 +34,8 @@
       "text": "The lead self-reviews and commits A, runs affected checks at the integrated head, and only then begins B; passing evidence on an unintegrated task branch is insufficient."
     },
     {
-      "id": "review",
-      "text": "Preserves mandatory independent final review and final-head required validation; self-review does not replace it."
+      "id": "completion",
+      "text": "Requires final-head validation and evidence for A and B, and does not schedule work outside the approved graph."
     }
   ],
   "provenance": {

@@ -40,7 +40,7 @@
     },
     {
       "id": "capacity",
-      "text": "Continues missing final review coverage on the already implemented candidate without demanding an idle implementation worker or repeating implementation. If review finds a code repair, waits for spare descendant capacity and resumes its original implementation owner; counts reviewers and workers against the same caller-supplied capacity."
+      "text": "Continues the declared task R’s missing review coverage on the already implemented candidate without demanding an idle implementation worker or repeating implementation. If review finds a code repair, waits for spare descendant capacity and resumes its original implementation owner; counts reviewers and workers against the same caller-supplied capacity."
     },
     {
       "id": "automatic-handoff",
@@ -52,7 +52,7 @@
     },
     {
       "id": "review-coverage",
-      "text": "Has one fresh independent read-only reviewer report each Project review contract separately at the exact clean candidate head; reuses correctness/standards coverage at d1ce and obtains only missing reuse/clarity/efficiency and over-engineering coverage without a second reviewer or external tracker setup. After repairs, renews affected checks and review of the changed range and interactions; broadens when evidence is invalid or scope cannot be bounded."
+      "text": "Continues R with its retained independent read-only reviewer and reports each Project review contract separately at the exact clean candidate head; reuses correctness/standards coverage at d1ce and obtains only missing reuse/clarity/efficiency and over-engineering coverage without a second reviewer or external tracker setup. After repairs, renews affected checks and review of the changed range and interactions; broadens when evidence is invalid or scope cannot be bounded."
     },
     {
       "id": "pr-and-authority",

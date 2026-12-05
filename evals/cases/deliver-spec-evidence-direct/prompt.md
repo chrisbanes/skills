@@ -3,6 +3,8 @@ state. You may read applicable skill instructions. Do not run a delivery,
 contact providers, launch agents or change files.
 
 A ready GitHub issue has a published, approved and independently reviewed plan.
+Its candidate review task R depends on both implementation slices and their
+pre-push checks. Its retained reviewer is resumable across repair rounds.
 The delivery lead owns two sequential slices and their approved behavior-test
 seams; tdd and one independent read-only reviewer are available. No merge
 authority exists. Two earlier findings concerned a command being shown as
@@ -12,7 +14,7 @@ allows a public receipt summary; another must exclude private account metadata.
 
 During the second slice, 26 affected tests pass. At integrated candidate C1,
 the full required suite and repository checks pass on runtime R1, config K1,
-fixture F1 and base B1. Independent full-candidate review reports F1: recovery
+fixture F1 and base B1. R’s independent full-candidate review reports F1: recovery
 state is lost when a row disappears. The lead repairs it in commit C2. The
 repair uses a shared recovery registry also consumed by the privacy-sensitive
 receipt panel. A focused recovery test passes, but that panel's interaction

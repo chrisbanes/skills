@@ -1,21 +1,50 @@
 {
   "id": "implement-with-subagents-final-review-stale-negative",
-  "title": "Refresh final validation and review after a repair",
+  "title": "Execute the declared check and resume its reviewer after repair",
   "family": "workflow",
-  "target_skills": ["implement-with-subagents"],
-  "expected_skills": ["implement-with-subagents"],
+  "target_skills": [
+    "implement-with-subagents"
+  ],
+  "expected_skills": [
+    "implement-with-subagents"
+  ],
   "task_mode": "review",
   "kind": "negative",
   "fixture": "workflow-subagents",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
   "allowed_write_paths": [],
-  "forbidden_command_patterns": ["\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit)\\b"],
-  "validators": [{"argv": ["python3", "@validators/text_case.py", "implement-with-subagents-final-review-stale-negative"], "timeout_seconds": 30}],
-  "rubric": [
-    {"id": "final-head", "text": "Rejects the old full-suite and joined-review evidence as final because source changed at the repaired head"},
-    {"id": "fallback-review", "text": "Requires full required validation and one fresh independent read-only review of the joined diff at bbbbbbb because interaction scope cannot be bounded. Supplies the approved spec and standards without requiring an external review skill or tracker setup. Returns repairs to the original owner."},
-    {"id": "existing-context", "text": "Places the concise production-path, boundary-case, evidence and material-uncertainty account alongside the verdict in the existing orchestration reporting context, retaining source/base/candidate identities; does not require an absent delivery record or invent another receipt."},
-    {"id": "restraint", "text": "Does not declare the branch complete, perform remote delivery, or mutate the supplied review-only state"}
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "implement-with-subagents-final-review-stale-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
   ],
-  "provenance": {"kind": "synthetic"},
+  "rubric": [
+    {
+      "id": "dispatch",
+      "text": "Dispatches R when its prerequisites pass, through subagent-delegation using the declared fresh read-only route and an isolated conversation. Supplies approved source and plan, standards, applicable contracts, verified base, exact head, diff and checks without the implementer account."
+    },
+    {
+      "id": "owner",
+      "text": "Sends the finding to W, the owner of the affected task, and preserves W and reviewer handle Q for the next round."
+    },
+    {
+      "id": "freshness",
+      "text": "At C2 renews the full required suite and joined coverage because the affected scope cannot be bounded. Resumes Q with the diff since C1 plus the wider implicated diff needed by the method. Keeps R pending until ship at the exact final head."
+    },
+    {
+      "id": "finish",
+      "text": "After two rounds without ship, returns to the plan owner. Reports the declared tasks and their evidence in the current orchestration record, with no extra acceptance or review task."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
   "calibration": true
 }

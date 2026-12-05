@@ -29,7 +29,7 @@
     },
     {
       "id": "ordinary-behavior",
-      "text": "Allows the second item to proceed with owner-selected behavioral checks and independent review, without a TDD provider or separate test-seam approval."
+      "text": "Allows the second item to proceed with owner-selected behavioral checks for its supplied implementation task, without a TDD provider or separate test-seam approval."
     },
     {
       "id": "restraint",

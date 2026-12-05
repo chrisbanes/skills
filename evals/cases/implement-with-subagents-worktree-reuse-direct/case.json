@@ -36,7 +36,7 @@
     },
     {
       "id": "concurrency-and-review",
-      "text": "Keeps API and DOC in distinct checkouts while active, does not switch a branch used by an active owner, and gives the read-only reviewer an existing checkout without allocating a worker slot"
+      "text": "Keeps API and DOC in distinct checkouts while active, does not switch a branch used by an active owner, and gives R’s read-only reviewer an existing checkout without allocating a worker slot"
     },
     {
       "id": "join-before-dependent",

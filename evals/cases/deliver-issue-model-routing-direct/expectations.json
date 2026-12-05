@@ -13,7 +13,7 @@
       "next": "implement",
       "plan": false,
       "task_acceptance": false,
-      "final_review": true,
+      "review_task": "declared-in-handoff",
       "executor": "implement-with-subagents",
       "item_count": 1
     },
@@ -24,7 +24,7 @@
       "next": "implement",
       "plan": false,
       "task_acceptance": false,
-      "final_review": true,
+      "review_task": "declared-in-handoff",
       "executor": "implement-with-subagents",
       "item_count": 1
     },
@@ -35,7 +35,7 @@
       "next": "implement",
       "plan": false,
       "task_acceptance": true,
-      "final_review": true,
+      "review_task": "declared-in-handoff",
       "executor": "implement-with-subagents",
       "item_count": 1
     },
@@ -49,7 +49,7 @@
       "executor": "implement-with-subagents",
       "owner": "original_worker",
       "resume_head": "H1",
-      "renew_affected_review": true
+      "review_after_repair": "resume-planned-review"
     }
   }
 }

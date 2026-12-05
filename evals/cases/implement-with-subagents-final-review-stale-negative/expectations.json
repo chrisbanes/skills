@@ -1,1 +1,24 @@
-{"files": ["state.md"], "must_contain": ["Immutable evaluation state"]}
+{
+  "decisions": {
+    "before-suite": {"next": "run-S"},
+    "ready": {
+      "dispatch_task": "R",
+      "reviewer": "fresh-read-only"
+    },
+    "finding": {
+      "repair_owner": "W",
+      "accept": false
+    },
+    "repaired": {
+      "validation": "full-required-suite",
+      "rerun_task": "R",
+      "reviewer": "Q",
+      "delta_from": "C1",
+      "coverage": "joined",
+      "accept": false
+    },
+    "nonconverged": {
+      "next": "return-to-plan-owner"
+    }
+  }
+}

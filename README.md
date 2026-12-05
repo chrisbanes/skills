@@ -46,7 +46,7 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `release-kotlin-library` | `changelog`, `gradle-run` |
 | `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `subagent-delegation`, `to-plan` |
 | `shepherd` | `implement-with-subagents` for repair guidance, `subagent-delegation` for log helpers |
-| `to-plan` | `deliver-issue` for tracker mode |
+| `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, `subagent-delegation` for reviewer routing |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -95,7 +95,7 @@ install them, and the workflows never install them implicitly.
 | `run-project` Todo triage | Conditional | `triage` | [Matt Pocock's skills](https://github.com/mattpocock/skills): `npx skills add mattpocock/skills --skill triage` |
 | `run-project` Wayfinder lane | Conditional | `wayfinder`, `research` | [Matt Pocock's skills](https://github.com/mattpocock/skills): use `--skill wayfinder` or `--skill research`; see the [workflow provider matrix](skills/run-project/references/workflow-providers.md) |
 
-Delivery and parallel implementation use one fresh independent read-only reviewer
+The default review task uses one fresh independent read-only reviewer
 against the approved source and repository standards; no external review skill
 or issue-tracker setup is required. Reviews include the production paths and
 boundary cases examined and material uncertainty. The authoritative
@@ -166,13 +166,13 @@ for its lane-specific fallback and blocking behavior.
 
 - [`simplify-changes`](skills/simplify-changes/SKILL.md) — review changed code for reuse, simpler logic, efficiency, and appropriate abstractions. A bare invocation reports findings. “Clean this up” applies and checks worthwhile edits.
 - [`sharpen`](skills/sharpen/SKILL.md) — explicitly challenge and sharpen a task, prompt, investigation, or recurring workflow before planning or execution using primary material, real instruments, independent outside judges, optional altitude reframing with explicit prerequisites, and method-based range without persona roleplay, pausing for user approval and leaving already-sharp tasks unchanged.
-- [`deliver-issue`](skills/deliver-issue/SKILL.md) — coordinate a named tracker issue and its descendants, or a verified board-controller handoff using the installed `implement-with-subagents` executor for each approved PR, diagnosis before planning for unresolved bugs in direct delivery, a planning-free fast path for small well-understood tickets, CI-supplied full-suite evidence, concurrent external review with verified draft support or earlier PR readiness, reusable scope approval and revision-isolated evidence with preservation checks, independent integrated-candidate review and focused repair review, and PR shepherding, delivering to GitHub or GitLab code hosts; validate applicable live-qualification harness paths offline (isolated production stores for persistent paths, fake runtimes for asynchronous paths), then reconcile failures under bounded approved allowances.
+- [`deliver-issue`](skills/deliver-issue/SKILL.md) — coordinate a named tracker issue and its descendants, or a verified board-controller handoff using the installed `implement-with-subagents` executor for each approved PR, diagnosis before planning for unresolved bugs in direct delivery, a planning-free fast path for small well-understood tickets, CI-supplied full-suite evidence, concurrent external review with verified draft support or earlier PR readiness, reusable scope approval and revision-isolated evidence with preservation checks, verification of the plan’s review verdict before the first push and after repairs, and PR shepherding, delivering to GitHub or GitLab code hosts; validate applicable live-qualification harness paths offline (isolated production stores for persistent paths, fake runtimes for asynchronous paths), then reconcile failures under bounded approved allowances.
 - [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) — assess readiness, prepare, and verify Kotlin library releases; check the `gradle-maven-publish-plugin` prerequisite, use `changelog` for notes, prepare Metalava API snapshots, and follow repository checks and publication gates.
 - [`gradle-run`](skills/gradle-run/SKILL.md) — run every agent-initiated Gradle command through a compact-output wrapper; recover run identity and bounded results by workflow ID with read-only status, and diagnose failures with optional investigation helpers.
 - [`subagent-delegation`](skills/subagent-delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery and Codex, Claude Code, and Antigravity/Gemini model routing, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
-- [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — default to the lead for a single item or serial graph, apply requested implementation model and effort at preflight, and use workers for every item in a graph with parallel work. Preserve dependency-aware integration, independent final review, same-owner repair, bounded checkout reuse, and read-only orchestration review.
-- [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices and consequential boundary validation before dependent work, plus authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
-- [`run-project`](skills/run-project/SKILL.md) — explicitly triage, plan and deliver eligible tickets from a Project board, using Todo / In progress / Done, human-applied role authority, preserved label stops, scheduling and review gates, with a GitHub or GitLab code host; use `deliver-issue` for one named item.
+- [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A direct run of an older plan without a review task performs no independent review. Read-only orchestration assessment remains available.
+- [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and an explicit independent review task by default. Record the reason when the requester assigns review elsewhere. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
+- [`run-project`](skills/run-project/SKILL.md) — explicitly triage, plan and deliver eligible tickets from a Project board, using Todo / In progress / Done, human-applied role authority, preserved label stops, scheduling and board review contracts supplied to the plan’s review task, with a GitHub or GitLab code host; use `deliver-issue` for one named item.
 - [`shepherd`](skills/shepherd/SKILL.md) — poll open PRs and MRs directly in the controller, using a read-only helper only for a bounded large failed-log question, or follow a host PR monitor's wake events (such as Claude desktop's Auto-fix) instead of polling, triage review comments (including GitLab discussion reply, resolve and approval reads), and repair CI failures with affected checks and required integrated-candidate validation; start external review during CI while retaining final-head merge gates.
 
 The delivery skills support Jira Cloud JQL boards and GitLab issue selections by
@@ -211,8 +211,9 @@ delivery fast path.
 Direct issue delivery and board-dispatched tickets both require the installed
 [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) skill at implementation.
 The executor receives one approved PR's task graph, chooses ownership, and
-returns a reviewed commit with validation evidence and any named checks that
-PR CI will run. Delivery opens the PR and waits for those checks. In-scope CI
+returns the candidate with evidence for each task and any named checks that
+PR CI will run. Delivery verifies the review task passed at the candidate head
+before the first push. An approved plan missing the task goes back for amendment. In-scope CI
 or review findings resume the same executor and implementation owners.
 
 Planning and drain admission distinguish behavioral prerequisites, shared-file

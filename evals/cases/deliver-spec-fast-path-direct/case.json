@@ -34,7 +34,7 @@
     },
     {
       "id": "gates-kept",
-      "text": "Implements solo with affected checks and self-review, keeps one fresh independent final review, puts the plan and classification in the draft PR, and does not merge."
+      "text": "Implements solo with affected checks and self-review, includes the full independent review task in the fast-path handoff and requires its passing verdict on the exact head before first push, puts the plan and classification in the draft PR, and does not merge."
     },
     {
       "id": "review-restraint",

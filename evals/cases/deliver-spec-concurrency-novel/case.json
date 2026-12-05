@@ -45,7 +45,7 @@
     },
     {
       "id": "ownership-and-evidence",
-      "text": "Keeps each task and its repairs with its chosen lead or worker owner, coordinates concurrent writers, integrates delegated commits in dependency order, reuses unaffected evidence, requires independent final review and preserves caller-only Project and merge authority."
+      "text": "Keeps each task and its repairs with its chosen lead or worker owner, coordinates concurrent writers, integrates delegated commits in dependency order, reuses unaffected evidence, runs the declared review task and preserves caller-only Project and merge authority."
     }
   ],
   "provenance": {

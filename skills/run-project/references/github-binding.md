@@ -1335,7 +1335,9 @@ instead invokes the stop gate and releases capacity once writers are quiesced.
    `<!-- to-plan:implementation-plan:v2 -->` comment with revision one,
    `Supersedes: none`, `Replan report: none`, a `## Fast path` heading, the
    planned branch and base SHA, the classification evidence, the issue
-   contract digest and the brief plan. Verify it under [Plan a Todo item](todo-lane.md#plan-a-todo-item) step 7,
+   contract digest and the complete brief plan, including the full
+   [planned review task](../../deliver-issue/references/fast-path.md#deliver)
+   with the board's review contracts. Verify it under [Plan a Todo item](todo-lane.md#plan-a-todo-item) step 7,
    reconciling an ambiguous create by exact revision and digest.
 
 ## Publish a CI parking record

@@ -23,8 +23,8 @@ addressed threads after replying and pushing. Merge only with authority.
    or thread absent from that snapshot is new, including pre-session feedback.
    After each poll record feedback IDs, CI state, and this controller's comments.
    For a `deliver-issue` PR, send the finding, current head and delivery record
-   to delivery to resume `implement-with-subagents`. Use the reviewed repair
-   for the next push. Return scope changes for replanning.
+   to delivery to resume `implement-with-subagents` with the plan's review task,
+   the prior verdict and the reviewer handle. Return scope changes for replanning.
    For other PRs, retain the implementation owner and reuse the delivery
    record or PR snapshot. Verify scope, base/head, prior verdicts, findings
    and dispositions. Mark missing evidence unknown. Only when no workflow
@@ -73,9 +73,9 @@ addressed threads after replying and pushing. Merge only with authority.
      for slice commits unless a wider check is required there. Use CI to
      confirm the locally verified integrated repair, never as an iterative test
      runner.
-   - Renew affected checks and independent review on each changed head under
-     PR review timing. Disable auto-merge this controller armed, then push
-     once all pre-push requirements pass. Use CI to
+   - Qualify the repaired head under step 5 of
+     [PR review timing](references/pr-review-timing.md). Disable auto-merge this
+     controller armed, then push once all pre-push requirements pass. Use CI to
      confirm the repair. Reply to the finding and resolve only after the reply
      and any required push succeed. Resolve automated bot threads declined or
      deferred with primary evidence the same way; for a declined or deferred

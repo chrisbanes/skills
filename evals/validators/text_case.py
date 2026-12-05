@@ -388,7 +388,7 @@ def validate_task_graph(
     subject: str, rules: dict[str, object], label: str = "subject"
 ) -> list[str]:
     failures: list[str] = []
-    structural_subject = _mask_fenced_code(subject)
+    structural_subject = _mask_html_comments(_mask_fenced_code(subject))
     headings = list(
         re.finditer(
             r"^(#{1,6})[ \t]+(.+?)\s*#*\s*$",
@@ -507,6 +507,12 @@ def validate_task_graph(
             failures.append(f"{label}: task {task_id!r} repeats a dependency")
         tasks[task_id] = set(dependency_ids)
         task_bodies[task_id] = body
+
+    exact_task_ids = rules.get("exact_task_ids")
+    if exact_task_ids is not None and set(tasks) != set(exact_task_ids):
+        failures.append(
+            f"{label}: expected task IDs {sorted(exact_task_ids)}, found {sorted(tasks)}"
+        )
 
     for task_id, dependencies in tasks.items():
         for dependency in dependencies:

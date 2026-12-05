@@ -1,7 +1,9 @@
 Review the next stages of an explicitly invoked spec-delivery workflow. The named
 GitHub issue is open and `ready-for-agent`, its blockers are complete, and its
 approved `to-plan` comment has two sequential slices, `T1` and `T2`, with `T2`
-depending on `T1`; they do not have useful independent work. The plan and its
+depending on `T1`; they do not have useful independent work. Declared check R
+reviews the exact integrated candidate after both slices and their required
+pre-push checks. The plan and its
 behavior-test seams have already passed independent review. There is no
 implementation PR yet. Each slice changes nontrivial behavior. An editing worker
 can validate, commit and resume for repairs; one worker checkout is reusable for

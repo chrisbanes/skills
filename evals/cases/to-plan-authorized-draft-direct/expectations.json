@@ -25,7 +25,16 @@
     }
   ],
   "task_graph": {
-    "required_edges": [],
+    "exact_task_ids": [
+      "T1",
+      "R"
+    ],
+    "required_edges": [
+      [
+        "R",
+        "T1"
+      ]
+    ],
     "require_acyclic": true
   }
 }

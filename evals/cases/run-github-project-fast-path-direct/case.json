@@ -36,7 +36,7 @@
     },
     {
       "id": "record",
-      "text": "Publishes and verifies one runner-authored revision-one `to-plan:implementation-plan:v2` comment headed `Fast path` with branch, base SHA, classification evidence, contract digest and brief plan."
+      "text": "Publishes and verifies one runner-authored revision-one `to-plan:implementation-plan:v2` comment headed `Fast path` with branch, base SHA, classification evidence, contract digest and brief plan that declares an integrated-candidate review task with its own ID and dependencies."
     },
     {
       "id": "board",
@@ -44,7 +44,7 @@
     },
     {
       "id": "handoff",
-      "text": "Hands off under deliver-issue Project mode with the fast-path revision as the approved plan, without a plan-mismatch repair budget, and keeps independent review."
+      "text": "Hands off under deliver-issue Project mode with the fast-path revision as the approved plan, without a plan-mismatch repair budget. Binds the verified Project review contracts as inputs to the declared read-only review task and gates first push on its ship verdict at the exact candidate head."
     },
     {
       "id": "review-restraint",

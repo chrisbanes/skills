@@ -125,7 +125,8 @@ delivery retains its scoped readiness rules.
    restore readiness labels to obtain permission; preserve recorded human stops.
 4. Before opening a change request, route an already satisfied outcome through
    [verified no-change closure](#verified-no-change-closure).
-   For changes, after local qualification and independent review, use code-host open/update
+   For changes, after local qualification and the
+   [planned review gate](delivery-lifecycle.md#verify-the-planned-review), use code-host open/update
    to create one draft change request or reuse the existing one, verifying exact
    repository, base and reviewed head. Link the exact tracker item through the
    bindings and refetch both sides where supported. Record the intended closure
@@ -149,7 +150,8 @@ delivery retains its scoped readiness rules.
    authority; host readiness is distinct from delivery `ready`. Return unsupported
    operations precisely rather than falling back to a different host.
 7. Immediately before authorized merge, refresh head/base, gates, authority,
-   closure intent and linkage. Fingerprint the verified host merge policy and
+   closure intent and linkage. Recheck the [planned review gate](delivery-lifecycle.md#verify-the-planned-review)
+   for controlled issue and Project ticket delivery. Fingerprint the verified host merge policy and
    selected tracker's Done automation independently, including verified absence
    where applicable. A board records both fingerprints at startup. A standalone
    run records both at merge preflight. Compare retained fingerprints before
