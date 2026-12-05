@@ -7,7 +7,9 @@ merge only with complete evidence applicable to the final head.
    finding dispositions before publishing or requesting external review. For
    controlled issue and Project delivery, apply the
    [planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
-   For other PRs with a declared review task, use its current result. Honor
+   For other PRs with a declared review task, require its passing verdict on
+   the exact clean candidate head. Return missing or stale results to the
+   owning workflow to run the task. Honor
    stricter explicit repository or invoked provider requirements, including
    local full-suite runs and any CI-before-review or CI-before-readiness rule.
    Reuse independent coverage only with verified scope and head applicability.
@@ -60,7 +62,8 @@ merge only with complete evidence applicable to the final head.
    head and verify required external review coverage applies there; an old green
    check or approval alone cannot qualify changed code. Renew affected local
    checks and reapply the local review qualification in step 1 before a repair
-   push. Verify the declared task was rerun with its same reviewer on the new head.
+   push. For a declared review task, verify the same reviewer assessed the
+   new head with the diff since its last reviewed head.
    Then let external review and CI proceed concurrently again. Push once per review round, folding in
    every finding and failed check. While external review of the current head
    is pending, hold the push for at most 15 minutes from that review's request

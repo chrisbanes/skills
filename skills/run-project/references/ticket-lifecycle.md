@@ -187,11 +187,7 @@ Keep this route outside push, PR, shepherd and merge operations.
 
 Before pushing any nonempty candidate, apply the shared
 [planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
-If the approved plan has no review task, keep the candidate unpublished and
-return a contract-preserving replan packet to the controller for an authorized
-plan amendment adding the task. For missing or stale task results, return
-only outstanding coverage through the same delivery handoff. Fix every
-applicable finding or give an evidence-based disposition under the review
+Fix every applicable finding or give an evidence-based disposition under the review
 contracts. For a changed head, rerun affected checks and give the same
 planned reviewer the diff since its last reviewed head and evidence about
 interactions with the previously reviewed effective diff. Apply

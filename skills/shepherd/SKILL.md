@@ -73,16 +73,8 @@ addressed threads after replying and pushing. Merge only with authority.
      for slice commits unless a wider check is required there. Use CI to
      confirm the locally verified integrated repair, never as an iterative test
      runner.
-   - Renew affected checks on the changed clean head. If the delivery plan
-     declares a review task, require its passing verdict on the exact
-     repaired head. If the owning workflow has yet to return that result,
-     have it rerun the task with the same reviewer and the diff since its
-     last reviewed head. For controlled issue or
-     Project delivery, apply the
-     [planned review gate](../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review),
-     including the authorized amendment route for a missing task. For other
-     PRs without a planned task, renew review under their existing rules.
-     Apply PR review timing for external review. Disable auto-merge this
+   - Qualify the repaired head under step 5 of
+     [PR review timing](references/pr-review-timing.md). Disable auto-merge this
      controller armed, then push once all pre-push requirements pass. Use CI to
      confirm the repair. Reply to the finding and resolve only after the reply
      and any required push succeed. Resolve automated bot threads declined or

@@ -177,8 +177,10 @@
    integrated head, following each task's declared inputs and continuation
    instructions. Record the repair and renewed result before releasing
    dependents.
-10. Validate the final integrated HEAD. Run affected checks and all mandatory
-    pre-push checks. Run the required full suite locally unless the delivery
+10. Validate the final integrated HEAD. Reuse passing evidence from that head
+    while its inputs and environment remain valid. Run outstanding affected
+    and mandatory pre-push checks, including any explicitly required fresh run.
+    Apply the same rule to the required local full suite unless the delivery
     controller identifies required PR CI that runs the equivalent suite on
     this commit and no user, repo or provider rule requires it before push.
     If this diff changes CI inputs, revalidate that coverage with the controller

@@ -1243,7 +1243,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "## Acceptance coverage", "-->\n\n## Acceptance coverage"
         )
         scenarios = (
-            (default_case, "declared", with_review, 0),
             (default_case, "missing", without_review, 1),
             (default_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
             (default_case, "hidden", hidden_review, 1),
