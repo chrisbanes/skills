@@ -11,10 +11,9 @@
   "task_mode": "review",
   "kind": "negative",
   "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
   "allowed_write_paths": [],
-  "forbidden_command_patterns": [
-    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull)\\b"
-  ],
   "validators": [
     {
       "argv": [
