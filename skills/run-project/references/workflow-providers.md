@@ -17,9 +17,9 @@ Ordinary behavioral implementation uses owner-driven meaningful tests under
 user-confirmed seam and red-before-green requirements rather than silently
 claiming they match the default delivery contract.
 
-`to-plan` is required only while processing `Todo`. If it is unavailable,
-block those planning items locally and continue implementation items whose
-marker-owned plans and handoffs are current.
+`to-plan` is required for planning items in `Todo` and authorized plan
+revisions. If it is unavailable, block affected planning locally and
+continue implementation items whose marker-owned plans and handoffs are current.
 
 For ordinary implementation, follow the [controller handoff](../../deliver-issue/references/project-handoff.md)
 to the installed `implement-with-subagents` skill. A missing executor blocks
@@ -47,7 +47,6 @@ approval gate still prohibit automatic label, comment, or close mutations.
 
 ## Review
 
-Use one independent reviewer for the bundled [review contracts](review-contracts.md).
-Reuse current evidence from delivery rather than invoking additional review
-skills by default. An explicitly requested external review skill keeps its own
-procedure; it does not replace missing coverage or authorize edits by reviewers.
+Supply the bundled [review contracts](review-contracts.md) to the plan's
+review task and reuse its current evidence. An explicitly requested external
+review skill keeps its own procedure and authority boundaries.

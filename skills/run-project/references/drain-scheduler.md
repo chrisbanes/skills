@@ -74,9 +74,9 @@ Use this scheduler only for `drain`. Keep `next` single-ticket.
 Give each ticket agent exclusive ownership of its skill-owned worktree, branch,
 and PR. Permit independent ticket agents to edit, test, commit, push different
 branch refs, open or update their PRs, reply to review comments, and resolve
-addressed threads concurrently. Invalidate review evidence affected by a SHA
-change and cover the new head under the [review evidence rule](review-contracts.md)
-before another push.
+addressed threads concurrently. For each changed ticket head, apply the
+[planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review)
+before push.
 
 Keep one controller lane for just-in-time claims and assignment, Project Status
 mutations, slot setup and cleanup, merges or merge-queue admission, issue
@@ -91,9 +91,9 @@ or shepherding. Yield to the controller for
 [no-change reconciliation](ticket-lifecycle.md#reconcile-verified-no-change).
 Preserve the claim and report any missing proof for a proposed no-change outcome.
 
-For a nonempty candidate, continue through review coverage under the
-[review evidence rule](review-contracts.md), a focused commit, and a
-reconciled push plus PR creation or update.
+For a nonempty candidate, finish the focused commit and apply
+[ticket pre-push qualification](ticket-lifecycle.md#pre-push-shepherd-and-merge)
+before the reconciled push and PR creation or update.
 Apply [PR review timing](../../shepherd/references/pr-review-timing.md) to request applicable external review before
 yielding, while CI runs; record the trigger/readback, non-applicability, or exact capability or
 repository gate that prevents it. Do not idle a locally qualified PR merely
@@ -181,8 +181,8 @@ and worktree to the new base using repository policy; the controller never
 edits the agent-owned branch.
 
 The owning agent must revalidate the authority lease and approved plan, repeat
-affected verification and review against the updated SHA, retaining demonstrably
-unaffected evidence. Repeat full checks only when invalidated, impact cannot be
+affected verification and rerun the plan's review task with the same reviewer
+against the updated SHA, retaining demonstrably unaffected evidence. Repeat full checks only when invalidated, impact cannot be
 bounded or an explicit repository/provider requirement demands them. Then
 push the exact commit, and reconcile the remote result. Refetch the PR and
 require its head SHA to equal that pushed SHA before restoring merge

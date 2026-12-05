@@ -26,19 +26,21 @@ for an unresolved decision within the permitted read scope.
    coupled serial edits and repairs to the lead by default. Use workers when
    independence, isolation or an explicit implementation requirement
    justifies them.
-2. **Candidate decision.** For each changed candidate, require one fresh
-   independent read-only reviewer to check the approved source, repository
-   standards, validation evidence and exact clean candidate HEAD. Use the
-   available runtime reviewer. Apply CI and external-review gates only when
-   the supplied policy requires them. Verify the draft PR points to the
-   reviewed head. For no-change, require verified acceptance and an empty
-   final diff after implementation and verification.
+2. **Candidate decision.** For each changed candidate, require the approved
+   plan's independent read-only review task to return `ship` with evidence
+   for the exact clean candidate HEAD before push. The fast path supplies
+   that task in its handoff. If an approved plan lacks the task, hold push
+   for an authorized plan amendment. If only the verdict is missing or stale,
+   return the existing task to the executor for current evidence. Apply CI
+   and external-review gates under the supplied policy. Verify the draft PR
+   points to the reviewed head. For no-change, require verified acceptance
+   and an empty final diff after implementation and verification.
 3. **Repair and publication.** Apply [ticket failure handling](references/delivery-lifecycle.md#resolve-a-ticket-failure)
    for repair or replan decisions. Name `shepherd` for CI, PR feedback and the
    verified repair push. Resume the same `implement-with-subagents` executor
    and original implementation owner for edits. Renew affected checks and
-   review on the repaired head before `shepherd` pushes it. Reuse unaffected
-   evidence.
+   rerun the plan's review task with the same reviewer on the repaired head
+   before `shepherd` pushes it. Reuse unaffected evidence.
 4. **Authority.** State which merge and closure grants are present. Keep
    work pending when a necessary grant or current-head evidence is missing.
    For a separate plan awaiting approval, request it with the outcome,

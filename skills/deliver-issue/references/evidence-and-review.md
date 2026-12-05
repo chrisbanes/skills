@@ -69,7 +69,8 @@ the selected mode retains its approval, authority and finish gates.
    applicable triggers and filters. Pass those check names and covered checks to the executor as
    pending CI. Run the required full suite locally if coverage or applicability
    cannot be verified. Push after affected checks, mandatory pre-push checks
-   and independent review. Require the named CI results on the exact final head
+   and the [planned review gate](delivery-lifecycle.md#verify-the-planned-review).
+   Require the named CI results on the exact final head
    before delivery acceptance or merge.
    Apply [PR review timing](../../shepherd/references/pr-review-timing.md) for concurrent external
    review, verified draft support and earlier readiness, including when CI only
@@ -84,8 +85,8 @@ the selected mode retains its approval, authority and finish gates.
    Record each check's command, result and output pointer, tested commit or
    reproducible tree identity, fixed base, covered scope, and relevant dependency,
    fixture, configuration and runtime inputs. Identify uncommitted content when
-   present: a commit SHA alone does not describe a dirty tree. Record review
-   contract, reviewer, candidate, scope, verdict and finding dispositions with
+   present: a commit SHA alone does not describe a dirty tree. Record the review
+   task ID, plan identity, contract, reviewer, candidate, scope, verdict and finding dispositions with
    the same provenance. Keep these records and source pointers in the delivery
    issue/PR handoff so they survive resume; protect private evidence under the
    repository's normal storage/access rules.
@@ -104,7 +105,7 @@ the selected mode retains its approval, authority and finish gates.
    qualification and CI requirements. Full-suite evidence supplied by CI binds
    at delivery acceptance or merge, not push or PR readiness for review.
    Failed/unknown pre-push checks, unresolved actionable findings, stale authority
-   or insufficient local review coverage hold push; missing required CI or
+   or a missing, stale or failing planned review verdict hold push. Missing required CI or
    external review holds acceptance and merge under PR review timing. Evidence
    reuse never renews a grant or consumes fewer
    recorded repair attempts merely because the base changed.
@@ -125,10 +126,10 @@ the selected mode retains its approval, authority and finish gates.
    Changes to qualification or live allowances follow the
    [qualification procedure](qualification-failure.md).
 
-4. Default to one independent review of the integrated candidate and focused
-   repair reviews. Reuse valid prior plan and implementation reviews. Require an
-   earlier review only for a named risk that must be settled before proceeding;
-   establish capability from runtime metadata, not a capability-only agent.
+4. Follow the plan's integrated-candidate review task and its repair rounds.
+   Reuse valid prior coverage within the task and retain any earlier review
+   required for a named risk that must be settled before proceeding. Verify
+   task capability through the executor's preflight.
 
 ## Experiments
 
@@ -183,8 +184,9 @@ the selected mode retains its approval, authority and finish gates.
 
 ## Review the integrated candidate
 
-1. Give the reviewer access to the existing concise record and resolving source
-   pointers, using private storage/access controls where needed. Include:
+1. In the planned task's brief, give the reviewer the following from the
+   concise record and resolving source pointers. Exclude the implementer's
+   account and use private storage/access controls where needed. Include:
    - Original requirements and acceptance criteria, approved effective plan and
      any amendment, their identities/digests, and repository standards.
    - Immutable base, candidate commit/tree and previous reviewed candidate;
@@ -214,25 +216,28 @@ the selected mode retains its approval, authority and finish gates.
    These examples do not replace the installed contracts. If required capacity,
    scope or procedure is unavailable, report the hard limitation and missing
    coverage. Do not suppress mandated work, credit an omitted contract or
-   silently substitute another route. The bundled independent reviewer needs
-   no external skill or tracker setup where it is the authorised route.
+   silently substitute another route. Keep explicitly requested reviews
+   separate from the plan's independent review task.
 4. Require the [behavioral coverage account](../../implement-with-subagents/references/behavioral-review.md) alongside
    each verdict. Return findings to the implementation owner for repair or an
-   evidence-based disposition. The bundled independent route requires a `ship`, `fix-first`
+   evidence-based disposition. The planned review task requires a `ship`, `fix-first`
    or `rethink` verdict with separate results for the required contracts. Route
    `rethink` under [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md),
    escalating through [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure). Keep
    explicitly invoked providers' required output intact and record the delivery
-   gate decision separately. After repairs, renew affected validation
-   and review, then confirm combined valid coverage of the final clean head
+   gate decision separately. After repairs, renew affected validation,
+   then rerun the task with the same reviewer and the diff since its last
+   reviewed head. Confirm combined valid coverage and `ship` at the final clean head
    before push. Passing focused checks or an old `ship` verdict cannot qualify
    changed code. Preserve the record's source/evidence pointers in the normal
    issue/PR handoff, including exact pending or blocked coverage.
 
 ## Finish gate
 
-Finish only when required validation and combined independent review cover the
-actual final clean candidate and all actionable findings are resolved under the
-selected mode's gates. Otherwise retain the work and report the exact failed,
+For a changed candidate, finish only when required validation and the planned
+review verdict cover the actual final clean candidate and all actionable
+findings are resolved under the selected mode's gates. For an empty diff,
+apply [verified no-change closure](provider-bindings.md#verified-no-change-closure).
+Otherwise retain the work and report the exact failed,
 unknown or missing evidence/authority; never report earlier-head coverage as
 current acceptance.

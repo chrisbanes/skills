@@ -25,7 +25,8 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
 
 1. Open the existing [delivery record](evidence-and-review.md). Reconcile the
    approved task graph, fixed base, owners, settings, capacity and
-   evidence. Carry forward the review contracts, data-handling and spend limits.
+   evidence. Bind applicable review contracts to the approved review task's
+   inputs. Carry forward data-handling and spend limits.
    For required live checks, apply [qualification and recovery](qualification-failure.md)
    before each attempt or resume. Verify that the installed
    [`implement-with-subagents`](../../implement-with-subagents/SKILL.md)
@@ -53,15 +54,40 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
    branch, fixed base, complete approved graph, check requirements and record
    for the PR. The executor chooses ownership for that graph under its
    implementation procedure. Pass the [ticket failure procedure](#resolve-a-ticket-failure)
-   to the owner for implementation and repair. Where direct invocation is unavailable, follow
-   its installed entrypoint.
-5. Record the returned commits, owners, clean head, validation, fresh
-   independent read-only review and named pending CI checks. Require review
-   of the approved source, repository standards and validation evidence on
-   the exact clean head, along with passing pre-push checks on that head.
-   Return missing coverage to the executor.
+   to the owner for implementation and repair. Retain push and publication
+   with the authorized delivery route. Where direct invocation is unavailable,
+   follow the executor's installed entrypoint.
+5. Record the returned commits, owners, clean head, validation, task results
+   and named pending CI checks.
    For an empty final diff, verify full acceptance and follow
    [no-change closure](provider-bindings.md#verified-no-change-closure) before any PR operation.
+   For changes, apply the [planned review gate](#verify-the-planned-review)
+   with passing pre-push checks before handing off for publication.
+
+## Verify the planned review
+
+1. For a nonempty candidate, match the reported review result to the review
+   task in the verified effective plan or fast-path handoff. Require a
+   `ship` verdict with evidence and coverage of every applicable contract on
+   the exact final clean HEAD before any push or delivery acceptance. Check
+   task and plan identity, reviewer, reviewed SHA, inputs and finding
+   dispositions in the delivery record.
+2. If the declared task's result is missing, stale or failing, hold push and
+   return the outstanding task or findings through the same executor and
+   owner. Follow the task's continuation rules and retain valid evidence.
+3. If the approved plan has no review task, hold push and preserve the
+   candidate, owner, checkout and evidence. Return it to the plan owner for an
+   authorized amendment adding the full review task. Use the existing
+   [authorized plan revision route](#resolve-a-ticket-failure) (step 4) for
+   this task-graph change, with the missing task and exact retained head as
+   evidence. Preserve the factual-mismatch allowance.
+   For a board ticket, return a contract-preserving replan packet to the
+   controller. For a standalone fast-path handoff without a published plan,
+   recheck source, qualification and invocation authority before updating the
+   retained brief under the [fast-path procedure](fast-path.md#deliver).
+   Resume only with an authorized, verified effective plan
+   containing the task, then run it on the retained candidate. A controller
+   review or external review cannot fill the missing task.
 
 ## Resolve a ticket failure
 
@@ -112,14 +138,19 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
 
 ## Publish and follow the PR
 
-1. Open or update one draft PR for the reviewed head. Verify its head, tracker
+1. Recheck the [planned review gate](#verify-the-planned-review), required
+   pre-push checks and current push authority immediately before pushing.
+   Open or update one draft PR for that head. Verify its head, tracker
    links and closure intent through the [provider bindings](provider-bindings.md).
    Apply [PR review timing](../../shepherd/references/pr-review-timing.md) to start external review while CI runs.
 2. Use `shepherd` for CI and PR feedback. Apply [ticket failure handling](#resolve-a-ticket-failure)
    before dispatch. For an in-scope repair or single in-scope `rethink`, resume
    the same executor and original implementation owner with the finding, current
-   head and delivery record. Use `shepherd` to push the repaired head
-   after affected pre-push checks and review qualify it. Board tickets use their
+   head and delivery record. Include the plan's review task and its last result
+   and reviewer in the repair handoff. Renew affected checks and resume the
+   same reviewer with the diff since its last reviewed head. Use `shepherd`
+   to push only after the [planned review gate](#verify-the-planned-review)
+   and affected pre-push checks pass on the repaired head. Board tickets use their
    controller’s waiting policy. Standalone runs use
    [wait and resume](issue-lifecycle.md#wait-and-resume).
 3. Merge or close only with the applicable grant and provider readback.

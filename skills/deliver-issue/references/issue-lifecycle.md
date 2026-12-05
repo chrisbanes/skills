@@ -63,7 +63,7 @@
    it cannot supply missing product decisions or expand the controller grant.
 4. Accept only verified current plan/fast-path evidence; retain invalid chains for
    reconciliation. Follow [Delivery lifecycle](delivery-lifecycle.md) and its
-   proportional checks, independent review and retained-owner repairs for each
+   proportional checks, planned review and retained-owner repairs for each
    approved outcome. Use the same delivery record for scope and acceptance evidence.
 
 ## Deliver the tree
@@ -120,7 +120,8 @@
    a verified native host/tracker closure path. Otherwise use non-closing links.
    Before merge, correct and refetch unintended closing references within authority;
    unknown or mismatched closure sets block merge even when merging is permitted.
-3. Require checks and independent review applicable to the exact candidate head
+3. Require checks and the [planned review verdict](delivery-lifecycle.md#verify-the-planned-review)
+   for the exact candidate head
    and all finding dispositions before acceptance. After an authorized merge,
    verify merged head/base and each intended tracker closure independently. A
    merged PR with an open issue remains pending; a failed/unknown close preserves

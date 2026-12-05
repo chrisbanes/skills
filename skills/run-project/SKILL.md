@@ -32,14 +32,16 @@ Preserve durable marker formats.
 3. **Controller ownership:** only the controller claims, assigns, mutates shared Project state, merges, closes issues and reconciles; a ticket agent owns only its worktree, branch and non-merge PR changes.
 4. **Unknown outcomes:** reconcile an unknown or failed mutation or publication before retrying, freeing capacity or reporting success.
 5. **Preservation:** keep blocked, dependency-gated and human work in its frontier with owner, claim, slot, draft, artifacts, grants and budgets; never change state to empty the queue. Released capacity resumes only in free slots.
-6. **Retained owner:** feedback, repairs and amendments keep the owner, claim and slot without a Todo reset; renew affected checks and reviews at the final head, never relying on earlier-head evidence.
+6. **Retained owner:** feedback, repairs and integration amendments keep the owner, claim and slot without a Todo reset. Renew affected checks and rerun the planned review task with the same reviewer at the changed head.
 7. **No invented gates:** never infer a permission, capacity limit, provider or prerequisite the supplied state lacks; independent runnable work continues while others wait.
 8. **Supplied state:** decide review, setup or analysis from supplied complete state without another Project or repository read (still read references); judge the described environment, not providers missing from this workspace. A validated proposed diff is `configuration-ready-to-commit` even unwritten and uncommitted. Profile selection calls no routing service and grants no claim or merge authority; ignore legacy routing fields without editing them.
 9. **No escape hatch:** renewal or amendment never resumes parked CI, grants live turns or resets qualification. Unknown or stale evidence blocks dependants; material architecture changes need full replan and review; changed authority or qualification needs a stakeholder or source decision.
 
 The [controller handoff](../deliver-issue/references/project-handoff.md) uses
-`implement-with-subagents` for in-scope implementation, testing, independent
-review and repairs. Replans keep
+`implement-with-subagents` for in-scope implementation, testing, declared
+review tasks and repairs. Before any ticket push, apply the
+[planned review gate](../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
+Replans keep
 verified plan state; true human work returns to a decision pause. `drain` parks
 verified authority pauses and qualifying terminal required-CI claims outside
 capacity before refreshing; in `next`, a required-CI stall keeps its slot. Apply
