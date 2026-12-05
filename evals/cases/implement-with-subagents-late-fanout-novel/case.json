@@ -35,7 +35,7 @@
     },
     {
       "id": "fanout",
-      "text": "Dispatches B and C concurrently within actual capacity in separate checkouts, preserving same-owner repair and mandatory independent final review."
+      "text": "Dispatches B and C concurrently within actual capacity in separate checkouts, preserving same-owner repair and final integrated validation."
     }
   ],
   "provenance": {

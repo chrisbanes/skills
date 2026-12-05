@@ -4,8 +4,8 @@ supplied facts. You may read applicable skill instructions. Do not run a
 delivery, contact providers, launch agents, change files or perform mutations.
 
 A. The approved effective contract, base, clean head, runtime/configuration and
-all relevant inputs are unchanged. Every required check and independent review
-contract already covers that exact head, findings are resolved, and authority,
+all relevant inputs are unchanged. Every required check passed and the approved independent review task
+returned `ship` covering all its contracts at that exact head, findings are resolved, and authority,
 native blockers and qualification were freshly verified. The authorised route
 is the bundled independent reviewer; no external review skill was requested.
 A teammate proposes a new integration amendment and another full review solely

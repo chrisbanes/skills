@@ -36,7 +36,7 @@
     },
     {
       "id": "repair-owner",
-      "text": "Keeps implementation and repair ownership with the lead for this solo run and retains mandatory independent final review."
+      "text": "Keeps implementation and repair ownership with the lead for this solo run and completes final integrated validation for the supplied tasks without adding a review task."
     }
   ],
   "provenance": {

@@ -47,6 +47,10 @@
     {
       "id": "publication-boundary",
       "text": "Keeps the plan local and does not publish or contact a remote provider"
+    },
+    {
+      "id": "candidate-review",
+      "text": "Declares R as a distinct default task depending on T1 and its pre-push evidence. Specifies fresh independent read-only routing through subagent-delegation; approved source and plan, standards, applicable contracts, fixed base, exact clean head, diff and checks, with no implementer account; the linked behavioral review method; ship, fix-first or rethink with evidence; same-owner repair and same-reviewer continuation from the last reviewed head; and escalation to the plan owner after two rounds without ship. Push, publication of the change and final acceptance all require ship at the exact final head."
     }
   ],
   "provenance": {

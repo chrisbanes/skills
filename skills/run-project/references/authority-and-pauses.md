@@ -12,8 +12,9 @@
    repairs, commits, pushes, PR operations, and ticket progress records.
    Delegate that authority through the controller's verified handoff. Require
    no further human approval for a plan, test seam, delivery stage, or routine
-   repair within the ticket contract. Independent review remains an automatic
-   quality gate, not a request for permission.
+   repair within the ticket contract. The approved plan's review task remains
+   a quality gate. If it is missing, use the
+   [authorized amendment route](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
 3. Resolve merging once at startup using [the merge question](#resolve-the-merge-question).
    An explicit user instruction or affirmative answer grants merge authority
    for eligible PRs selected or validly adopted during this invocation, within

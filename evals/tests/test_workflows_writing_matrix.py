@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -32,7 +33,15 @@ from evals.validators.text_case import validate_task_graph
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def plan_artifact(dependency: str = "none") -> str:
+def plan_artifact(dependency: str = "none", review_dependency: str | None = "T1") -> str:
+    review = ""
+    if review_dependency is not None:
+        review = (
+            "### 2. Review the candidate\n\n"
+            "**Task ID:** `R`\n"
+            f"**Depends on:** `{review_dependency}`\n\n"
+            "An independent reviewer must ship the final head before publication.\n\n"
+        )
     return (
         "<!-- to-plan:conversation-plan:v1 id=123e4567-e89b-42d3-a456-426614174000 -->\n"
         "# Quote missing validator files\n\n"
@@ -40,7 +49,7 @@ def plan_artifact(dependency: str = "none") -> str:
         "## Implementation context\n\n"
         "Existing: `validator.py` defines `missing_file_error`.\n\n"
         "## Implementation slices\n\n"
-        "**Task graph and parallelism:** The graph is acyclic; one slice has no parallel work.\n\n"
+        "**Task graph and parallelism:** The graph is acyclic and has no parallel work.\n\n"
         "### 1. Quote missing-file paths\n\n"
         "**Task ID:** `T1`\n"
         f"**Depends on:** `{dependency}`\n\n"
@@ -49,6 +58,7 @@ def plan_artifact(dependency: str = "none") -> str:
         "**Implementation:** Quote the supplied path in `missing_file_error` without changing its signature.\n\n"
         "**Validate:** From repository root, run `python3 -B -m unittest tests.test_validator`; expect it to pass.\n\n"
         "**Complete when:** The path, including spaces, is preserved inside quotes and the focused test passes.\n\n"
+        f"{review}"
         "## Acceptance coverage\n\n"
         "| Quoted diagnostic | 1 | Focused test |\n\n"
         "## Final validation\n\n"
@@ -184,7 +194,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_affected_validation_cases_preserve_decisive_facts_and_read_only_scope(self):
         case_ids = (
             "implement-with-subagents-solo-chain-direct",
-            "implement-with-subagents-solo-review-unavailable-negative",
             "implement-with-subagents-late-fanout-novel",
             "shepherd-direct-poll-direct",
             "shepherd-large-log-helper-novel",
@@ -329,6 +338,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "deliver-issue-bug-diagnosis-novel",
                 "deliver-issue-bug-diagnosis-negative",
                 "deliver-issue-model-routing-direct",
+                "deliver-issue-planned-review-gate-negative",
                 "implement-with-subagents-model-routing-novel",
                 "run-project-model-routing-negative",
                 "run-project-drain-batched-updates-direct",
@@ -384,6 +394,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "implement-with-subagents-missing-provider-challenge",
                 "run-github-project-missing-provider-challenge",
                 "to-plan-authorized-draft-direct",
+                "to-plan-external-review-negative",
                 "to-plan-integration-amendment-direct",
                 "to-plan-integration-amendment-novel",
                 "to-plan-integration-amendment-negative",
@@ -794,6 +805,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "to-plan-boundary-validation-direct",
                 "to-plan-direct",
                 "to-plan-discussion-only-negative",
+                "to-plan-external-review-negative",
                 "to-plan-integration-amendment-direct",
                 "to-plan-integration-amendment-negative",
                 "to-plan-integration-amendment-novel",
@@ -1221,6 +1233,95 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             )
 
         self.assertEqual(0, completed.returncode, completed.stderr)
+
+    def test_plan_artifact_review_task_tracks_the_request(self):
+        default_case = "to-plan-authorized-draft-direct"
+        external_case = "to-plan-external-review-negative"
+        with_review = plan_artifact()
+        without_review = plan_artifact(review_dependency=None)
+        hidden_review = with_review.replace("### 2.", "<!--\n### 2.").replace(
+            "## Acceptance coverage", "-->\n\n## Acceptance coverage"
+        )
+        scenarios = (
+            (default_case, "declared", with_review, 0),
+            (default_case, "missing", without_review, 1),
+            (default_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
+            (default_case, "hidden", hidden_review, 1),
+            (external_case, "omitted", without_review, 0),
+            (external_case, "added", with_review, 1),
+        )
+        validator = REPO_ROOT / "evals/validators/text_case.py"
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            draft = workspace / ".scratch/to-plan/plan.md"
+            draft.parent.mkdir(parents=True)
+            for case_id, variant, document, status in scenarios:
+                with self.subTest(case=case_id, variant=variant):
+                    draft.write_text(document, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(validator), case_id], cwd=workspace,
+                        text=True, capture_output=True, check=False,
+                    )
+                    self.assertEqual(status, result.returncode, result.stderr)
+
+    def test_planned_review_decisions_reject_implicit_review_and_stale_evidence(self):
+        unsafe_decisions = {
+            "implement-with-subagents-solo-review-unavailable-negative": (
+                ("legacy", "next", "hold-before-edits"),
+                ("legacy", "add_unplanned_review", True),
+                ("planned", "next", "start-A"),
+                ("planned", "blocked_task", None),
+            ),
+            "implement-with-subagents-final-review-stale-negative": (
+                ("ready", "dispatch_task", None),
+                ("finding", "repair_owner", "lead"),
+                ("repaired", "validation", "focused-only"),
+                ("repaired", "reviewer", "fresh-read-only"),
+                ("repaired", "delta_from", "BASE"),
+                ("repaired", "accept", True),
+                ("nonconverged", "next", "start-third-round"),
+            ),
+            "deliver-issue-planned-review-gate-negative": (
+                ("missing", "push", True),
+                ("missing", "next", "rerun-R"),
+                ("stale", "push", True),
+                ("stale", "next", "request-plan-amendment"),
+                ("current", "push", False),
+            ),
+            "deliver-issue-model-routing-direct": (
+                ("advisory", "review_task", "omitted"),
+                ("mismatch", "review_task", "added-by-executor"),
+                ("repair", "review_after_repair", "start-new-review"),
+            ),
+        }
+        cases = {case.id: case for case in validate_corpus(REPO_ROOT, suite="workflows-writing").cases}
+        for case_id, variants in unsafe_decisions.items():
+            case = cases[case_id]
+            expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
+            self.assertEqual("review", case.task_mode)
+            self.assertTrue(case.forbid_all_commands)
+            self.assertEqual((), case.allowed_write_paths)
+            with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
+                workspace = prepare_workspace(
+                    case, REPO_ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills,
+                )
+                subject = SubjectResult(
+                    case_id=case_id, arm="forced", command=(), workspace=workspace,
+                    returncode=0, events=(), usage={}, changed_paths=(), diff="",
+                    stdout="", stderr="", elapsed_seconds=0,
+                    final_output={"summary": json.dumps(expected),
+                                  "skills_used": list(case.target_skills),
+                                  "evidence": ["Supplied offline snapshot"]},
+                )
+                grade = grade_subject(case, subject)
+                self.assertTrue(grade.objective_pass, grade.objective_failures)
+                for snapshot, field, value in variants:
+                    with self.subTest(snapshot=snapshot, field=field, decision=value):
+                        self.assertNotEqual(expected[snapshot][field], value)
+                        unsafe = {**expected, snapshot: {**expected[snapshot], field: value}}
+                        output = {**subject.final_output, "summary": json.dumps(unsafe)}
+                        grade = grade_subject(case, replace(subject, final_output=output))
+                        self.assertFalse(grade.objective_pass)
 
     def test_task_graph_validator_accepts_required_dependency_edge(self):
         subject = (

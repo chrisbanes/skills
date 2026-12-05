@@ -3,13 +3,16 @@
 Start applicable external review of a locally qualified candidate while CI runs; accept or
 merge only with complete evidence applicable to the final head.
 
-1. Complete affected local checks, independent integrated-candidate review and
-   finding dispositions before publishing or requesting external review. Honor
+1. Complete affected local checks, local integrated-candidate review and
+   finding dispositions before publishing or requesting external review. For
+   controlled issue and Project delivery, apply the
+   [planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
+   For other PRs with a declared review task, use its current result. Honor
    stricter explicit repository or invoked provider requirements, including
    local full-suite runs and any CI-before-review or CI-before-readiness rule.
    Reuse independent coverage only with verified scope and head applicability.
-   When coverage is missing, including for a standalone PR without a delivery
-   record, obtain one fresh independent read-only integrated-candidate review
+   For a PR outside controlled delivery with no declared review task and
+   missing coverage, obtain one fresh independent read-only integrated-candidate review
    against source requirements, repository standards and the full diff; include
    the behavioral coverage account. Return findings to the repair owner. Hold
    publication if required review cannot run and report the missing capability.
@@ -56,8 +59,9 @@ merge only with complete evidence applicable to the final head.
    tested head and rationale. Require CI-supplied full-suite results on the new
    head and verify required external review coverage applies there; an old green
    check or approval alone cannot qualify changed code. Renew affected local
-   checks and independent review before a repair push, then let external review
-   and CI proceed concurrently again. Push once per review round, folding in
+   checks and reapply the local review qualification in step 1 before a repair
+   push. Verify the declared task was rerun with its same reviewer on the new head.
+   Then let external review and CI proceed concurrently again. Push once per review round, folding in
    every finding and failed check. While external review of the current head
    is pending, hold the push for at most 15 minutes from that review's request
    unless the repository sets another bound, except to repair a failed

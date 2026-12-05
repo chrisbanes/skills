@@ -35,7 +35,9 @@ deliver-issue's [fast path](../../deliver-issue/references/fast-path.md).
 2. In the controller context, classify it from the issue and bounded read-only
    inspection at the verified base. Start no planner or planning worktree.
    When in doubt, plan it normally.
-3. In the controller lane, publish the [fast-path plan payload](github-binding.md#publish-a-fast-path-plan)
+3. Build the complete brief plan under the [fast-path handoff](../../deliver-issue/references/fast-path.md#deliver).
+   Supply the board's [review contracts](review-contracts.md) to the review task.
+   In the controller lane, publish the [fast-path plan payload](github-binding.md#publish-a-fast-path-plan)
    through the selected tracker. GitHub uses a GitHub comment. Jira uses
    [write-marker and read-markers](../../deliver-issue/references/jira-binding.md#planning-marker-operations)
    with the same payload in its ADF comment. GitLab uses an
@@ -45,9 +47,10 @@ deliver-issue's [fast path](../../deliver-issue/references/fast-path.md).
    to `In progress` and verify the authority lease, including the contract
    digest. Otherwise keep it assigned in Todo as a verified
    implementation handoff and resume it when a slot frees.
-5. Hand off under deliver-issue's Project mode with the fast-path revision as
-   the approved plan. It carries no plan-mismatch repair budget; a failed
-   condition returns a replan packet citing that revision, and
+5. Hand off under deliver-issue's Project mode with the verified fast-path
+   revision, including both tasks, as the approved plan. It carries no
+   plan-mismatch repair budget. A failed condition returns a replan packet
+   citing that revision, and
    [controlled replanning](#re-plan-a-contract-preserving-inconsistency)
    supersedes it with a full plan.
 
@@ -68,7 +71,8 @@ deliver-issue's [fast path](../../deliver-issue/references/fast-path.md).
    /to-plan --auto <canonical issue URL>
    ```
 
-   For this workflow, require the plan's Guardrails to distinguish a wrong
+   Give the planner the [board review contracts](review-contracts.md) for the
+   review task's inputs. Require the plan's Guardrails to distinguish a wrong
    approved-plan seam or repository assumption from an implementation defect.
    Apply the [shared repair allowance](../../deliver-issue/references/delivery-lifecycle.md#resolve-a-ticket-failure)
    according to the cause, including for compile and fixture failures.
@@ -237,6 +241,11 @@ a decision. Reserve and persist the plan allowance with the claim. An exhausted
 mechanical budget, wrong approved design, changed accepted contract or uncertain
 baseline overlap requires the packet below. For stalled repairs follow the
 [repair progress gate](ticket-lifecycle.md#repair-progress-gate).
+
+A changed candidate whose approved plan lacks the review task also requires
+a contract-preserving packet. Amend the task graph through the authorized
+successor plan revision below, retaining the candidate and its owner. This
+does not consume the factual-mismatch allowance.
 
 When a repair needs a path or region outside the plan's file list, the owner
 stops and reports it before proceeding. The controller may extend ownership

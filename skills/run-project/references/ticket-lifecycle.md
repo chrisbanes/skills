@@ -80,11 +80,13 @@ instructions say otherwise or at the exact verified PR head. Stop on
 divergence, access ambiguity, or changed head. Start one fresh ticket-specific
 context per slot, pair it until free, and resume it for every pass. Pass
 repository/worktree/ branch/base, ticket and approved plan, authority leases,
-durable repair usage, HEAD/check/review/PR events, and worker contract. Carry
+durable repair usage, HEAD/check/review/PR events, and worker contract. Supply
+the board's [review contracts](review-contracts.md) as inputs to the declared
+review task. Carry
 the invocation's implementation pins and routing opt-in, preflight evidence
 and any selected route separately from the ticket context's own settings.
 Verify the worker returns a clean focused final HEAD with coherent commits, current
-verification and review evidence, and no unrelated change, or a complete replan
+verification and planned review evidence, and no unrelated change, or a complete replan
 packet with no later mutation.
 
 Persist plan-mismatch repair consumption by ticket, plan permalink, and payload
@@ -139,7 +141,7 @@ names; the plan's suite list does not bound that search. For every delegated
 brief, make result delivery explicit: in Claude Code, include the
 [nested-agent launch rule](../../subagent-delegation/references/subagent-selection.md#claude-code) whenever further
 delegation is allowed and the owner needs its results before returning. Tell
-the owner to open its PR from the ticket worktree with the ticket branch named
+the owner to open its PR after pre-push qualification from the ticket worktree with the ticket branch named
 as explicit head under the code host's open step
 ([GitHub](../../deliver-issue/references/github-delivery.md#delivery-operations)). End
 every brief with: "do not report while a command you started is still running; after returning your report, stop; do not wait on background work".
@@ -183,12 +185,16 @@ Keep this route outside push, PR, shepherd and merge operations.
 
 ## Pre-push, shepherd, and merge
 
-Before the first push verify the executor's independent review against every
-required contract on the frozen candidate. Return only missing coverage through
-the same delivery handoff. Fix every actionable finding or give an evidence-based
-disposition except for explicitly very low priority findings. If a repair
-changes the reviewed candidate, rerun affected checks and review the changed
-range plus its interaction with the previously reviewed effective diff. Apply
+Before pushing any nonempty candidate, apply the shared
+[planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
+If the approved plan has no review task, keep the candidate unpublished and
+return a contract-preserving replan packet to the controller for an authorized
+plan amendment adding the task. For missing or stale task results, return
+only outstanding coverage through the same delivery handoff. Fix every
+applicable finding or give an evidence-based disposition under the review
+contracts. For a changed head, rerun affected checks and give the same
+planned reviewer the diff since its last reviewed head and evidence about
+interactions with the previously reviewed effective diff. Apply
 `deliver-issue`'s
 [evidence invalidation rule](../../deliver-issue/references/evidence-and-review.md#implementation-and-validation)
 to each affected check and review contract, including its broadening conditions.
@@ -221,7 +227,8 @@ next shepherds directly through `deliver-issue`'s Project mode. For feedback,
 invoke `shepherd` for triage, inline replies and thread resolution. Resume the
 same executor through the ticket handoff for code repairs or a single in-scope
 `rethink`. Apply owner-driven behavioral testing and repeat affected validation
-and review against the new final HEAD. Verify external comments as hypotheses
+and the planned review task against the new final HEAD. Verify external
+comments as hypotheses
 under [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md),
 recording deferrals in the PR/handoff; only the controller may create
 follow-up issues with explicit authority. Route out-of-scope or post-`rethink`

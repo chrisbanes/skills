@@ -1,11 +1,13 @@
 # Review Contracts
 
-Give these contracts to the delivery workflow's single fresh independent
-read-only reviewer by default. Supply the approved source and repository
-standards with the candidate diff. Record each contract's result separately;
-reuse current coverage instead of launching another review. Reviewers report
-findings; the implementation owner applies repairs. Use extra reviewers only
-for distinct risks, substantial scope, or an explicitly requested review skill.
+Supply these contracts as inputs to the approved plan's integrated-candidate
+review task, including in the published fast-path plan. Give its independent
+read-only reviewer the approved source, repository standards and candidate
+diff. Record each contract's result separately. Use the
+[planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review)
+to verify the result. Reviewers report findings and the implementation owner
+applies repairs. Preserve any additional review for distinct risks, substantial
+scope, or an explicitly requested review skill.
 
 Apply [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md) for checkpoint feedback,
 candidate scope, affected repair reviews, evidence reuse, coverage accounts, related boundary

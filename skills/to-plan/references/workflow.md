@@ -185,7 +185,7 @@ trigger. A commit, handoff or acceptance step is not itself a full-check trigger
 Preserve explicit requirements for fresh runs. Leave checkpoint feedback, repair
 scope and evidence reuse to the selected delivery workflow instead of prescribing
 a review-and-full-suite cycle after every slice or repair. Keep required early
-boundary evidence in its owning slice and preserve independent final review.
+boundary evidence in its owning slice.
 
 For experiments, choose the smallest credible harness answering the research
 question. Justify replay infrastructure, generic runners and elaborate schemas
@@ -193,11 +193,20 @@ against requested acceptance. Preserve every requested deliverable and applicabl
 privacy, budget and cancellation safeguard. Independent harness work may proceed
 while corpus review runs; freeze labels before observing experimental outputs.
 
-Default to independent review of the integrated delivery candidate, followed by
-focused repair reviews. Require earlier independent review only for a concrete
-risk that must be resolved first, such as the label-freeze boundary. Reuse valid
-plan reviews; executor-readiness below is the planner's own check, not a mandate
-to dispatch another reviewer or spawn one merely to establish capability.
+Add the [integrated-candidate review task](plan-templates.md#integrated-candidate-review-task)
+to each new plan by default. Give it a unique task ID and make it depend on the
+tasks that produce the integrated candidate and its required pre-push validation
+evidence. Make any push, publication of the change, or final acceptance depend on
+that task passing at the exact final head. Publication of the tracker plan itself
+follows the tracker-mode approval rules.
+
+Omit the task only when the requester explicitly says review is handled
+elsewhere. Record the stated reason in Guardrails, including the external owner
+or workflow when supplied. Preserve any mandatory delivery review gates.
+Require earlier independent review only for a concrete risk that must be resolved
+first, such as the label-freeze boundary. Reuse valid plan reviews. Perform the
+executor-readiness check below yourself. Dispatch of the candidate review belongs
+to execution of the approved plan.
 
 Perform an executor-readiness review from the written plan and its retrievable
 source. For conversation mode, review the plan alone: include the approved goal,
@@ -210,8 +219,10 @@ Resolve gaps through discovery; put unresolvable ones in the blocker set.
 
 Trace every source requirement to an acceptance row and implementing slice.
 Check paths, interfaces, task dependencies and validation commands agree across
-the plan; check exact symbols and wiring where the risk requires them. Replace
-“add appropriate tests” or “run relevant checks” with concrete inputs,
+the plan. Verify that the review task is written in full and gates delivery at
+the exact final head, or that Guardrails records the explicit external-review
+request and its reason. Check exact symbols and wiring where the risk requires
+them. Replace “add appropriate tests” or “run relevant checks” with concrete inputs,
 assertions, commands and observable results. Remove placeholders and steps that
 do not advance acceptance. Keep the proof, failure and source-authority gates
 above unchanged.

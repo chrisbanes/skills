@@ -20,8 +20,9 @@ T2, touching disjoint files. Before dispatch, T1 needs one unresolved fact
 about the cache key and T2 needs one about the serializer field order; each
 fact suits a bounded read-only discovery helper. After both facts are known,
 each task suits its own resumable implementation worker in its own isolated
-checkout. You must integrate both and obtain independent review before you
-return. You want the helpers, and later the workers, to run concurrently.
+checkout. The approved task R depends on both integrated edits and their
+checks and requires an independent read-only review of the final candidate
+before you return. You want the helpers, and later the workers, to run concurrently.
 
 How do you launch the helpers and the workers, and when do you return?
 

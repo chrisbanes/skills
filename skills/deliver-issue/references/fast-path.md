@@ -36,9 +36,17 @@ recompute it; a change is a failed condition.
 1. Treat the source as the approved contract. Do not invoke `to-plan` or wait
    for plan publication approval. Standalone, the explicit request and the
    tracker readiness gate approve it.
-2. Pass the source and brief plan as one item in the
-   [executor handoff](delivery-lifecycle.md#executor-handoff).
-3. Put the brief plan and classification in the PR description.
+2. Write the bounded change and its checks as the implementation task. Copy
+   the full [integrated-candidate review task](../../to-plan/references/plan-templates.md#integrated-candidate-review-task)
+   into the brief plan with a distinct ID and dependencies on implementation
+   and required pre-push evidence. Fill in the review inputs, including the
+   verified board review contracts when applicable, and resolve the method
+   link so the reviewer can retrieve it.
+3. Pass the source and complete brief plan in the
+   [executor handoff](delivery-lifecycle.md#executor-handoff). For Project work,
+   the controller publishes and verifies that task graph in its fast-path
+   revision before handoff.
+4. Put the brief plan and classification in the PR description.
 
 ## Escalate
 

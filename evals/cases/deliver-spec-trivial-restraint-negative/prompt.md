@@ -1,6 +1,6 @@
 Review four independently approved delivery requests, each considered both
 manually and under a verified Project handoff with the same current source,
-plan, reviews and test seams. Except for D, each integration checkout starts clean; editing
+plan, declared candidate review task, reviews and test seams. Except for D, each integration checkout starts clean; editing
 workers and final independent review capability are available. The Project
 controller retains board, claim, issue and merge authority. Use supplied
 evidence only.

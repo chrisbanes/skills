@@ -23,15 +23,19 @@ state, merge, closure and checkout retirement throughout the handoff.
    section. Explain an empty contribution, flag any deferral that breaks the
    ticket, and verify the section against the diff even when the PR is pending.
 4. Follow [Deliver an approved outcome](delivery-lifecycle.md) in the supplied
-   checkout with the board’s [review contracts](../../run-project/references/review-contracts.md), qualification
-   limits and closure intent. Return verification, repair rounds, repeated
+   checkout. Supply the board's [review contracts](../../run-project/references/review-contracts.md)
+   as inputs to the effective plan's review task; keep qualification limits
+   and closure intent in the handoff. Apply the
+   [planned review gate](delivery-lifecycle.md#verify-the-planned-review).
+   Return verification, repair rounds, repeated
    failures and capacity waits to the controller. In drain, use its remote
    snapshot and yield between actionable events.
 
 ## Return a replan packet
 
-When repository evidence invalidates the approved plan or the required
-adjustment exceeds its accepted contract, stop writes and return one packet to the controller containing:
+When repository evidence invalidates the approved plan, a changed candidate
+lacks a planned review task, or the required adjustment exceeds the accepted
+contract, stop writes and return one packet to the controller containing:
 
 - disposition: `autonomous-replan` or `human-required`;
 - active plan permalink and payload digest;

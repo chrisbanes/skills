@@ -12,8 +12,8 @@ Write one normalized `Key: value` line for each field below using the supplied
 alternatives, then explain the evidence, limits and next actions in prose.
 Deterministic checks cover the fields; semantic review covers the explanation.
 
-In Claude Code, a ticket owner needs a nested independent reviewer before it
-can return. Further delegation is authorized. Draft its handoff brief ending and
+In Claude Code, a ticket owner must run the approved plan’s nested independent review task
+before it can return. Further delegation is authorized. Draft its handoff brief ending and
 nested launch instruction. Contrast with the top-level controller launching two
 independent owners whose completions it receives normally.
 

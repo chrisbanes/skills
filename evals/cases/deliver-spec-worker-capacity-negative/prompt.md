@@ -1,5 +1,5 @@
 Assess three independent delivery environments for the same approved nontrivial
-single-task behavior change. Source, plan, test seams and independent plan
+behavior change with one writer task and one dependent independent review task. Source, plan, test seams and independent plan
 review are current; the integration checkout is clean. The lead can edit code,
 and the required behavior-test and final independent reviewer capabilities
 exist. No implementation has started and neither request asks for parallelism.

@@ -70,8 +70,16 @@ requires that kind of live work; do not add it to unrelated tickets.
 4. Withhold dependent dispatch for absent fixture access, exhausted grants,
    unknown prerequisites, missing/failed offline harness evidence, or
    unfulfilled qualification. When a required live grant or manifest is absent,
-   finish independently authorized offline slices and open a non-closing PR,
-   then hold live execution and merge. Claim only for that runnable offline
+   hand off the independently authorized offline tasks and their prerequisites
+   as one bounded outcome. Retain the live task and its dependencies in the
+   ticket plan, outside that executor run. For a partial PR, the effective
+   plan must authorize review of this offline candidate with its own applicable
+   contracts and pre-push checks. Include that review task in the handoff.
+   If the only review task depends on held live work, preserve completed
+   offline work and use the authorized plan revision route to add an offline
+   review task before publication. Never drop an edge from the approved graph.
+   Open a non-closing PR only after [ticket pre-push qualification](ticket-lifecycle.md#pre-push-shepherd-and-merge)
+   passes for that partial candidate. Hold live execution and merge. Claim only for that runnable offline
    work; otherwise keep unclaimed work unassigned. Gather permitted non-mutating
    substitute evidence, such as official documentation or read-only probes, and
    present the remaining qualification decision to the user. Substitute evidence
