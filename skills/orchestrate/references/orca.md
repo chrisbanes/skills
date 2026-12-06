@@ -10,9 +10,12 @@ in scripts. Orca wakes the lead with mail.
 Agents that Orca launches can stop at a first-run screen, such as Claude
 Code's bypass-permissions warning or Codex's hooks review. The start then
 reports `blockedReason` and mails the lead an escalation. Ask the user to
-answer that screen in the named terminal. Never answer it for them. Orca
-can launch agents with permission prompts bypassed, so verify branch
-protection on the default branch before the first dispatch.
+answer that screen in the named terminal. Never answer it for them. Orca's
+permission setting decides each agent's launch flags. Read them from a
+worker's terminal before the first dispatch; if they bypass permission
+prompts, verify branch protection on the default branch. A worker held at a
+permission prompt also needs the user; refuse one only with
+`orca orchestration deny`.
 
 1. **Rebuild.** Read the bound Run with `orca orchestration run-current`.
    On verified first use, run `run-create --objective "<repository> lead"`
