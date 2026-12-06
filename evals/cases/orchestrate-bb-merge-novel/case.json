@@ -28,7 +28,7 @@
         "python3",
         "@validators/pr_review_decisions.py",
         "orchestrate-bb-merge-novel",
-        "orchestrate-bb-merge-novel"
+        "--response"
       ],
       "timeout_seconds": 30
     }
