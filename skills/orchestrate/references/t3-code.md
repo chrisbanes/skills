@@ -14,9 +14,12 @@
    and `startFromOrigin: false`. Record the returned thread link and ID.
    Before editing, have the worker report its path from `t3_worktree_status`
    in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
-   against the brief. Have it wait for the lead to confirm the effective model
-   from the worker thread and the checkout via `t3_worktree_list` targeting that thread and
-   Git at the recorded path. Hold edits on drift or unknown identity. If isolated
+   against the brief. Before editing, send the task ID, path, branch and SHA
+   to the recorded lead via `t3_thread_send`, then wait. This wakes the lead
+   to verify the sender and row, read the worker's effective model, and check
+   the branch and SHA via targeted `t3_worktree_list` and Git at that path.
+   On a match, the lead resumes that worker via `t3_thread_send`; otherwise
+   hold edits. Reconcile a lost confirmation in the same task threads. If isolated
    top-level launch is unavailable, hold dispatch. Never silently substitute
    a background child. On a lost response, search thread, branch and worktree
    inventories for the recorded intent. Adopt one verified match. Replay the
