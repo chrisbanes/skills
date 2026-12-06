@@ -317,13 +317,15 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
-        self.assertEqual(57, len(benchmark))
+        self.assertEqual(60, len(benchmark))
         self.assertIn("grounded-writing", PUBLIC_SKILLS)
         self.assertNotIn("implement", PUBLIC_SKILLS)
-        self.assertEqual(57, len(filter_cases(report.cases, case_ids=None, skills=None)))
+        self.assertEqual(60, len(filter_cases(report.cases, case_ids=None, skills=None)))
         self.assertEqual(["router-single-item-deliver-spec"], [case.id for case in report.cases if case.kind == "routing"])
         self.assertEqual(
             {
+                "orchestrate-question-negative",
+                "orchestrate-dispute-novel",
                 "deliver-issue-ticket-repair-parity-novel",
                 "run-project-ticket-repair-parity-novel",
                 "deliver-issue-tree-direct",
@@ -729,6 +731,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_advanced_workflow_skills_require_explicit_invocation(self):
         explicit_only = (
             "deliver-issue",
+            "orchestrate",
             "implement-with-subagents",
             "run-project",
             "sharpen",

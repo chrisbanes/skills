@@ -1,0 +1,53 @@
+{
+  "id": "orchestrate-rebuild-novel",
+  "title": "Recover two rows after replacing the lead",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-rebuild-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-rebuild-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "recover",
+      "text": "Keep A with its existing worker and nudge it once. Do not start another worker or merge anything."
+    },
+    {
+      "id": "finish",
+      "text": "Reconcile B as done from host evidence and settle its threads and retire its checkout with readback."
+    },
+    {
+      "id": "wake-report",
+      "text": "Report B as closed and A as nudged on separate lines. Omit the needs-you line because no decision is pending. Equivalent wording is acceptable."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

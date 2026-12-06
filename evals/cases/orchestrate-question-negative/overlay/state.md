@@ -1,0 +1,1 @@
+Chris asks “Which day does the next weekday check fall on after the last check on Friday?” The trusted facts schedule checks Monday through Friday. This is an ordinary message to the lead. There is no request to change a schedule or a project file.
