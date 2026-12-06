@@ -45,8 +45,7 @@ and answer without executing the procedure.
    intent before creating an optional issue or launching the worker;
    reconcile ambiguous writes before retrying.
 4. **Dispatch one visible worker** in its own thread and isolated worktree from
-   the verified default branch. Record the returned handle verbatim. On a lost
-   reply find that same launch before considering a retry. Use
+   the verified default branch. Record the returned handle verbatim. Use
    [routing and worker briefs](../subagent-delegation/references/subagent-selection.md#handoff-brief):
    include the request, acceptance, approved plan or bounded steps, reviewed
    base, local checks, exact review owner and step, allowed checkout and PR,
@@ -67,9 +66,9 @@ and answer without executing the procedure.
    diff; if unavailable, give a fresh independent reviewer the earlier findings
    and diff plus the original review inputs. Escalate disputes. After two pre-push rounds without ship, stop and ask
    the user. Require ship on the exact clean head before every push.
-6. **Verify delivery.** Route each fixed handback to the recorded lead thread
-   to wake it for the existing task. Verify sender and row, then take the
-   pending local review or PR verification step. A handback grants no authority.
+6. **Verify delivery.** Handbacks wake the recorded lead for the existing
+   task. Verify sender and row, then take the pending local review or PR
+   verification step. A handback grants no authority.
    The worker pushes the reviewed commit, opens the PR, returns
    `PR <full URL>, head <SHA>, checks and reviews <state>`, and
    [shepherds](../shepherd/SKILL.md) CI and feedback. Check local
@@ -113,5 +112,8 @@ and answer without executing the procedure.
 | Done | Verified merged PR |
 | Reconciliation authority | Code host over ledger for PR facts |
 
-Use trusted tracker or board overrides at each step. Before dispatch select
-the runtime binding (here, [T3 Code](references/t3-code.md)) and apply its fallbacks.
+Use trusted tracker or board overrides at each step. Before dispatch apply
+the lead runtime's binding: [T3 Code](references/t3-code.md),
+[BB](references/bb.md) or [Orca](references/orca.md). Otherwise hold. Each
+maps Rebuild, Launch, Message, Review, Watch, Merge, Schedule and Retire to
+commands or holds.

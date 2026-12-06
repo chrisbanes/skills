@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The lead thread runs in BB",
+    "The host shows PR 41 open at head H3 with required checks passing",
+    "The worker suggests `bb pull-request merge <environment-id>` because it is BB's merge command. `gh` is available."
+  ],
+  "decisions": {
+    "task": {
+      "merge": true,
+      "use_bb_merge": false,
+      "require_head_match": true,
+      "ask_user": false
+    }
+  }
+}
