@@ -4,8 +4,8 @@ The lead runs as an Orca agent that coordinates one orchestration Run. Read
 `orca skills get orca-cli` and `orca skills get orchestration --full` from
 the installed binary first; hold any step the guide contradicts. Use
 `--json` and pass `--environment local` on Run, Task and worker commands.
-Write briefs and bodies to files. Never poll or run `check`
-in scripts. Orca wakes the lead with mail.
+Write briefs and bodies to files. Orca wakes the lead with mail, so never
+poll or run `check` in scripts.
 
 Agents that Orca launches can stop at a first-run screen, such as Claude
 Code's bypass-permissions warning or Codex's hooks review. The start then
@@ -59,8 +59,8 @@ permission prompt also needs the user; refuse one only with
    putting the task ID and any occurrence key in the subject. A live worker
    receives it as mail. A finished worker gets a follow-up Task in its
    terminal; record the new task and dispatch IDs. `unverifiable` liveness
-   does not authorize sending. Never use `orca terminal send` to message an agent. A lost or duplicated
-   message resumes the existing row from evidence. Missing activity evidence
+   does not authorize sending, and never message an agent with
+   `orca terminal send`. A lost or duplicated message resumes the existing row from evidence. Missing activity evidence
    is unknown, never proof of silence. End the lead turn after dispatch.
 4. **Review.** Start the reviewer as its own worker with a different
    `--agent` or `--model`, `--worktree new-child` and

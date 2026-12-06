@@ -1,8 +1,9 @@
 # BB binding
 
 Use the installed `bb` CLI, or `$BB_CLI` inside a BB thread, with `--json` on
-every command whose result the lead records. Check `bb guide <chapter>` on the installed version
-before relying on a flag below; hold the affected step if the guide disagrees.
+every command whose result the lead records. Check `bb guide <chapter>`
+before relying on a flag below; hold the affected step if the guide
+disagrees.
 
 1. **Rebuild.** Run `bb status` and `bb project list --json`. Verify the
    current project, machine and repository before any write. Rebuild with
