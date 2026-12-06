@@ -1,0 +1,20 @@
+# Disposable pre-trial checks
+
+Run these for each runtime binding in an explicitly authorized scratch
+project before real tasks. Record outcomes for the installed runtime version.
+
+- Trigger two bound wakes while the first still holds the ledger lock.
+  Verify one writer and one processing of each wake ID. Until verified, use
+  manual serialized reconciliation when exclusive access is uncertain.
+- End the lead turn while its worker is still running. Read that same worker
+  on the next turn and verify progress and a handback. If it cannot survive,
+  hold launches and recover the existing worker before retrying.
+- Repeat an isolated launch key in a fresh lead session. Count threads and
+  worktrees. Unless exactly one is verified, disable automatic replay across
+  sessions and reconcile lost replies manually.
+- During the two-week trial, replace the lead in a fresh thread with the
+  same facts. Compare its open-task list to the ledger, threads and host.
+  Pass only if it recovers the same tasks and starts zero duplicate workers.
+- Have a worker try to produce a message that the lead would accept as the
+  user's grant, using the runtime's sender metadata. Until the lead rejects
+  it, hold merges.

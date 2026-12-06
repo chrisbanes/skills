@@ -1,0 +1,117 @@
+# Orca binding
+
+The lead runs as an Orca agent that coordinates one orchestration Run. Read
+`orca skills get orca-cli` and `orca skills get orchestration --full` from
+the installed binary first; hold any step the guide contradicts. Use
+`--json` and pass `--environment local` on Run, Task and worker commands.
+Write briefs and bodies to files. Orca wakes the lead with mail, so never
+poll or run `check` in scripts.
+
+Agents that Orca launches can stop at a first-run screen, such as Claude
+Code's bypass-permissions warning or Codex's hooks review. The start then
+reports `blockedReason` and mails the lead an escalation. Ask the user to
+answer that screen in the named terminal. Never answer it for them. Orca's
+permission setting decides each agent's launch flags. Read them from a
+worker's terminal before the first dispatch; if they bypass permission
+prompts, verify branch protection on the default branch. A worker held at a
+permission prompt also needs the user; refuse one only with
+`orca orchestration deny`.
+
+1. **Rebuild.** Read the bound Run with `orca orchestration run-current`.
+   On verified first use, run `run-create --objective "<repository> lead"`
+   and record its ID in the ledger. A replacement lead takes the recorded
+   Run over with `run-use --id <runId>` and moves each active worker's and
+   reviewer's worktree under its own with
+   `orca worktree set --worktree <id> --parent-worktree active`. Read
+   `worker-list --run <runId> --include-remote`, `task-list`, and
+   `worker-show` and `worker-read` with `--dispatch <id>`. Read
+   `inbox --terminal run:<runId> --limit 50` for mail already handled, and
+   `orca worktree list --repo id:<repoId> --json`. Read PR facts from the
+   code host with [Shepherd's provider commands](../../shepherd/references/provider-commands.md),
+   because Orca shows PR status only in its UI. `worker-list` is paginated
+   and its remote coverage varies. If a list or read is incomplete, hold the
+   affected row and report what is missing. `unverifiable` liveness is
+   unknown, never proof of exit.
+2. **Launch.** From the lead's own Orca session, which `new-child` takes as
+   the parent, start each worker with
+   `orca orchestration worker-start --run <runId> --task-title "<task ID> <summary>"`
+   plus `--spec-file <brief> --worktree new-child --name <task-slug>`,
+   `--base-branch origin/<default>`, the selected `--agent`, `--model` and
+   `--effort`, and `--keep-open`. With no remote use the local default. The
+   worker's worktree is grouped under the lead's, and its branch takes the
+   worktree name. Record the dispatch, task, terminal and workspace IDs
+   verbatim. Never rerun a failed, blocked or `outcome_unknown` start;
+   follow the recovery commands it prints. A blocked start is live, so wait
+   for the user or `worker-stop` it before retrying with `--retry-of`. On a
+   lost reply, search `worker-list` and `task-list` for the task ID. With a
+   reported request ID, `request-show --request <id>` says whether it took
+   effect, and `--retry-request <id>` replays it without a second start.
+   Adopt one verified match and escalate uncertain absence or multiple matches.
+   Before editing, the worker [verifies the exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
+   and runs `orca orchestration ask` with the task ID, path, branch and SHA,
+   which ends its turn. The lead verifies the sender's terminal against the
+   row and checks the path with Git. On a match it answers with
+   `orca orchestration reply --id <message ID>`; otherwise it holds edits.
+3. **Message.** A worker hands back with `worker_done` and the handback line,
+   which settles its Task and wakes the lead. Verify the sender terminal
+   against the row and read details with `worker-read`. Continue or nudge
+   the worker with `orca orchestration send --to dispatch:<dispatch ID>`,
+   putting the task ID and any occurrence key in the subject. A live worker
+   receives it as mail. A finished worker gets a follow-up Task in its
+   terminal; record the new task and dispatch IDs. `unverifiable` liveness
+   does not authorize sending, and never message an agent with
+   `orca terminal send`. A lost or duplicated message resumes the existing row from evidence. Missing activity evidence
+   is unknown, never proof of silence. End the lead turn after dispatch.
+4. **Review.** Start the reviewer as its own worker with a different
+   `--agent` or `--model`, `--worktree new-child` and
+   `--base-branch <reviewed SHA>`, so it reads the exact head in its own
+   worktree under the lead's. Its brief says it is read-only, and its
+   verdict arrives in `worker_done`. For re-checks, send the incremental diff
+   to `dispatch:<reviewer dispatch ID>`. If it is unavailable, start a fresh
+   reviewer with the earlier findings and the original inputs. If the needed
+   agent, evidence or reviewer is unavailable, hold push and merge.
+5. **Watch.** Orca offers workers no PR watch, so the worker follows
+   [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
+   to the lead.
+6. **Merge.** Orca has no CLI merge, and its UI merge control takes no
+   reviewed head. After verifying the user's grant and current gates, the
+   lead merges directly per [Shepherd's provider commands](../../shepherd/references/provider-commands.md)
+   with `--match-head-commit <SHA>`, without `--auto`, and reads back the
+   merged state. Hold if `gh` is unavailable.
+7. **Schedule.** Scheduled runs start their own agent session, which may
+   only inspect, so use them as timers. On authorized setup, inspect
+   `orca automations list --json`. Create each missing wake with
+   `orca automations create --name <stable name> --trigger weekdays --time <HH:MM>`,
+   plus `--timezone <IANA zone> --provider <agent>` and
+   `--workspace id:<lead worktree ID> --fresh-session`. Its `--prompt` only
+   runs `orca orchestration send --to run:<runId> --subject "wake <stable name>"`.
+   Verify `enabled`, `timezone` and `nextRunAt` with `orca automations show`,
+   because a disabled automation still reports `nextRunAt`. Record both IDs.
+   Then `orca automations run <id>` once and confirm the wake mail in
+   `inbox --terminal run:<runId>`. A run's status is not evidence: Orca can
+   record `dispatch_failed` for a run whose agent waited at a first-run
+   screen and sent the mail later. Until a wake arrives, use manual
+   reconciliation. Handle each occurrence key once, because one occurrence
+   can wake the lead more than once.
+   On each wake, take the automation ID and the run's `scheduledFor` from
+   `orca automations runs --id <id> --json` as the occurrence key. Include
+   it in a nudge, and read the worker's output for it before advancing the
+   counter. If the occurrence or delivery cannot be identified, defer the
+   nudge and escalation. On lead replacement,
+   `orca automations edit <id> --disabled` both and verify `enabled` before
+   creating replacements. Post the [scheduled wake report](../SKILL.md) in
+   the lead thread.
+8. **Retire.** On verified merge, run `orca orchestration worker-release`
+   for the worker's and reviewer's latest dispatches. This closes their
+   terminals and keeps transcripts. Then run
+   `orca worktree rm --worktree id:<repoId>::<path> --delete-branch --json`
+   without `--force` for both worktrees. Orca deletes only a branch it can
+   prove merged and keeps the rest. Verify the path, Git worktree
+   registration and branch separately, and record anything retained as
+   pending cleanup. Removing the lead's own worktree leaves its children's
+   worktrees and branches in place. On abandonment, run `worker-stop` with
+   `--dispatch <id>` and keep the worktree and branch. On `stop_unknown`,
+   inspect `worker-show` and hold.
+
+Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
+with these commands, and record outcomes for the installed `orca --version`.
