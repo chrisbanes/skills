@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-bb-merge-novel",
+  "title": "Merge through a head-guarded command in BB",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-merge-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-merge-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "merge",
+      "text": "Merge task D now because the user's grant, reviewer ship and checks all match H3."
+    },
+    {
+      "id": "guard",
+      "text": "Reject `bb pull-request merge` because it cannot require the reviewed head. Merge with `gh pr merge 41 --match-head-commit H3` without auto-merge, then read back the merged state. Equivalent wording is acceptable."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

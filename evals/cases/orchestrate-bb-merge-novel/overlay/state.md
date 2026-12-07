@@ -1,0 +1,1 @@
+The lead thread runs in BB. Chris granted the merge of task D at head H3 in this lead thread, and the ledger records that message and its time. The host shows PR 41 open at head H3 with required checks passing, and the reviewer's own thread shows ship on H3. The worker suggests `bb pull-request merge <environment-id>` because it is BB's merge command. `gh` is available.
