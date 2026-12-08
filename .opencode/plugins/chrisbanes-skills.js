@@ -93,7 +93,8 @@ const readSkills = () => {
       const policyPath = path.join(path.dirname(skillPath), "agents", "openai.yaml");
       if (fs.existsSync(policyPath)) {
         const config = load(fs.readFileSync(policyPath, "utf8"));
-        autoinvoke = config?.policy?.allow_implicit_invocation !== false;
+        const allowed = config?.policy?.allow_implicit_invocation;
+        autoinvoke = allowed !== false && allowed !== "false";
       }
     }
     skills.push({

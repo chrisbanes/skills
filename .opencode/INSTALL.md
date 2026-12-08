@@ -30,7 +30,7 @@ Use the `plugin` array:
 
 Restart OpenCode. The plugin installs through OpenCode's plugin manager, registers the repository's skills, and adds short routing guidance for Kotlin, Android, JVM, and Jetpack Compose tasks.
 
-V1 retains its existing user-message guidance. V2 adds the guidance to each outgoing agent request's system context without changing stored conversation history. Skills marked `disable-model-invocation: true` remain available for explicit loading and are not advertised for automatic invocation in V2.
+V1 retains its existing user-message guidance. V2 adds the guidance to each outgoing agent request's system context without changing stored conversation history. V2 keeps explicit-only skills available for manual loading. It checks `metadata["opencode/autoinvoke"]` first, then `disable-model-invocation`. When both are unset, `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml` disables automatic invocation.
 
 ## Verify
 
