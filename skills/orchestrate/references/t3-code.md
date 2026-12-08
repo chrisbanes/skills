@@ -15,9 +15,11 @@
    `workspaceStrategy` of type `worktree` with the verified remote default
    branch and `startFromOrigin: true`. With no remote use the local default
    and `startFromOrigin: false`. For investigations, use the ref recorded at
-   [admission](workflow/admission.md) as `baseRef`. Pass `startFromOrigin: false`
-   for a verified local ref fetched for a PR head. Record the returned thread
-   link and ID.
+   [admission](workflow/admission.md) as `baseRef`. With no remote, use the
+   verified local default if no revision was requested. Pass
+   `startFromOrigin: false` for any verified ref available only locally,
+   including fetched PR head refs, and for repositories without a remote.
+   Record the returned thread link and ID.
    Before editing, have the worker report its path from `t3_worktree_status`
    in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
    against the brief. Before editing, send the task ID, path, branch and SHA
@@ -38,8 +40,9 @@
    the worker thread and checkout or PR. A lost or duplicated notification
    resumes the existing row from evidence. If messaging is unavailable, surface the thread link to
    the user. Missing activity evidence is unknown, never proof of silence.
-   For an investigation, send the task ID and answer handback to the lead with
-   `t3_thread_send`. The lead reads the answer and evidence in the worker thread.
+   For an investigation, send the task ID and answer or HEAD-mismatch blocker
+   handback to the lead with `t3_thread_send`. The lead reads the handback and
+   evidence in the worker thread.
    The worker asks for decisions in its own thread. End the lead turn after
    dispatch; reserve its waiting state for the lead's own user questions.
 4. **Review.** Select an independent review route with a readable reviewer record. With

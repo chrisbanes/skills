@@ -7,15 +7,19 @@
 2. **Investigate through a read-only worker.** Delegate requests to review,
    investigate or diagnose an issue, bug, PR or design question, and other
    non-trivial code questions. Verify the intended source ref and its SHA, using
-   the verified default branch when no revision is requested. Apply capacity
-   and record the task, source ref, SHA and dispatch intent in the ledger before
-   launch. Give the worker the recorded ref and SHA, bounded question, relevant
-   context, read-only authority and evidence needed. Require the investigator
-   to verify checkout HEAD equals the recorded SHA before analysis and hold on
-   mismatch. Verify the handback and relay the evidence and answer. Record the
+   the verified default branch when no revision is requested. Hold dispatch if
+   either the ref or SHA cannot be verified. Apply capacity and record the task,
+   source ref, SHA and dispatch intent in the ledger before launch. Give the
+   worker the recorded ref and SHA, bounded question, relevant context, read-only
+   authority and evidence needed. The investigator checks checkout HEAD against
+   the recorded SHA and starts analysis on a match without the code worker's
+   initial edit check-in. On mismatch, hold analysis and send the lead a
+   blocker handback with the task ID and expected and actual HEAD.
+   Verify the answer handback and relay the evidence and answer. Record the
    delivery and run the binding's Retire step for the completed investigation.
    Retire only an eligible investigation-owned scratch checkout with no
-   investigation commits. Apply
+   investigation commits. Treat HEAD at the recorded base as delivered for
+   retirement. Apply
    [checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire),
    including the worktree and artifact checks. Keep shared checkouts in place
    and record failed or unsafe scratch cleanup as pending. Admit resulting code
@@ -31,6 +35,12 @@
    before creating an optional issue or launching the worker. Reconcile
    ambiguous writes before retrying. Apply this procedure to edits of the
    lead's own repository config and docs, including `docs/agents/orchestrate.md`.
+
+For fork PRs, read the head SHA from the verified code-host record. Fetch the
+target remote's PR head ref into a fresh local ref in the launch repository
+before provisioning (for GitHub, `git fetch <target-remote> refs/pull/<number>/head:refs/heads/<local-ref>`).
+Verify that the local ref resolves to the recorded SHA. Hold launch if the
+fetch or verification fails.
 
 ## Dispatch
 

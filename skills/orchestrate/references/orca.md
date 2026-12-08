@@ -41,8 +41,12 @@ permission prompt also needs the user; refuse one only with
    the selected `--agent`, `--model` and `--effort`, and `--keep-open`. For code
    work, pass `--base-branch origin/<default>` or use the local default with no
    remote. For investigations, pass `--base-branch <recorded SHA>` from
-   [admission](workflow/admission.md). The worker's worktree is grouped under
-   the lead's, and its branch takes the worktree name. Record the dispatch, task,
+   [admission](workflow/admission.md), using the local default's recorded SHA
+   when there is no remote and no revision was requested. Verify the commit
+   exists in Orca's launch repository first. For fork PRs, follow the
+   [pre-provisioning fetch](workflow/admission.md#admit-work). The worker's
+   worktree is grouped under the lead's, and its branch takes the worktree name.
+   Record the dispatch, task,
    terminal and workspace IDs
    verbatim. Never rerun a failed, blocked or `outcome_unknown` start;
    follow the recovery commands it prints. A blocked start is live, so wait
@@ -59,8 +63,10 @@ permission prompt also needs the user; refuse one only with
 3. **Message.** A worker hands back with `worker_done` and the handback line,
    which settles its Task and wakes the lead. Verify the sender terminal
    against the row and read details with `worker-read`. Read investigation
-   answers and evidence from the `worker_done` handback. Continue or nudge
-   the worker with `orca orchestration send --to dispatch:<dispatch ID>`,
+   answers and evidence from the `worker_done` handback. For an investigation
+   HEAD mismatch, send the blocker handback with `orca orchestration ask` and
+   keep the Task held. Continue or nudge the worker with
+   `orca orchestration send --to dispatch:<dispatch ID>`,
    putting the task ID and any occurrence key in the subject. A live worker
    receives it as mail. A finished worker gets a follow-up Task in its
    terminal; record the new task and dispatch IDs. `unverifiable` liveness
@@ -120,6 +126,8 @@ permission prompt also needs the user; refuse one only with
    inspect `worker-show` and hold.
    After a completed investigation, release the investigator's dispatch, then
    remove only its eligible scratch worktree using the same command and readback.
+   Keep a shared checkout in place. Record pending cleanup for an ineligible
+   scratch checkout or if release or removal fails.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `orca --version`.

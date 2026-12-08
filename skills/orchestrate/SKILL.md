@@ -97,7 +97,7 @@ config and docs. For supplied state, answer without executing the procedure.
 
 | Fact | Default when omitted |
 | --- | --- |
-| Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, substitute `local/<SHA-256 of canonical absolute Git common directory>` for the repo portion. |
+| Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, replace `<host>/<owner>/<repo>` with `local/<SHA-256 of canonical absolute Git common directory>`. |
 | Routing | Installed [subagent-delegation](../subagent-delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
 | Worker cap | Three active or unresolved launches |
 | Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |
@@ -108,7 +108,7 @@ config and docs. For supplied state, answer without executing the procedure.
 | Done | Verified merged PR |
 | Reconciliation authority | Code host over ledger for PR facts |
 
-Use trusted tracker and board overrides where relevant. Apply the runtime
+Use applicable tracker and board overrides from the trusted facts file. Apply the runtime
 binding before dispatch: [T3 Code](references/t3-code.md),
 [BB](references/bb.md) or [Orca](references/orca.md). Else hold.
 Bindings map Rebuild, Launch, Message, Review, Watch, Merge, Schedule and Retire.
