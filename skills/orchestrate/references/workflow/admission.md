@@ -9,9 +9,13 @@
    non-trivial code questions. State the bounded question, relevant context,
    read-only authority and evidence needed. Apply capacity and record the task
    and dispatch intent before using the runtime's read-only route. Verify the
-   handback and relay the evidence and answer. Record its delivery and settle
-   the worker. Apply [checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire)
-   to any scratch checkout. Admit resulting code work only with user authorization.
+   handback and relay the evidence and answer. Record its delivery and run the
+   binding's Retire step for a completed investigation. Retire only an eligible
+   investigation-owned scratch checkout with no investigation commits. Apply
+   [checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire),
+   including the worktree and artifact checks. Keep shared checkouts in place
+   and record failed or unsafe scratch cleanup as pending. Admit resulting code
+   work only with user authorization.
 3. **Admit code work.** Use the issue named in the request or create one on
    request. Maintain its status and link it from the PR. Without an issue, put
    the request in the PR body. Identify a bounded outcome and checks. Use

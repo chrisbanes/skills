@@ -79,6 +79,10 @@
    If settlement or retirement is unavailable, record the retained handle
    or path and pending cleanup. On abandonment preserve the checkout and
    branch. Avoid archiving if it would remove that checkout.
+   After a completed investigation, use the same thread settlement and readback
+   for the investigator and retire only its eligible scratch checkout. Skip PR
+   unwatch and preserve any shared checkout. If settlement would remove an
+   ineligible checkout, retain the thread and record pending cleanup.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these tools, and record outcomes for the installed T3 Code version.

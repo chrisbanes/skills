@@ -113,6 +113,9 @@ disagrees.
    needs-recovery state as pending cleanup. On abandonment, never archive
    the worker, because archiving retires its checkout. Run `bb thread stop`
    to release its runtime, which keeps the branch and worktree.
+   After a completed investigation, archive the investigator and verify thread
+   and checkout disposition as above only when its scratch checkout is eligible.
+   Otherwise use `bb thread stop` to preserve the checkout and record pending cleanup.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `bb --version`.

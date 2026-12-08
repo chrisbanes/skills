@@ -118,6 +118,8 @@ permission prompt also needs the user; refuse one only with
    worktrees and branches in place. On abandonment, run `worker-stop` with
    `--dispatch <id>` and keep the worktree and branch. On `stop_unknown`,
    inspect `worker-show` and hold.
+   After a completed investigation, release the investigator's dispatch, then
+   remove only its eligible scratch worktree using the same command and readback.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `orca --version`.
