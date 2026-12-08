@@ -8,7 +8,8 @@ Read trusted repository instructions and validate the binding read-only through
 [GitLab](../../deliver-issue/references/gitlab-binding.md#scope-and-readiness), resolving optional
 overrides and defaults without entering setup repair. Resolve lane-specific dependencies under [workflow providers](workflow-providers.md)
 before their relevant action; follow its affected-lane blocker rules when a
-provider is unavailable. Read [review contracts](review-contracts.md)
+provider is unavailable. Read [human frontier](human-frontier.md),
+[Todo](todo-lane.md), and [review contracts](review-contracts.md)
 before ticket acceptance. Confirm the binding's
 execution prerequisites for [GitHub](github-binding.md#execution-prerequisites),
 [Jira](../../deliver-issue/references/jira-binding.md#unavailable-lanes-and-finish-gate) or
@@ -157,16 +158,12 @@ Preserve unchanged parked claims outside ranker/capacity; normalize other items 
 using display Status/Priority, exact role labels, complete Wayfinder labels,
 binding-resolved account identities, and finite positions.
 
-### Read applicable lane procedures
+### Route applicable lanes
 
 At startup and after each queue refresh, use the complete inventory and
-normalized ranker results to identify applicable lanes. Before handling their
-work, read the corresponding procedures:
+normalized ranker results to identify applicable lanes. Route each item only
+through its corresponding lane. Read the applicable procedures before acting:
 
-- Read the [Todo lane](todo-lane.md) for ordinary Todo planning, handoff, or
-  implementation claims from Todo.
-- Read [Epics And Human Frontier](human-frontier.md) for ready epics and human
-  actions.
 - Read the [Todo Triage Lane](triage-lane.md) when `triageCandidates` is nonempty
   and execution is clear. Report dependency-blocked triage items from
   `parkedBlocked` with their live blockers.
