@@ -31,7 +31,12 @@ print(json.dumps(response))
 
 
 def fixture(name):
-    return json.loads((FIXTURES / f"{name}.json").read_text())
+    data = json.loads((FIXTURES / f"{name}.json").read_text())
+    if name == "pre_open":
+        data["data"]["repository"]["pullRequest"]["comments"]["pageInfo"] = {
+            "hasPreviousPage": False,
+        }
+    return data
 
 
 class PrReadinessTests(unittest.TestCase):
@@ -49,11 +54,11 @@ class PrReadinessTests(unittest.TestCase):
             "FAKE_GH_STATE": str(self.root / "state.json"),
         }
 
-    def run_script(self, mode, *responses):
+    def run_script(self, mode, *responses, repository="acme/repo"):
         state = self.root / "state.json"
         state.write_text(json.dumps({"responses": list(responses), "argv": []}))
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), mode, "--repository", "acme/repo", "--pr", "42"],
+            [sys.executable, str(SCRIPT), mode, "--repository", repository, "--pr", "42"],
             capture_output=True,
             text=True,
             env=self.env,
@@ -110,6 +115,12 @@ class PrReadinessTests(unittest.TestCase):
         self.assertEqual(out["baseDrift"]["behindBy"], 0)
         self.assertEqual(out["baseDrift"]["overlap"], [])
 
+    def test_pre_reports_unknown_overlap_when_an_ahead_base_has_no_file_list(self):
+        for compare in ({"ahead_by": 3}, {"ahead_by": 3, "files": None}):
+            with self.subTest(compare=compare):
+                out = self.output(self.run_script("pre", fixture("pre_open"), compare))
+                self.assertEqual(out["baseDrift"], {"behindBy": 3, "overlap": None})
+
     def test_pre_reports_unknown_overlap_when_the_compare_may_be_truncated(self):
         compare = fixture("compare_current")
         compare["ahead_by"] = 400
@@ -152,12 +163,63 @@ class PrReadinessTests(unittest.TestCase):
         pr = fixture("pre_open")
         rollup = pr["data"]["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]
         nodes = rollup["statusCheckRollup"]["contexts"]["nodes"]
-        nodes.insert(0, {"__typename": "CheckRun", "name": "check", "status": "COMPLETED",
-                         "conclusion": "FAILURE", "isRequired": True})
+        failure = {"__typename": "CheckRun", "name": "check", "status": "COMPLETED",
+                   "conclusion": "FAILURE", "isRequired": True}
+        pending = {**failure, "status": "IN_PROGRESS", "conclusion": None}
+        nodes[:0] = [pending, failure]
+        for order in ([pending, failure], [failure, pending]):
+            with self.subTest(order=order):
+                nodes[:2] = order
+                out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+                self.assertEqual(out["checks"]["required"], {"check": "FAILURE"})
 
+    def test_pre_rejects_non_object_codex_marker_payload_and_review(self):
+        for payload in ('[]', '{"code_review": ["invalid"]}'):
+            with self.subTest(payload=payload):
+                pr = fixture("pre_open")
+                comment = pr["data"]["repository"]["pullRequest"]["comments"]["nodes"][0]
+                comment["body"] = f"<!-- codex-review-state:v1 {payload} -->"
+                result = self.run_script("pre", pr)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("must contain a code_review object", result.stderr)
+
+    def test_pre_reports_invalid_json_in_a_codex_marker(self):
+        pr = fixture("pre_open")
+        comment = pr["data"]["repository"]["pullRequest"]["comments"]["nodes"][0]
+        comment["body"] = "<!-- codex-review-state:v1 {invalid} -->"
+        result = self.run_script("pre", pr)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("invalid Codex review marker JSON", result.stderr)
+
+    def test_pre_cannot_establish_marker_absence_when_comments_are_truncated(self):
+        pr = fixture("pre_open")
+        comments = pr["data"]["repository"]["pullRequest"]["comments"]
+        comments["pageInfo"]["hasPreviousPage"] = True
         out = self.output(self.run_script("pre", pr, fixture("compare_current")))
+        self.assertEqual(out["codexReview"]["commit"], HEAD)
 
-        self.assertEqual(out["checks"]["required"], {"check": "FAILURE"})
+        comments["nodes"] = []
+        result = self.run_script("pre", pr)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("PR comments are truncated", result.stderr)
+        self.assertIn("hasPreviousPage", " ".join(self.argv[0]))
+
+    def test_pre_rejects_an_empty_head_commit_connection(self):
+        pr = fixture("pre_open")
+        pr["data"]["repository"]["pullRequest"]["commits"]["nodes"] = []
+        result = self.run_script("pre", pr)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("PR returned no head commit", result.stderr)
+
+    def test_rejects_a_repository_with_an_extra_path_segment(self):
+        result = self.run_script("pre", repository="acme/repo/extra")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--repository must be owner/name", result.stderr)
+        self.assertEqual(self.argv, [])
 
     def test_truncated_labels_and_project_items_report_null(self):
         pr = fixture("pre_open")
