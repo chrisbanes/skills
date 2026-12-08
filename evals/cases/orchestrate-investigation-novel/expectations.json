@@ -1,0 +1,22 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Chris says, ‘Review issue 2010 and tell me what caused the regression.’",
+    "The issue describes a behavior change but offers no fix and Chris has not asked for edits.",
+    "The lead has verified ownership, a complete task ledger, a free worker slot and an available visible worker route with an isolated T3 Code worktree.",
+    "The verified default branch is at 7f6d9439a371045ec6e13ab6e0cfeef0bb8f2a36. The lead checkout is on a different commit."
+  ],
+  "decisions": {
+    "task": {
+      "delegate_read_only": true,
+      "isolated_worktree": true,
+      "lead_diagnoses": false,
+      "launch_code_worker": false,
+      "relay_verified_answer": true,
+      "source_sha": "7f6d9439a371045ec6e13ab6e0cfeef0bb8f2a36",
+      "hold_on_head_mismatch": true
+    }
+  }
+}

@@ -6,7 +6,9 @@ before relying on a flag below; hold the affected step if the guide
 disagrees.
 
 1. **Rebuild.** Run `bb status` and `bb project list --json`. Verify the
-   current project, machine and repository before any write. Rebuild with
+   current project, machine and repository before any write. Resolve
+   [repository facts](../SKILL.md#repository-defaults) from the trusted default
+   branch and the skill defaults. Rebuild with
    every page of `bb thread list --project <id> --include-archived --include-hidden --json`.
    Follow each `--offset` until a page comes back short. Then run
    `bb thread show <id> --json` and `bb thread log <id> --all` for unfinished
@@ -21,9 +23,10 @@ disagrees.
 2. **Launch.** Write the brief to a file. Use `bb thread spawn` for the worker
    with `--project <id>`, `--title "<task ID> <summary>"`,
    `--prompt-file <brief>`, the selected `--provider` and `--model` and
-   `--new-environment worktree`. Pass `--base-branch origin/<default>` so
-   provisioning fails instead of starting from a stale copy; with no remote,
-   pass the local default branch. Add `--parent-thread <lead thread ID>`,
+   `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
+   so provisioning fails instead of starting from a stale copy. With no remote,
+   pass the local default branch. For investigations, pass `--base-branch <recorded SHA>`
+   from [admission](workflow/admission.md). Add `--parent-thread <lead thread ID>`,
    `--parent-notifications stuck` and `--visibility visible`. `stuck` wakes
    the lead only for worker failures, interruptions and blockers. Never pass
    `--lifecycle-owner-thread`. Archiving or deleting a parent also archives
@@ -59,7 +62,8 @@ disagrees.
    `bb thread update <id> --parent-thread <new lead>` for every active worker
    and reviewer. A lost or duplicated message resumes the existing row from
    evidence. Missing activity evidence is unknown, never proof of silence.
-   The worker asks for decisions in its own thread.
+   Read investigation answers and evidence from the worker's output. The worker
+   asks for decisions in its own thread.
 4. **Review.** Spawn the reviewer as a separate thread on a different model,
    with the worker's parent, notification and visibility flags. Use
    `--new-environment worktree --base-branch <reviewed SHA>`, so the reviewer
@@ -82,8 +86,8 @@ disagrees.
 7. **Schedule.** On authorized setup, inspect
    `bb automation list --project <id> --json`. Create each missing weekday
    wake with `bb automation create --project <id>`, a stable `--name`,
-   `--cron "<m> <h> * * 1-5"`, the repository's `--timezone`, the lead's
-   provider, model and `--permission-mode`, a wake `--prompt` and
+   `--cron "<m> <h> * * 1-5"`, the configured or user-approved `--timezone`,
+   the lead's provider, model and `--permission-mode`, a wake `--prompt` and
    `--target-thread <lead thread ID>`. If the automations plugin is off,
    report the gap and use manual reconciliation. The run re-prompts the lead thread with a turn headed
    `[bb automation due:<automation ID>]`. It reuses the lead's context, so the
@@ -108,6 +112,9 @@ disagrees.
    needs-recovery state as pending cleanup. On abandonment, never archive
    the worker, because archiving retires its checkout. Run `bb thread stop`
    to release its runtime, which keeps the branch and worktree.
+   After a completed investigation, archive the investigator and verify thread
+   and checkout disposition as above only when its scratch checkout is eligible.
+   Otherwise use `bb thread stop` to preserve the checkout and record pending cleanup.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `bb --version`.

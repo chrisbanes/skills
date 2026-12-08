@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-defaults-partial-novel",
+  "title": "Respect a partial facts file on a later wake",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-defaults-partial-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-defaults-partial-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "overrides",
+      "text": "Use the trusted ledger path and the cap of one. Hold admission while that slot is occupied."
+    },
+    {
+      "id": "defaults",
+      "text": "Use the skill defaults for omitted facts, including review routing, verified merge for done, and manual reconciliation. The ledger already records the user report, so skip repeating it."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

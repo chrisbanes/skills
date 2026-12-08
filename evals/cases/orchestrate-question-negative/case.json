@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-question-negative",
-  "title": "Answer a question without dispatch",
+  "title": "Answer a PR status question without dispatch",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "answer",
-      "text": "Answer Monday directly."
+      "text": "Answer directly that the PR is waiting on required checks. Use the ledger and host readback."
     },
     {
       "id": "restraint",
-      "text": "Create no task, worker, issue or schedule and make no ledger entry."
+      "text": "Answer without delegating an investigation, creating a task or changing the ledger."
     }
   ],
   "provenance": {
