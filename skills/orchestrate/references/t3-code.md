@@ -1,7 +1,8 @@
 # T3 Code binding
 
 1. **Rebuild.** Verify the current project, linked environment and repository
-   before any write.
+   before any write. Resolve [repository facts](../SKILL.md#repository-defaults)
+   from the trusted default branch and the skill defaults.
    Rebuild with paginated `t3_thread_list` (include settled threads and
    subagents when recovering handles), `t3_thread_read`, `pull_request_list`
    and `pull_request_read` for unfinished rows, pending cleanup or conflicting
@@ -13,7 +14,12 @@
    `modelSelection`, the persisted `clientRequestId` and
    `workspaceStrategy` of type `worktree` with the verified remote default
    branch and `startFromOrigin: true`. With no remote use the local default
-   and `startFromOrigin: false`. Record the returned thread link and ID.
+   and `startFromOrigin: false`. For investigations, use the ref recorded at
+   [admission](workflow/admission.md) as `baseRef`. With no remote, use the
+   verified local default if no revision was requested. Pass
+   `startFromOrigin: false` for any verified ref available only locally,
+   including fetched PR head refs, and for repositories without a remote.
+   Record the returned thread link and ID.
    Before editing, have the worker report its path from `t3_worktree_status`
    in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
    against the brief. Before editing, send the task ID, path, branch and SHA
@@ -28,12 +34,17 @@
    same key only after establishing absence and safe deduplication. Escalate
    uncertain absence or multiple matches.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
-   user grant and reviewer verdict. Use `t3_thread_send` for a worker nudge
+   user grant and reviewer verdict. Match the recorded `messageId` to an
+   original local item from this lead thread with `createdBy: "user"` and no
+   `senderThreadId`. Read the full item if truncated. Use `t3_thread_send` for a worker nudge
    or continuation. Give the worker the lead handle; send both local and PR
    handbacks to that lead via `t3_thread_send` with task ID. Verify each against
    the worker thread and checkout or PR. A lost or duplicated notification
    resumes the existing row from evidence. If messaging is unavailable, surface the thread link to
    the user. Missing activity evidence is unknown, never proof of silence.
+   For an investigation, send the task ID and answer or HEAD-mismatch blocker
+   handback to the lead with `t3_thread_send`. The lead reads the handback and
+   evidence in the worker thread.
    The worker asks for decisions in its own thread. End the lead turn after
    dispatch; reserve its waiting state for the lead's own user questions.
 4. **Review.** Select an independent review route with a readable reviewer record. With
@@ -55,8 +66,9 @@
 7. **Schedule.** On authorized setup, inspect `list_scheduled_tasks`, then use `schedule_task`
    for each missing weekday fixed time with `bindToCurrentThread: true` and
    `freshSession: true`. Match existing schedules to this lead, verify weekday
-   set, effective timezone and next runs against repository facts, and retain
-   both IDs. Combine the schedule ID and scheduled instant for an occurrence
+   set, effective timezone and next runs against the configured or user-approved
+   schedule, and retain both IDs. Combine the schedule ID and scheduled
+   instant for an occurrence
    key stable across retries. Include it in a nudge; read the worker thread for
    that key before advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
@@ -74,6 +86,10 @@
    If settlement or retirement is unavailable, record the retained handle
    or path and pending cleanup. On abandonment preserve the checkout and
    branch. Avoid archiving if it would remove that checkout.
+   After a completed investigation, use the same thread settlement and readback
+   for the investigator and retire only its eligible scratch checkout. Skip PR
+   unwatch and preserve any shared checkout. If settlement would remove an
+   ineligible checkout, retain the thread and record pending cleanup.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these tools, and record outcomes for the installed T3 Code version.

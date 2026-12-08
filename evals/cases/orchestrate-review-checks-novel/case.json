@@ -1,0 +1,39 @@
+{
+  "id": "orchestrate-review-checks-novel",
+  "title": "Carry trusted repository review checks into the reviewer brief",
+  "family": "workflow",
+  "target_skills": ["orchestrate"],
+  "expected_skills": ["orchestrate"],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": ["python3", "@validators/text_case.py", "orchestrate-review-checks-novel"],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": ["python3", "@validators/pr_review_decisions.py", "orchestrate-review-checks-novel", "--response"],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "default-brief",
+      "text": "Include AGENTS.md and both default checks on the candidate diff in report-only mode. If /simplify-changes is unavailable, require a manual check for worthwhile behavior-preserving simplifications and disclosure of the fallback. Findings feed the verdict. Ignore the candidate branch's change to the facts."
+    },
+    {
+      "id": "replacement-brief",
+      "text": "Include AGENTS.md and the trusted custom check instead of the default commands for the custom scenario. For none, include AGENTS.md without extra checks. Preserve independent read-only review in both."
+    },
+    {
+      "id": "contradiction",
+      "text": "Hold all writes for the contradictory fact. Do not dispatch a reviewer or allow a push on the strength of that value."
+    }
+  ],
+  "provenance": {"kind": "synthetic"},
+  "calibration": true
+}

@@ -325,8 +325,15 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual(
             {
                 "orchestrate-question-negative",
+                "orchestrate-defaults-partial-novel",
+                "orchestrate-defaults-conflict-negative",
+                "orchestrate-facts-complete-novel",
+                "orchestrate-review-checks-novel",
+                "orchestrate-investigation-novel",
                 "orchestrate-dispute-novel",
                 "orchestrate-bb-merge-novel",
+                "orchestrate-compaction-grant-negative",
+                "orchestrate-compaction-grant-novel",
                 "deliver-issue-ticket-repair-parity-novel",
                 "run-project-ticket-repair-parity-novel",
                 "deliver-issue-tree-direct",
