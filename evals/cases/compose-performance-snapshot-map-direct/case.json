@@ -1,0 +1,40 @@
+{
+  "id": "compose-performance-snapshot-map-direct",
+  "title": "Refresh derived values after an in-place snapshot map edit",
+  "family": "performance",
+  "target_skills": [
+    "compose-performance"
+  ],
+  "expected_skills": [
+    "compose-performance"
+  ],
+  "task_mode": "edit",
+  "kind": "direct",
+  "fixture": "compose-jvm",
+  "allowed_write_paths": [
+    "src/main/kotlin/example/Subject.kt"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/compose_case.py",
+        "compose-performance-snapshot-map-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "criterion-1",
+      "text": "An in-place snapshot map edit refreshes the merged result while existing overlay entries retain precedence over defaults"
+    },
+    {
+      "id": "criterion-2",
+      "text": "Keeps the keyed cache for immutable maps that are replaced as a whole"
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

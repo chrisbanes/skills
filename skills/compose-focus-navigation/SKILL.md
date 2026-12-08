@@ -30,7 +30,9 @@ Focus is stateful UI behavior: make targets and exceptional edges explicit, then
 6. Test with one concrete key/D-pad interaction and focused semantics. When the behavior under review is user-triggered, do not substitute direct state mutation or leave the input conditional. Use screenshots only for the focus appearance.
 7. Finish when all intentional targets and exceptional edges are encoded, loading/refresh behavior has a stable focus policy, and tests use the same input model as users.
 
-For example, request and observe focus only when both behaviors are required:
+Use the same remembered requester on the target and in the effect that runs
+after the target enters composition. Add `onFocusChanged` when the UI needs
+to observe focus:
 
 ```kotlin
 val requester = remember { FocusRequester() }
@@ -43,15 +45,9 @@ Button(
 ) {
     Text("Play")
 }
-```
 
-Call focus requests from an effect, not the composable body:
-
-```kotlin
-val initialFocus = remember { FocusRequester() }
-
-LaunchedEffect(initialFocus) {
-    initialFocus.requestFocus()
+LaunchedEffect(requester) {
+    requester.requestFocus()
 }
 ```
 

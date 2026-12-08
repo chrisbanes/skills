@@ -1,6 +1,6 @@
 {
   "id": "compose-focus-navigation-direct",
-  "title": "Remember the focus requester",
+  "title": "Request initial focus with the attached requester",
   "family": "component-ui",
   "target_skills": [
     "compose-focus-navigation"
@@ -31,7 +31,7 @@
     },
     {
       "id": "criterion-2",
-      "text": "The requester remains attached through the modifier"
+      "text": "The effect requests focus using the same requester attached to the input after it enters composition"
     }
   ],
   "provenance": {
