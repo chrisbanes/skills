@@ -55,10 +55,12 @@ snapshots when the repository does not maintain them.
    mutation, never silently incrementing a prerelease to a patch snapshot.
    The caller owns any authorized changelog-correction commit needed before
    helper preparation's clean-worktree gate.
-3. Identify repository release checks, including tests and Metalava API
-   generation and compatibility checks where configured. Confirm that API files
-   are current before snapshotting; the helper copies them without running
-   Metalava. Do not treat other API dump formats as Metalava snapshots.
+3. Identify release checks and confirm snapshot applicability from repository
+   configuration or supplied facts. Before copying snapshots, require both
+   Metalava API generation and compatibility to pass. With snapshots disabled,
+   run the other release checks. If applicability is unknown, mark it pending
+   and verify it before helper preparation. The helper does not run Metalava
+   or support other API dump formats.
    Require passing evidence for the release code; a green
    parent commit is insufficient after relevant changes. For Gradle execution,
    use [gradle-run](../gradle-run/SKILL.md), with `--no-scan` unless a scan is

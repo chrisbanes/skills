@@ -317,10 +317,10 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
-        self.assertEqual(60, len(benchmark))
+        self.assertEqual(62, len(benchmark))
         self.assertIn("grounded-writing", PUBLIC_SKILLS)
         self.assertNotIn("implement", PUBLIC_SKILLS)
-        self.assertEqual(60, len(filter_cases(report.cases, case_ids=None, skills=None)))
+        self.assertEqual(62, len(filter_cases(report.cases, case_ids=None, skills=None)))
         self.assertEqual(["router-single-item-deliver-spec"], [case.id for case in report.cases if case.kind == "routing"])
         self.assertEqual(
             {
@@ -840,6 +840,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "to-plan-unlabelled-issue-direct",
                 "to-plan-unlabelled-issue-novel",
                 "to-plan-unlabelled-issue-restraint-negative",
+                "release-kotlin-library-snapshots-disabled-novel",
+                "release-kotlin-library-snapshot-applicability-negative",
             },
             {case.id for case, _ in conditions},
         )

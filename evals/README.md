@@ -226,8 +226,8 @@ Each eligible `case × arm` condition runs three times by default. A case that
 targets no implicitly invokable skill is excluded from the automatic arm before
 execution. The 39-case Compose suite schedules 351 subject calls and 351
 blinded judge calls. The 29-case Kotlin/Gradle suite schedules 261 subject calls
-and 261 blinded judge calls. The 60-case workflows/writing suite schedules 432
-subject calls and 432 blinded judge calls.
+and 261 blinded judge calls. The 62-case workflows/writing suite schedules 450
+subject calls and 450 blinded judge calls.
 
 Codex subject and judge processes use `--ignore-user-config`, explicit
 `skills.config` entries, network-disabled sandboxes, disabled hosted web search,
@@ -356,7 +356,7 @@ The Kotlin/Gradle benchmark contains 29 scored cases:
 - three immutable public-source snapshots across API, Flow, and control-flow
   concerns.
 
-The workflows/writing benchmark contains 60 scored cases: direct, novel, and
+The workflows/writing benchmark contains 62 scored cases: direct, novel, and
 no-change coverage for each of its thirteen skills, plus additional workflow
 scenarios. The surrounding corpus also contains the two calibration-only
 missing-provider challenges described above.
