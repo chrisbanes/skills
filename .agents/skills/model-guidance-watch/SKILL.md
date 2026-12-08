@@ -114,11 +114,10 @@ isolation `worktree`, role `implementation`, and title
   `run-github-project-*routing*`, and `shepherd-large-log-helper-novel`. Do not
   edit `evals/artifacts/`, which is historical. If
   `skills/subagent-delegation/references/subagent-selection.md` would change,
-  edit the canonical `references/subagent-selection.md` and run
-  `npm run references:sync`.
+  edit that file directly.
 - **Rules:** follow AGENTS.md's skill authoring checklist. No version bumps,
   no live model evaluations, and no AI attribution in commits or PRs.
-- **Validation:** `npm run build`, `npm run lint`, `npm run evals:validate`,
+- **Validation:** `npm run lint`, `npm run evals:validate`,
   and `npm test` must pass. Report each command, exit code, and output tail.
 - **Finish:** commit, push, and open a PR against main with an evidence table
   (finding, source URL, checked date, change made) and the validation results.
