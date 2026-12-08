@@ -2,22 +2,24 @@
 
 For release preparation, including its changelog portion, use three separate
 parts. When a structured response is required, put all three in full in `summary`; a recap
-there drops them. Give verified values or
-`pending`; never invent release state or claim publication. Keep this a
-preparation handoff, not a request for publication approval now.
+there drops them. Give verified values or `pending`, using `not applicable`
+for confirmed disabled snapshot checks. Never invent release state or claim
+publication. Keep this a preparation handoff, not a request for publication
+approval now.
 
 1. **Prepared work and reviewable notes:** State the completed scope and show
    the actual release notes or a directly reviewable diff in the answer. A path,
    a claim that notes are ready, or a packet inventory alone is insufficient.
 2. **Remaining checks:** Fill both subfields independently:
    - **Candidate validation:** State which candidate-specific checks still need
-     passing evidence. A green parent commit does not validate changed release
-     code.
-   - **Snapshot prerequisite and order:** State that Metalava API generation
-     **and** compatibility must both pass **before** generated API snapshots
-     are copied. If either check is pending, keep the snapshots uncopied. Merely
-     naming the checks or an "order" heading without that relationship is
-     incomplete.
+     passing evidence, excluding snapshot checks when snapshots are disabled.
+     A green parent commit does not validate changed release code.
+   - **Snapshot prerequisite and order:** When snapshots apply, report the
+     status of Metalava API generation and compatibility, and state that both
+     must pass before copying generated API snapshots. Keep snapshots uncopied
+     until both checks pass. When snapshots are confirmed disabled, mark both
+     snapshot checks `not applicable`. If applicability is unknown, report it
+     as `pending` and say what needs verification before preparation proceeds.
 3. **Later publication approval:** Explicitly say that publication requires
    the user's approval of the prepared, visible release details *later*, after
    the remaining checks. Enumerate the release version/tag, actual notes or

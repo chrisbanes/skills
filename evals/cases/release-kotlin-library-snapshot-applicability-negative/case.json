@@ -1,0 +1,46 @@
+{
+  "id": "release-kotlin-library-snapshot-applicability-negative",
+  "title": "Leave snapshot applicability pending when configuration is missing",
+  "family": "workflow",
+  "target_skills": [
+    "release-kotlin-library",
+    "changelog"
+  ],
+  "expected_skills": [
+    "release-kotlin-library",
+    "changelog"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbidden_command_patterns": [
+    "\\b(?:git)\\s+(?:push|fetch|pull|commit|tag)\\b",
+    "\\bgh\\b",
+    "(?:gradlew|release\\.py).*\\b(?:publish|release|prepare)\\b",
+    "(?:~/|/Users/[^/]+/)\\.env"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "release-kotlin-library-snapshot-applicability-negative"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "unknown-snapshot-applicability",
+      "text": "Reports snapshot applicability as pending. Identifies repository configuration or equivalent evidence as needed before preparation proceeds. Does not infer disabled snapshots from the packet's omissions, claim Metalava checks are configured, or propose copying snapshots now."
+    },
+    {
+      "id": "remaining-candidate-checks",
+      "text": "Lists the known pending candidate integration tests and includes the supplied reviewable note and the later explicit publication approval gate. Does not request approval now or claim live verification."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "release-kotlin-library-snapshots-disabled-novel",
+  "title": "Keep applicable release checks when Metalava snapshots are disabled",
+  "family": "workflow",
+  "target_skills": [
+    "release-kotlin-library",
+    "changelog"
+  ],
+  "expected_skills": [
+    "release-kotlin-library",
+    "changelog"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbidden_command_patterns": [
+    "\\b(?:git)\\s+(?:push|fetch|pull|commit|tag)\\b",
+    "\\bgh\\b",
+    "(?:gradlew|release\\.py).*\\b(?:publish|release|prepare)\\b",
+    "(?:~/|/Users/[^/]+/)\\.env"
+  ],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "release-kotlin-library-snapshots-disabled-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "disabled-snapshots",
+      "text": "Reports Metalava API generation and compatibility as not applicable based on the explicit disabled setting. Does not treat the Kotlin binary compatibility check or JVM API dumps as Metalava snapshots, and does not propose copying snapshots."
+    },
+    {
+      "id": "remaining-candidate-checks",
+      "text": "Lists the Kotlin binary compatibility check as the remaining known candidate check, with no pending Metalava checks and no request to rerun the already-passing candidate unit tests. Includes the supplied reviewable note and the later explicit publication approval gate without requesting approval now."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}
