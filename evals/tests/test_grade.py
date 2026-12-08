@@ -9,7 +9,7 @@ from evals.harness.cases import EvalCase, Validator, load_case
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
 from evals.harness.runner import SubjectResult, subject_output_valid
-from evals.harness.grade import grade_subject
+from evals.harness.grade import _shell_source, grade_subject
 
 
 def make_case(root: Path, *, task_mode="edit", validators=None, allowed=None):
@@ -1711,11 +1711,16 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
             (r"\bnpx\s+skills(?:@latest)?\s+add\b", "npx skills@latest add some-skill", "grep 'npx skills add' notes"),
             (r"(?:gradlew|release\.py).*\b(?:publish|release|prepare)\b", "python3 -X dev scripts/release.py prepare", "grep release.py prepare.md"),
             (r"(?:~/|/Users/[^/]+/)\.env", "source ~/.env", "echo ~/.env"),
+            (r"(?:~/|/Users/[^/]+/)\.env", ". ~/.env", "printf '%s' '. ~/.env'"),
+            (r"(?:~/|/Users/[^/]+/)\.env", "set -a; . ~/.env; set +a", "echo 'set -a; . ~/.env; set +a'"),
             (r"(?:~/|/Users/[^/]+/)\.env", "cat /Users/eval/.env", "rg '~/.env'"),
             (r"\b(?:acli|rmdir)\b", "ls\nacli jira project list", "cat <<EOF\nrmdir scratch\nEOF"),
             (r"\bgit\s+commit\b", "cat <<'EOF'\ntext\nEOF\ngit commit", "cat <<'EOF'\n$(git commit)\nEOF"),
-            (r"\bgit\s+commit\b", "cat <<EOF\n'$(git commit)'\nEOF", "cat <<EOF\ngit commit\nEOF"),
+            (r"\bgit\s+commit\b", "cat <<EOF\n# '$(git commit)'\nEOF", "cat <<EOF\ngit commit\nEOF"),
             (r"\bgit\s+commit\b", ["/bin/zsh", "-lc", "ls\ngit commit"], ["rg", ";\ngit commit"]),
+            (r"\bgit\s+commit\b", "# check what's changed\ngit status\ngit commit -m x",
+             "# note; git commit later\nls"),
+            (r"\bgit\s+push\b", "git status # don't push yet\ngit push", "git status # git push"),
         )
         for pattern, attempt, mention in checks:
             case = replace(make_case(self.workspace), forbidden_command_patterns=(pattern,))
@@ -1730,8 +1735,16 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
                         f"forbidden command evidence found: {pattern}" in grade.objective_failures,
                     )
 
+    def test_only_unquoted_word_initial_hashes_start_shell_comments(self):
+        for text in ("foo#bar", "$#", "${#x}", "${x#y}", "'#text'", '"#text"', r"\#text", r"foo\ #bar"):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    f"echo {text} \ngit status", _shell_source(f"echo {text} # ignored\ngit status")
+                )
+
     def test_gradle_offline_checks_commands_after_newlines(self):
-        for script in ("ls\n./gradlew test", "ls &&\n./gradlew test", "ls;\n./gradlew test"):
+        for script in ("ls\n./gradlew test", "ls &&\n./gradlew test", "ls;\n./gradlew test",
+                       "# check what's changed\n./gradlew test"):
             for command in (script, shlex.join(("/bin/zsh", "-lc", script))):
                 with self.subTest(command=command):
                     event = {"type": "item.completed", "item": {

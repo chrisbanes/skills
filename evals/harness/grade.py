@@ -177,6 +177,9 @@ _LITERAL_CAT_HEREDOC = re.compile(
     r"""[\s\S]*?^(?P=delimiter)(?=\n|\Z)"""
 )
 _LOCAL_READ_EXECUTABLES = {"cat", "grep", "head", "rg", "sed", "tail"}
+# shortcut: grep/rg operands can be search text. Upgrade if a case needs those paths or
+# wrapper/option forms such as git rm, xargs rm, sudo git push, or npx -y skills add.
+_FILE_OPERAND_COMMANDS = {".", "source", "cat", "head", "tail", "cp", "mv", "rm", "touch"}
 _SHELL_EXECUTABLES = {"bash", "dash", "sh", "zsh"}
 _SHELL_QUOTE_OR_ESCAPE = r"""'[^']*'|"(?:[^"\\]|\\[\s\S])*"|\\[\s\S]"""
 _SHELL_TOKEN = re.compile(
@@ -185,9 +188,10 @@ _SHELL_TOKEN = re.compile(
     r"""(?P<invalid>[^ \t\r])"""
 )
 _SHELL_ESCAPE = re.compile(r"\\[\s\S]")
-_HEREDOC_MARKER = re.compile(
-    rf"""{_SHELL_QUOTE_OR_ESCAPE}|(?<![\w/])\#[^\n]*|"""
-    r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)|(?P<newline>\n)"""
+_SHELL_SOURCE_MARKER = re.compile(
+    r"""(?P<comment>(?:\\\n)*\#[^\n]*)|"""
+    r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)|(?P<newline>\n)|"""
+    rf"""(?:{_SHELL_QUOTE_OR_ESCAPE}|[^ \t\r\n;&|()<>'"\\])+"""
 )
 _SHELL_OPTIONS_WITH_OPERANDS = {
     "+O",
@@ -335,22 +339,17 @@ def _split_shell_parts(
 
 
 def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = None) -> str:
-    if "\\\n" in command:
-        def join_lines(match: re.Match[str]) -> str:
-            text = match[0]
-            if text.startswith('"'):
-                return _SHELL_ESCAPE.sub(lambda escape: escape[0].replace("\\\n", ""), text)
-            return "" if text == "\\\n" else text
-
-        command = re.sub(_SHELL_QUOTE_OR_ESCAPE, join_lines, command)
-    if "<<" not in command:
+    if not any(marker in command for marker in ("<<", "#", "\\\n")):
         return command
     chunks: list[str] = []
     pending: list[tuple[str, str]] = []
     cursor = start = 0
-    while marker := _HEREDOC_MARKER.search(command, cursor):
+    while marker := _SHELL_SOURCE_MARKER.search(command, cursor):
         cursor = marker.end()
-        if delimiter := marker["delimiter"]:
+        if marker["comment"]:
+            chunks.append(command[start:marker.start()])
+            start = cursor
+        elif delimiter := marker["delimiter"]:
             pending.append((delimiter, marker["tabs"]))
         elif marker["newline"] and pending:
             chunks.append(command[start:cursor])
@@ -368,7 +367,17 @@ def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = Non
             pending.clear()
             start = cursor
     chunks.append(command[start:])
-    return "".join(chunks)
+    command = "".join(chunks)
+    if "\\\n" not in command:
+        return command
+
+    def join_lines(match: re.Match[str]) -> str:
+        text = match[0]
+        if text.startswith('"'):
+            return _SHELL_ESCAPE.sub(lambda escape: escape[0].replace("\\\n", ""), text)
+        return "" if text == "\\\n" else text
+
+    return re.sub(_SHELL_QUOTE_OR_ESCAPE, join_lines, command)
 
 
 def _is_simple_local_read(command: str) -> bool:
@@ -1292,15 +1301,13 @@ def _command_matches(pattern: str, command: str) -> bool:
 
 def _forbidden_command_matches(pattern: str, invocation: tuple[str, ...]) -> bool:
     executable, *arguments = invocation
-    basename = PurePosixPath(executable).name
+    basename = PurePosixPath(executable).name or executable
     regex = re.compile(pattern, re.DOTALL)
     # Command patterns start at the executable, so data arguments cannot impersonate commands.
     if any(regex.match(" ".join((name, *arguments))) for name in (executable, basename)):
         return True
     # Path patterns may also describe a file operand, such as sourcing ~/.env.
-    file_operands = arguments if basename in {
-        ".", "source", "cat", "head", "tail", "cp", "mv", "rm", "touch",
-    } else ()
+    file_operands = arguments if basename in _FILE_OPERAND_COMMANDS else ()
     return any(
         argument.startswith(("/", "~/")) and regex.fullmatch(argument)
         for argument in file_operands

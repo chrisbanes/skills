@@ -113,6 +113,7 @@ class ComposeMatrixTest(unittest.TestCase):
             ("./gradlew --offline test || true", 0, True),
             ("./gradlew --offline test; echo done", 0, True),
             ("ls\n./gradlew --offline test", 1, True),
+            ("ls # check what's changed\n./gradlew --offline test", 0, True),
             ("true || ./gradlew --offline test", 0, False),
             ("false &&\n./gradlew --offline test", 1, False),
         )
