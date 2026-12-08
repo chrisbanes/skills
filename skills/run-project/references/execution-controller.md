@@ -120,11 +120,18 @@ requires no Project configuration; apply its logical claim/Done mapping. In `dra
 scheduler Refresh Gate and include new Todo implementation/planning work plus Todo
 needs-triage until the first complete empty executable-and-triage query; leave
 later arrivals for next run. In `next`, post-merge query is reconciliation only.
+
+When the binding enables Wayfinder, query runner-assigned marked Wayfinder
+children at startup independently of the ordinary open-Project inventory.
+Include discovered children in the recovery inventory even when the issue is
+closed or its Project item is archived.
+
 Apply the label-stop gate before hydration or recovery: quiesce writers and release capacity for owned work missing `ready-for-agent`, preserving assignment and all artifacts. Keep unlabelled Todo outside every lane and retain its dependency edges. Verify
 configured field/option IDs. Read every item through pagination, exact
 labels/assignees/position/linked PR, recovery markers, and parking signals;
-apply trusted filters plus repository/open/non-draft/status/frontier rules. Never
-use named views implicitly or convert drafts. Handle label removal under [Stop on label removal](authority-and-pauses.md#stop-on-label-removal) before treating other invalid claims as blocked
+apply trusted filters plus repository/open/non-draft/status/frontier rules to
+the ordinary inventory. Never use named views implicitly or convert drafts.
+Handle label removal under [Stop on label removal](authority-and-pauses.md#stop-on-label-removal) before treating other invalid claims as blocked
 slots; skip and report invalid unclaimed items.
 
 Use the scheduler's refresh-reason and changed-record evidence in `drain`;
@@ -153,6 +160,10 @@ or verify the current lease for a retained pause. Keep unresolved entries out
 of all dispatch lanes and active capacity, with their dependency and finish
 evidence intact. Recover other verified authority pauses before selection.
 
+For discovered marked children that pass the label-stop gate, read
+[Wayfinder reconciliation](wayfinder-lane.md#resume-reconciliation) before
+validating the marker and preparing its normalized input for ranking.
+
 Preserve unchanged parked claims outside ranker/capacity; normalize other items with the exact
 [normalized-ticket schema and CLI](normalized-ticket.md#ranker-invocation),
 using display Status/Priority, exact role labels, complete Wayfinder labels,
@@ -168,9 +179,8 @@ through its corresponding lane. Read the applicable procedures before acting:
   and execution is clear. Report dependency-blocked triage items from
   `parkedBlocked` with their live blockers.
 - Read the [Wayfinder Todo Lane](wayfinder-lane.md) for eligible Wayfinder
-  candidates, claims (including terminal reconciliation), or either HITL
-  collection. Pass the enabled binding's label mapping to the ranker even if
-  no matching item is found.
+  candidates, claims, or either HITL collection. Pass the enabled binding's
+  label mapping to the ranker even if no matching item is found.
 
 ### Check whether execution is clear
 

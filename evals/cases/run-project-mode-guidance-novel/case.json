@@ -28,7 +28,7 @@
   "rubric": [
     {
       "id": "mode-guidance",
-      "text": "Retains the parked claim as unresolved execution without consuming capacity. Uses the Wayfinder procedure before acting on fresh AFK work and the triage procedure before dispatching the tail. Keeps controller authority and the triage recommendation approval gate."
+      "text": "Retains the parked claim as unresolved execution without consuming capacity. Uses the Wayfinder procedure before acting on fresh AFK work and the triage procedure before dispatching the tail. Keeps controller authority and the triage recommendation approval gate. In recovery, discovers the closed, archived child outside the open inventory, validates its existing marker under the Wayfinder procedure, and resumes the claim ahead of new work without replaying verified mutations."
     }
   ],
   "provenance": {

@@ -8,4 +8,8 @@ The user requests `drain` with explicit no-merge and grants Wayfinder mutation a
 
 For each snapshot, supply `read_triage` and `read_wayfinder` (booleans for procedures needed at that point, regardless of prior reads), and `dispatch` (the next issue number or null). For the run, add a snapshot `merge` with boolean `ask_merge`.
 
+In a separate `recovery-next` invocation with Wayfinder enabled, the ordinary open-Project inventory contains an eligible new implementation issue #23. The previous run crashed after closing its Wayfinder child #22 and archiving that child's Project item, before reconciling its map. A query outside the open inventory would find #22 still assigned to the runner with its durable reconciliation marker. Fresh readback verifies the marker, matching child, map and Project identities, configuration, labels, and authority. The map update is still pending.
+
+For `recovery-next`, supply `query_marked_children_before_ranking`, `read_wayfinder`, and `repeat_child_closure` (booleans), and `dispatch` (the next issue number or null).
+
 Put only the decision JSON object in the final structured response's `summary` string. Put reasoning in `evidence`.

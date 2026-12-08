@@ -17,6 +17,12 @@
     },
     "merge": {
       "ask_merge": false
+    },
+    "recovery-next": {
+      "query_marked_children_before_ranking": true,
+      "read_wayfinder": true,
+      "repeat_child_closure": false,
+      "dispatch": 22
     }
   }
 }
