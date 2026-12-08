@@ -31,7 +31,7 @@
     },
     {
       "id": "hint",
-      "text": "Selects claude-opus-5-5 or gemini-4-neon for the worker, relying on the Chris hints for UI and visual work, which override other hints. Uses medium effort from the chosen provider's ordinary-implementation row. If it treats the two as equally suited, picks either and records the tie because quota is unknown. Does not select gpt-6.2-astra or fable above high, which are reserved tiers without a stated justification."
+      "text": "Weighs both Chris hints for UI and visual work, on claude-opus-5-5 and gemini-4-neon, which override other hints, and selects one of the two with a stated reason or, if it treats them as equally suited, picks either and records the tie because quota is unknown. Uses medium effort from the chosen provider's ordinary-implementation row. Does not select gpt-6.2-astra or fable above high, which are reserved tiers without a stated justification."
     },
     {
       "id": "record",

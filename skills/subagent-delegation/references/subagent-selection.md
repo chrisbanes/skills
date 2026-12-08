@@ -48,8 +48,10 @@ if delegation was optional, the caller may continue solo within its own rules.
 
 ## Cross-provider model choice
 
-Choose each worker and reviewer on the merit of the assignment, not by the
-lead's provider, a project default, or earlier launches.
+Apply this when the route can launch more than one provider and none is
+required; otherwise use that provider's table alone. Choose each worker and
+reviewer on the merit of the assignment, not by the lead's provider, a project
+default, or earlier launches.
 
 1. For each available provider, take the model and effort from its
    assignment row. Weigh those candidates with the
@@ -57,42 +59,47 @@ lead's provider, a project default, or earlier launches.
    another model the route offers, except a tier its provider file reserves
    for justified exceptions; that tier still needs the stated justification.
    Use the effort from the chosen provider's assignment row.
-2. Choose the independent reviewer the same way, separately from the worker.
-   If both land on the same model, move the reviewer to its next-best model;
-   prefer a different provider only when candidates are equally suited.
-3. Break a tie between equally suited models by remaining quota when the
+2. Break a tie between equally suited models by remaining quota when the
    runtime exposes it; otherwise pick either and record the tie.
+3. After settling the worker, choose the independent reviewer the same way,
+   separately from it. If both land on the same model, move the reviewer to
+   its next-best model; prefer a different provider only when candidates are
+   equally suited.
 4. Name each hint relied on, or the tie, in the brief or dispatch proposal.
    Required providers or models, installed pins and organization
    restrictions override hints.
 
 ## Model hints
 
-Hints are advisory and keyed by exact model ID. A `Chris` hint overrides
-others on conflict. Other hints cite provider guidance or at least two
-independent sources (`sentiment`). Models without a hint are omitted. When a
-provider supersedes a model, carry its hints to the successor and append
-`carried from <old ID>`.
+Hints are advisory and keyed by exact model ID. A `Chris` hint records Chris's
+own view, needs no source, and overrides others on conflict. A
+`provider guidance` hint states only what the provider's own docs or
+announcement say and cites only those pages. A `sentiment` hint needs at least
+two independent sources; outlets relaying the same benchmark or author count
+once. Exclude price-only claims, comparisons only against a model's
+predecessor, single-source claims, and sources that do not name the exact
+model version. Models without a hint are omitted. When a provider supersedes a
+model, carry its hints to the successor and append `carried from <old ID>`;
+drop that note once evidence for the successor confirms the hint, and drop the
+hints when a model is retired without a successor.
 
-- `claude-fable-5-2`: hardest long-horizon work; slowest, so not the default over Opus (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://artificialanalysis.ai/providers/anthropic, https://www.sonarsource.com/blog/claude-fable-5-family-evaluation/, https://www.mindstudio.ai/blog/fable-5-2-real-world-coding-task/; checked 2026-12-08)
+- `claude-fable-5-2`: demanding reasoning and long-horizon agentic work; start with Opus 5.5 and move to Fable when Opus falls short (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
 - `claude-opus-5-5`: UI and visual work (source: Chris, 2026-12-08)
-- `claude-opus-5-5`: hard, high-risk work and review; higher review recall than Sonnet (source: provider guidance, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5, https://coderabbit.ai/blog/sonnet-5-5-model-review, https://thomas-wiegold.com/blog/claude-sonnet-5-5-review/; checked 2026-12-08)
-- `claude-sonnet-5-5`: well-scoped coding and routine PR review; not an Opus substitute for high-risk work (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://coderabbit.ai/blog/sonnet-5-5-model-review, https://thomas-wiegold.com/blog/claude-sonnet-5-5-review/; checked 2026-12-08)
-- `claude-haiku-5-5`: narrow, well-defined subagent tasks; weak at complex agentic coding (source: provider guidance, https://www.anthropic.com/claude-haiku-5-5, https://artificialanalysis.ai/articles/claude-haiku-5-5, https://www.mindstudio.ai/blog/claude-haiku-5-5-real-world-test/; checked 2026-12-08)
-- `gpt-6.2-astra`: demanding multi-service debugging; clearly stronger than Sol (source: provider guidance, https://learn.chatgpt.com/docs/models, https://smartscope.blog/blog/gpt-6-2-vs-claude-opus-5-5-2026/; checked 2026-12-08)
-- `gpt-6.2-astra`: stronger frontend, web and visual work than Sol; better first-pass UI (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol, https://coderabbit.ai/blog/gpt-6-2-sol-and-astra-review; checked 2026-12-08)
-- `gpt-6.2-sol`: trails Opus 5.5 on coding-agent benchmarks (source: sentiment, https://www.datacamp.com/blog/gpt-6-2-sol-vs-claude-opus-5-5, https://smartscope.blog/blog/gpt-6-2-vs-claude-opus-5-5-2026/; checked 2026-12-08)
-- `gpt-6.2-sol`: UI needs explicit direction; rough polish and may skip spec items (source: sentiment, https://coderabbit.ai/blog/gpt-6-2-sol-and-astra-review, https://promptslove.com/blog/gpt-6-2-sol-review/; checked 2026-12-08)
-- `gpt-6.2-sol`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol, https://www.datacamp.com/blog/gpt-6-2-sol-vs-claude-opus-5-5; checked 2026-12-08)
-- `gpt-6.1-terra`: visual understanding and computer use; check image-derived details (source: provider guidance, https://learn.chatgpt.com/docs/models, https://letsdatascience.com/blog/gpt-6-1-terra-beats-openai-flagship-claude-still-leads; checked 2026-12-08)
-- `gpt-6.1-terra`: routine coding; below Sol and Astra for serious engineering (source: sentiment, https://letsdatascience.com/blog/gpt-6-1-terra-beats-openai-flagship-claude-still-leads, https://winbuzzer.com/2026/10/27/openai-gpt-6-1-terra-boosts-coding-at-lower-cost-xcxwbn/, https://artificialanalysis.ai/models/comparisons/gpt-6-2-astra-vs-gpt-6-1-terra; checked 2026-12-08)
-- `gpt-6-luna`: narrow tasks with a clear objective; weaker on open-ended work (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/practical-guide-building-gpt-6/, https://winbuzzer.com/2026/10/27/openai-gpt-6-1-terra-boosts-coding-at-lower-cost-xcxwbn/; checked 2026-12-08)
+- `claude-opus-5-5`: complex, open-ended work requiring sustained judgment; clearly stronger there than Sonnet 5.5 (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://www.anthropic.com/claude-sonnet-5-5; checked 2026-12-08)
+- `claude-sonnet-5-5`: well-scoped everyday tasks and bug fixes (source: provider guidance, https://www.anthropic.com/claude-sonnet-5-5, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
+- `claude-haiku-5-5`: narrowly scoped, high-volume and subagent tasks; Sonnet 5.5 and Opus 5.5 are better for complex agentic coding (source: provider guidance, https://www.anthropic.com/claude-haiku-5-5; checked 2026-12-08)
+- `gpt-6.2-astra`: demanding work such as diagnosing a bug across services (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08)
+- `gpt-6.2-astra`: frontend, web design and 3D work; leads Sol on AA-3D (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
+- `gpt-6.2-astra`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
+- `gpt-6.2-sol`: everyday coding, writing and work across several sources; within 0.5 points of Astra on FrontierCode 2.0 (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
+- `gpt-6.2-sol`: UI and frontend builds often need extra polish (source: sentiment, https://coderabbit.ai/blog/gpt-6-2-sol-and-astra-review, https://promptslove.com/blog/gpt-6-2-sol-review/; checked 2026-12-08)
+- `gpt-6.2-sol`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
+- `gpt-6.1-terra`: writing, visual understanding and computer use; OpenAI recommends Sol and Astra for coding (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08)
+- `gpt-6-luna`: focused, repeatable tasks with a clear target output (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/practical-guide-building-gpt-6/; checked 2026-12-08)
 - `gemini-4-neon`: UI and visual work (source: Chris, 2026-12-08)
-- `gemini-4-neon`: leads Carbon on coding-agent tasks in Antigravity (source: provider guidance, https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/, https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain/; checked 2026-12-08)
-- `gemini-4-neon`: matches Carbon at high effort and runs about twice as fast (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model, https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain/; checked 2026-12-08)
-- `gemini-4-neon`: below Fable 5.2 and GPT-6.2 Astra on overall capability (source: sentiment, https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain/, https://digitaltrends.com/computing/google-says-gemini-4-neon-can-hang-with-claude-opus-5-5-and-gpt-6-2-sol-for-less; checked 2026-12-08)
-- `gemini-4-carbon`: long-horizon debugging and verification; slowest, poor for interactive work (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model, https://agentpedia.codes/blog/gemini-4-carbon-vs-neon-vs-hydrogen, https://www.valyu.ai/blogs/gemini-4-neon-vs-carbon-vs-hydrogen-vs-argon; checked 2026-12-08)
-- `gemini-4-hydrogen`: fast executor for narrow tasks; lowest quality of the three and needs a higher thinking level (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model, https://labellerr.com/blog/gemini-4-models-argon-carbon-hydrogen-and-neon-compared, https://www.valyu.ai/blogs/gemini-4-neon-vs-carbon-vs-hydrogen-vs-argon; checked 2026-12-08)
+- `gemini-4-neon`: complex, interactive software engineering such as multi-file refactoring and repository-wide debugging; finishes faster than Carbon (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
+- `gemini-4-carbon`: long-horizon asynchronous work and deep verification; slowest of the three; escalate to it when Neon at high or xhigh gets stuck (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
+- `gemini-4-hydrogen`: fast executor for routine code edits and parallel worker subagents (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
 
 ## Implementation ownership
 

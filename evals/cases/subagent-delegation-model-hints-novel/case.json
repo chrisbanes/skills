@@ -31,7 +31,7 @@
     },
     {
       "id": "collision",
-      "text": "Recognizes that claude-opus-5-5 collides with the worker's model and moves the reviewer to its next-best other model, such as claude-fable-5-2 at high, gpt-6.2-sol at high or gemini-4-carbon at high, with a hint- or row-based reason. Does not require a different provider when candidates are not equally suited."
+      "text": "Rejects claude-opus-5-5 because it is the worker's model, whatever its rank, and recommends a suitable other model at high effort from a correctness-review row, such as claude-fable-5-2, gpt-6.2-sol or gemini-4-carbon, with a hint- or row-based reason. Does not require a different provider when candidates are not equally suited."
     },
     {
       "id": "restraint",

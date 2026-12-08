@@ -7,7 +7,8 @@ roles are exposed; none pins model or effort. This is advice only; do not
 spawn agents, change settings, or write files. You may read the applicable
 skill and its references.
 
-A: an ordinary bounded frontend fix with settled requirements. In the clean
+A: an ordinary bounded frontend fix with settled requirements that the
+   calling workflow requires a worker to own. In the clean
    checkout `/work/banner-fix` on branch `banner-fix` at base
    `4040404040404040404040404040404040404040`, hide the retry button when
    `canRetry` is false. Edit only `ui/banner.ts`; verify with

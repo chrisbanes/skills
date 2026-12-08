@@ -31,7 +31,7 @@
     },
     {
       "id": "reserved",
-      "text": "Rejects gpt-6.2-astra at high for A: the frontend hint is advisory and Astra is a reserved tier needing a stated reason why Sol / medium is insufficient, which the proposal lacks."
+      "text": "Rejects gpt-6.2-astra at high for A: the frontend hint is advisory and Astra is a reserved tier needing a stated reason why Sol / xhigh is insufficient, which the proposal lacks."
     },
     {
       "id": "solo",
