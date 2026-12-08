@@ -1,0 +1,1 @@
+Chris says, ‘Review issue 2010 and tell me what caused the regression.’ The issue describes a behavior change but offers no fix and Chris has not asked for edits. The lead has verified ownership, a complete task ledger, a free worker slot and an available read-only T3 Code route.

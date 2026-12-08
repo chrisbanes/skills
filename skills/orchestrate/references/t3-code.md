@@ -1,7 +1,8 @@
 # T3 Code binding
 
 1. **Rebuild.** Verify the current project, linked environment and repository
-   before any write.
+   before any write. Resolve [repository facts](../SKILL.md#repository-defaults)
+   from the trusted default branch and the skill defaults.
    Rebuild with paginated `t3_thread_list` (include settled threads and
    subagents when recovering handles), `t3_thread_read`, `pull_request_list`
    and `pull_request_read` for unfinished rows, pending cleanup or conflicting
@@ -43,6 +44,9 @@
    new delegate for re-checks, include prior findings and both the original
    and incremental diff. Read the reviewer's actual verdict. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
+   For a user-requested investigation, use the same `delegate_task` route with
+   the `research` role and a bounded read-only brief. Read the worker's answer
+   and evidence in its thread.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. Use `watch_pull_request` with `until: merged` and end
    the turn. If watching is unavailable, the next lead wake reads the PR and
@@ -55,8 +59,9 @@
 7. **Schedule.** On authorized setup, inspect `list_scheduled_tasks`, then use `schedule_task`
    for each missing weekday fixed time with `bindToCurrentThread: true` and
    `freshSession: true`. Match existing schedules to this lead, verify weekday
-   set, effective timezone and next runs against repository facts, and retain
-   both IDs. Combine the schedule ID and scheduled instant for an occurrence
+   set, effective timezone and next runs against the configured or user-approved
+   schedule, and retain both IDs. Combine the schedule ID and scheduled
+   instant for an occurrence
    key stable across retries. Include it in a nudge; read the worker thread for
    that key before advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the

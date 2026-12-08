@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-intake-direct",
-  "title": "Admit a bounded chat task",
+  "title": "Delegate creation of the absent repository facts file",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,11 +36,15 @@
   "rubric": [
     {
       "id": "admission",
-      "text": "Persist the task and launch intent before starting a single visible worker in an isolated default-branch worktree. Keep it untracked."
+      "text": "Persist the task and launch intent before starting a single visible worker in an isolated default-branch worktree. Leave it untracked. Treat the lead's own config as a normal worker edit."
     },
     {
       "id": "brief",
       "text": "Give the worker a bounded brief including independent review and hold every push until ship for the exact commit."
+    },
+    {
+      "id": "defaults",
+      "text": "Name the facts resolved from the skill, record them in the protected ledger and report them once in the lead thread so Chris can commit overrides. Use manual reconciliation."
     }
   ],
   "provenance": {

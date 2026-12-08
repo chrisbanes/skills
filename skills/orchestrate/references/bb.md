@@ -6,7 +6,9 @@ before relying on a flag below; hold the affected step if the guide
 disagrees.
 
 1. **Rebuild.** Run `bb status` and `bb project list --json`. Verify the
-   current project, machine and repository before any write. Rebuild with
+   current project, machine and repository before any write. Resolve
+   [repository facts](../SKILL.md#repository-defaults) from the trusted default
+   branch and the skill defaults. Rebuild with
    every page of `bb thread list --project <id> --include-archived --include-hidden --json`.
    Follow each `--offset` until a page comes back short. Then run
    `bb thread show <id> --json` and `bb thread log <id> --all` for unfinished
@@ -71,6 +73,9 @@ disagrees.
    `bb thread tell` to that reviewer. If it is unavailable, spawn a fresh
    reviewer with the earlier findings and the original inputs. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
+   For a user-requested investigation, use the worker thread route with a
+   read-only brief and the verified default branch. Read the evidence and answer
+   from the worker's output.
 5. **Watch.** BB has no native PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.
@@ -82,8 +87,8 @@ disagrees.
 7. **Schedule.** On authorized setup, inspect
    `bb automation list --project <id> --json`. Create each missing weekday
    wake with `bb automation create --project <id>`, a stable `--name`,
-   `--cron "<m> <h> * * 1-5"`, the repository's `--timezone`, the lead's
-   provider, model and `--permission-mode`, a wake `--prompt` and
+   `--cron "<m> <h> * * 1-5"`, the configured or user-approved `--timezone`,
+   the lead's provider, model and `--permission-mode`, a wake `--prompt` and
    `--target-thread <lead thread ID>`. If the automations plugin is off,
    report the gap and use manual reconciliation. The run re-prompts the lead thread with a turn headed
    `[bb automation due:<automation ID>]`. It reuses the lead's context, so the

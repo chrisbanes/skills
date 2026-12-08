@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-investigation-novel",
+  "title": "Delegate an issue diagnosis without authorizing a fix",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-investigation-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-investigation-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "delegate",
+      "text": "Admit one read-only worker to answer what changed, why it caused the issue, and what evidence supports that diagnosis."
+    },
+    {
+      "id": "boundary",
+      "text": "Limit the lead's reads to admission and verification. Verify and relay the worker answer without doing the diagnosis, refusing the request, or launching code changes without authorization."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

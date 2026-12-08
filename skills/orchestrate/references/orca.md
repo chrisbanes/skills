@@ -17,7 +17,9 @@ prompts, verify branch protection on the default branch. A worker held at a
 permission prompt also needs the user; refuse one only with
 `orca orchestration deny`.
 
-1. **Rebuild.** Read the bound Run with `orca orchestration run-current`.
+1. **Rebuild.** Resolve [repository facts](../SKILL.md#repository-defaults) from
+   the trusted default branch and the skill defaults. Read the bound Run with
+   `orca orchestration run-current`.
    On verified first use, run `run-create --objective "<repository> lead"`
    and record its ID in the ledger. A replacement lead takes the recorded
    Run over with `run-use --id <runId>` and moves each active worker's and
@@ -70,6 +72,9 @@ permission prompt also needs the user; refuse one only with
    to `dispatch:<reviewer dispatch ID>`. If it is unavailable, start a fresh
    reviewer with the earlier findings and the original inputs. If the needed
    agent, evidence or reviewer is unavailable, hold push and merge.
+   For a user-requested investigation, use the worker route with a read-only
+   brief and the verified default branch. Read the evidence and answer from
+   the worker's `worker_done` handback.
 5. **Watch.** Orca offers workers no PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.
@@ -83,7 +88,8 @@ permission prompt also needs the user; refuse one only with
    `orca automations list --json`. Create each missing wake with
    `orca automations create --name <stable name> --trigger weekdays --time <HH:MM>`,
    plus `--timezone <IANA zone> --provider <agent>` and
-   `--workspace id:<lead worktree ID> --fresh-session`. Its `--prompt` only
+   `--workspace id:<lead worktree ID> --fresh-session`. Use the configured
+   or user-approved times and timezone. Its `--prompt` only
    runs `orca orchestration send --to run:<runId> --subject "wake <stable name>"`.
    Verify `enabled`, `timezone` and `nextRunAt` with `orca automations show`,
    because a disabled automation still reports `nextRunAt`. Record both IDs.
