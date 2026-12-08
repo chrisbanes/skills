@@ -250,6 +250,13 @@ class ReleaseHelperTest(unittest.TestCase):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, "unsupported"):
                 self.release.parse_dotenv(line)
 
+    def test_dotenv_accepts_literal_dollars_in_single_quotes(self):
+        self.assertEqual(self.release.parse_dotenv("TOKEN='pa$word'"), {"TOKEN": "pa$word"})
+        for value in ("${OTHER}", "$(whoami)", "`whoami`"):
+            for quote in ("", "'", '"'):
+                with self.subTest(value=value, quote=quote), self.assertRaisesRegex(ValueError, "unsupported"):
+                    self.release.parse_dotenv(f"TOKEN={quote}{value}{quote}")
+
     def test_publish_requires_absent_then_published_artifact_and_redacts_credentials(self):
         canary = "do-not-leak-credential"
         env_file = self.root.parent / "release.env"

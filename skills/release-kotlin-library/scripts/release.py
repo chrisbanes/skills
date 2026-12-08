@@ -28,7 +28,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+)+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$")
 ENV_KEY = re.compile(r"(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*(.*)$")
-ENV_SUBSTITUTION = re.compile(r"`|\$(?:[({A-Za-z_0-9]|[?*@#!$-])")
+ENV_PARAMETER = re.compile(r"\$[A-Za-z_0-9?*@#!$-]")
 CommandRunner = Callable[..., str]
 
 
@@ -176,8 +176,8 @@ def parse_dotenv(text: str) -> dict[str, str]:
         if not match:
             raise ValueError(f"unsupported .env syntax on line {number}")
         key, value = match.groups()
-        if value.startswith(("'", '"')):
-            quote = value[0]
+        quote = value[:1]
+        if quote in ("'", '"'):
             if len(value) < 2 or not value.endswith(quote):
                 raise ValueError(f"unterminated quoted value on line {number}")
             value = value[1:-1]
@@ -185,7 +185,7 @@ def parse_dotenv(text: str) -> dict[str, str]:
                 raise ValueError(f"unsupported .env syntax on line {number}")
         elif any(character.isspace() or character in "'\"" for character in value) or value.startswith("#"):
             raise ValueError(f"unsupported .env syntax on line {number}")
-        if ENV_SUBSTITUTION.search(value):
+        if "$(" in value or "`" in value or "${" in value or (quote != "'" and ENV_PARAMETER.search(value)):
             raise ValueError(f"unsupported .env syntax on line {number}")
         values[key] = value
     return values
