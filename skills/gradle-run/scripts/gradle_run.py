@@ -44,17 +44,21 @@ WORKFLOW_ID = re.compile(r"[a-z0-9]{32}\Z")
 ANSI_ESCAPE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))")
 FAILED_TASK = re.compile(r"^> Task (:[^\s]+) FAILED$", re.MULTILINE)
 WARNING = re.compile(r"(?:\bwarning\b|\bdeprecat(?:ed|ion)\b|^w:)", re.IGNORECASE)
-FAILURE = re.compile(r"(?:^FAILURE:|^\* What went wrong:|^e:|\berror:)", re.IGNORECASE)
-SOURCE_FAILURE = re.compile(r"(?:^e:|\berror:)", re.IGNORECASE)
+SOURCE_FAILURE = re.compile(
+    r"(?:^e:|\berror:|^\S+\s+>\s+.+\s+FAILED$|\bOperation not permitted\b|\bAccessDeniedException\b)",
+    re.IGNORECASE,
+)
+FAILURE = re.compile(r"^FAILURE:|^\* What went wrong:", re.IGNORECASE)
 AUTHORIZATION_VALUE = re.compile(
     r"(\bauthorization\s*:\s*)(?:bearer\s+)?[^\r\n]+", re.IGNORECASE
 )
+BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_ASSIGNMENT = re.compile(
     r"(\b[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"
     r"[\w.-]*\s*[:=]\s*)([^\r\n]+)",
     re.IGNORECASE,
 )
-URL_PASSWORD = re.compile(r"(://[^:/\s]+:)([^@\s]+)(@)")
+URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
 
 
 def default_root() -> Path:
@@ -67,6 +71,7 @@ def normalize(text: str) -> str:
 
 def redact(text: str) -> str:
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
+    text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
     text = SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
     return URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
 
@@ -76,9 +81,9 @@ def fingerprint(text: str) -> str:
 
 
 def shortened(text: str, max_bytes: int) -> str:
-    encoded = text.encode("utf-8")
+    encoded = text.encode("utf-8", errors="replace")
     if len(encoded) <= max_bytes:
-        return text
+        return encoded.decode("utf-8")
     return encoded[: max_bytes - 3].decode("utf-8", errors="ignore") + "..."
 
 
@@ -116,6 +121,37 @@ class WorkflowBusy(ValueError):
     pass
 
 
+class Overlapped(ctypes.Structure):
+    _fields_ = [
+        ("Internal", ctypes.c_size_t), ("InternalHigh", ctypes.c_size_t),
+        ("Offset", wintypes.DWORD), ("OffsetHigh", wintypes.DWORD),
+        ("hEvent", wintypes.HANDLE),
+    ]
+
+
+def windows_file_lock(fd: int, *, read_only: bool, unlock: bool = False) -> None:
+    import msvcrt
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    handle = msvcrt.get_osfhandle(fd)
+    offset = ctypes.byref(Overlapped())
+    arguments = (wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(Overlapped))
+    if unlock:
+        call = kernel.UnlockFileEx
+        call.argtypes = arguments
+        flags = ()
+    else:
+        call = kernel.LockFileEx
+        call.argtypes = (wintypes.HANDLE, wintypes.DWORD, *arguments[1:])
+        flags = (0x1 if read_only else 0x1 | 0x2,)  # Fail immediately, exclusive for writers.
+    call.restype = wintypes.BOOL
+    if not call(handle, *flags, 0, 1, 0, offset):
+        error = ctypes.get_last_error()
+        if not unlock and error == 33:  # ERROR_LOCK_VIOLATION
+            raise WorkflowBusy("workflow is busy")
+        raise ctypes.WinError(error)
+
+
 class WorkflowLock:
     def __init__(self, path: Path, *, read_only: bool = False) -> None:
         self.path = path
@@ -124,12 +160,8 @@ class WorkflowLock:
 
     def __enter__(self) -> None:
         try:
-            mode = ("rb" if os.name == "posix" else "r+b") if self.read_only else "a+b"
+            mode = "rb" if self.read_only else "a+b"
             self.file = self.path.open(mode)
-            if not self.read_only and self.file.tell() == 0:
-                self.file.write(b"\0")
-                self.file.flush()
-            self.file.seek(0)
         except OSError as error:
             if self.file is not None:
                 self.file.close()
@@ -142,10 +174,7 @@ class WorkflowLock:
                 mode = fcntl.LOCK_SH if self.read_only else fcntl.LOCK_EX
                 fcntl.flock(self.file.fileno(), mode | fcntl.LOCK_NB)
             elif os.name == "nt":
-                import msvcrt
-
-                mode = msvcrt.LK_NBRLCK if self.read_only else msvcrt.LK_NBLCK
-                msvcrt.locking(self.file.fileno(), mode, 1)
+                windows_file_lock(self.file.fileno(), read_only=self.read_only)
             else:
                 raise ValueError("workflow locking is unsupported on this platform")
         except ValueError:
@@ -155,7 +184,7 @@ class WorkflowLock:
         except OSError as error:
             self.file.close()
             self.file = None
-            if error.errno in (errno.EACCES, errno.EAGAIN):
+            if os.name == "posix" and error.errno in (errno.EACCES, errno.EAGAIN):
                 raise WorkflowBusy("workflow is busy") from error
             raise ValueError("workflow lock is unavailable") from error
 
@@ -168,10 +197,7 @@ class WorkflowLock:
 
                 fcntl.flock(self.file.fileno(), fcntl.LOCK_UN)
             elif os.name == "nt":
-                import msvcrt
-
-                self.file.seek(0)
-                msvcrt.locking(self.file.fileno(), msvcrt.LK_UNLCK, 1)
+                windows_file_lock(self.file.fileno(), read_only=self.read_only, unlock=True)
         finally:
             self.file.close()
             self.file = None
@@ -191,10 +217,23 @@ def read_finished(path: Path, workflow: str) -> bool:
     return True
 
 
+def atomic_write_text(path: Path, value: str) -> None:
+    handle = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", delete=False,
+    )
+    temporary = Path(handle.name)
+    try:
+        with handle:
+            handle.write(value)
+            handle.flush()
+            os.fsync(handle.fileno())
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def write_finished(path: Path, workflow: str) -> None:
-    temporary = path.with_name(f"{path.name}.tmp")
-    temporary.write_text(f"{workflow}\n", encoding="utf-8")
-    temporary.replace(path)
+    atomic_write_text(path, f"{workflow}\n")
 
 
 def finite_json_number(value: str) -> float:
@@ -223,9 +262,7 @@ def read_ledger(directory: Path) -> dict[str, Any]:
 
 
 def write_ledger(directory: Path, ledger: dict[str, Any]) -> None:
-    temporary = directory / "ledger.json.tmp"
-    temporary.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    temporary.replace(directory / "ledger.json")
+    atomic_write_text(directory / "ledger.json", json.dumps(ledger, indent=2, sort_keys=True) + "\n")
 
 
 def create_workflow(root: Path) -> int:
@@ -241,19 +278,18 @@ def create_workflow(root: Path) -> int:
         except FileExistsError:
             continue
         with WorkflowLock(lock_path(root, workflow)):
-            pass
-        write_ledger(
-            directory,
-            {
-                "version": 1,
-                "workflow": workflow,
-                "runs": [],
-                "run_count": 0,
-                "command_fingerprints": {},
-                "failure_fingerprints": {},
-                "warning_fingerprints": {},
-            },
-        )
+            write_ledger(
+                directory,
+                {
+                    "version": 1,
+                    "workflow": workflow,
+                    "runs": [],
+                    "run_count": 0,
+                    "command_fingerprints": {},
+                    "failure_fingerprints": {},
+                    "warning_fingerprints": {},
+                },
+            )
         print(json.dumps({"workflow": workflow, "directory": str(directory)}, sort_keys=True))
         return 0
     print("could not create a unique workflow", file=sys.stderr)
@@ -303,7 +339,8 @@ def extract_diagnostics(log: Path) -> Diagnostics:
     saw_failure_block = False
     failure_block: list[str] | None = None
     failure_block_truncated = False
-    excerpts: list[str] = []
+    warning_excerpts: list[tuple[int, str]] = []
+    failure_excerpts: list[tuple[int, str]] = []
     tail: deque[str] = deque(maxlen=MAX_EXCERPT_LINES)
 
     def finish_failure_block() -> None:
@@ -317,7 +354,7 @@ def extract_diagnostics(log: Path) -> Diagnostics:
         failure_block_truncated = False
 
     with log.open(encoding="utf-8", errors="replace") as lines:
-        for raw_line in lines:
+        for line_number, raw_line in enumerate(lines):
             line = redact(normalize(raw_line))
             if not line:
                 continue
@@ -336,11 +373,14 @@ def extract_diagnostics(log: Path) -> Diagnostics:
                     failed_tasks_truncated = True
 
             is_warning = bool(WARNING.search(line))
-            is_failure = bool(FAILURE.search(line) or " FAILED" in line)
+            is_source_failure = bool(SOURCE_FAILURE.search(line))
+            is_failure = bool(is_source_failure or FAILURE.search(line) or " FAILED" in line)
             if is_warning:
                 warning_overflow += add_fingerprint(warnings, line)
-            if (is_warning or is_failure) and len(excerpts) < MAX_EXCERPT_LINES:
-                excerpts.append(bounded_line)
+            if is_failure and len(failure_excerpts) < MAX_EXCERPT_LINES:
+                failure_excerpts.append((line_number, bounded_line))
+            elif is_warning and not is_failure and len(warning_excerpts) < MAX_EXCERPT_LINES:
+                warning_excerpts.append((line_number, bounded_line))
 
             if line.startswith("* What went wrong:"):
                 finish_failure_block()
@@ -356,7 +396,7 @@ def extract_diagnostics(log: Path) -> Diagnostics:
                     else:
                         failure_block_truncated = True
                     continue
-            if SOURCE_FAILURE.search(line):
+            if is_source_failure:
                 source_failure_overflow += add_fingerprint(source_failures, line)
             elif FAILURE.search(line):
                 standalone_failure_overflow += add_fingerprint(standalone_failures, line)
@@ -372,6 +412,9 @@ def extract_diagnostics(log: Path) -> Diagnostics:
             failures[value] = item
         else:
             failure_overflow += item["count"]
+    warning_slots = min(len(warning_excerpts), MAX_EXCERPT_LINES // 2)
+    failures_for_excerpt = failure_excerpts[:MAX_EXCERPT_LINES - warning_slots]
+    excerpts = sorted(failures_for_excerpt + warning_excerpts[:MAX_EXCERPT_LINES - len(failures_for_excerpt)])
     return Diagnostics(
         failed_tasks=failed_tasks,
         failed_tasks_truncated=failed_tasks_truncated,
@@ -379,7 +422,7 @@ def extract_diagnostics(log: Path) -> Diagnostics:
         warning_fingerprints_truncated=warning_overflow,
         failure_fingerprints=failures,
         failure_fingerprints_truncated=failure_overflow,
-        excerpt=excerpts or list(tail),
+        excerpt=[line for _, line in excerpts] or list(tail),
     )
 
 
@@ -411,7 +454,7 @@ def merge_fingerprints(
 
 def record_command(ledger: dict[str, Any], command: list[str]) -> bool:
     value = hashlib.sha256(
-        json.dumps(command, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        json.dumps(command, ensure_ascii=False, separators=(",", ":")).encode("utf-8", errors="surrogatepass")
     ).hexdigest()
     history = ledger.setdefault("command_fingerprints", {})
     if value in history:
@@ -491,6 +534,19 @@ def bounded_summary(summary: dict[str, Any], max_bytes: int = MAX_SUMMARY_BYTES)
     summary = dict(summary)
     encoded = json.dumps(summary, sort_keys=True, separators=(",", ":")).encode("utf-8")
     payload_limit = max_bytes - 1
+    if "workflow" in summary:
+        if len(encoded) > payload_limit:
+            summary = {
+                key: summary[key]
+                for key in ("workflow", "state", "run", "result", "result_sequence",
+                            "reason", "recovery_reason", "cleanup_error")
+                if key in summary
+            }
+            for key in ("reason", "recovery_reason", "cleanup_error"):
+                if key in summary:
+                    summary[key] = shortened(summary[key], 128)
+            summary["summary_truncated"] = True
+        return summary
     if len(encoded) > payload_limit:
         summary["excerpt"] = []
         summary["warning_fingerprints"] = summary.get("warning_fingerprints", [])[:2]
@@ -629,6 +685,9 @@ def terminate_child(
 
 
 def run_command(root: Path, arguments: argparse.Namespace) -> int:
+    directory = workflow_path(root, arguments.workflow)
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("unknown or invalid workflow identifier")
     with WorkflowLock(lock_path(root, arguments.workflow)):
         return run_locked(root, arguments)
 
@@ -666,7 +725,7 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
 
         def interrupt_child(signum: int, _frame: Any) -> None:
             nonlocal pending_signal
-            if cleanup_started:
+            if cleanup_started or (child is not None and child.returncode is not None):
                 return
             if child is None:
                 pending_signal = pending_signal or signum
@@ -799,6 +858,9 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
 
 
 def finish_workflow(root: Path, workflow: str) -> int:
+    directory = workflow_path(root, workflow)
+    if directory.is_symlink() or (not directory.is_dir() and not read_finished(finished_path(root, workflow), workflow)):
+        raise ValueError("unknown workflow identifier")
     with WorkflowLock(lock_path(root, workflow)):
         return finish_locked(root, workflow)
 
@@ -829,8 +891,7 @@ def valid_stored_result(result: Any) -> bool:
 def valid_terminal_run(ledger: dict[str, Any], latest: Any) -> bool:
     if not (
         isinstance(latest, dict)
-        and type(latest.get("sequence")) is int
-        and latest["sequence"] > 0
+        and valid_run_identity(latest)
         and type(ledger.get("run_count")) is int
         and latest["sequence"] == ledger.get("run_count")
     ):
@@ -839,7 +900,6 @@ def valid_terminal_run(ledger: dict[str, Any], latest: Any) -> bool:
         reason = latest.get("recovery_reason")
         return (
             latest.keys() == {*RUN_IDENTITY_FIELDS, "state", "result", "recovery_reason"}
-            and valid_run_identity(latest)
             and valid_bounded_text(reason, MAX_RECOVERY_REASON_BYTES)
             and latest.get("result") == {"outcome": "unknown"}
         )
@@ -864,12 +924,9 @@ def valid_terminal_run(ledger: dict[str, Any], latest: Any) -> bool:
 
 
 def settled_state(ledger: dict[str, Any]) -> str:
-    if not ledger["runs"]:
-        return "idle" if type(ledger.get("run_count")) is int and ledger["run_count"] == 0 else "uncertain"
-    latest = ledger["runs"][-1]
-    if valid_terminal_run(ledger, latest):
-        return latest["state"]
-    return "uncertain"
+    if not valid_recovery_history(ledger):
+        return "uncertain"
+    return ledger["runs"][-1]["state"] if ledger["runs"] else "idle"
 
 
 def require_settled_ledger(directory: Path) -> dict[str, Any]:
@@ -919,7 +976,6 @@ def valid_recovery_history(ledger: dict[str, Any]) -> bool:
         and len(runs) == min(count, MAX_LEDGER_RUNS) and count == truncated + len(runs)
         and all(
             valid_terminal_run({"run_count": sequence}, entry)
-            and entry.get("log") == f"{sequence:04d}.log"
             for sequence, entry in enumerate(runs, start=truncated + 1)
         )
     )
@@ -979,9 +1035,10 @@ def recover_workflow(root: Path, arguments: argparse.Namespace) -> int:
     if sequence <= 0 or not reason or not arguments.no_live_descendants:
         raise ValueError("recovery requires a positive sequence, a reason and confirmation of no live descendants")
     try:
-        recovery_reason = shortened(redact(reason), MAX_RECOVERY_REASON_BYTES)
+        reason.encode("utf-8")
     except UnicodeEncodeError as error:
         raise ValueError("recovery reason must be valid UTF-8") from error
+    recovery_reason = shortened(redact(reason), MAX_RECOVERY_REASON_BYTES)
     directory = workflow_path(root, workflow)
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("unknown or invalid workflow identifier")
@@ -1037,11 +1094,11 @@ def recover_workflow(root: Path, arguments: argparse.Namespace) -> int:
 
 def status_identity_value(value: Any) -> Any:
     if isinstance(value, str):
-        try:
+        if valid_bounded_text(value, 1024):
             return shortened(redact(value), 128)
-        except UnicodeEncodeError:
-            return None
-    return value if type(value) in (int, float) else None
+    elif type(value) in (int, float) and -sys.float_info.max <= value <= sys.float_info.max:
+        return value
+    return None
 
 
 def owner_lock_proves_running(directory: Path, active: dict[str, Any]) -> bool:
@@ -1093,19 +1150,14 @@ def status_snapshot(directory: Path, workflow: str, *, busy: bool) -> dict[str, 
         }
     if active is not None:
         snapshot["reason"] = "active run is incomplete or its owner lock is not held"
-        if busy and isinstance(active, dict) and all(
-            type(active.get(key)) is int and active[key] > 0
-            for key in ("sequence", "wrapper_pid")
-        ) and "child_pid" in active and (
-            active["child_pid"] is None
-            or type(active["child_pid"]) is int and active["child_pid"] > 0
-        ) and type(active.get("started_at")) in (int, float) and owner_lock_proves_running(directory, active):
+        if (
+            busy and state != "uncertain" and isinstance(active, dict)
+            and active.keys() == set(RUN_IDENTITY_FIELDS) and valid_run_identity(active)
+            and active["sequence"] == ledger["run_count"] + 1
+            and owner_lock_proves_running(directory, active)
+        ):
             snapshot["state"] = "running"
             snapshot.pop("reason")
-    elif state == "abandoned":
-        snapshot["state"] = state
-    elif busy:
-        snapshot["reason"] = "workflow is busy without an active run identity"
     elif state != "uncertain":
         snapshot["state"] = state
     else:

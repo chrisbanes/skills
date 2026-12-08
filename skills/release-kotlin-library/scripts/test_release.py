@@ -139,6 +139,41 @@ class ReleaseHelperTest(unittest.TestCase):
 
         self.assertFalse((self.root / "CHANGELOG.md").exists())
 
+    def test_prepare_rejects_a_missing_configured_changelog(self):
+        config = self.config()
+        config["changelog"]["path"] = "missing.md"
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "required path does not exist: missing.md"):
+            self.release.prepare(self.root, config)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_command_argv_rejects_an_explicit_null_or_empty_tag(self):
+        for tag in (None, ""):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "tag must be"):
+                self.release.command_argv(["artifact", "{tag}"], self.config(tag=tag))
+        config = self.config()
+        del config["tag"]
+        self.assertEqual(self.release.command_argv(["artifact", "{tag}"], config), ["artifact", "1.2.0"])
+
+    def test_prepare_accepts_non_ascii_and_newline_paths(self):
+        path = " notes\nprès.md"
+        self.git("mv", "CHANGELOG.md", path)
+        self.git("commit", "-m", "Move changelog")
+        config = self.config()
+        config["changelog"]["path"] = path
+        result = self.release.prepare(self.root, config)
+        self.assertIn(result.release_version, self.read(path))
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_updated_property_preserves_line_endings_and_literal_replacement(self):
+        path = self.root / "gradle.properties"
+        path.write_bytes(b"OTHER=x\rVERSION_NAME=old\rNEXT=y\r\n")
+        self.assertEqual(self.release.get_property("VERSION_NAME", path), "old")
+        self.assertEqual(
+            self.release.updated_property("VERSION_NAME", r"literal\1", path),
+            "OTHER=x\rVERSION_NAME=literal\\1\rNEXT=y\r\n",
+        )
+
     def test_prepare_rejects_invalid_or_incomplete_inputs_without_writing(self):
         before = self.snapshot()
         for config in (
@@ -209,6 +244,18 @@ class ReleaseHelperTest(unittest.TestCase):
         env_file.write_text("export USERNAME=from-file\nTOKEN='" + canary + "'\n", encoding="utf-8")
         values = self.release.load_release_env(env_file, {"USERNAME": "ambient"})
         self.assertEqual(values, {"USERNAME": "ambient", "TOKEN": canary})
+
+    def test_dotenv_rejects_variable_expansion_and_concatenated_quotes(self):
+        for line in ("TOKEN=$OTHER", 'TOKEN="$OTHER"', 'TOKEN="abc" "def"', "TOKEN='abc' 'def'"):
+            with self.subTest(line=line), self.assertRaisesRegex(ValueError, "unsupported"):
+                self.release.parse_dotenv(line)
+
+    def test_dotenv_accepts_literal_dollars_in_single_quotes(self):
+        self.assertEqual(self.release.parse_dotenv("TOKEN='pa$word'"), {"TOKEN": "pa$word"})
+        for value in ("${OTHER}", "$(whoami)", "`whoami`"):
+            for quote in ("", "'", '"'):
+                with self.subTest(value=value, quote=quote), self.assertRaisesRegex(ValueError, "unsupported"):
+                    self.release.parse_dotenv(f"TOKEN={quote}{value}{quote}")
 
     def test_publish_requires_absent_then_published_artifact_and_redacts_credentials(self):
         canary = "do-not-leak-credential"
@@ -409,6 +456,7 @@ class ReleaseHelperTest(unittest.TestCase):
 
     def test_tag_push_failure_after_upload_does_not_republish(self):
         config = self.config()
+        initial = self.git("rev-parse", "HEAD")
         self.release.prepare(self.root, config)
         hook = self.remote / "hooks/update"
         hook.write_text('#!/bin/sh\ncase "$1" in refs/tags/*) exit 1;; esac\nexit 0\n')
@@ -421,6 +469,8 @@ class ReleaseHelperTest(unittest.TestCase):
             return '{"state":"published"}' if published else '{"state":"absent"}'
         with self.assertRaises(self.release.RecoveryRequired):
             self.release.publish(self.root, config, command_runner=command, process_env={})
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], initial)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/tags/1.2.0"), "")
         with self.assertRaises(self.release.RecoveryRequired):
             self.release.publish(self.root, config, command_runner=command, process_env={})
         self.assertEqual([True], published)
@@ -434,6 +484,137 @@ class ReleaseHelperTest(unittest.TestCase):
             self.release.prepare(self.root, self.config(checks=[["check"]]), command_runner=command)
         self.assertEqual(before, self.snapshot())
         self.assertFalse((self.root / "library/api/1.2.0.txt").exists())
+
+    def test_mid_write_failure_preserves_original_files_and_removes_temps(self):
+        before = self.snapshot()
+        open_temp = tempfile.NamedTemporaryFile
+
+        def open_broken_temp(*args, **kwargs):
+            handle = open_temp(*args, **kwargs)
+            def write(data):
+                handle.write(data[:1])
+                raise OSError("write failed")
+            handle.write = write
+            return handle
+
+        with patch.object(self.release.tempfile, "NamedTemporaryFile", side_effect=open_broken_temp) as open_file:
+            with self.assertRaisesRegex(RuntimeError, "preparation"):
+                self.release.prepare(self.root, self.config())
+        open_file.assert_called_once()
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse((self.root / "library/api/1.2.0.txt").exists())
+
+    def test_prepare_git_add_and_commit_failures_restore_owned_changes(self):
+        before = self.snapshot()
+        run_git = self.release.run_git
+        for operation in ("add", "commit"):
+            with self.subTest(operation=operation):
+                def fail_git(root, args, **kwargs):
+                    if args[0] == operation:
+                        if operation == "add":
+                            run_git(root, args, **kwargs)
+                        raise ValueError("git failed")
+                    return run_git(root, args, **kwargs)
+
+                with patch.object(self.release, "run_git", side_effect=fail_git):
+                    with self.assertRaisesRegex(ValueError, "preparation"):
+                        self.release.prepare(self.root, self.config())
+                self.assertEqual(self.snapshot(), before)
+                self.assertFalse((self.root / "library/api/1.2.0.txt").exists())
+
+    def test_prepare_tag_failure_reports_recovery_and_preserves_the_commit(self):
+        run_git = self.release.run_git
+
+        def fail_tag(root, args, **kwargs):
+            if args[0] == "tag":
+                raise ValueError("git failed")
+            return run_git(root, args, **kwargs)
+
+        with patch.object(self.release, "run_git", side_effect=fail_tag):
+            with self.assertRaisesRegex(self.release.RecoveryRequired, "prepared release commit"):
+                self.release.prepare(self.root, self.config())
+        self.assertEqual(self.git("log", "-1", "--format=%s"), "Prepare for release 1.2.0")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(self.git("tag"), "")
+
+    def test_cli_preflight_prepare_publish_and_recover(self):
+        marker_path = self.root.parent / "published"
+        config = self.config(checks=[[
+            sys.executable, "-c", "import sys; assert sys.argv[1] == '1.2.0'", "{tag}",
+        ]])
+        config["publication"]["command"] = [
+            sys.executable, "-c", "from pathlib import Path; import sys; Path(sys.argv[1]).touch()", str(marker_path),
+        ]
+        config["publication"]["artifact_check"] = [
+            sys.executable, "-c", "from pathlib import Path; import json, sys; "
+            "print(json.dumps(dict(state='published' if Path(sys.argv[1]).exists() else 'absent')))",
+            str(marker_path),
+        ]
+        path = self.root.parent / "release.json"
+        path.write_text(json.dumps(config))
+        cli = [sys.executable, str(SCRIPT), "--root", str(self.root), "--config", str(path)]
+        before = self.snapshot()
+        (self.root / "untracked.txt").touch()
+        failed = subprocess.run([*cli, "preflight"], capture_output=True, text=True)
+        self.assertEqual(failed.returncode, 1)
+        self.assertIn("must be clean", failed.stderr)
+        (self.root / "untracked.txt").unlink()
+
+        preflight = subprocess.run([*cli, "preflight"], capture_output=True, text=True)
+        self.assertEqual(preflight.returncode, 0, preflight.stderr)
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse(marker_path.exists())
+        for phase, field, value in (("prepare", "tag", "1.2.0"), ("publish", "completed", True),
+                                    ("recover", "artifact", "published")):
+            with self.subTest(phase=phase):
+                result = subprocess.run([*cli, phase], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)[field], value)
+
+    def test_publish_next_version_write_failure_requires_recovery(self):
+        config = self.config()
+        prepared = self.release.prepare(self.root, config)
+        published = []
+
+        def command(argv, *, cwd, env=None):
+            if argv[0] == "publish":
+                published.append(True)
+                return ""
+            return '{"state":"published"}' if published else '{"state":"absent"}'
+
+        with patch.object(self.release.os, "fsync", side_effect=OSError("write failed")):
+            with self.assertRaisesRegex(self.release.RecoveryRequired, "next development version"):
+                self.release.publish(self.root, config, command_runner=command, process_env={})
+        self.assertEqual(self.read("gradle.properties"), "VERSION_NAME=1.2.0\n")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], prepared.release_sha)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/tags/1.2.0").split()[0], prepared.release_sha)
+        with self.assertRaises(self.release.RecoveryRequired):
+            self.release.publish(self.root, config, command_runner=command, process_env={})
+        self.assertEqual(published, [True])
+
+    def test_publish_next_version_push_failure_preserves_local_commit_for_recovery(self):
+        config = self.config()
+        prepared = self.release.prepare(self.root, config)
+        artifact_states = iter(('{"state":"absent"}', '{"state":"published"}'))
+
+        def command(argv, *, cwd, env=None):
+            return next(artifact_states) if argv[0] == "artifact" else ""
+
+        git_at_destination = self.release.git_at_destination
+
+        def fail_next_push(root, destination, operation, *args, **kwargs):
+            if operation == "push" and not kwargs.get("atomic"):
+                raise ValueError("next push failed")
+            return git_at_destination(root, destination, operation, *args, **kwargs)
+
+        with patch.object(self.release, "git_at_destination", side_effect=fail_next_push):
+            with self.assertRaisesRegex(self.release.RecoveryRequired, "next development version"):
+                self.release.publish(self.root, config, command_runner=command, process_env={})
+        self.assertEqual(self.git("log", "-1", "--format=%s"), "Prepare next development version")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], prepared.release_sha)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/tags/1.2.0").split()[0], prepared.release_sha)
 
     def test_divergent_remote_branch_blocks_before_preparation_writes(self):
         base = self.git("rev-parse", "HEAD")
