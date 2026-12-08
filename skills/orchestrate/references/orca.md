@@ -72,7 +72,8 @@ permission prompt also needs the user; refuse one only with
    to `dispatch:<reviewer dispatch ID>`. If it is unavailable, start a fresh
    reviewer with the earlier findings and the original inputs. If the needed
    agent, evidence or reviewer is unavailable, hold push and merge.
-   For a user-requested investigation, use the worker route and a read-only brief.
+   For a user-requested investigation, use the worker route with
+   `--base-branch <recorded SHA>` and a read-only brief.
    Include the intended source ref and SHA recorded at admission, defaulting to
    the verified default branch and its SHA. Require the investigator to verify
    its checkout HEAD matches that SHA before analysis and hold on mismatch.

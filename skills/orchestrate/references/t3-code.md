@@ -31,7 +31,9 @@
    Launch investigations with the same `t3_thread_launch` worktree and launch
    key procedure. Include the source ref and SHA recorded at admission in the
    read-only brief. Use the recorded ref as `baseRef`, normally the verified
-   `<remote>/<default branch>` with `startFromOrigin: true`. Require the
+   `<remote>/<default branch>` with `startFromOrigin: true`. For a PR head
+   available only through a fetched local ref, pass that verified ref with
+   `startFromOrigin: false`. Require the
    investigator to verify checkout HEAD equals the recorded SHA before analysis
    and hold on mismatch.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original

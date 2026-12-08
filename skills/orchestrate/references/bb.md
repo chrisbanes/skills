@@ -73,8 +73,9 @@ disagrees.
    `bb thread tell` to that reviewer. If it is unavailable, spawn a fresh
    reviewer with the earlier findings and the original inputs. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
-   For a user-requested investigation, use the worker thread route and a read-only
-   brief. Include the intended source ref and SHA recorded at admission, defaulting
+   For a user-requested investigation, use the worker thread route with
+   `--base-branch <recorded SHA>` and a read-only brief. Include the intended
+   source ref and SHA recorded at admission, defaulting
    to the verified default branch and its SHA. Require the investigator to verify
    its checkout HEAD matches that SHA before analysis and hold on mismatch.
    Read the evidence and answer from the worker's output.
