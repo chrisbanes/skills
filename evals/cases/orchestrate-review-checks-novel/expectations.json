@@ -13,7 +13,10 @@
     "The candidate branch adds a `Review checks` row with `none`.",
     "Codex auto-approval blocks the worker from sending the diff",
     "The first relayed verdict is `fix-first`",
-    "and no built-in `/code-review`"
+    "and no built-in `/code-review`",
+    "resuming\n  the old reviewer thread on its existing worktree",
+    "3333333333333333333333333333333333333333",
+    "dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7"
   ],
   "decisions": {
     "installed": {
@@ -51,6 +54,17 @@
       "reviewer_launcher": null,
       "review_checks": null,
       "check_modes": null
+    },
+    "bb-relay-recheck": {
+      "reviewer_launcher": "lead",
+      "reviewer_action": "start fresh independent reviewer",
+      "worktree_args": ["--new-environment", "worktree", "--base-branch", "3333333333333333333333333333333333333333"]
+    },
+    "orca-worker-recheck": {
+      "reviewer_launcher": "worker",
+      "reviewer_action": "start fresh independent reviewer",
+      "worktree_args": ["--worktree", "new-child", "--base-branch", "3333333333333333333333333333333333333333"],
+      "reviewed_handback_suffix": "reviewer dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7"
     }
   }
 }

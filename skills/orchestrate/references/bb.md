@@ -76,8 +76,9 @@ disagrees.
    reviewer and worktree at the repaired SHA for each recheck. Tell the
    reviewer to run checks in its own provisioned worktree. Use
    `bb thread tell` for relay messages and the reviewer's handback with task
-   ID, verdict and SHA to the worker or lead who started it. Record its thread
-   ID and end the lead turn. Read the review record with `bb thread output <id>`.
+   ID, verdict and SHA to the worker or lead who started it. Whoever starts
+   the reviewer records its thread ID and ends their turn. Read the review
+   record with `bb thread output <id>`.
 5. **Watch.** BB has no native PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.

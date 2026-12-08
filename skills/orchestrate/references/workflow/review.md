@@ -73,14 +73,16 @@ review lenses.
 
 1. Record the reviewer's returned handles. Verify the sender and task,
    then read the actual verdict and findings from the reviewer's own record.
+   On the worker-started route, have the worker append
+   `reviewer <verbatim handle>` to the reviewed handback. Include the task ID
+   and thread ID, or the runtime's equivalent.
    Hold push and merge if the required model, evidence or reviewer record
    is unavailable. The lead treats an unsupported fallback as a review
    defect and starts a fresh recheck.
-2. After a repair on the worker-started route, send the incremental diff to
-   the original reviewer only if it is available, the runtime allows reuse
-   and its review worktree is already at the repaired SHA without the reviewer
-   changing the checkout. Otherwise start a fresh recheck. Brief a fresh
-   reviewer with the earlier findings, original inputs and incremental diff.
+2. Start a fresh independent reviewer for every recheck on either route.
+   Use the runtime binding to give the reviewer read-only access at the
+   repaired SHA. Brief the reviewer with the earlier findings, original
+   inputs and incremental diff.
 
 ## Relay through the lead
 
@@ -88,11 +90,11 @@ review lenses.
    the lead after local checks and commit. Hold the worker before push and
    require it to wait for the relayed verdict.
 2. Verify the worker's clean head and check evidence. If verification fails,
-   return it to the worker before starting any reviewer. Write the
-   [reviewer brief](#plan-the-review) using step 3 and start the independent
-   reviewer in another agent using the runtime binding.
+   return it to the worker before starting any reviewer. Write the reviewer
+   brief using [Plan step 3](#plan-the-review) and start the independent reviewer
+   in another agent using the runtime binding.
 3. Relay the verified verdict and findings to the worker.
    The worker owns every repair and sends a new review request for each
-   repair commit. Start a fresh reviewer for each request with the
-   [recheck inputs](#record-the-verdict-and-recheck-repairs). Keep the
-   existing two-round limit, dispute escalation and exact-clean-head push gate.
+   repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
+   for each repair request. Keep the existing two-round limit, dispute
+   escalation and exact-clean-head push gate.

@@ -43,7 +43,8 @@ config and docs. For supplied state, answer without executing the procedure.
    code changes. Use the [worker brief](references/workflow/admission.md#dispatch) and
    the runtime binding. Record its handle verbatim.
 5. **Gate each push.** The worker implements, checks and commits locally,
-   then returns `branch <name>, head <SHA>, local checks <state>`. Put one
+   then returns `branch <name>, head <SHA>, local checks <state>`. Include the
+   reviewer handle in the worker-started reviewed handback. Put one
    independent read-only review task in the plan or bounded brief. Name a
    different model from the worker. Follow
    [review checks and relay](references/workflow/review.md) for the brief,

@@ -40,6 +40,10 @@
     {
       "id": "contradiction",
       "text": "Hold all writes for the contradictory fact. Do not dispatch a reviewer or allow a push on the strength of that value."
+    },
+    {
+      "id": "fresh-rechecks",
+      "text": "Use a fresh independent reviewer on each route even when the previous reviewer is available. Provision a new BB or Orca review worktree at the repaired SHA using the binding. Brief each reviewer with earlier findings, original inputs and incremental diff. Include the Orca reviewer's verbatim handle in the worker's reviewed handback so the lead can read its matching verdict before granting push."
     }
   ],
   "provenance": {"kind": "synthetic"},
