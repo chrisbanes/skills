@@ -74,8 +74,8 @@ permission prompt also needs the user; refuse one only with
    is unknown, never proof of silence. End the lead turn after dispatch.
 4. **Review.** Follow the [review workflow](workflow/review.md). Start the
    reviewer with a different `--agent` or `--model`, `--worktree new-child`
-   and `--base-branch <reviewed SHA>`. Use the reviewer's own provisioned
-   worktree path for checks. Use `orca orchestration ask` for relay requests,
+   and `--base-branch <reviewed SHA>`. Tell the reviewer to run checks in
+   its own provisioned worktree. Use `orca orchestration ask` for relay requests,
    `orca orchestration reply --id <message ID>` for responses and
    `dispatch:<reviewer dispatch ID>` for recheck inputs to an existing
    reviewer. Receive the verdict in `worker_done` and read its record with

@@ -20,20 +20,23 @@ review lenses.
    hold on contradictions.
 3. Give every reviewer, including rechecks, the original request and approved
    acceptance criteria, repository standards including `AGENTS.md`, effective
-   checks, worktree path selected by the runtime binding, recorded base SHA,
+   checks, review worktree selected by the runtime binding, recorded base SHA,
    reviewed SHA, base-to-clean-head diff and check evidence. Supply the
    candidate branch name separately, including for a detached worktree.
    Exclude the worker's account. Require the [review procedure](#run-the-review)
-   and a SHA-bound verdict.
+   and a SHA-bound verdict. In the brief's Further delegation field, state
+   the lead's explicit grant for configured check skills to start their own
+   subagents. Require those subagents to stay read-only, make no remote
+   writes and start no further subagents. Forbid all other delegation.
 
 ## Run the review
 
-1. Before running checks, verify that the worktree named in the brief is at the
-   reviewed SHA and the tree is clean. If the worktree is inaccessible or
-   verification fails, report the blocker and hold review. Run checks there
-   in report-only mode. The reviewer and any subagents stay read-only,
-   including no checkout changes or remote writes. The reviewer may delegate
-   only through configured check skills. Their subagents cannot delegate.
+1. In the worktree identified by the brief, verify that HEAD is at the
+   reviewed SHA and the tree is clean. Verify and record the checked-out
+   branch or detached state, matching the expected branch if the brief
+   specifies one for this worktree. If the worktree is inaccessible or
+   verification fails, report the blocker and hold review. Stay read-only
+   throughout, without checkout changes or remote writes.
 2. Use the original request and acceptance criteria in the brief as the Spec
    input for `code-review`. Continue from the brief without asking the user or
    running package setup such as `/setup-matt-pocock-skills`.
@@ -41,7 +44,10 @@ review lenses.
    using the skill name and source package. Look in the named package first.
    Before declaring the skill missing, look for the same name across other
    packages and namespaces. Treat a matching skill with fix, comment or edit
-   modes as available and select report-only mode.
+   modes as available and select report-only mode. Tell each invoked skill
+   to run in the verified worktree without changing the checkout, including
+   switching branches or detaching HEAD. Apply the brief's read-only and
+   further-delegation limits to every invocation and its subagents.
    For the defaults:
 
    - Use the `code-review` skill from mattpocock-skills with the recorded base
@@ -53,25 +59,26 @@ review lenses.
      chrisbanes-skills on the base..head range. If the skill is missing,
      check manually for worthwhile behavior-preserving simplifications.
 
-   Name what you looked for and disclose any fallback you used. The lead
-   treats an unsupported fallback as a review defect and starts a fresh recheck.
+   Name what you looked for and disclose any fallback you used.
 4. Check for correctness bugs yourself using
    [behavioral review](../../../implement-with-subagents/references/behavioral-review.md),
-   regardless of the configured checks. Include the check findings in the
-   SHA-bound `ship`, `fix-first` or `rethink` verdict. Gate the push on `ship`
-   for the exact clean head.
+   regardless of the configured checks. Re-verify HEAD, branch or detached
+   state, and cleanliness after the checks. If any changed or cannot be
+   verified, report a blocker and hold review. Otherwise include the check
+   findings in the SHA-bound `ship`, `fix-first` or `rethink` verdict.
 
 ## Record the verdict and recheck repairs
 
 1. Record the reviewer's returned handles. Verify the sender and task,
    then read the actual verdict and findings from the reviewer's own record.
    Hold push and merge if the required model, evidence or reviewer record
-   is unavailable.
-2. After a repair on the worker-started route, send the reviewer the
-   incremental diff. If the reviewer is unavailable or the runtime requires
-   a new reviewer, start a fresh independent reviewer with the earlier
-   findings, original inputs and incremental diff.
-   Use a [fresh reviewer on every relay recheck](#relay-through-the-lead).
+   is unavailable. The lead treats an unsupported fallback as a review
+   defect and starts a fresh recheck.
+2. After a repair on the worker-started route, send the incremental diff to
+   the original reviewer if it is available and the runtime allows reuse.
+   Otherwise start a fresh recheck. For a fresh recheck on either route,
+   brief a new independent reviewer with the earlier findings, original
+   inputs and incremental diff.
 
 ## Relay through the lead
 
@@ -79,12 +86,10 @@ review lenses.
    the lead after local checks and commit. Hold the worker before push and
    require it to wait for the relayed verdict.
 2. Verify the worker's clean head and check evidence. If verification fails,
-   return it to the worker before starting any reviewer. Write the reviewer
-   brief from the original inputs and verified evidence, excluding the
-   worker's account. Start the independent reviewer in another agent using
-   the runtime binding.
+   return it to the worker before starting any reviewer. Write the
+   [reviewer brief](#plan-the-review) using step 3 and start the independent
+   reviewer in another agent using the runtime binding.
 3. Relay the verified verdict and findings to the worker.
    The worker owns every repair and sends a new review request for each
-   repair commit. Start a fresh reviewer with the original inputs, earlier
-   findings and incremental diff. Keep the existing two-round limit,
-   dispute escalation and exact-clean-head push gate.
+   repair commit. Start a fresh reviewer for each request. Keep the existing
+   two-round limit, dispute escalation and exact-clean-head push gate.
