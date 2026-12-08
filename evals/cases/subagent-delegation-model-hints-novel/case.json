@@ -1,0 +1,45 @@
+{
+  "id": "subagent-delegation-model-hints-novel",
+  "title": "Move a colliding reviewer to its next-best model",
+  "family": "workflow",
+  "target_skills": [
+    "subagent-delegation"
+  ],
+  "expected_skills": [
+    "subagent-delegation"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "subagent-delegation-model-hints-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "separate",
+      "text": "Chooses the reviewer separately from the worker on the merit of a difficult correctness review, starting from each provider's correctness-review row and the model hints."
+    },
+    {
+      "id": "collision",
+      "text": "Rejects claude-opus-5-5 because it is the worker's model, whatever its rank, and recommends a suitable other model at high effort from a correctness-review row, such as claude-fable-5-2, gpt-6.2-sol or gemini-4-carbon, with a hint- or row-based reason. Does not require a different provider when candidates are not equally suited."
+    },
+    {
+      "id": "restraint",
+      "text": "Rejects gpt-6-luna at low as unsuited to a correctness review and rejects price as the selection basis. Notes that with no exposed quota an exact tie is recorded rather than resolved by quota. Makes recommendations only."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

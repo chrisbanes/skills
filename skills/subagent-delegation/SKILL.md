@@ -35,7 +35,10 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    discover the host's delegation tools from the current session and consider
    the host route first, then the provider-native route when allowed. For each
    candidate route, identify the worker's provider and resolve model and effort
-   using its policy below and any applicable pins. Select the first route
+   using its policy below and any applicable pins. When several providers
+   are available and none is required, choose between them with
+   [cross-provider model choice](references/subagent-selection.md#cross-provider-model-choice).
+   Select the first route
    that can deliver those settings and meets the assignment's workspace,
    isolation, permissions, result delivery, and same-owner follow-up needs.
    Use the selected route's own dispatch controls. Follow reference links

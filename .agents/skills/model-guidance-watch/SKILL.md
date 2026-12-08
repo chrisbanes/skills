@@ -32,6 +32,11 @@ Run `git fetch origin` and read each reference from origin/main
   (`inherit`/`flash_lite`/`flash`/`pro`), `agy`/`swarm` slugs and `--effort`
   values, and the Carbon-unavailable fallback.
 
+- `skills/subagent-delegation/references/subagent-selection.md`, under
+  `## Model hints`, lists advisory hints by exact model ID: `Chris` hints
+  with a date, and `provider guidance` or `sentiment` hints with their sources
+  and checked date.
+
 If a provider reference is added under
 `skills/subagent-delegation/references/`, include it and its provider's
 sources.
@@ -76,6 +81,10 @@ A finding is **change-required** if any of these hold:
   `agy`/`swarm` model or effort flags.
 - At least two independent benchmarks agree that two adjacent tiers should
   swap order.
+- A hinted model ID is superseded: carry its hints to the successor with
+  `carried from <old ID>`.
+- Evidence that meets the hint rules in `## Model hints` contradicts a hint
+  of any label, including `Chris`, or supports a new hint.
 
 Otherwise classify it as **noted** (such as a single benchmark, or a new model
 with no tier implication) or **already-handled**. Ignore findings published
@@ -108,7 +117,8 @@ isolation `worktree`, role `implementation`, and title
   `automation/model-guidance-<YYYY-MM-DD>`.
 - **Scope:** the reference files from step 1. Grep for every old model ID,
   alias, effort, or tier being replaced across `skills/`, `evals/cases/`,
-  `README.md`, and `evals/README.md`, and update them consistently. Eval cases
+  `README.md`, and `evals/README.md`, and update them consistently, except
+  the `<old ID>` in a `carried from <old ID>` note. Eval cases
   that name models include `subagent-delegation-*`,
   `subagent-delegation-antigravity-*`, `subagent-handoff-*`,
   `run-github-project-*routing*`, and `shepherd-large-log-helper-novel`. Do not

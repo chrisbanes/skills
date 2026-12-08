@@ -369,7 +369,9 @@ invocation, and solo-work restraint with evidence reuse. Each prompt supplies
 the user-level opt-in, and a calibration-only automatic control checks that the
 skill stays inactive without it. A calibration case checks host route
 preference, explicit route requirements, provider-native fallback, and model
-routing for a worker on a different provider from the lead. These are
+routing for a worker on a different provider from the lead. Three calibration cases check cross-provider
+model choice with model hints, reviewer collisions, and restraint on a
+single-provider route. These are
 supplied-state, read-only cases with deterministic fixture-integrity checks
 and semantic rubrics.
 The changelog triad checks stable-cycle coverage, incremental Unreleased
