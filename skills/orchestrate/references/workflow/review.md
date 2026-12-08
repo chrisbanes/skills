@@ -1,8 +1,6 @@
 # Review checks
 
-1. When rebuilding, resolve `Review checks` from the committed facts on the
-   trusted default branch. A committed value
-   replaces the table default. `none` leaves `AGENTS.md` as the sole review checklist.
+1. Apply `AGENTS.md` as the sole review checklist when `Review checks` is `none`.
 2. Treat a value that conflicts with reviewer independence, read-only authority,
    SHA-bound `ship`, `fix-first` or `rethink` verdicts, exclusion of the worker's
    account, or any hold or grant rule as a contradictory fact. Apply the existing
