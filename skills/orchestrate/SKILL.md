@@ -46,12 +46,12 @@ config and docs. For supplied state, answer without executing the procedure.
    then returns `branch <name>, head <SHA>, local checks <state>`. Put one
    independent read-only review task in the plan or bounded brief. Name a
    different model from the worker. Supply the original request, approved criteria,
-   repository standards, base-to-clean-head diff and check evidence. Exclude the worker's account.
+   repository standards, including `AGENTS.md`, effective review checks,
+   base-to-clean-head diff and check evidence. Exclude the worker's account.
    For a risky task the lead can explicitly own that review after local handback;
    specify external ownership when planning and keep the worker held before push.
-   Use [behavioral review](../implement-with-subagents/references/behavioral-review.md)
-   and [review routing](../subagent-delegation/SKILL.md). Require a SHA-bound
-   `ship`, `fix-first` or `rethink`. Only the reviewer may withdraw its finding.
+   Require a SHA-bound `ship`, `fix-first` or `rethink`.
+   Only the reviewer may withdraw its finding.
    Send repairs to the original worker. Resume the reviewer with the incremental
    diff; if unavailable, give a fresh independent reviewer the earlier findings
    and diff plus the original review inputs. Escalate disputes. After two pre-push rounds without ship, stop and ask
@@ -98,6 +98,7 @@ config and docs. For supplied state, answer without executing the procedure.
 | --- | --- |
 | Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, replace `<host>/<owner>/<repo>` with `local/<SHA-256 of canonical absolute Git common directory>`. |
 | Routing | Installed [subagent-delegation](../subagent-delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
+| Review checks | [`/code-review` and `/simplify-changes`](references/workflow/review.md) |
 | Worker cap | Three active or unresolved launches |
 | Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |
 | Scheduled checks | None until user-authorized setup |
