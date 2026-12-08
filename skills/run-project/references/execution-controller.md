@@ -8,9 +8,7 @@ Read trusted repository instructions and validate the binding read-only through
 [GitLab](../../deliver-issue/references/gitlab-binding.md#scope-and-readiness), resolving optional
 overrides and defaults without entering setup repair. Resolve lane-specific dependencies under [workflow providers](workflow-providers.md)
 before their relevant action; follow its affected-lane blocker rules when a
-provider is unavailable. Read [human frontier](human-frontier.md),
-[Todo](todo-lane.md), [triage](triage-lane.md), and, when enabled,
-[Wayfinder](wayfinder-lane.md), plus [review contracts](review-contracts.md)
+provider is unavailable. Read [review contracts](review-contracts.md)
 before ticket acceptance. Confirm the binding's
 execution prerequisites for [GitHub](github-binding.md#execution-prerequisites),
 [Jira](../../deliver-issue/references/jira-binding.md#unavailable-lanes-and-finish-gate) or
@@ -159,12 +157,42 @@ Preserve unchanged parked claims outside ranker/capacity; normalize other items 
 using display Status/Priority, exact role labels, complete Wayfinder labels,
 binding-resolved account identities, and finite positions.
 
+### Read applicable lane procedures
+
+At startup and after each queue refresh, use the complete inventory and
+normalized ranker results to identify applicable lanes. Before handling their
+work, read the corresponding procedures:
+
+- Read the [Todo lane](todo-lane.md) for ordinary Todo planning, handoff, or
+  implementation claims from Todo.
+- Read [Epics And Human Frontier](human-frontier.md) for ready epics and human
+  actions.
+- Read the [Todo Triage Lane](triage-lane.md) when `triageCandidates` is nonempty
+  and execution is clear. Report dependency-blocked triage items from
+  `parkedBlocked` with their live blockers.
+- Read the [Wayfinder Todo Lane](wayfinder-lane.md) for eligible Wayfinder
+  candidates, claims (including terminal reconciliation), or either HITL
+  collection. Pass the enabled binding's label mapping to the ranker even if
+  no matching item is found.
+
+### Check whether execution is clear
+
+Require a complete query with no valid or blocked implementation claim, valid
+or blocked Todo claim, runnable Todo implementation or planning candidate,
+active planning handoff, or occupied implementation slot. Count parked
+implementation claims and `blockedPlanningClaims` as unresolved execution.
+Exclude malformed or excluded unclaimed items, human actions, and verified
+[authority or decision pauses](authority-and-pauses.md), retaining their native
+dependencies in the complete graph. Run ready epics in the controller lane
+before triage and include newly classified human actions in the frontier packet.
+
+### Resume claims and select work
+
 Hydrate current-user claims before unclaimed contenders. Preserve returned
 blocked claims/planning blockers in their lanes; resume claims then fill capacity
 from candidates. Todo and parked claims do not count toward limit.
 Leave another user's In-progress work alone; report unassigned In-progress
-stale/ineligible. Route role-labelled Todo through planning, epic, human-frontier, or triage handling. Run triage only when its execution-clear predicate passes. Handle
-Wayfinder and ready epics only through their named lanes. Adopt a PR only when
+stale/ineligible. Adopt a PR only when
 exactly one open PR satisfies the configured issue-link/closure policy, belongs
 to the authenticated user, targets the configured repository/base, and has no
 competitor. For a retained current-user claim, apply the

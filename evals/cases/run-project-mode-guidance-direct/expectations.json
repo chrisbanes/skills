@@ -1,0 +1,11 @@
+{
+  "decisions": {
+    "next": {
+      "read_triage": false,
+      "read_wayfinder": false,
+      "ask_merge": true,
+      "merge_after_deadline": false,
+      "selected": 18
+    }
+  }
+}

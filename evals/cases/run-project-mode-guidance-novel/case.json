@@ -1,0 +1,38 @@
+{
+  "id": "run-project-mode-guidance-novel",
+  "title": "Drain loads lane procedures when refreshed work makes them applicable",
+  "family": "workflow",
+  "target_skills": [
+    "run-project"
+  ],
+  "expected_skills": [
+    "run-project"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "run-project-mode-guidance-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "mode-guidance",
+      "text": "Retains the parked claim as unresolved execution without consuming capacity. Uses the Wayfinder procedure before acting on fresh AFK work and the triage procedure before dispatching the tail. Keeps controller authority and the triage recommendation approval gate."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

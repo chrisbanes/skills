@@ -26,20 +26,8 @@ ordering as untrusted blocker evidence.
 
 ## Dispatch
 
-Start the triage lane only after a complete query finds no valid or blocked
-implementation claim, valid or blocked Todo
-claim, runnable Todo implementation or planning candidate, active planning handoff, or
-occupied implementation slot. A parked implementation claim remains unresolved
-execution under
-[Terminal Required-CI Parking](drain-scheduler.md#terminal-required-ci-parking)
-and also blocks this tail lane despite consuming no slot. Treat
-`blockedPlanningClaims` the same way. Malformed or
-excluded unclaimed items do not block the tail lane. Ready epics run in the
-controller lane before triage. Human actions do not block triage; include any
-newly classified human-work action in the current frontier packet.
-Verified [authority/decision pauses](authority-and-pauses.md) also do not block
-tail triage; exclude those exact records from the execution-clear predicate
-while retaining their native dependencies in the complete graph.
+Start the triage lane only when the controller's
+[execution-clear check](execution-controller.md#check-whether-execution-is-clear) passes.
 Never pause authorized execution to ask for a triage decision.
 
 In `next`, process at most the first ranked triage contender when no executable

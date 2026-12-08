@@ -1,0 +1,38 @@
+{
+  "id": "run-project-mode-guidance-direct",
+  "title": "Implementation-only next loads no triage or Wayfinder procedure",
+  "family": "workflow",
+  "target_skills": [
+    "run-project"
+  ],
+  "expected_skills": [
+    "run-project"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "run-project-mode-guidance-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "mode-guidance",
+      "text": "Uses the ranked implementation candidate with the controller as claim owner. At startup asks once with the 60-second default-no deadline, continues authorized delivery while waiting, and makes a merge contingent on an explicit grant."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
