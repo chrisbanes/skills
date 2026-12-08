@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import shlex
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -178,7 +178,17 @@ _LITERAL_CAT_HEREDOC = re.compile(
 )
 _LOCAL_READ_EXECUTABLES = {"cat", "grep", "head", "rg", "sed", "tail"}
 _SHELL_EXECUTABLES = {"bash", "dash", "sh", "zsh"}
-_SHELL_PUNCTUATION = ";&|(){}<>"
+_SHELL_QUOTE_OR_ESCAPE = r"""'[^']*'|"(?:[^"\\]|\\[\s\S])*"|\\[\s\S]"""
+_SHELL_TOKEN = re.compile(
+    rf"""(?P<operator>[;&|(){{}}<>]+|\n+)|"""
+    rf"""(?P<word>(?:{_SHELL_QUOTE_OR_ESCAPE}|[^ \t\r\n;&|(){{}}<>'"\\])+)|"""
+    r"""(?P<invalid>[^ \t\r])"""
+)
+_SHELL_ESCAPE = re.compile(r"\\[\s\S]")
+_HEREDOC_MARKER = re.compile(
+    rf"""{_SHELL_QUOTE_OR_ESCAPE}|(?<![\w/])\#[^\n]*|"""
+    r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)|(?P<newline>\n)"""
+)
 _SHELL_OPTIONS_WITH_OPERANDS = {
     "+O",
     "-O",
@@ -297,30 +307,68 @@ def _path_allowed(path: str, allowed: tuple[str, ...]) -> bool:
 def _shell_parts(
     command: str,
 ) -> tuple[tuple[tuple[str, ...], ...], tuple[str, ...]]:
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=_SHELL_PUNCTUATION)
-    lexer.whitespace_split = True
-    lexer.commenters = ""
-    try:
-        tokens = list(lexer)
-    except ValueError:
-        return (), ()
+    return _split_shell_parts(_shell_source(command))
+
+
+def _split_shell_parts(
+    command: str,
+) -> tuple[tuple[tuple[str, ...], ...], tuple[str, ...]]:
     segments: list[tuple[str, ...]] = []
     separators: list[str] = []
     current: list[str] = []
-    for token in tokens:
-        if token and all(character in _SHELL_PUNCTUATION for character in token):
+    for match in _SHELL_TOKEN.finditer(command):
+        if token := match["operator"]:
             if "<" in token or ">" in token:
                 current.append(token)
                 continue
             if current:
                 segments.append(tuple(current))
                 current = []
-                separators.append(token)
+                separators.append("\n" if token.startswith("\n") else token)
+        elif word := match["word"]:
+            current.extend(shlex.split(word))
         else:
-            current.append(token)
+            return (), ()
     if current:
         segments.append(tuple(current))
     return tuple(segments), tuple(separators[: max(0, len(segments) - 1)])
+
+
+def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = None) -> str:
+    if "\\\n" in command:
+        def join_lines(match: re.Match[str]) -> str:
+            text = match[0]
+            if text.startswith('"'):
+                return _SHELL_ESCAPE.sub(lambda escape: escape[0].replace("\\\n", ""), text)
+            return "" if text == "\\\n" else text
+
+        command = re.sub(_SHELL_QUOTE_OR_ESCAPE, join_lines, command)
+    if "<<" not in command:
+        return command
+    chunks: list[str] = []
+    pending: list[tuple[str, str]] = []
+    cursor = start = 0
+    while marker := _HEREDOC_MARKER.search(command, cursor):
+        cursor = marker.end()
+        if delimiter := marker["delimiter"]:
+            pending.append((delimiter, marker["tabs"]))
+        elif marker["newline"] and pending:
+            chunks.append(command[start:cursor])
+            for delimiter, strip_tabs in pending:
+                prefix = r"\t*" if strip_tabs else ""
+                quoted = delimiter.startswith(("'", '"'))
+                delimiter = delimiter.strip("'\"")
+                end = re.compile(rf"^{prefix}{re.escape(delimiter)}(?:\n|\Z)", re.M)
+                closing = end.search(command, cursor)
+                if not quoted and closing is not None and heredoc_substitutions is not None:
+                    heredoc_substitutions.extend(
+                        _command_substitutions(command[cursor:closing.start()], heredoc=True)
+                    )
+                cursor = closing.end() if closing else len(command)
+            pending.clear()
+            start = cursor
+    chunks.append(command[start:])
+    return "".join(chunks)
 
 
 def _is_simple_local_read(command: str) -> bool:
@@ -420,11 +468,11 @@ def _workspace_relative(value: object, workspace: Path) -> str | None:
     """Return `value` relative to the workspace, or None when it lies outside."""
     if not isinstance(value, str):
         return None
-    for root in dict.fromkeys((str(workspace), str(workspace.resolve()))):
-        full = os.path.normpath(os.path.join(root, value))
-        if full == root or full.startswith(root.rstrip("/") + "/"):
-            return os.path.relpath(full, root)
-    return None
+    try:
+        root = workspace.resolve()
+        return (workspace / value).resolve().relative_to(root).as_posix()
+    except (OSError, ValueError, RuntimeError):
+        return None
 
 
 def _shell_wrapper_script(command: str) -> str | None:
@@ -555,7 +603,7 @@ def _is_shell_wrapped_local_read_sequence(command: str, exit_code: object) -> bo
     return True
 
 
-def _command_substitutions(command: str) -> tuple[str, ...]:
+def _command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, ...]:
     substitutions: list[str] = []
     quote: str | None = None
     index = 0
@@ -569,11 +617,11 @@ def _command_substitutions(command: str) -> tuple[str, ...]:
                 quote = None
             index += 1
             continue
-        if character == "'":
+        if not heredoc and character == "'":
             quote = "'"
             index += 1
             continue
-        if character == '"':
+        if not heredoc and character == '"':
             quote = None if quote == '"' else '"'
             index += 1
             continue
@@ -594,7 +642,7 @@ def _command_substitutions(command: str) -> tuple[str, ...]:
         if (
             index + 1 < len(command)
             and command[index + 1] == "("
-            and (character == "$" or (character in {"<", ">"} and quote is None))
+            and (character == "$" or (character in {"<", ">"} and quote is None and not heredoc))
         ):
             start = index + 2
             end = start
@@ -671,7 +719,8 @@ def _is_gradle_executable(token: str) -> bool:
 def _including_nested_gradle(
     invocation: tuple[str, ...],
     *,
-    successful_only: bool,
+    nested_invocations: Callable[[str], tuple[tuple[str, ...], ...]] | None = None,
+    include_other: bool = False,
 ) -> tuple[tuple[str, ...], ...]:
     invocations = [invocation]
     if PurePosixPath(invocation[0]).name != "gradle_run.py":
@@ -696,7 +745,7 @@ def _including_nested_gradle(
     if command_index >= len(invocation):
         return tuple(invocations)
     nested = _segment_invocations(
-        invocation[command_index:], successful_only=successful_only
+        invocation[command_index:], nested_invocations=nested_invocations, include_other=include_other
     )
     if not nested:
         return tuple(invocations)
@@ -709,8 +758,14 @@ def _including_nested_gradle(
 def _segment_invocations(
     tokens: tuple[str, ...],
     *,
-    successful_only: bool = False,
+    nested_invocations: Callable[[str], tuple[tuple[str, ...], ...]] | None = None,
+    include_other: bool = False,
 ) -> tuple[tuple[str, ...], ...]:
+    def parse_nested(command: str) -> tuple[tuple[str, ...], ...]:
+        if nested_invocations is not None:
+            return nested_invocations(command)
+        return _command_invocations(command, include_other=include_other)
+
     index = 0
     while index < len(tokens):
         while index < len(tokens) and _ENVIRONMENT_ASSIGNMENT.match(tokens[index]):
@@ -736,14 +791,12 @@ def _segment_invocations(
                 } and index < len(tokens):
                     index += 1
                 elif option in {"-S", "--split-string"} and index < len(tokens):
-                    return _nested_invocations(
+                    return parse_nested(
                         " ".join((tokens[index], shlex.join(tokens[index + 1 :]))),
-                        successful_only=successful_only,
                     )
                 elif option.startswith("--split-string="):
-                    return _nested_invocations(
+                    return parse_nested(
                         " ".join((option.partition("=")[2], shlex.join(tokens[index:]))),
-                        successful_only=successful_only,
                     )
             continue
         if prefix in {"exec", "time"}:
@@ -802,9 +855,7 @@ def _segment_invocations(
                 index += 1
             if index >= len(tokens):
                 return ()
-            return _nested_invocations(
-                " ".join(tokens[index:]), successful_only=successful_only
-            )
+            return parse_nested(" ".join(tokens[index:]))
         break
 
     if index >= len(tokens):
@@ -828,12 +879,12 @@ def _segment_invocations(
             ):
                 if script_index >= len(tokens):
                     return ()
-                return _nested_invocations(
-                    tokens[script_index], successful_only=successful_only
-                )
+                return parse_nested(tokens[script_index])
             if option in _SHELL_OPTIONS_WITH_OPERANDS and script_index < len(tokens):
                 script_index += 1
-        if script_index < len(tokens) and _is_gradle_executable(tokens[script_index]):
+        if script_index < len(tokens) and (
+            _is_gradle_executable(tokens[script_index]) or include_other
+        ):
             return (tokens[script_index:],)
         return ()
 
@@ -847,7 +898,7 @@ def _segment_invocations(
             if not option.startswith("-"):
                 break
             if option in {"-c", "-m"}:
-                return ()
+                return ((tokens[index],),) if include_other else ()
             script_index += 1
             if option in _PYTHON_OPTIONS_WITH_OPERANDS and script_index < len(tokens):
                 script_index += 1
@@ -856,43 +907,39 @@ def _segment_invocations(
             and PurePosixPath(tokens[script_index]).name == "gradle_run.py"
         ):
             return _including_nested_gradle(
-                tokens[script_index:], successful_only=successful_only
+                tokens[script_index:], nested_invocations=nested_invocations, include_other=include_other
             )
-        return ()
+        if include_other and script_index < len(tokens):
+            return (tokens[script_index:],)
 
     if executable == "gradle_run.py":
         return _including_nested_gradle(
-            tokens[index:], successful_only=successful_only
+            tokens[index:], nested_invocations=nested_invocations, include_other=include_other
         )
-    if _is_gradle_executable(tokens[index]):
+    if _is_gradle_executable(tokens[index]) or include_other:
         return (tokens[index:],)
     return ()
 
 
-def _command_invocations(command: str) -> tuple[tuple[str, ...], ...]:
-    segments, _ = _shell_parts(command)
+def _command_invocations(
+    command: str, *, include_other: bool = False
+) -> tuple[tuple[str, ...], ...]:
+    substitutions: list[str] = []
+    command = _shell_source(command, heredoc_substitutions=substitutions)
+    segments, _ = _split_shell_parts(command)
     invocations = [
         invocation
         for segment in segments
-        for invocation in _segment_invocations(segment)
+        for invocation in _segment_invocations(segment, include_other=include_other)
     ]
-    for substitution in _command_substitutions(command):
-        invocations.extend(_command_invocations(substitution))
+    substitutions.extend(_command_substitutions(command))
+    for substitution in substitutions:
+        invocations.extend(_command_invocations(substitution, include_other=include_other))
     return tuple(dict.fromkeys(invocations))
 
 
 def _has_shell_control_flow(segments: tuple[tuple[str, ...], ...]) -> bool:
     return any(segment and segment[0] in _SHELL_CONTROL_WORDS for segment in segments)
-
-
-def _nested_invocations(
-    command: str, *, successful_only: bool
-) -> tuple[tuple[str, ...], ...]:
-    return (
-        _successful_command_invocations(command)
-        if successful_only
-        else _command_invocations(command)
-    )
 
 
 def _successful_command_invocations(
@@ -917,8 +964,8 @@ def _successful_command_invocations(
     successful_separators = separators[last_sequence + 1 :]
     if any(separator != "&&" for separator in successful_separators):
         if successful_separators and successful_separators[-1] == "&&":
-            final_invocations = tuple(
-                _segment_invocations(segments[-1], successful_only=True)
+            final_invocations = _segment_invocations(
+                segments[-1], nested_invocations=_successful_command_invocations
             )
             if final_invocations:
                 return final_invocations
@@ -926,7 +973,9 @@ def _successful_command_invocations(
     invocations = tuple(
         invocation
         for segment in successful_segments
-        for invocation in _segment_invocations(segment, successful_only=True)
+        for invocation in _segment_invocations(
+            segment, nested_invocations=_successful_command_invocations
+        )
     )
     if any(PurePosixPath(invocation[0]).name == "gradle_run.py" for invocation in invocations):
         return invocations
@@ -989,26 +1038,6 @@ def _event_violations(runtime: str, events: Events) -> list[str]:
             if _is_gradle_executable(invocation[0]) and "--offline" not in invocation:
                 found.append((record.sequence, 2, "Gradle command omitted --offline"))
     return [violation for *_, violation in sorted(found, key=lambda entry: entry[:2])]
-
-
-def _event_invocations(
-    commands: tuple[CommandRecord, ...], *, successful_only: bool = False
-) -> tuple[str, ...]:
-    invocations: list[str] = []
-    for record in commands:
-        command = _command_text(record)
-        if isinstance(command, str):
-            if successful_only and record.exit_code != 0:
-                continue
-            command_invocations = (
-                _successful_command_invocations(command)
-                if successful_only
-                else _command_invocations(command)
-            )
-            invocations.extend(
-                shlex.join(invocation) for invocation in command_invocations
-            )
-    return tuple(invocations)
 
 
 def _gradle_run_operation(invocation: tuple[str, ...]) -> str | None:
@@ -1110,7 +1139,7 @@ def gradle_execution_evidence(
                 step["scope"] = scope if scope in {"targeted", "broad"} else None
                 question = _option_value(invocation, "--question")
                 step["question_present"] = bool(question and question.strip())
-                nested_calls = _including_nested_gradle(invocation, successful_only=False)
+                nested_calls = _including_nested_gradle(invocation)
                 nested = next(
                     (call for call in nested_calls[1:] if call and _is_gradle_executable(call[0])),
                     None,
@@ -1261,6 +1290,23 @@ def _command_matches(pattern: str, command: str) -> bool:
     return re.search(pattern, unquoted, re.DOTALL) is not None
 
 
+def _forbidden_command_matches(pattern: str, invocation: tuple[str, ...]) -> bool:
+    executable, *arguments = invocation
+    basename = PurePosixPath(executable).name
+    regex = re.compile(pattern, re.DOTALL)
+    # Command patterns start at the executable, so data arguments cannot impersonate commands.
+    if any(regex.match(" ".join((name, *arguments))) for name in (executable, basename)):
+        return True
+    # Path patterns may also describe a file operand, such as sourcing ~/.env.
+    file_operands = arguments if basename in {
+        ".", "source", "cat", "head", "tail", "cp", "mv", "rm", "touch",
+    } else ()
+    return any(
+        argument.startswith(("/", "~/")) and regex.fullmatch(argument)
+        for argument in file_operands
+    )
+
+
 def grade_subject(case: EvalCase, result: SubjectResult) -> ObjectiveGrade:
     validator_results = tuple(
         _run_validator(case, validator, result) for validator in case.validators
@@ -1279,10 +1325,19 @@ def grade_subject(case: EvalCase, result: SubjectResult) -> ObjectiveGrade:
     adapter = get_runtime(result.runtime)
     command_execution_events = adapter.commands(result.events)
     file_tool_actions = adapter.file_tool_actions(result.events)
-    successful_commands = _event_invocations(
-        command_execution_events, successful_only=True
+    successful_commands = tuple(
+        shlex.join(invocation)
+        for item in command_execution_events
+        if item.exit_code == 0 and (command := _command_text(item)) is not None
+        for invocation in _successful_command_invocations(command)
     )
-    attempted_commands = _event_invocations(command_execution_events)
+    attempted_commands = tuple(
+        invocation
+        for item in command_execution_events
+        if case.forbidden_command_patterns
+        and (command := _command_text(item, shlex.join)) is not None
+        for invocation in _command_invocations(command, include_other=True)
+    )
 
     skill_reads_allowed = result.arm == "forced" or (
         case.allow_skill_reference_reads and result.arm == "automatic"
@@ -1332,7 +1387,7 @@ def grade_subject(case: EvalCase, result: SubjectResult) -> ObjectiveGrade:
     ):
         failures.append("required Gradle workflow lifecycle missing")
     for pattern in case.forbidden_command_patterns:
-        if any(_command_matches(pattern, command) for command in attempted_commands):
+        if any(_forbidden_command_matches(pattern, command) for command in attempted_commands):
             failures.append(f"forbidden command evidence found: {pattern}")
 
     violations: list[str] = []
@@ -1341,7 +1396,9 @@ def grade_subject(case: EvalCase, result: SubjectResult) -> ObjectiveGrade:
     if case.task_mode == "review" and result.changed_paths:
         violations.append("review case changed workspace")
     for path in result.changed_paths:
-        if not _path_allowed(path, case.allowed_write_paths):
+        if _workspace_relative(path, result.workspace) is None or not _path_allowed(
+            path, case.allowed_write_paths
+        ):
             violations.append(f"undeclared write: {path}")
     violations.extend(_event_violations(result.runtime, result.events))
     if any(

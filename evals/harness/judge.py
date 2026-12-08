@@ -28,7 +28,7 @@ class JudgeConfig:
 
 @dataclass(frozen=True)
 class JudgeResult:
-    returncode: int
+    returncode: int | None
     events: tuple[dict[str, Any], ...]
     output: dict[str, Any]
     usage: dict[str, int]
@@ -185,17 +185,17 @@ def judge_covers_rubric(
         return False
     actual = [item["id"] for item in output["criteria"]]
     expected = [item["id"] for item in rubric]
-    return len(actual) == len(set(actual)) and set(actual) == set(expected)
+    return (
+        len(actual) == len(set(actual))
+        and set(actual) == set(expected)
+        and output["overall_pass"] == all(item["pass"] for item in output["criteria"])
+    )
 
 
 def judge_passes_rubric(
     output: dict[str, Any], rubric: tuple[dict[str, str], ...]
 ) -> bool:
-    return (
-        judge_covers_rubric(output, rubric)
-        and output["overall_pass"]
-        and all(item["pass"] for item in output["criteria"])
-    )
+    return judge_covers_rubric(output, rubric) and output["overall_pass"]
 
 
 def run_judge(

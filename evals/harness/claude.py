@@ -868,7 +868,12 @@ class ClaudeRuntime:
         self, packet_path, repo_root, config, *, executable, skill_paths
     ):
         """A read-only judge: the Read tool only, no slash commands or skills."""
-        settings = {"sandbox": SANDBOX, "autoMemoryEnabled": False}
+        hidden = [str(path) for path in _unreadable_roots(repo_root)]
+        settings = {
+            "sandbox": {**SANDBOX, "filesystem": {"denyRead": hidden}},
+            "permissions": {"deny": [f"Read(/{path}/**)" for path in hidden]},
+            "autoMemoryEnabled": False,
+        }
         return [
             executable,
             "-p",
