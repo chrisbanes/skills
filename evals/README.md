@@ -224,7 +224,7 @@ Every case runs in a fresh workspace and conversation under three arms:
 
 Each eligible `case × arm` condition runs three times by default. A case that
 targets no implicitly invokable skill is excluded from the automatic arm before
-execution. The 38-case Compose suite schedules 342 subject calls and 342
+execution. The 39-case Compose suite schedules 351 subject calls and 351
 blinded judge calls. The 29-case Kotlin/Gradle suite schedules 261 subject calls
 and 261 blinded judge calls. The 60-case workflows/writing suite schedules 432
 subject calls and 432 blinded judge calls.
@@ -322,7 +322,8 @@ use the existing `claude` login, not `--bare` or an API key.
 
 ### Corpus
 
-The Compose benchmark remains 38 scored cases and comprises:
+The 39 scored Compose cases include one snapshot-map edit case and the
+following coverage:
 
 - one direct authorized edit, one novel read-only review, and one authorized
   no-change control for each of 11 focused concern slices across the six skills;

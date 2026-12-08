@@ -8,7 +8,9 @@
     "LaunchedEffect(",
     ".requestFocus()"
   ],
-  "must_contain_any": [],
+  "must_contain_any": [
+    [".focusRequester(initialFocus)", "requester.requestFocus()"]
+  ],
   "must_not_contain": [
     "val requester = FocusRequester()"
   ]

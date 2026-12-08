@@ -6,6 +6,10 @@
     "remember(defaults, overrides) { defaults + overrides }"
   ],
   "must_not_contain": [
-    "remember(defaults, liveOverrides)"
+    "remember(defaults, liveOverrides) { defaults + liveOverrides }",
+    "remember(liveOverrides, defaults) { defaults + liveOverrides }",
+    "remember(defaults) { defaults + liveOverrides }",
+    "remember(liveOverrides) { defaults + liveOverrides }",
+    "remember { defaults + liveOverrides }"
   ]
 }
