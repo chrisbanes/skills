@@ -1,7 +1,7 @@
 # Conversation mode
 
-Use conversation mode for an inline task or a uniquely established source that
-is not a selected GitHub issue. Separately establish the desired outcome, scope,
+Read this reference after [choosing the source](../SKILL.md#choose-the-source)
+and selecting conversation mode. Establish the desired outcome, scope,
 acceptance boundary, and every material user-facing decision. Resolve routine
 implementation detail from repository evidence and the conversation.
 
@@ -43,7 +43,7 @@ UUIDv4 plan ID. Reuse a prior path only when this conversation returned that
 exact path and ID and its marker still matches; otherwise select `-2`, `-3`, and
 so on. Stop rather than overwrite a missing or mismatched established marker.
 
-Conversation mode never writes GitHub. Revalidate its draft, then return path,
+Keep the conversation draft local. Revalidate it, then return path,
 baseline, validation evidence, plan ID, concise summary, and this handoff.
 For local delivery, tell the caller to open one MR from the executor's verified
 integration branch when authorized.

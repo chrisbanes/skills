@@ -20,30 +20,17 @@ this workflow.
 If nobody asked for a plan, as when an issue link is background to another
 review, answer that request directly and read no references.
 
-Accept `/to-plan <issue URL | owner/repository#number | #number>`, its `--auto`
-form, or an in-chat task. Use tracker mode only for exactly one named item (or
-one previously established implementation target with no competing inline task).
-Resolve [shared tracker settings](../deliver-issue/references/provider-bindings.md#shared-repository-configuration)
-and applicable holds for standalone tracker mode. For a board handoff, reuse
-its validated tracker and role settings.
-Resolve a short issue number against the trusted tracker repository. Use the
-checkout only as the GitHub fallback when it identifies the established tracker.
-Reject change requests and ambiguous tracker or repository identity.
-`--auto` requires an item in the current invocation.
-Select the established tracker binding; for GitHub read
-[the GitHub binding](../deliver-issue/references/github-delivery.md#planning-marker-operations).
-For Jira Cloud read [scope and readiness](../deliver-issue/references/jira-binding.md#scope-and-readiness)
-and [planning marker operations](../deliver-issue/references/jira-binding.md#planning-marker-operations).
-For GitLab read [scope and readiness](../deliver-issue/references/gitlab-binding.md#scope-and-readiness)
-and [planning marker operations](../deliver-issue/references/gitlab-binding.md#planning-marker-operations).
-For another tracker, require its trusted binding to define source reads, identity,
-permissions and marker operations before provider access; an absent or incomplete
-binding blocks tracker mode rather than falling back to GitHub commands.
+Accept `/to-plan <tracker item>`, its `--auto` form, or an in-chat task. Use
+tracker mode when the request selects exactly one tracker item as the planning
+source, such as a GitHub issue URL or number, Jira Cloud issue URL or key, or
+GitLab issue URL or project-scoped number. Reuse a previously established
+implementation target only when there is no competing inline task.
+`--auto` requires a tracker item selected in the current invocation.
 
-Otherwise use conversation mode. An inline task is a new source unless it
-explicitly selects an established issue. Creating a plan authorizes a local
-conversation draft, not tracker writes; discussion or review alone authorizes no
-draft. For a discussion-only review of a supplied plan, answer the requested
+Use conversation mode when the planning source is an inline task or prior
+conversation without a selected tracker item. Treat incidental links as
+context. A request to create a plan authorizes a local conversation draft only.
+For a discussion-only review of a supplied plan, answer the requested
 assessment and stop. Executor-readiness checks and command-level handoff details
 apply when drafting a plan or preparing its implementation handoff, not to a
 discussion-only review; apply them during review only if the user asks whether
@@ -52,6 +39,24 @@ output, incidental link, partial interview, or several plausible summaries. If
 multiple issue identifiers are named without an authoritative source, ask
 explicitly which issue should govern and what role the other plays; a general
 question about how they relate does not resolve source selection.
+
+For a selected item, resolve
+[shared tracker settings](../deliver-issue/references/provider-bindings.md#shared-repository-configuration)
+and applicable holds for standalone planning. For a board handoff, reuse its
+validated tracker and role settings. Resolve a short issue number against the
+trusted tracker repository. Use the checkout only as the GitHub fallback when
+it identifies the established tracker. Reject change requests and ambiguous
+tracker or repository identity. Use the selected tracker binding independently
+of the code host.
+
+- For GitHub, read [planning marker operations](../deliver-issue/references/github-delivery.md#planning-marker-operations).
+- For Jira Cloud, read [scope and readiness](../deliver-issue/references/jira-binding.md#scope-and-readiness)
+  and [planning marker operations](../deliver-issue/references/jira-binding.md#planning-marker-operations).
+- For GitLab, read [scope and readiness](../deliver-issue/references/gitlab-binding.md#scope-and-readiness)
+  and [planning marker operations](../deliver-issue/references/gitlab-binding.md#planning-marker-operations).
+- For another tracker, require its trusted binding to define source reads,
+  identity, permissions and marker operations before provider access. Block
+  tracker mode if the binding is absent or incomplete.
 
 Before any planning work, read these references completely in order:
 

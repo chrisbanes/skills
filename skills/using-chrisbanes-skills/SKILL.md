@@ -51,10 +51,10 @@ only when its independent behavior changes the same work.
 | Unreleased changelog maintenance or specified-release notes | [`changelog`](../changelog/SKILL.md) |
 | Kotlin library release preparation, publication, or readiness | [`release-kotlin-library`](../release-kotlin-library/SKILL.md) |
 | Behavior-preserving cleanup or a simplification review of changed code | [`simplify-changes`](../simplify-changes/SKILL.md) |
-| One ready GitHub issue or in-chat task needs repository-aware planning | [`to-plan`](../to-plan/SKILL.md) |
+| Repository-aware planning for a named tracker item or in-chat task | [`to-plan`](../to-plan/SKILL.md), which [selects the planning source](../to-plan/SKILL.md#choose-the-source) |
 | Explicit delivery of a named tracker issue and its descendants | [`deliver-issue`](../deliver-issue/SKILL.md) |
 | Explicit setup, review, next-ticket execution or drain of a project board | [`run-project`](../run-project/SKILL.md) |
-| Implementation of a local specification without a tracker issue | [`to-plan`](../to-plan/SKILL.md) in conversation mode, then [`implement-with-subagents`](../implement-with-subagents/SKILL.md) for one MR |
+| Implementation of a local specification without a selected tracker item | [`to-plan`](../to-plan/SKILL.md) to select the planning source, then [`implement-with-subagents`](../implement-with-subagents/SKILL.md) for one MR |
 | Polling PRs/MRs, review comments, CI failures, or routine follow-up | [`shepherd`](../shepherd/SKILL.md) |
 
 ## Combination boundaries
