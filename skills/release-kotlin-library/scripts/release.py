@@ -17,8 +17,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from urllib.parse import unquote_to_bytes, urlsplit
 import uuid
 from typing import Any, Callable, Mapping, Sequence
@@ -26,6 +28,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+)+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$")
 ENV_KEY = re.compile(r"(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*(.*)$")
+ENV_SUBSTITUTION = re.compile(r"`|\$(?:[({A-Za-z_0-9]|[?*@#!$-])")
 CommandRunner = Callable[..., str]
 
 
@@ -97,13 +100,33 @@ def get_property(key: str, path: Path) -> str:
 
 def updated_property(key: str, value: str, path: Path) -> str:
     require_string(key, "version_key")
-    content = path.read_bytes().decode("utf-8")
-    replacement, count = re.subn(
-        rf"^{re.escape(key)}=[^\r\n]*", f"{key}={value}", content, flags=re.MULTILINE
-    )
-    if count != 1:
+    lines = path.read_bytes().decode("utf-8").splitlines(keepends=True)
+    prefix = f"{key}="
+    matches = [index for index, line in enumerate(lines) if line.startswith(prefix)]
+    if len(matches) != 1:
         raise ValueError(f"expected exactly one {key} property in {path}")
-    return replacement
+    index = matches[0]
+    old_line = lines[index]
+    lines[index] = f"{prefix}{value}" + old_line[len(old_line.splitlines()[0]):]
+    return "".join(lines)
+
+
+def atomic_write(path: Path, content: bytes, *, create: bool = False) -> None:
+    handle = tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=f".{path.name}.", delete=False)
+    temporary = Path(handle.name)
+    try:
+        with handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if create:
+            # Publish the snapshot without overwriting a path created concurrently.
+            os.link(temporary, path)
+        else:
+            shutil.copymode(path, temporary)
+            temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def find_published_api_files(root: Path) -> list[Path]:
@@ -158,9 +181,11 @@ def parse_dotenv(text: str) -> dict[str, str]:
             if len(value) < 2 or not value.endswith(quote):
                 raise ValueError(f"unterminated quoted value on line {number}")
             value = value[1:-1]
-        elif any(character.isspace() for character in value) or value.startswith("#"):
+            if quote in value:
+                raise ValueError(f"unsupported .env syntax on line {number}")
+        elif any(character.isspace() or character in "'\"" for character in value) or value.startswith("#"):
             raise ValueError(f"unsupported .env syntax on line {number}")
-        if "$(" in value or "`" in value or "${" in value:
+        if ENV_SUBSTITUTION.search(value):
             raise ValueError(f"unsupported .env syntax on line {number}")
         values[key] = value
     return values
@@ -187,30 +212,26 @@ def subprocess_command(argv: Sequence[str], *, cwd: Path, env: Mapping[str, str]
 
 def run_git(root: Path, args: Sequence[str], *, allow_failure: bool = False,
             env: Mapping[str, str] | None = None) -> str:
+    nul_terminated = "-z" in args
     result = subprocess.run(
-        ["git", *args], cwd=root, env=env, text=True, stdout=subprocess.PIPE,
+        ["git", *args], cwd=root, env=env, text=not nul_terminated, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, check=False,
     )
     if result.returncode and not allow_failure:
         raise ValueError("git command failed")
-    return result.stdout.strip()
+    return os.fsdecode(result.stdout) if nul_terminated else result.stdout.strip()
 
 
-def git_status(root: Path) -> str:
-    result = subprocess.run(
-        ["git", "status", "--porcelain", "--untracked-files=all"], cwd=root, text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-    )
-    if result.returncode:
-        raise ValueError("git status failed")
-    return result.stdout.rstrip("\n")
+def git_status(root: Path) -> list[str]:
+    status = run_git(root, ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"])
+    return status.split("\0")[:-1]
 
 
 def command_argv(template: Any, config: Mapping[str, Any]) -> list[str]:
     if not isinstance(template, list) or not template or not all(isinstance(item, str) and item for item in template):
         raise ValueError("commands must be non-empty JSON arrays of strings")
     release = validate_release_version(config)
-    values = {"release_version": release, "tag": config.get("tag", release)}
+    values = {"release_version": release, "tag": require_string(config.get("tag", release), "tag")}
     if any("{next_version}" in item for item in template):
         values["next_version"] = validate_versions(config)[1]
     try:
@@ -258,7 +279,7 @@ def release_paths(root: Path, config: Mapping[str, Any]) -> tuple[Path, Path | N
     if changelog_config is not None:
         if not isinstance(changelog_config, Mapping):
             raise ValueError("changelog must be an object or null")
-        changelog_path = root_path(root, require(changelog_config.get("path"), "changelog.path is required"))
+        changelog_path = root_path(root, require(changelog_config.get("path"), "changelog.path is required"), must_exist=True)
     api_mode = config.get("api_snapshots", "haze-published")
     if not isinstance(api_mode, str) or api_mode not in {"haze-published", "disabled"}:
         raise ValueError("api_snapshots must be haze-published or disabled")
@@ -290,10 +311,12 @@ def push_destination(root: Path, remote: str) -> str:
     return str((root / git_dir).resolve())
 
 
-def git_at_destination(root: Path, destination: str, operation: str, *args: str) -> str:
+def git_at_destination(root: Path, destination: str, operation: str, *args: str, atomic: bool = False) -> str:
     # Git rewrites literal URLs again, including pushInsteadOf after resolving an explicit pushurl.
     alias = f"release-{uuid.uuid4().hex}:"
     options = ["--no-follow-tags"] if operation == "push" else []
+    if atomic:
+        options.append("--atomic")
     return run_git(root, [
         f"--config-env=url.{destination}.insteadOf=RELEASE_GIT_ALIAS",
         f"--config-env=url.{destination}.pushInsteadOf=RELEASE_GIT_ALIAS",
@@ -308,9 +331,7 @@ def destination_trailer(destination: str) -> str:
 
 def common_preflight(root: Path, config: Mapping[str, Any], *, require_prepared: bool) -> str:
     release, _ = validate_versions(config)
-    tag = config.get("tag", release)
-    if not isinstance(tag, str) or not tag:
-        raise ValueError("tag must be a non-empty string")
+    tag = require_string(config.get("tag", release), "tag")
     branch = require_string(config.get("branch"), "branch")
     remote = require(config.get("remote"), "remote is required")
     if not isinstance(remote, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", remote):
@@ -387,8 +408,8 @@ def run_checks(root: Path, config: Mapping[str, Any], command_runner: CommandRun
 
 
 def expected_worktree_changes(root: Path, files: Mapping[Path, str]) -> None:
-    expected = {str(path.relative_to(root)) for path in files}
-    for entry in git_status(root).splitlines():
+    expected = {path.relative_to(root).as_posix() for path in files}
+    for entry in git_status(root):
         if len(entry) < 4 or entry[3:] not in expected or entry[:2] not in {" M", "??"}:
             raise ValueError(f"release check changed or staged files outside the prepared release scope: {entry!r}")
     for path, expected_content in files.items():
@@ -417,7 +438,7 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     except ValueError as error:
         raise ValueError("release_date must use YYYY-MM-DD") from error
     changelog_content = None
-    if changelog_path is not None and changelog_path.exists():
+    if changelog_path is not None:
         changelog_content = updated_changelog(changelog_path.read_bytes().decode("utf-8"), config["changelog"], release, date)
     snapshots = [(api_file.parent / f"{release}.txt", api_file.read_bytes().decode("utf-8")) for api_file in api_files]
     for snapshot, _content in snapshots:
@@ -433,47 +454,65 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
         planned_files[changelog_path] = changelog_content
     planned_files.update(snapshots)
     written = []
+    staging_started = False
+    tag = config.get("tag", release)
     # Bind validation evidence to the exact prepared release content. Checks
     # never receive release credentials.
     try:
         for path, content in planned_files.items():
-            mode = "xb" if originals[path] is None else "wb"
-            with path.open(mode) as handle:
-                written.append(path)
-                handle.write(content.encode("utf-8"))
+            atomic_write(path, content.encode("utf-8"), create=originals[path] is None)
+            written.append(path)
         run_checks(root, config, command_runner)
         if run_git(root, ["rev-parse", "HEAD"]) != initial_sha:
             raise ValueError("release check changed HEAD")
         expected_worktree_changes(root, planned_files)
+        staging_started = True
+        run_git(root, ["add", "--", *(f":(literal){path.relative_to(root).as_posix()}" for path in planned_files)])
+        run_git(
+            root,
+            [
+                "commit", "-m", f"Prepare for release {release}\n\n"
+                f"Release-Config-SHA256: {config_digest(config)}\n{destination_trailer(destination)}",
+            ],
+        )
     except Exception as error:
-        # Restore only unchanged, unstaged files still owned by this attempt.
-        # Never reset the index or discard edits made by a check or another actor.
-        staged = set(run_git(root, ["diff", "--cached", "--name-only", "-z"]).split("\0"))
-        if run_git(root, ["rev-parse", "HEAD"]) == initial_sha:
-            for path in written:
-                if (str(path.relative_to(root)) not in staged and not path.is_symlink() and path.is_file()
-                        and path.read_bytes() == planned_files[path].encode("utf-8")):
+        try:
+            head = run_git(root, ["rev-parse", "HEAD"])
+            if head == initial_sha:
+                owned = {
+                    path.relative_to(root).as_posix(): path for path in written
+                    if not path.is_symlink() and path.is_file() and path.read_bytes() == planned_files[path].encode("utf-8")
+                }
+                staged = set(run_git(root, ["diff", "--cached", "--name-only", "--no-renames", "-z"]).split("\0"))
+                if staging_started:
+                    # A hook may have changed what is staged. Unstage only files
+                    # whose staged version still matches the helper's worktree.
+                    unstaged = set(run_git(root, ["diff", "--name-only", "--no-renames", "-z"]).split("\0"))
+                    own_staged = sorted((owned.keys() & staged) - unstaged)
+                    if own_staged:
+                        run_git(root, ["restore", "--staged", "--", *(f":(literal){name}" for name in own_staged)])
+                        staged.difference_update(own_staged)
+                for name in owned.keys() - staged:
+                    path = owned[name]
                     if originals[path] is None:
                         path.unlink()
                     else:
-                        path.write_bytes(originals[path])
-        message = ("preparation check failed; unchanged helper-owned files restored; "
+                        atomic_write(path, originals[path])
+            elif staging_started:
+                raise RecoveryRequired("HEAD changed during Git preparation; inspect the commit and tag state before retrying")
+        except (OSError, ValueError) as rollback_error:
+            raise RecoveryRequired("preparation rollback could not finish; inspect the worktree and index before retrying") from rollback_error
+        message = ("preparation failed; unchanged helper-owned files restored where safe; "
                    "inspect remaining worktree/index changes before retrying")
         if isinstance(error, ValueError):
             raise ValueError(message) from None
         raise RuntimeError(message) from None
-    relative = [str(path.relative_to(root)) for path in planned_files]
-    run_git(root, ["add", "--", *relative])
-    run_git(
-        root,
-        [
-            "commit", "-m", f"Prepare for release {release}\n\n"
-            f"Release-Config-SHA256: {config_digest(config)}\n{destination_trailer(destination)}",
-        ],
-    )
-    tag = config.get("tag", release)
-    run_git(root, ["tag", tag])
-    return PrepareResult(release_version=release, release_sha=run_git(root, ["rev-parse", "HEAD"]), tag=tag)
+    try:
+        release_sha = run_git(root, ["rev-parse", "HEAD"])
+        run_git(root, ["tag", "--", tag, release_sha])
+    except ValueError as error:
+        raise RecoveryRequired("could not complete the local tag; inspect the prepared release commit and tag before retrying") from error
+    return PrepareResult(release_version=release, release_sha=release_sha, tag=tag)
 
 
 def artifact_state(root: Path, config: Mapping[str, Any], command_runner: CommandRunner,
@@ -526,8 +565,8 @@ def publish(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     tag_ref = f"refs/tags/{config.get('tag', config['release_version'])}"
 
     def push_prepared_refs() -> None:
-        for ref in (branch_ref, tag_ref):
-            git_at_destination(root, destination, "push", f"{prepared_sha}:{ref}")
+        git_at_destination(root, destination, "push", f"{prepared_sha}:{branch_ref}",
+                           f"{prepared_sha}:{tag_ref}", atomic=True)
 
     try:
         run_checks(root, config, command_runner, process_env)
@@ -572,11 +611,11 @@ def publish(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
         except Exception as error:
             raise RecoveryRequired("artifact published but Git push failed; inspect before retrying") from error
     verify_remote_git(root, config, destination)
-    version_file, _changelog, _api_files = release_paths(root, config)
-    _release, next_version = validate_versions(config)
-    version_file.write_bytes(updated_property(config["version_key"], next_version, version_file).encode("utf-8"))
     try:
-        run_git(root, ["add", "--", str(version_file.relative_to(root))])
+        version_file, _changelog, _api_files = release_paths(root, config)
+        _release, next_version = validate_versions(config)
+        atomic_write(version_file, updated_property(config["version_key"], next_version, version_file).encode("utf-8"))
+        run_git(root, ["add", "--", f":(literal){version_file.relative_to(root).as_posix()}"])
         run_git(root, ["commit", "-m", "Prepare next development version"])
         next_sha = run_git(root, ["rev-parse", "HEAD"])
         git_at_destination(root, destination, "push", f"{next_sha}:{branch_ref}")
