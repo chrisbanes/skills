@@ -77,10 +77,10 @@ review lenses.
    is unavailable. The lead treats an unsupported fallback as a review
    defect and starts a fresh recheck.
 2. After a repair on the worker-started route, send the incremental diff to
-   the original reviewer if it is available and the runtime allows reuse.
-   Otherwise start a fresh recheck. For a fresh recheck on either route,
-   brief a new independent reviewer with the earlier findings, original
-   inputs and incremental diff.
+   the original reviewer only if it is available, the runtime allows reuse
+   and its review worktree is already at the repaired SHA without the reviewer
+   changing the checkout. Otherwise start a fresh recheck. Brief a fresh
+   reviewer with the earlier findings, original inputs and incremental diff.
 
 ## Relay through the lead
 

@@ -72,12 +72,12 @@ disagrees.
 4. **Review.** Follow the [review workflow](workflow/review.md). Spawn a
    separate reviewer thread with the worker's parent, notification and
    visibility flags and `--new-environment worktree --base-branch <reviewed SHA>`
-   to keep its worktree separate from the worker's checkout. Tell the reviewer
-   to run checks in its own provisioned worktree. Use
-   `bb thread tell` for relay messages, recheck inputs to an existing reviewer,
-   and the reviewer's handback with task ID, verdict and SHA to the worker
-   or lead who started it. Record its thread ID and end the lead turn. Read
-   the review record with `bb thread output <id>`.
+   to keep its worktree separate from the worker's checkout. Provision a new
+   reviewer and worktree at the repaired SHA for each recheck. Tell the
+   reviewer to run checks in its own provisioned worktree. Use
+   `bb thread tell` for relay messages and the reviewer's handback with task
+   ID, verdict and SHA to the worker or lead who started it. Record its thread
+   ID and end the lead turn. Read the review record with `bb thread output <id>`.
 5. **Watch.** BB has no native PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.
