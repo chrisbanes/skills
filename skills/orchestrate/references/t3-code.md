@@ -47,17 +47,12 @@
    evidence in the worker thread.
    The worker asks for decisions in its own thread. End the lead turn after
    dispatch; reserve its waiting state for the lead's own user questions.
-4. **Review.** Follow the [planned review route](workflow/review.md#plan-the-review).
-   The worker starts the reviewer unless the plan requires a lead relay.
-   For a [relay](workflow/review.md#relay-through-the-lead), use
-   `t3_thread_send` for the worker's review requests and the lead's verdicts
-   and findings. With T3 delegation, the launcher discovers
-   `orchestrator_capabilities` and uses `delegate_task` with the
-   [read-only review brief](workflow/review.md#run-the-review). Record the
-   returned task and thread handles and follow the result's continuation.
-   For a fresh recheck, include prior findings and both the original and
-   incremental diff. Read the reviewer's actual verdict. If the needed model,
-   evidence or reviewer thread is unavailable, hold push and merge.
+4. **Review.** Follow the [review workflow](workflow/review.md). Use
+   `t3_thread_send` for relay requests and responses. With T3 delegation,
+   discover `orchestrator_capabilities` and use a fresh `delegate_task` for
+   each review round. Pass the worker's candidate worktree path for read-only
+   checks. Retain the returned task and thread handles, follow the result's
+   continuation and read the review record with `t3_thread_read`.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. Use `watch_pull_request` with `until: merged` and end
    the turn. If watching is unavailable, the next lead wake reads the PR and
