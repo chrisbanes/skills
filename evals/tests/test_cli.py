@@ -35,15 +35,15 @@ class EvaluationCliTest(unittest.TestCase):
             status = main(list(args))
         return status, output.getvalue(), error.getvalue()
 
-    def test_full_plan_expands_38_cases_three_arms_and_three_repetitions(self):
+    def test_full_plan_expands_39_cases_three_arms_and_three_repetitions(self):
         status, output = self.invoke("plan", *MODEL_ARGS, "--repetitions", "3", "--json")
 
         plan = json.loads(output)
         self.assertEqual(0, status)
-        self.assertEqual(38, plan["case_count"])
-        self.assertEqual(342, plan["subject_calls"])
-        self.assertEqual(342, plan["judge_calls"])
-        self.assertEqual(684, plan["total_calls"])
+        self.assertEqual(39, plan["case_count"])
+        self.assertEqual(351, plan["subject_calls"])
+        self.assertEqual(351, plan["judge_calls"])
+        self.assertEqual(702, plan["total_calls"])
 
     def test_kotlin_gradle_plan_uses_its_own_32_case_suite(self):
         status, output = self.invoke(

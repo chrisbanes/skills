@@ -23,7 +23,7 @@ class ComposeMatrixTest(unittest.TestCase):
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
-        self.assertEqual(38, len(benchmark))
+        self.assertEqual(39, len(benchmark))
         self.assertEqual(4, sum(case.family == "performance" for case in calibration))
         self.assertEqual(
             {"direct", "novel", "negative"},
@@ -31,7 +31,7 @@ class ComposeMatrixTest(unittest.TestCase):
         )
         standalone = [case for case in benchmark if case.kind != "routing"]
         routing = [case for case in benchmark if case.kind == "routing"]
-        self.assertEqual(33, len(standalone))
+        self.assertEqual(34, len(standalone))
         self.assertEqual(5, len(routing))
         for topic, skill in EVALUATED_TOPICS:
             cases = [case for case in standalone if case.id.startswith(f"{topic}-")]
@@ -94,7 +94,7 @@ class ComposeMatrixTest(unittest.TestCase):
         report = validate_corpus(REPO_ROOT, suite="compose")
 
         default_cases = filter_cases(report.cases, case_ids=None, skills=None)
-        self.assertEqual(38, len(default_cases))
+        self.assertEqual(39, len(default_cases))
         self.assertFalse(any(case.calibration for case in default_cases))
 
         challenge_id = "compose-performance-strong-skipping-churn-challenge"

@@ -1,0 +1,11 @@
+{
+  "files": [
+    "src/main/kotlin/example/Subject.kt"
+  ],
+  "must_contain": [
+    "remember(defaults, overrides) { defaults + overrides }"
+  ],
+  "must_not_contain": [
+    "remember(defaults, liveOverrides)"
+  ]
+}

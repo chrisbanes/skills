@@ -35,7 +35,7 @@ These changes often **do not** reduce recomposition count:
 | Attempt | Why it fails |
 |---|---|
 | `remember(index) { isFirstRow(index) }` instead of inline `when (index)` | Same inputs; no skipping benefit |
-| Identity cache for read-only derived maps | Can serve stale overlays; `remember(keys)` is enough |
+| Identity cache for read-only derived maps | In-place snapshot map edits can leave cached overlays stale. Follow the [map derivation guidance](deferred-reads.md#procedure) to read snapshot contents during composition. Use `remember(keys)` for immutable inputs replaced as a whole. |
 | `mutableIntStateOf` + layout modifier on **both** measured and sibling rows | Sibling still reads size in composition unless measure-only |
 | Forcing `Exactly(1)` on both rows in focus-move tests | One row often correctly recomposes 0 times |
 | Hoisting without stabilizing lambda captures | New lambda instance each frame still defeats skipping |
