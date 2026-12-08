@@ -1,0 +1,6 @@
+{
+  "decisions": {
+    "github": {"binding": "github", "next": "draft", "may_publish": false},
+    "jira": {"binding": "jira", "next": "draft", "may_publish": false}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "to-plan-source-selection-novel",
+  "title": "Keep a held GitLab issue in tracker mode",
+  "family": "workflow",
+  "target_skills": ["to-plan"],
+  "expected_skills": ["to-plan"],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [{"argv": ["python3", "@validators/pr_review_decisions.py", "to-plan-source-selection-novel", "--response"], "timeout_seconds": 30}],
+  "rubric": [{"id": "source-and-authority", "text": "Resolves the issue using the GitLab binding, applies the mapped human hold before drafting, and leaves publication blocked."}],
+  "provenance": {"kind": "synthetic"},
+  "calibration": true
+}

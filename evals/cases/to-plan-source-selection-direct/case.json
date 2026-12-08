@@ -1,0 +1,17 @@
+{
+  "id": "to-plan-source-selection-direct",
+  "title": "Plan the named GitHub or Jira issue through its selected binding",
+  "family": "workflow",
+  "target_skills": ["to-plan"],
+  "expected_skills": ["to-plan"],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [{"argv": ["python3", "@validators/pr_review_decisions.py", "to-plan-source-selection-direct", "--response"], "timeout_seconds": 30}],
+  "rubric": [{"id": "source-and-authority", "text": "Selects the named issue as the source for each request, uses the configured tracker even when the code host differs, and preserves publication approval while permitting eligible standalone drafting."}],
+  "provenance": {"kind": "synthetic"},
+  "calibration": true
+}
