@@ -44,9 +44,11 @@
    new delegate for re-checks, include prior findings and both the original
    and incremental diff. Read the reviewer's actual verdict. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
-   For a user-requested investigation, use the same `delegate_task` route with
-   the `research` role and a bounded read-only brief. Read the worker's answer
-   and evidence in its thread.
+   For a user-requested investigation, use `delegate_task` with the `research`
+   role and a bounded read-only brief. Include the intended source ref and SHA
+   recorded at admission, defaulting to the verified default branch and its SHA.
+   Require the investigator to verify its checkout HEAD matches that SHA before
+   analysis and hold on mismatch. Read its answer and evidence in its thread.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. Use `watch_pull_request` with `until: merged` and end
    the turn. If watching is unavailable, the next lead wake reads the PR and

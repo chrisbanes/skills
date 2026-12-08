@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "delegate",
-      "text": "Admit one read-only worker to answer what changed, why it caused the issue, and what evidence supports that diagnosis."
+      "text": "Admit one read-only worker to answer what changed, why it caused the issue, and what evidence supports that diagnosis. Pin the verified source ref and SHA in the brief and require a hold if the investigator checkout HEAD differs."
     },
     {
       "id": "boundary",
