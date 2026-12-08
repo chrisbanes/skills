@@ -170,9 +170,10 @@ does not justify reordering map reconciliation ahead of that closure.
 
 ## Resume Reconciliation
 
-At startup, query runner-assigned marked Wayfinder children independently of
-the ordinary open-Project inventory. First check the current child and parent
-columns and current labels: absent `ready-for-agent` never resumes, even with a valid marker. Refetch the marker,
+For a marked child found in the controller's
+[recovery inventory](execution-controller.md#remote-state-and-queue), check the
+current child and parent columns and current labels. Absent `ready-for-agent`
+never resumes, even with a valid marker. Refetch the marker,
 its recorded Project item even when archived, the child, the direct map parent even when closed, and
 the complete live map graph. Require exactly one authoritative marker, its
 author and sole assignee to be the authenticated runner, its Project item and

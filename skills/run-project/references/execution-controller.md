@@ -9,8 +9,7 @@ Read trusted repository instructions and validate the binding read-only through
 overrides and defaults without entering setup repair. Resolve lane-specific dependencies under [workflow providers](workflow-providers.md)
 before their relevant action; follow its affected-lane blocker rules when a
 provider is unavailable. Read [human frontier](human-frontier.md),
-[Todo](todo-lane.md), [triage](triage-lane.md), and, when enabled,
-[Wayfinder](wayfinder-lane.md), plus [review contracts](review-contracts.md)
+[Todo](todo-lane.md), and [review contracts](review-contracts.md)
 before ticket acceptance. Confirm the binding's
 execution prerequisites for [GitHub](github-binding.md#execution-prerequisites),
 [Jira](../../deliver-issue/references/jira-binding.md#unavailable-lanes-and-finish-gate) or
@@ -121,11 +120,18 @@ requires no Project configuration; apply its logical claim/Done mapping. In `dra
 scheduler Refresh Gate and include new Todo implementation/planning work plus Todo
 needs-triage until the first complete empty executable-and-triage query; leave
 later arrivals for next run. In `next`, post-merge query is reconciliation only.
+
+When the binding enables Wayfinder, query runner-assigned marked Wayfinder
+children at startup independently of the ordinary open-Project inventory.
+Include discovered children in the recovery inventory even when the issue is
+closed or its Project item is archived.
+
 Apply the label-stop gate before hydration or recovery: quiesce writers and release capacity for owned work missing `ready-for-agent`, preserving assignment and all artifacts. Keep unlabelled Todo outside every lane and retain its dependency edges. Verify
 configured field/option IDs. Read every item through pagination, exact
 labels/assignees/position/linked PR, recovery markers, and parking signals;
-apply trusted filters plus repository/open/non-draft/status/frontier rules. Never
-use named views implicitly or convert drafts. Handle label removal under [Stop on label removal](authority-and-pauses.md#stop-on-label-removal) before treating other invalid claims as blocked
+apply trusted filters plus repository/open/non-draft/status/frontier rules to
+the ordinary inventory. Never use named views implicitly or convert drafts.
+Handle label removal under [Stop on label removal](authority-and-pauses.md#stop-on-label-removal) before treating other invalid claims as blocked
 slots; skip and report invalid unclaimed items.
 
 Use the scheduler's refresh-reason and changed-record evidence in `drain`;
@@ -154,17 +160,46 @@ or verify the current lease for a retained pause. Keep unresolved entries out
 of all dispatch lanes and active capacity, with their dependency and finish
 evidence intact. Recover other verified authority pauses before selection.
 
+For discovered marked children that pass the label-stop gate, read
+[Wayfinder reconciliation](wayfinder-lane.md#resume-reconciliation) before
+validating the marker and preparing its normalized input for ranking.
+
 Preserve unchanged parked claims outside ranker/capacity; normalize other items with the exact
 [normalized-ticket schema and CLI](normalized-ticket.md#ranker-invocation),
 using display Status/Priority, exact role labels, complete Wayfinder labels,
 binding-resolved account identities, and finite positions.
 
+### Route applicable lanes
+
+At startup and after each queue refresh, use the complete inventory and
+normalized ranker results to identify applicable lanes. Route each item only
+through its corresponding lane. Read the applicable procedures before acting:
+
+- Read the [Todo Triage Lane](triage-lane.md) when `triageCandidates` is nonempty
+  and execution is clear. Report dependency-blocked triage items from
+  `parkedBlocked` with their live blockers.
+- Read the [Wayfinder Todo Lane](wayfinder-lane.md) for eligible Wayfinder
+  candidates, claims, or either HITL collection. Pass the enabled binding's
+  label mapping to the ranker even if no matching item is found.
+
+### Check whether execution is clear
+
+Require a complete query with no valid or blocked implementation claim, valid
+or blocked Todo claim, runnable Todo implementation or planning candidate,
+active planning handoff, or occupied implementation slot. Count parked
+implementation claims and `blockedPlanningClaims` as unresolved execution.
+Exclude malformed or excluded unclaimed items, human actions, and verified
+[authority or decision pauses](authority-and-pauses.md), retaining their native
+dependencies in the complete graph. Run ready epics in the controller lane
+before triage and include newly classified human actions in the frontier packet.
+
+### Resume claims and select work
+
 Hydrate current-user claims before unclaimed contenders. Preserve returned
 blocked claims/planning blockers in their lanes; resume claims then fill capacity
 from candidates. Todo and parked claims do not count toward limit.
 Leave another user's In-progress work alone; report unassigned In-progress
-stale/ineligible. Route role-labelled Todo through planning, epic, human-frontier, or triage handling. Run triage only when its execution-clear predicate passes. Handle
-Wayfinder and ready epics only through their named lanes. Adopt a PR only when
+stale/ineligible. Adopt a PR only when
 exactly one open PR satisfies the configured issue-link/closure policy, belongs
 to the authenticated user, targets the configured repository/base, and has no
 competitor. For a retained current-user claim, apply the

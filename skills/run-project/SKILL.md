@@ -60,10 +60,8 @@ for repairs, stalls and replans.
 - `next`: default; at most one selected issue; after the startup merge decision settles, returns `waiting-for-human` without further waiting. A named Wayfinder child stays `next`.
 - `drain`: only on explicit drain/run-all/until-empty request; no ticket cap. Use the selected tracker’s [remote wait procedure](references/drain-scheduler.md#project-watcher) when only remote or human waits remain.
 
-Resolve merge permission once at startup under
-[run authority](references/authority-and-pauses.md): honor an explicit merge or
-no-merge instruction; otherwise ask with a 60-second default-no deadline while
-delivery continues. Without permission, deliver ready PRs and pause only merges.
+In `next` and `drain`, resolve merge permission once at startup under
+[run authority](references/authority-and-pauses.md#establish-run-authority).
 
 ## Read before acting
 

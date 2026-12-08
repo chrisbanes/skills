@@ -54,10 +54,9 @@ Use this scheduler only for `drain`. Keep `next` single-ticket.
    [ticket-pause procedure](authority-and-pauses.md#pause-one-ticket) for missing
    authority or a decision. Parked implementation claims
    consume neither an implementation slot nor agent capacity.
-9. Keep Todo triage as a tail lane. Follow
-   the authoritative execution-clear predicate in
-   [Todo Triage Lane](triage-lane.md#dispatch). It consumes no implementation
-   slot and processes one issue at a time.
+9. Keep Todo triage as a tail lane. Apply the controller's
+   [execution-clear check](execution-controller.md#check-whether-execution-is-clear).
+   Triage consumes no implementation slot and processes one issue at a time.
 10. Keep role-labelled epics and human actions in the separate
    [Epics And Human Frontier](human-frontier.md). They consume neither a slot
    nor agent capacity. Require explicit human closure authority for a shape-only epic; surface
@@ -280,9 +279,9 @@ new-work classes in steps 7 and 8.
    [remote wait procedure](#project-watcher) for
    remote claims and human-gated items. Continue handling agent notifications
    while local or controller actions remain.
-10. After the authoritative execution-clear predicate in
-   [Todo Triage Lane](triage-lane.md#dispatch) is satisfied, process the next
-   unblocked Todo `needs-triage` item through the triage tail lane.
+10. After the controller's
+    [execution-clear check](execution-controller.md#check-whether-execution-is-clear)
+    passes, process the next unblocked Todo `needs-triage` item through the triage tail lane.
 
 At startup and after every refreshed query, present the changed human frontier
 packet from [Epics And Human Frontier](human-frontier.md), together with the
@@ -638,8 +637,8 @@ Whenever a drain finishes, waits for humans or stops, apply
 [Worktrees](ticket-lifecycle.md#worktrees) step 6.
 
 Pass the refresh gate before evaluating the finish state. Finish successfully
-only when the authoritative execution-clear predicate in
-[Todo Triage Lane](triage-lane.md#dispatch) is satisfied, the complete live
+only when the controller's
+[execution-clear check](execution-controller.md#check-whether-execution-is-clear) passes, the complete live
 query has no non-deferred triage candidate after merge reconciliation, no
 marked Wayfinder reconciliation claim remains, and no label-stopped work, authority/decision pause,
 human action, Wayfinder
