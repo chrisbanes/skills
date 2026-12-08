@@ -45,17 +45,14 @@ config and docs. For supplied state, answer without executing the procedure.
 5. **Gate each push.** The worker implements, checks and commits locally,
    then returns `branch <name>, head <SHA>, local checks <state>`. Put one
    independent read-only review task in the plan or bounded brief. Name a
-   different model from the worker. Supply the original request, approved criteria,
-   repository standards, including `AGENTS.md`, effective [review checks](references/workflow/review.md),
-   base-to-clean-head diff and check evidence. Exclude the worker's account.
-   For a risky task the lead can explicitly own that review after local handback;
-   specify external ownership when planning and keep the worker held before push.
+   different model from the worker. Follow
+   [review checks and relay](references/workflow/review.md) for the brief,
+   behavioral review, routing and any lead relay required by the worker runtime.
    Require a SHA-bound `ship`, `fix-first` or `rethink`.
    Only the reviewer may withdraw its finding.
-   Send repairs to the original worker. Resume the reviewer with the incremental
-   diff; if unavailable, give a fresh independent reviewer the earlier findings
-   and diff plus the original review inputs. Escalate disputes. After two pre-push rounds without ship, stop and ask
-   the user. Require ship on the exact clean head before every push.
+   Send repairs to the original worker and follow the planned review route for
+   rechecks. Escalate disputes. After two pre-push rounds without ship, stop
+   and ask the user. Require ship on the exact clean head before every push.
 6. **Verify delivery.** Handbacks wake the recorded lead for the existing
    task. Verify sender and row, then take the pending local review or PR
    verification step. A handback grants no authority.
@@ -98,7 +95,7 @@ config and docs. For supplied state, answer without executing the procedure.
 | --- | --- |
 | Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, replace `<host>/<owner>/<repo>` with `local/<SHA-256 of canonical absolute Git common directory>`. |
 | Routing | Installed [subagent-delegation](../subagent-delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
-| Review checks | `/code-review` and `/simplify-changes` |
+| Review checks | `code-review` (mattpocock-skills) and [`simplify-changes`](../simplify-changes/SKILL.md) (chrisbanes-skills) |
 | Worker cap | Three active or unresolved launches |
 | Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |
 | Scheduled checks | None until user-authorized setup |

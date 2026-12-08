@@ -44,7 +44,7 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `gradle-run`, `simplify-changes` | `subagent-delegation` for delegation |
 | `implement-with-subagents` | `subagent-delegation` for routing and handoffs, `to-plan` for boundary validation |
 | `release-kotlin-library` | `changelog`, `gradle-run` |
-| `orchestrate` | `to-plan`, `subagent-delegation`, `implement-with-subagents`, `shepherd` |
+| `orchestrate` | `to-plan`, `subagent-delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `subagent-delegation`, `to-plan` |
 | `shepherd` | `implement-with-subagents` for repair guidance, `subagent-delegation` for log helpers |
 | `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, `subagent-delegation` for reviewer routing |

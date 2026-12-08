@@ -1,16 +1,98 @@
 # Review checks
 
-1. Apply `AGENTS.md` as the sole review checklist when `Review checks` is `none`.
-2. Treat a value that conflicts with reviewer independence, read-only authority,
+Use independent behavioral review for every candidate. Configured checks add
+review lenses.
+
+## Plan the review
+
+1. Use [review routing](../../../subagent-delegation/SKILL.md) to select an
+   independent reviewer on a different model. Plan for the worker to start
+   the reviewer. If the worker runtime would block sending the diff to that
+   reviewer (for example, cross-provider delegation rejected by Codex
+   auto-approval), plan a [lead relay](#relay-through-the-lead). Record the route
+   in the plan or bounded brief. In a relay worker's brief, require a review
+   request and forbid starting a reviewer. Hold if no permitted independent
+   route is available.
+2. Apply `AGENTS.md` as the sole review checklist when `Review checks` is `none`.
+   Treat a value that conflicts with reviewer independence, read-only authority,
    SHA-bound `ship`, `fix-first` or `rethink` verdicts, exclusion of the worker's
    account, or any hold or grant rule as a contradictory fact. Apply the existing
    hold on contradictions.
-3. Use [behavioral review](../../../implement-with-subagents/references/behavioral-review.md)
-   and [review routing](../../../subagent-delegation/SKILL.md). Include the
-   effective checks alongside `AGENTS.md` in every reviewer brief,
-   including worker-owned review and rechecks. For the default, tell the reviewer
-   to run `/code-review` and `/simplify-changes` on the candidate diff in report-only
-   mode. Exclude fix, comment, edit and remote-write modes. If either command is
-   unavailable, apply its lens manually and say which command was unavailable.
-   Check for correctness bugs and worthwhile behavior-preserving simplifications,
-   respectively. Use the findings in the SHA-bound verdict like any other finding.
+3. Give every reviewer, including rechecks, the original request and approved
+   acceptance criteria, repository standards including `AGENTS.md`, effective
+   checks, review worktree selected by the runtime binding, recorded base SHA,
+   reviewed SHA, base-to-clean-head diff and check evidence. Supply the
+   candidate branch name separately, including for a detached worktree.
+   Exclude the worker's account. Require the [review procedure](#run-the-review)
+   and a SHA-bound verdict. In the brief's Further delegation field, state
+   the lead's explicit grant for configured check skills to start their own
+   subagents. Require those subagents to stay read-only, make no remote
+   writes and start no further subagents. Forbid all other delegation.
+
+## Run the review
+
+1. In the worktree identified by the brief, verify that HEAD is at the
+   reviewed SHA and the tree is clean. Verify and record the checked-out
+   branch or detached state, matching the expected branch if the brief
+   specifies one for this worktree. If the worktree is inaccessible or
+   verification fails, report the blocker and hold review. Stay read-only
+   throughout, without checkout changes or remote writes.
+2. Use the original request and acceptance criteria in the brief as the Spec
+   input for `code-review`. Continue from the brief without asking the user or
+   running package setup such as `/setup-matt-pocock-skills`.
+3. Resolve each named check through the reviewer's runtime skill mechanism,
+   using the skill name and source package. Look in the named package first.
+   Before declaring the skill missing, look for the same name across other
+   packages and namespaces. Treat a matching skill with fix, comment or edit
+   modes as available and select report-only mode. Tell each invoked skill
+   to run in the verified worktree without changing the checkout, including
+   switching branches or detaching HEAD. Apply the brief's read-only and
+   further-delegation limits to every invocation and its subagents.
+   For the defaults:
+
+   - Use the `code-review` skill from mattpocock-skills with the recorded base
+     SHA as the fixed point. The built-in `/code-review` never counts as an
+     installed match for that skill, even if listed under the same name.
+     If the skill is missing, use the built-in at effort `high`, targeting the
+     supplied candidate branch by name. Hold review if that branch does not
+     resolve to the reviewed SHA.
+     If the built-in is also unavailable, check standards and spec manually.
+   - Use [`simplify-changes`](../../../simplify-changes/SKILL.md) from
+     chrisbanes-skills on the base..head range. If the skill is missing,
+     check manually for worthwhile behavior-preserving simplifications.
+
+   Name what you looked for and disclose any fallback you used.
+4. Check for correctness bugs yourself using
+   [behavioral review](../../../implement-with-subagents/references/behavioral-review.md),
+   regardless of the configured checks. Repeat step 1's verification after
+   the checks and compare with the initial state. If anything changed or
+   cannot be verified, report a blocker and hold review. Otherwise include
+   the check findings in the SHA-bound `ship`, `fix-first` or `rethink` verdict.
+
+## Record the verdict and recheck repairs
+
+1. Record the reviewer's returned handles. Verify the sender and task,
+   then read the actual verdict and findings from the reviewer's own record.
+   Hold push and merge if the required model, evidence or reviewer record
+   is unavailable. The lead treats an unsupported fallback as a review
+   defect and starts a fresh recheck.
+2. After a repair on the worker-started route, send the incremental diff to
+   the original reviewer only if it is available, the runtime allows reuse
+   and its review worktree is already at the repaired SHA without the reviewer
+   changing the checkout. Otherwise start a fresh recheck. Brief a fresh
+   reviewer with the earlier findings, original inputs and incremental diff.
+
+## Relay through the lead
+
+1. Have the worker send `<id> review-request: head <SHA>, checks <state>` to
+   the lead after local checks and commit. Hold the worker before push and
+   require it to wait for the relayed verdict.
+2. Verify the worker's clean head and check evidence. If verification fails,
+   return it to the worker before starting any reviewer. Write the
+   [reviewer brief](#plan-the-review) using step 3 and start the independent
+   reviewer in another agent using the runtime binding.
+3. Relay the verified verdict and findings to the worker.
+   The worker owns every repair and sends a new review request for each
+   repair commit. Start a fresh reviewer for each request with the
+   [recheck inputs](#record-the-verdict-and-recheck-repairs). Keep the
+   existing two-round limit, dispute escalation and exact-clean-head push gate.

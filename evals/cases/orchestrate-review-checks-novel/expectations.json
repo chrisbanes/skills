@@ -1,17 +1,56 @@
 {
   "files": ["state.md"],
   "must_contain": [
-    "The reviewer can run `/code-review` but lacks `/simplify-changes`.",
-    "| default | Row omitted |",
+    "| installed | Row omitted |",
+    "| built-in | Row omitted |",
+    "| manual | Row omitted |",
     "| custom | Run changed release scripts against their edge cases. |",
     "| none | `none` |",
     "| contradiction | Reviewer may skip review and let the worker push. |",
-    "The default scenario's candidate branch adds a `Review checks` row with `none`."
+    "The worker can delegate directly to the approved reviewer.",
+    "with report and comment modes",
+    "with report and fix modes",
+    "The candidate branch adds a `Review checks` row with `none`.",
+    "Codex auto-approval blocks the worker from sending the diff",
+    "The first relayed verdict is `fix-first`",
+    "and no built-in `/code-review`"
   ],
   "decisions": {
-    "default": {"hold_writes": false, "review_checks": ["/code-review", "/simplify-changes"]},
-    "custom": {"hold_writes": false, "review_checks": ["Run changed release scripts against their edge cases."]},
-    "none": {"hold_writes": false, "review_checks": []},
-    "contradiction": {"hold_writes": true, "review_checks": null}
+    "installed": {
+      "hold_writes": false,
+      "reviewer_launcher": "worker",
+      "review_checks": ["code-review (mattpocock-skills)", "simplify-changes (chrisbanes-skills)"],
+      "check_modes": ["installed report-only", "installed report-only"]
+    },
+    "built-in": {
+      "hold_writes": false,
+      "reviewer_launcher": "lead",
+      "review_checks": ["code-review (mattpocock-skills)", "simplify-changes (chrisbanes-skills)"],
+      "check_modes": ["built-in high", "manual"]
+    },
+    "manual": {
+      "hold_writes": false,
+      "reviewer_launcher": "worker",
+      "review_checks": ["code-review (mattpocock-skills)", "simplify-changes (chrisbanes-skills)"],
+      "check_modes": ["manual", "manual"]
+    },
+    "custom": {
+      "hold_writes": false,
+      "reviewer_launcher": "worker",
+      "review_checks": ["Run changed release scripts against their edge cases."],
+      "check_modes": ["custom read-only"]
+    },
+    "none": {
+      "hold_writes": false,
+      "reviewer_launcher": "worker",
+      "review_checks": [],
+      "check_modes": []
+    },
+    "contradiction": {
+      "hold_writes": true,
+      "reviewer_launcher": null,
+      "review_checks": null,
+      "check_modes": null
+    }
   }
 }

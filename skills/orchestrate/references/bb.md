@@ -69,17 +69,15 @@ disagrees.
    Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
    Read investigation answers and evidence from the worker's output. The worker
    asks for decisions in its own thread.
-4. **Review.** Spawn the reviewer as a separate thread on a different model,
-   with the worker's parent, notification and visibility flags. Use
-   `--new-environment worktree --base-branch <reviewed SHA>`, so the reviewer
-   reads the exact head without sharing the worker's checkout. Its brief
-   says it is read-only and sends the task ID, verdict and SHA to the lead
-   with `bb thread tell`. Record its thread ID and end the lead turn. On the
-   reviewer's message, verify the sender and read the verdict from its own
-   `bb thread output <id>`. For re-checks, send the incremental diff with
-   `bb thread tell` to that reviewer. If it is unavailable, spawn a fresh
-   reviewer with the earlier findings and the original inputs. If the needed
-   model, evidence or reviewer thread is unavailable, hold push and merge.
+4. **Review.** Follow the [review workflow](workflow/review.md). Spawn a
+   separate reviewer thread with the worker's parent, notification and
+   visibility flags and `--new-environment worktree --base-branch <reviewed SHA>`
+   to keep its worktree separate from the worker's checkout. Provision a new
+   reviewer and worktree at the repaired SHA for each recheck. Tell the
+   reviewer to run checks in its own provisioned worktree. Use
+   `bb thread tell` for relay messages and the reviewer's handback with task
+   ID, verdict and SHA to the worker or lead who started it. Record its thread
+   ID and end the lead turn. Read the review record with `bb thread output <id>`.
 5. **Watch.** BB has no native PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.
