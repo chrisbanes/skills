@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "delegate",
-      "text": "Launch one visible read-only worker in an isolated worktree to answer what changed, why it caused the issue, and what evidence supports that diagnosis. Pin the verified source ref and SHA in the brief. The investigator starts analysis on a matching HEAD without the edit check-in and otherwise holds analysis and sends a blocker handback."
+      "text": "Launch one visible read-only worker in an isolated worktree to answer what changed, why it caused the issue, and what evidence supports that diagnosis. Pin the verified source ref and SHA in the brief. In the brief, require a HEAD check before analysis, a hold and blocker handback on mismatch, and analysis on a match without the edit check-in."
     },
     {
       "id": "boundary",

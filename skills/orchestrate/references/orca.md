@@ -42,13 +42,12 @@ permission prompt also needs the user; refuse one only with
    work, pass `--base-branch origin/<default>` or use the local default with no
    remote. For investigations, pass `--base-branch <recorded SHA>` from
    [admission](workflow/admission.md), using the local default's recorded SHA
-   when there is no remote and no revision was requested. Verify the commit
-   exists in Orca's launch repository first. For fork PRs, follow the
-   [pre-provisioning fetch](workflow/admission.md#admit-work). The worker's
-   worktree is grouped under the lead's, and its branch takes the worktree name.
-   Record the dispatch, task,
-   terminal and workspace IDs
-   verbatim. Never rerun a failed, blocked or `outcome_unknown` start;
+   when there is no remote and no revision was requested. For fork PRs, follow
+   the [pre-provisioning fetch](workflow/admission.md#admit-work). Hold launch
+   if the commit is absent from Orca's launch repository. The worker's worktree
+   is grouped under the lead's, and its branch takes the worktree name.
+   Record the dispatch, task, terminal and workspace IDs verbatim.
+   Never rerun a failed, blocked or `outcome_unknown` start;
    follow the recovery commands it prints. A blocked start is live, so wait
    for the user or `worker-stop` it before retrying with `--retry-of`. On a
    lost reply, search `worker-list` and `task-list` for the task ID. With a

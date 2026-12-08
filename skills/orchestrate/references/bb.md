@@ -27,9 +27,10 @@ disagrees.
    so provisioning fails instead of starting from a stale copy. With no remote,
    pass the local default branch. For investigations, pass `--base-branch <recorded SHA>`
    from [admission](workflow/admission.md), using the local default's recorded SHA
-   when there is no remote and no revision was requested. Verify the commit
-   exists in BB's launch repository first. For fork PRs, follow the
-   [pre-provisioning fetch](workflow/admission.md#admit-work). Add `--parent-thread <lead thread ID>`,
+   when there is no remote and no revision was requested. For fork PRs, follow
+   the [pre-provisioning fetch](workflow/admission.md#admit-work). Hold launch
+   if the commit is absent from BB's launch repository.
+   Add `--parent-thread <lead thread ID>`,
    `--parent-notifications stuck` and `--visibility visible`. `stuck` wakes
    the lead only for worker failures, interruptions and blockers. Never pass
    `--lifecycle-owner-thread`. Archiving or deleting a parent also archives

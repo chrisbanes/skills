@@ -11,14 +11,15 @@
    either the ref or SHA cannot be verified. Apply capacity and record the task,
    source ref, SHA and dispatch intent in the ledger before launch. Give the
    worker the recorded ref and SHA, bounded question, relevant context, read-only
-   authority and evidence needed. The investigator checks checkout HEAD against
-   the recorded SHA and starts analysis on a match without the code worker's
-   initial edit check-in. On mismatch, hold analysis and send the lead a
-   blocker handback with the task ID and expected and actual HEAD.
-   Verify the answer handback and relay the evidence and answer. Record the
-   delivery and run the binding's Retire step for the completed investigation.
+   authority and evidence needed. In the brief, require the investigator to
+   check checkout HEAD against the recorded SHA and start analysis on a match
+   without the code worker's initial edit check-in. On mismatch, require the
+   investigator to hold analysis and send the lead a blocker handback with the
+   task ID and expected and actual HEAD. Verify each handback. For a completed
+   investigation, relay the evidence and answer, record the delivery and run
+   the binding's Retire step.
    Retire only an eligible investigation-owned scratch checkout with no
-   investigation commits. Treat HEAD at the recorded base as delivered for
+   investigation commits. Treat HEAD at the recorded SHA as delivered for
    retirement. Apply
    [checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire),
    including the worktree and artifact checks. Keep shared checkouts in place

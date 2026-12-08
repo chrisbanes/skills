@@ -9,7 +9,8 @@ project before real tasks. Record outcomes for the installed runtime version.
   manual serialized reconciliation when exclusive access is uncertain.
 - Without schedules, invoke a second manual reconciliation while the first
   holds the ledger lock. Verify the second wake defers without writes and can
-  reconcile from a fresh read after release.
+  reconcile from a fresh read after release. If either check fails, hold
+  mutating wakes and reconcile serially under one confirmed lead until verified.
 - End the lead turn while its worker is still running. Read that same worker
   on the next turn and verify progress and a handback. If it cannot survive,
   hold launches and recover the existing worker before retrying.

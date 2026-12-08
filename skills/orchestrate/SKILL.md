@@ -108,7 +108,7 @@ config and docs. For supplied state, answer without executing the procedure.
 | Done | Verified merged PR |
 | Reconciliation authority | Code host over ledger for PR facts |
 
-Use applicable tracker and board overrides from the trusted facts file. Apply the runtime
-binding before dispatch: [T3 Code](references/t3-code.md),
+Use applicable tracker and board overrides from `docs/agents/orchestrate.md`.
+Apply the runtime binding before dispatch: [T3 Code](references/t3-code.md),
 [BB](references/bb.md) or [Orca](references/orca.md). Else hold.
 Bindings map Rebuild, Launch, Message, Review, Watch, Merge, Schedule and Retire.
