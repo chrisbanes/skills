@@ -73,16 +73,15 @@ review lenses.
 
 1. Record the reviewer's returned handles. Verify the sender and task,
    then read the actual verdict and findings from the reviewer's own record.
-   On the worker-started route, have the worker append
-   `reviewer <verbatim handle>` to the reviewed handback. Include the task ID
-   and thread ID, or the runtime's equivalent.
+   A reviewer handle includes the task ID and thread ID, or the runtime's
+   equivalent.
    Hold push and merge if the required model, evidence or reviewer record
    is unavailable. The lead treats an unsupported fallback as a review
    defect and starts a fresh recheck.
 2. Start a fresh independent reviewer for every recheck on either route.
    Use the runtime binding to give the reviewer read-only access at the
-   repaired SHA. Brief the reviewer with the earlier findings, original
-   inputs and incremental diff.
+   repaired SHA. Brief the reviewer with the earlier findings,
+   [original inputs](#plan-the-review) and incremental diff.
 
 ## Relay through the lead
 

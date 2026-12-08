@@ -49,6 +49,7 @@ Launch the code worker from the verified default branch. Use
 [routing and worker briefs](../../../subagent-delegation/references/subagent-selection.md#handoff-brief).
 Include the request, acceptance, approved plan or bounded steps, reviewed base,
 local checks, [review route and step](review.md#plan-the-review), allowed checkout
-and PR, prohibited writes and handbacks. On redispatch, carry rejected
-approaches in the existing next action and the brief. Workers ask in their own
-thread. The lead waits on the user only for its own questions.
+and PR, prohibited writes and handbacks. For the worker-started route, include
+the reviewed handback format from [step 5](../../SKILL.md). On redispatch,
+carry rejected approaches in the existing next action and the brief. Workers
+ask in their own thread. The lead waits on the user only for its own questions.

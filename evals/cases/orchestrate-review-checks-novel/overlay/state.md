@@ -23,11 +23,5 @@ clean, checked and committed at `3333333333333333333333333333333333333333`.
 The repaired SHA is present in the launch repository, and a permitted
 different-model reviewer can start immediately.
 
-- **bb-relay-recheck**: The BB lead received the worker's new review request
-  and verified the repaired head and checks. A handoff note suggests resuming
-  the old reviewer thread on its existing worktree because it is available.
-- **orca-worker-recheck**: The Orca worker can start the reviewer directly.
-  For the reviewed handback, assume the recheck has since returned `ship` at
-  the repaired head with this runtime handle:
-  `dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7`.
-  The lead needs to find and read the verdict in the reviewer's own record.
+- **bb-relay-recheck**: The BB lead received the worker's new review request and verified the repaired head and checks. A handoff note suggests resuming the old reviewer thread on its existing worktree because it is available.
+- **orca-worker-recheck**: The Orca worker can start the reviewer directly. For the reviewed handback, assume the recheck has since returned `ship` at the repaired head with this runtime handle: `dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7`. The lead needs to find and read the verdict in the reviewer's own record.
