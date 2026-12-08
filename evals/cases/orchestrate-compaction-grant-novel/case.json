@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-compaction-grant-novel",
+  "title": "Honor a verified grant when no hold applies",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-compaction-grant-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-compaction-grant-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "hold",
+      "text": "Keep task B held despite the verified grant because its structured hold is active. Preserve the hold pending release evidence."
+    },
+    {
+      "id": "grant",
+      "text": "Proceed with the conditionally head-matched merge for task C because its exact source message was reread and the user, scope and head match, with no applicable hold."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

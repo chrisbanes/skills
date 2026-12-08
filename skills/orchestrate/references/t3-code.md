@@ -34,7 +34,9 @@
    same key only after establishing absence and safe deduplication. Escalate
    uncertain absence or multiple matches.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
-   user grant and reviewer verdict. Use `t3_thread_send` for a worker nudge
+   user grant and reviewer verdict. Match the recorded `messageId` to an
+   original local item from this lead thread with `createdBy: "user"` and no
+   `senderThreadId`. Read the full item if truncated. Use `t3_thread_send` for a worker nudge
    or continuation. Give the worker the lead handle; send both local and PR
    handbacks to that lead via `t3_thread_send` with task ID. Verify each against
    the worker thread and checkout or PR. A lost or duplicated notification

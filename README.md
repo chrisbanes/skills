@@ -66,6 +66,10 @@ codex plugin marketplace add chrisbanes/skills --ref main
 codex plugin add chrisbanes-skills@chrisbanes-skills
 ```
 
+On resume or compaction, Claude Code and Codex can remind an `orchestrate` lead
+to rebuild when the repository's ledger exists. The hook uses local Git refs
+and Node.js. Codex requires trusting the plugin hook before it runs.
+
 Or install as an OpenCode V2 plugin (2.0.22 or newer):
 
 ```json
@@ -295,8 +299,8 @@ Automatic numbering checks existing tags and releases: the first release uses
 fails and requires an explicit version or a release on another day.
 
 The same workflow also runs nightly (02:17 UTC). It releases only if `skills/`,
-the plugin manifests, `.opencode/`, `.agents/`, `plugin.json`, or `package.json`
-changed since the latest tag; otherwise it exits without a release.
+`hooks/`, the plugin manifests, `.opencode/`, `.agents/`, `plugin.json`, or
+`package.json` changed since the latest tag. Otherwise it exits without a release.
 
 Before pushing, lint skills (frontmatter schema + markdown):
 
