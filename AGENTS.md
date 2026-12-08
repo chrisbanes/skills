@@ -48,7 +48,7 @@ Before considering any skill addition or edit complete, verify:
   from `.1` to `.99`; single-digit values are normalized to a zero-padded form,
   so `.1` and `.01` both resolve to `.01`.
 - Do not zero-pad month or day values. Use `2026.6.17`, not `2026.06.17`.
-- Keep root `plugin.json`, `.claude-plugin/plugin.json`, and `.codex-plugin/plugin.json` on the same version.
+- Keep root `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `package.json` on the same version.
 - New Git release tags should match the manifest version exactly.
 - Existing zero-padded tags from before this policy map to the non-padded manifest version. For example, origin tag `2026.06.16` maps to manifest version `2026.6.16`.
 - Only cut a release when publishing installable changes. Skill wording/fixes, new skills/triggers, removals, and renames all use the publication date as the version.
