@@ -44,7 +44,7 @@ const injectGuidance = (messages) => {
   );
   if (alreadyInjected) return;
 
-  const referencePart = firstUser.parts[0];
+  const { id, ...referencePart } = firstUser.parts[0];
   firstUser.parts.unshift({ ...referencePart, type: "text", text: guidance });
 };
 
@@ -82,14 +82,26 @@ const readSkills = () => {
       throw new Error(`Invalid skill metadata: ${skillPath}`);
     }
 
-    const autoinvoke = metadata.metadata?.["opencode/autoinvoke"];
+    const override = metadata.metadata?.["opencode/autoinvoke"];
+    const disabled = metadata["disable-model-invocation"];
+    let autoinvoke = true;
+    if (override !== undefined) {
+      autoinvoke = override !== false && override !== "false";
+    } else if (disabled !== undefined) {
+      autoinvoke = disabled !== true;
+    } else {
+      const policyPath = path.join(path.dirname(skillPath), "agents", "openai.yaml");
+      if (fs.existsSync(policyPath)) {
+        const config = load(fs.readFileSync(policyPath, "utf8"));
+        const allowed = config?.policy?.allow_implicit_invocation;
+        autoinvoke = allowed !== false && allowed !== "false";
+      }
+    }
     skills.push({
       id: entry.name,
       name: metadata.name,
       description: metadata.description,
-      autoinvoke: autoinvoke === undefined
-        ? metadata["disable-model-invocation"] !== true
-        : autoinvoke !== false && autoinvoke !== "false",
+      autoinvoke,
       path: skillPath,
       content: match[2],
     });

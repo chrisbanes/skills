@@ -50,6 +50,7 @@ only when its independent behavior changes the same work.
 | Comparing physical Android benchmark configurations, reversed rankings, or an Android default | [`android-benchmark-comparison`](../android-benchmark-comparison/SKILL.md) |
 | Unreleased changelog maintenance or specified-release notes | [`changelog`](../changelog/SKILL.md) |
 | Kotlin library release preparation, publication, or readiness | [`release-kotlin-library`](../release-kotlin-library/SKILL.md) |
+| Drafting or reviewing public developer documentation, text the user will publish or send, or a user-owned draft under explicit editorial review | [`grounded-writing`](../grounded-writing/SKILL.md) |
 | Behavior-preserving cleanup or a simplification review of changed code | [`simplify-changes`](../simplify-changes/SKILL.md) |
 | Repository-aware planning for a named tracker item or in-chat task | [`to-plan`](../to-plan/SKILL.md), which [selects the planning source](../to-plan/SKILL.md#choose-the-source) |
 | Explicit delivery of a named tracker issue and its descendants | [`deliver-issue`](../deliver-issue/SKILL.md) |

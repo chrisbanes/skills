@@ -46,8 +46,8 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `release-kotlin-library` | `changelog`, `gradle-run` |
 | `orchestrate` | `to-plan`, `subagent-delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `subagent-delegation`, `to-plan` |
-| `shepherd` | `implement-with-subagents` for repair guidance, `subagent-delegation` for log helpers |
-| `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, `subagent-delegation` for reviewer routing |
+| `shepherd` | `implement-with-subagents` for repair guidance, `subagent-delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
+| `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, [`subagent-delegation`](skills/subagent-delegation/SKILL.md) for reviewer routing |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -283,8 +283,8 @@ release of the day and `2026.6.17.1` or `2026.6.17.01` for another release.
 Single-digit daily release numbers are normalized to the padded form, so both
 inputs produce `2026.6.17.01`.
 
-Keep root `plugin.json`, `.claude-plugin/plugin.json`,
-`.codex-plugin/plugin.json`, and new Git release tags on the same version.
+Keep root `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
+`package.json`, and new Git release tags on the same version.
 Existing zero-padded tags from before this policy map to the non-padded manifest
 version, so `2026.06.16` maps to `2026.6.16`. Only bump versions when publishing
 an installable release.
@@ -387,13 +387,17 @@ for Astra and 5.6 coverage and its current evidence limits.
 | [`kotlin-concurrency-and-flow`](skills/kotlin-concurrency-and-flow/SKILL.md) | 44.4% | 100.0% | 100.0% |
 | [`kotlin-control-flow`](skills/kotlin-control-flow/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) | 33.3% | 100.0% | 100.0% |
+| [`changelog`](skills/changelog/SKILL.md) | — | — | — |
 | [`deliver-issue`](skills/deliver-issue/SKILL.md) | — | — | — |
 | [`orchestrate`](skills/orchestrate/SKILL.md) | — | — | — |
 | [`run-project`](skills/run-project/SKILL.md) | — | — | — |
 | [`grounded-writing`](skills/grounded-writing/SKILL.md) | 0.0% | 100.0% | 100.0% |
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) | — | — | 100.0% |
 | [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) | 0.0% | 100.0% | 100.0% |
+| [`sharpen`](skills/sharpen/SKILL.md) | — | — | — |
 | [`shepherd`](skills/shepherd/SKILL.md) | — | — | 100.0% |
+| [`simplify-changes`](skills/simplify-changes/SKILL.md) | — | — | — |
+| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | — | — | — |
 | [`to-plan`](skills/to-plan/SKILL.md) | — | — | 100.0% |
 
 The `android-benchmark-comparison`, `compose-state-and-effects`,
@@ -454,13 +458,17 @@ recorded result. Run provenance and scorecards are in the
 | [`kotlin-concurrency-and-flow`](skills/kotlin-concurrency-and-flow/SKILL.md) | 72.2% | 100.0% | 100.0% |
 | [`kotlin-control-flow`](skills/kotlin-control-flow/SKILL.md) | 61.1% | 94.4% | 100.0% |
 | [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) | 33.3% | 100.0% | 100.0% |
+| [`changelog`](skills/changelog/SKILL.md) | — | — | — |
 | [`deliver-issue`](skills/deliver-issue/SKILL.md) | — | — | — |
 | [`orchestrate`](skills/orchestrate/SKILL.md) | — | — | — |
 | [`run-project`](skills/run-project/SKILL.md) | — | — | — |
 | [`grounded-writing`](skills/grounded-writing/SKILL.md) | 0.0% | 100.0% | 100.0% |
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) | — | — | 100.0% |
 | [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) | 16.7% | 100.0% | 100.0% |
+| [`sharpen`](skills/sharpen/SKILL.md) | — | — | — |
 | [`shepherd`](skills/shepherd/SKILL.md) | — | — | 100.0% |
+| [`simplify-changes`](skills/simplify-changes/SKILL.md) | — | — | — |
+| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | — | — | — |
 | [`to-plan`](skills/to-plan/SKILL.md) | 16.7% | 100.0% | 100.0% |
 
 Per-run medians, baseline → automatic, for the same configuration:

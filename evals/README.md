@@ -110,13 +110,17 @@ suite-wide aggregate.
 | `kotlin-concurrency-and-flow` | 44.4% | 100.0% | 100.0% |
 | `kotlin-control-flow` | 33.3% | 100.0% | 100.0% |
 | `android-benchmark-comparison` | 33.3% | 100.0% | 100.0% |
+| `changelog` | — | — | — |
 | `deliver-issue` | — | — | — |
 | `orchestrate` | — | — | — |
 | `run-project` | — | — | — |
 | `grounded-writing` | 0.0% | 100.0% | 100.0% |
 | `implement-with-subagents` | — | — | 100.0% |
 | `release-kotlin-library` | 0.0% | 100.0% | 100.0% |
+| `sharpen` | — | — | — |
 | `shepherd` | — | — | 100.0% |
+| `simplify-changes` | — | — | — |
+| `subagent-delegation` | — | — | — |
 | `to-plan` | — | — | 100.0% |
 
 The `android-benchmark-comparison`, `compose-state-and-effects`,
@@ -177,13 +181,17 @@ recorded result. Run provenance and scorecards are in the
 | `kotlin-concurrency-and-flow` | 72.2% | 100.0% | 100.0% |
 | `kotlin-control-flow` | 61.1% | 94.4% | 100.0% |
 | `android-benchmark-comparison` | 33.3% | 100.0% | 100.0% |
+| `changelog` | — | — | — |
 | `deliver-issue` | — | — | — |
 | `orchestrate` | — | — | — |
 | `run-project` | — | — | — |
 | `grounded-writing` | 0.0% | 100.0% | 100.0% |
 | `implement-with-subagents` | — | — | 100.0% |
 | `release-kotlin-library` | 16.7% | 100.0% | 100.0% |
+| `sharpen` | — | — | — |
 | `shepherd` | — | — | 100.0% |
+| `simplify-changes` | — | — | — |
+| `subagent-delegation` | — | — | — |
 | `to-plan` | 16.7% | 100.0% | 100.0% |
 
 Per-run medians, baseline → automatic, for the same configuration:

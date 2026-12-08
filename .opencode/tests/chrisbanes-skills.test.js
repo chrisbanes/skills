@@ -62,6 +62,11 @@ test("the package exposes separate V1 and V2 entrypoints", () => {
   assert.equal(typeof definition.setup, "function");
 });
 
+test("the root package declares ESM for the OpenCode entrypoints", async () => {
+  const metadata = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+  assert.equal(metadata.type, "module");
+});
+
 test("V1 registers the skills directory once and retains user guidance", async () => {
   const hooks = await definition.server({});
   const config = { skills: { paths: ["/existing"] } };
@@ -79,6 +84,7 @@ test("V1 registers the skills directory once and retains user guidance", async (
   assert.deepEqual(messages[0], original[0]);
   assert.equal(messages[1].parts.length, 2);
   assert.ok(messages[1].parts[0].text.includes(marker));
+  assert.equal(Object.hasOwn(messages[1].parts[0], "id"), false);
   assert.deepEqual(messages[1].parts[1], original[1].parts[0]);
 });
 
@@ -99,9 +105,26 @@ test("V2 registers every repository skill with decoded metadata and exact source
     assert.equal(skill.description, metadata.description);
     assert.equal(skill.path, file);
     assert.equal(skill.content, match[2]);
-    assert.equal(skill.autoinvoke, metadata["disable-model-invocation"] !== true);
+    const policyPath = path.join(path.dirname(file), "agents", "openai.yaml");
+    const policySource = await fs.readFile(policyPath, "utf8").catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+      return "";
+    });
+    const policy = load(policySource)?.policy;
+    const override = metadata.metadata?.["opencode/autoinvoke"];
+    const disabled = metadata["disable-model-invocation"];
+    if (override !== undefined) {
+      assert.equal(skill.autoinvoke, ![false, "false"].includes(override), entry.name);
+    } else if (disabled !== undefined) {
+      assert.equal(skill.autoinvoke, disabled !== true, entry.name);
+    } else {
+      assert.equal(skill.autoinvoke, ![false, "false"].includes(policy?.allow_implicit_invocation), entry.name);
+    }
   }
   assert.deepEqual([...skills.keys()].sort(), expected.sort());
+  assert.equal(skills.get("implement-with-subagents").autoinvoke, false);
+  assert.equal(skills.get("shepherd").autoinvoke, false);
+  assert.equal(skills.get("grounded-writing").autoinvoke, true);
   assert.deepEqual(replay(transform), skills);
 });
 
@@ -128,17 +151,32 @@ test("V2 handles quoted and multiline YAML and captures files before transform r
     example: '---\nname: example\ndescription: >-\n  Use when a task has\n  multiple lines: preserve them.\ndisable-model-invocation: true\n---\n# Example\n\nRead `references/details.md`.\n',
     quoted: '---\nname: quoted\ndescription: "Use when quoting: \\"hello\\"."\n---\nQuoted body\n',
     override: '---\nname: override\ndescription: Use when checking metadata priority.\ndisable-model-invocation: true\nmetadata:\n  opencode/autoinvoke: "true"\n---\nOverride body\n',
+    enabled: '---\nname: enabled\ndescription: Use when checking frontmatter priority.\ndisable-model-invocation: false\n---\nEnabled body\n',
+    fallback: '---\nname: fallback\ndescription: Use when checking the YAML policy fallback.\n---\nFallback body\n',
   });
+  for (const [name, policy] of Object.entries({
+    override: "policy:\n  allow_implicit_invocation: false\n",
+    enabled: "policy:\n  allow_implicit_invocation: false\n",
+    fallback: 'policy:\n  allow_implicit_invocation: "false"\n',
+    quoted: "interface:\n  display_name: Quoted\n",
+  })) {
+    const agents = path.join(directory, "skills", name, "agents");
+    await fs.mkdir(agents);
+    await fs.writeFile(path.join(agents, "openai.yaml"), policy);
+  }
   await fs.writeFile(path.join(directory, "skills", "README.md"), "Not a skill");
   await fs.mkdir(path.join(directory, "skills", "supporting-directory"));
   const { transform } = await register(plugin);
   await fs.rm(path.join(directory, "skills"), { recursive: true });
   const skills = replay(transform);
-  assert.equal(skills.size, 3);
+  assert.equal(skills.size, 5);
   assert.equal(skills.get("example").description, "Use when a task has multiple lines: preserve them.");
   assert.equal(skills.get("example").autoinvoke, false);
   assert.equal(skills.get("quoted").description, 'Use when quoting: "hello".');
+  assert.equal(skills.get("quoted").autoinvoke, true);
   assert.equal(skills.get("override").autoinvoke, true);
+  assert.equal(skills.get("enabled").autoinvoke, true);
+  assert.equal(skills.get("fallback").autoinvoke, false);
   assert.deepEqual(replay(transform), skills);
 });
 
