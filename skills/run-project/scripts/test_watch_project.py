@@ -226,7 +226,7 @@ class WatchProjectTests(unittest.TestCase):
         return json.loads(result.stdout), path
 
     def wait(
-        self, baseline, responses, *extra, deadline=None, interval="0", loop_from=None
+        self, baseline, responses, *extra, deadline=None, interval="0.01", loop_from=None
     ):
         result = self.run_script(
             [
@@ -946,7 +946,6 @@ class WatchProjectTests(unittest.TestCase):
                 page([item("I1", "Backlog")], rate=exhausted),
                 page([item("I1", "Todo")]),
             ],
-            interval="0",
         )
         self.assertEqual(report["status"], "changed")
 
@@ -960,7 +959,6 @@ class WatchProjectTests(unittest.TestCase):
                 page([item("I1", "Todo")]),
             ],
             deadline=iso(3),
-            interval="0",
         )
         self.assertEqual(report, {"status": "deadline"})
         self.assertEqual(self.calls["calls"], 1)
@@ -1003,7 +1001,7 @@ class WatchProjectTests(unittest.TestCase):
         _, baseline = self.snapshot([page([])])
         started = time.monotonic()
         result, report = self.wait(
-            baseline, [{"__sleep__": 30}], deadline=iso(3), interval="0"
+            baseline, [{"__sleep__": 30}], deadline=iso(3)
         )
         self.assertLess(time.monotonic() - started, 15)
         self.assertIn(report["status"], ("error", "deadline"))
@@ -1027,7 +1025,7 @@ class WatchProjectTests(unittest.TestCase):
             page([], rate={"cost": 1, "remaining": 1, "resetAt": reset_at}),
         ]
         _, baseline = self.snapshot(responses)
-        _, report = self.wait(baseline, responses, deadline=iso(3), interval="0")
+        _, report = self.wait(baseline, responses, deadline=iso(3))
         self.assertEqual(report, {"status": "deadline"})
         self.assertEqual(self.calls["calls"], 2)
 
@@ -1118,13 +1116,13 @@ class WatchProjectTests(unittest.TestCase):
         self.assertIn("take a fresh full snapshot", report["message"])
         self.assertEqual(self.calls["calls"], 0)
 
-    def test_wait_rejects_non_finite_and_negative_intervals(self):
+    def test_wait_rejects_non_finite_and_non_positive_intervals(self):
         _, baseline = self.snapshot([page([])])
-        for interval in ("nan", "inf", "-1"):
+        for interval in ("nan", "inf", "-1", "0"):
             with self.subTest(interval=interval):
                 result, report = self.wait(baseline, [], interval=interval)
                 self.assertEqual(result.returncode, 1, result.stdout)
-                self.assertIn("--interval must be finite and non-negative", report["message"])
+                self.assertIn("--interval must be finite and positive", report["message"])
                 self.assertEqual(self.calls["calls"], 0)
 
     def test_snapshot_rejects_a_repository_with_an_extra_path_segment(self):

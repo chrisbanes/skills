@@ -375,7 +375,8 @@ def fetch(
 ) -> dict[str, Any] | None:
     """Return the complete scope graph plus watched repository records.
 
-    `replacement_prs` limits a board-preserving snapshot to selected PRs and issues.
+    Passing `replacement_prs` skips the board read and fetches only the supplied
+    PRs and `replacement_issues`.
     `rate` aggregates cost and remaining budget within the latest rate window.
     Returns None if the deadline arrives while waiting out the rate budget.
     """
@@ -641,8 +642,8 @@ def main() -> int:
                 current = {**fingerprint(fetch(args)), "scope": snapshot_scope(args)}
             report(current)
             return 0
-        if not math.isfinite(args.interval) or args.interval < 0:
-            raise WatchError("--interval must be finite and non-negative")
+        if not math.isfinite(args.interval) or args.interval <= 0:
+            raise WatchError("--interval must be finite and positive")
         return wait(args)
     except (WatchError, OSError, ValueError, KeyError, TypeError) as error:
         report({"status": "error", "message": str(error) or type(error).__name__})

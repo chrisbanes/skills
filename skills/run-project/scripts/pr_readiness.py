@@ -22,6 +22,7 @@ PASSING = ("SUCCESS", "NEUTRAL", "SKIPPED")
 PENDING = ("EXPECTED", "IN_PROGRESS", "PENDING", "QUEUED", "REQUESTED", "WAITING")
 NON_FAILURE = (*PASSING, *PENDING)
 CODEX_MARKER = re.compile(r"<!--\s*codex-review-state:v1\s+(.*?)\s*-->", re.S)
+COMMENT_PAGE_LIMIT = 10
 # The compare API lists at most 300 files; a full page may be truncated.
 COMPARE_FILE_LIMIT = 300
 
@@ -40,6 +41,11 @@ def contexts(required: bool) -> str:
   }}
 """
 
+
+COMMENT_FIELDS = """
+        pageInfo { hasPreviousPage startCursor }
+        nodes { author { __typename login } body }
+"""
 
 PRE_QUERY = """
 query($owner: String!, $name: String!, $pr: Int!) {
@@ -62,17 +68,25 @@ query($owner: String!, $name: String!, $pr: Int!) {
         pageInfo { hasNextPage }
         nodes { path changeType }
       }
-      comments(last: 100) {
-        pageInfo { hasPreviousPage }
-        nodes { author { __typename login } body }
-      }
+      comments(last: 100) { %s }
       commits(last: 1) {
         nodes { commit { oid statusCheckRollup { state %s } } }
       }
     }
   }
 }
-""" % contexts(required=True)
+""" % (COMMENT_FIELDS, contexts(required=True))
+
+OLDER_COMMENTS_QUERY = """
+query($owner: String!, $name: String!, $pr: Int!, $before: String!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $pr) {
+      headRefOid
+      comments(last: 100, before: $before) { %s }
+    }
+  }
+}
+""" % COMMENT_FIELDS
 
 POST_QUERY = """
 query($owner: String!, $name: String!, $pr: Int!, $status: String!) {
@@ -161,9 +175,8 @@ def checks(rollup: dict | None) -> dict | None:
     return {"rollup": rollup["state"], "required": required, "otherNotPassing": not_passing}
 
 
-def codex_review(comments: dict, head: str) -> dict | None:
-    """Latest Codex code-review state marker, or None when absent."""
-    for comment in reversed(comments["nodes"]):
+def codex_review_marker(comments: list[dict], head: str) -> dict | None:
+    for comment in reversed(comments):
         # Only the app's bot account; a user login can imitate the name.
         if comment.get("author") != CODEX_AUTHOR:
             continue
@@ -174,7 +187,9 @@ def codex_review(comments: dict, head: str) -> dict | None:
             payload = json.loads(match.group(1))
         except json.JSONDecodeError as error:
             raise ReadinessError(f"invalid Codex review marker JSON: {error}") from error
-        review = payload.get("code_review") if isinstance(payload, dict) else None
+        if not isinstance(payload, dict):
+            raise ReadinessError("Codex review marker must be a JSON object")
+        review = payload.get("code_review") or {}
         if not isinstance(review, dict):
             raise ReadinessError("Codex review marker must contain a code_review object")
         return {
@@ -183,8 +198,35 @@ def codex_review(comments: dict, head: str) -> dict | None:
             "currentHead": review.get("commit_sha") == head,
             "unresolvedFindings": review.get("has_unresolved_findings"),
         }
-    if comments["pageInfo"]["hasPreviousPage"] is not False:
-        raise ReadinessError("PR comments are truncated; read older comments for the Codex review marker")
+    return None
+
+
+def codex_review(owner: str, name: str, number: int, comments: dict, head: str) -> dict | None:
+    """Find the newest marker, or return None if absent or pagination is incomplete."""
+    seen_cursors = set()
+    for page in range(COMMENT_PAGE_LIMIT):
+        nodes = comments.get("nodes") if isinstance(comments, dict) else None
+        if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
+            return None
+        review = codex_review_marker(nodes, head)
+        if review is not None:
+            return review
+        info = comments.get("pageInfo")
+        if not isinstance(info, dict) or info.get("hasPreviousPage") is not True:
+            return None
+        cursor = info.get("startCursor")
+        if not isinstance(cursor, str) or not cursor or cursor in seen_cursors:
+            return None
+        if page + 1 == COMMENT_PAGE_LIMIT:
+            return None
+        seen_cursors.add(cursor)
+        try:
+            pr = pull_request(OLDER_COMMENTS_QUERY, owner, name, number, before=cursor)
+        except (ReadinessError, AttributeError):
+            return None
+        if not isinstance(pr, dict) or pr.get("headRefOid") != head:
+            return None
+        comments = pr.get("comments")
     return None
 
 
@@ -255,7 +297,7 @@ def pre(owner: str, name: str, number: int) -> dict:
             not t["isResolved"] for t in threads["nodes"]
         ),
         "checks": checks(commit["statusCheckRollup"]),
-        "codexReview": codex_review(pr["comments"], pr["headRefOid"]),
+        "codexReview": codex_review(owner, name, number, pr["comments"], pr["headRefOid"]),
         "baseDrift": base_drift(owner, name, pr) if pr["state"] == "OPEN" else None,
     }
 

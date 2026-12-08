@@ -174,7 +174,10 @@ class PrReadinessTests(unittest.TestCase):
                 self.assertEqual(out["checks"]["required"], {"check": "FAILURE"})
 
     def test_pre_rejects_non_object_codex_marker_payload_and_review(self):
-        for payload in ('[]', '{"code_review": ["invalid"]}'):
+        for payload, message in (
+            ('[]', "must be a JSON object"),
+            ('{"code_review": ["invalid"]}', "must contain a code_review object"),
+        ):
             with self.subTest(payload=payload):
                 pr = fixture("pre_open")
                 comment = pr["data"]["repository"]["pullRequest"]["comments"]["nodes"][0]
@@ -182,7 +185,7 @@ class PrReadinessTests(unittest.TestCase):
                 result = self.run_script("pre", pr)
                 self.assertEqual(result.returncode, 1)
                 self.assertEqual(result.stdout, "")
-                self.assertIn("must contain a code_review object", result.stderr)
+                self.assertIn(message, result.stderr)
 
     def test_pre_reports_invalid_json_in_a_codex_marker(self):
         pr = fixture("pre_open")
@@ -193,19 +196,52 @@ class PrReadinessTests(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertIn("invalid Codex review marker JSON", result.stderr)
 
-    def test_pre_cannot_establish_marker_absence_when_comments_are_truncated(self):
+    def test_pre_preserves_marker_with_no_code_review(self):
         pr = fixture("pre_open")
-        comments = pr["data"]["repository"]["pullRequest"]["comments"]
-        comments["pageInfo"]["hasPreviousPage"] = True
+        comment = pr["data"]["repository"]["pullRequest"]["comments"]["nodes"][0]
+        comment["body"] = "<!-- codex-review-state:v1 {} -->"
         out = self.output(self.run_script("pre", pr, fixture("compare_current")))
-        self.assertEqual(out["codexReview"]["commit"], HEAD)
+        self.assertEqual(out["codexReview"], {
+            "status": None, "commit": None, "currentHead": False, "unresolvedFindings": None,
+        })
 
-        comments["nodes"] = []
-        result = self.run_script("pre", pr)
-        self.assertEqual(result.returncode, 1)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("PR comments are truncated", result.stderr)
+    def test_pre_finds_a_codex_marker_on_an_earlier_page(self):
+        recent = fixture("pre_open")
+        comments = recent["data"]["repository"]["pullRequest"]["comments"]
+        comments.update(nodes=[{"author": None}],
+                        pageInfo={"hasPreviousPage": True, "startCursor": "page-1"})
+        earlier = fixture("pre_open")
+        out = self.output(self.run_script("pre", recent, earlier, fixture("compare_current")))
+        self.assertEqual(out["codexReview"]["commit"], HEAD)
+        self.assertTrue(out["codexReview"]["currentHead"])
         self.assertIn("hasPreviousPage", " ".join(self.argv[0]))
+        self.assertIn("comments(last: 100, before: $before)", " ".join(self.argv[1]))
+        self.assertIn("before=page-1", self.argv[1])
+
+    def test_pre_returns_null_after_searching_all_comment_pages_without_a_marker(self):
+        recent = fixture("pre_open")
+        older = fixture("pre_open")
+        recent["data"]["repository"]["pullRequest"]["comments"] = {
+            "nodes": [{"author": None}], "pageInfo": {"hasPreviousPage": True, "startCursor": "first"},
+        }
+        older["data"]["repository"]["pullRequest"]["comments"]["nodes"] = [{"author": None}]
+        out = self.output(self.run_script("pre", recent, older, fixture("compare_current")))
+        self.assertIsNone(out["codexReview"])
+        self.assertEqual(out["baseDrift"], {"behindBy": 0, "overlap": []})
+        self.assertEqual(len(self.argv), 3)
+
+    def test_pre_keeps_readiness_facts_if_comment_pagination_cannot_finish(self):
+        recent = fixture("pre_open")
+        recent["data"]["repository"]["pullRequest"]["comments"] = {
+            "nodes": [{"author": None}], "pageInfo": {"hasPreviousPage": True, "startCursor": "first"},
+        }
+        for older in (recent, {"__exit__": 1}):
+            with self.subTest(older=older):
+                out = self.output(self.run_script("pre", recent, older, fixture("compare_current")))
+                self.assertIsNone(out["codexReview"])
+                self.assertEqual(out["checks"]["required"], {"check": "SUCCESS"})
+                self.assertEqual(out["mergeable"], "MERGEABLE")
+                self.assertEqual(out["baseDrift"], {"behindBy": 0, "overlap": []})
 
     def test_pre_rejects_an_empty_head_commit_connection(self):
         pr = fixture("pre_open")

@@ -37,9 +37,11 @@ grants nothing; run grants stay invocation-scoped and lapse when the run returns
    assigned Wayfinder HITL attention item. For a targeted Project board refetch, add
    `--board-from <reporting watcher's baseline file>` and a `--refresh-pr` for
    each watched PR the following authoritative read will refresh. Keep the complete
-   `--pr` watch set and write a new file. The snapshot queries only those PRs
-   and newly watched PRs, preserving all other prior PR, item, and issue
-   fingerprints for the next wait. For a complete read, take a full snapshot.
+   `--pr` watch set and write a new file. The snapshot queries those PRs,
+   newly watched PRs and newly watched issues, preserving all other prior PR,
+   item, and issue fingerprints for the next wait. Both targeted snapshots and
+   `wait` require a baseline whose `scope` matches their arguments. If `scope`
+   is missing or mismatched, take a fresh full snapshot before retrying.
    A non-zero `snapshot` is an `error` under step 6: discard its
    output, launch no `wait`, and retake the snapshot before repeating the read
    it precedes.
