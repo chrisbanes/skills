@@ -14,7 +14,10 @@
    `modelSelection`, the persisted `clientRequestId` and
    `workspaceStrategy` of type `worktree` with the verified remote default
    branch and `startFromOrigin: true`. With no remote use the local default
-   and `startFromOrigin: false`. Record the returned thread link and ID.
+   and `startFromOrigin: false`. For investigations, use the ref recorded at
+   [admission](workflow/admission.md) as `baseRef`. Pass `startFromOrigin: false`
+   for a verified local ref fetched for a PR head. Record the returned thread
+   link and ID.
    Before editing, have the worker report its path from `t3_worktree_status`
    in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
    against the brief. Before editing, send the task ID, path, branch and SHA
@@ -28,14 +31,6 @@
    inventories for the recorded intent. Adopt one verified match. Replay the
    same key only after establishing absence and safe deduplication. Escalate
    uncertain absence or multiple matches.
-   Launch investigations with the same `t3_thread_launch` worktree and launch
-   key procedure. Include the source ref and SHA recorded at admission in the
-   read-only brief. Use the recorded ref as `baseRef`, normally the verified
-   `<remote>/<default branch>` with `startFromOrigin: true`. For a PR head
-   available only through a fetched local ref, pass that verified ref with
-   `startFromOrigin: false`. Require the
-   investigator to verify checkout HEAD equals the recorded SHA before analysis
-   and hold on mismatch.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
    user grant and reviewer verdict. Use `t3_thread_send` for a worker nudge
    or continuation. Give the worker the lead handle; send both local and PR

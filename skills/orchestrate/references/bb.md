@@ -23,9 +23,10 @@ disagrees.
 2. **Launch.** Write the brief to a file. Use `bb thread spawn` for the worker
    with `--project <id>`, `--title "<task ID> <summary>"`,
    `--prompt-file <brief>`, the selected `--provider` and `--model` and
-   `--new-environment worktree`. Pass `--base-branch origin/<default>` so
-   provisioning fails instead of starting from a stale copy; with no remote,
-   pass the local default branch. Add `--parent-thread <lead thread ID>`,
+   `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
+   so provisioning fails instead of starting from a stale copy. With no remote,
+   pass the local default branch. For investigations, pass `--base-branch <recorded SHA>`
+   from [admission](workflow/admission.md). Add `--parent-thread <lead thread ID>`,
    `--parent-notifications stuck` and `--visibility visible`. `stuck` wakes
    the lead only for worker failures, interruptions and blockers. Never pass
    `--lifecycle-owner-thread`. Archiving or deleting a parent also archives
@@ -61,7 +62,8 @@ disagrees.
    `bb thread update <id> --parent-thread <new lead>` for every active worker
    and reviewer. A lost or duplicated message resumes the existing row from
    evidence. Missing activity evidence is unknown, never proof of silence.
-   The worker asks for decisions in its own thread.
+   Read investigation answers and evidence from the worker's output. The worker
+   asks for decisions in its own thread.
 4. **Review.** Spawn the reviewer as a separate thread on a different model,
    with the worker's parent, notification and visibility flags. Use
    `--new-environment worktree --base-branch <reviewed SHA>`, so the reviewer
@@ -73,12 +75,6 @@ disagrees.
    `bb thread tell` to that reviewer. If it is unavailable, spawn a fresh
    reviewer with the earlier findings and the original inputs. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
-   For a user-requested investigation, use the worker thread route with
-   `--base-branch <recorded SHA>` and a read-only brief. Include the intended
-   source ref and SHA recorded at admission, defaulting
-   to the verified default branch and its SHA. Require the investigator to verify
-   its checkout HEAD matches that SHA before analysis and hold on mismatch.
-   Read the evidence and answer from the worker's output.
 5. **Watch.** BB has no native PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.

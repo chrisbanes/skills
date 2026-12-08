@@ -38,10 +38,12 @@ permission prompt also needs the user; refuse one only with
    the parent, start each worker with
    `orca orchestration worker-start --run <runId> --task-title "<task ID> <summary>"`
    plus `--spec-file <brief> --worktree new-child --name <task-slug>`,
-   `--base-branch origin/<default>`, the selected `--agent`, `--model` and
-   `--effort`, and `--keep-open`. With no remote use the local default. The
-   worker's worktree is grouped under the lead's, and its branch takes the
-   worktree name. Record the dispatch, task, terminal and workspace IDs
+   the selected `--agent`, `--model` and `--effort`, and `--keep-open`. For code
+   work, pass `--base-branch origin/<default>` or use the local default with no
+   remote. For investigations, pass `--base-branch <recorded SHA>` from
+   [admission](workflow/admission.md). The worker's worktree is grouped under
+   the lead's, and its branch takes the worktree name. Record the dispatch, task,
+   terminal and workspace IDs
    verbatim. Never rerun a failed, blocked or `outcome_unknown` start;
    follow the recovery commands it prints. A blocked start is live, so wait
    for the user or `worker-stop` it before retrying with `--retry-of`. On a
@@ -56,7 +58,8 @@ permission prompt also needs the user; refuse one only with
    `orca orchestration reply --id <message ID>`; otherwise it holds edits.
 3. **Message.** A worker hands back with `worker_done` and the handback line,
    which settles its Task and wakes the lead. Verify the sender terminal
-   against the row and read details with `worker-read`. Continue or nudge
+   against the row and read details with `worker-read`. Read investigation
+   answers and evidence from the `worker_done` handback. Continue or nudge
    the worker with `orca orchestration send --to dispatch:<dispatch ID>`,
    putting the task ID and any occurrence key in the subject. A live worker
    receives it as mail. A finished worker gets a follow-up Task in its
@@ -72,12 +75,6 @@ permission prompt also needs the user; refuse one only with
    to `dispatch:<reviewer dispatch ID>`. If it is unavailable, start a fresh
    reviewer with the earlier findings and the original inputs. If the needed
    agent, evidence or reviewer is unavailable, hold push and merge.
-   For a user-requested investigation, use the worker route with
-   `--base-branch <recorded SHA>` and a read-only brief.
-   Include the intended source ref and SHA recorded at admission, defaulting to
-   the verified default branch and its SHA. Require the investigator to verify
-   its checkout HEAD matches that SHA before analysis and hold on mismatch.
-   Read the evidence and answer from the worker's `worker_done` handback.
 5. **Watch.** Orca offers workers no PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead.

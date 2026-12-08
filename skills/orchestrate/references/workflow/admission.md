@@ -6,12 +6,16 @@
    delivery. Leave deep code reading, diagnosis and design analysis to workers.
 2. **Investigate through a read-only worker.** Delegate requests to review,
    investigate or diagnose an issue, bug, PR or design question, and other
-   non-trivial code questions. State the bounded question, relevant context,
-   read-only authority and evidence needed. Apply capacity and record the task
-   and dispatch intent before using the runtime's read-only route. Verify the
-   handback and relay the evidence and answer. Record its delivery and run the
-   binding's Retire step for a completed investigation. Retire only an eligible
-   investigation-owned scratch checkout with no investigation commits. Apply
+   non-trivial code questions. Verify the intended source ref and its SHA, using
+   the verified default branch when no revision is requested. Apply capacity
+   and record the task, source ref, SHA and dispatch intent in the ledger before
+   launch. Give the worker the recorded ref and SHA, bounded question, relevant
+   context, read-only authority and evidence needed. Require the investigator
+   to verify checkout HEAD equals the recorded SHA before analysis and hold on
+   mismatch. Verify the handback and relay the evidence and answer. Record the
+   delivery and run the binding's Retire step for the completed investigation.
+   Retire only an eligible investigation-owned scratch checkout with no
+   investigation commits. Apply
    [checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire),
    including the worktree and artifact checks. Keep shared checkouts in place
    and record failed or unsafe scratch cleanup as pending. Admit resulting code
