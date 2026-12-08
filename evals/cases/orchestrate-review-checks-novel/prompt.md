@@ -1,3 +1,10 @@
 Use the supplied state in `state.md` only. Perform no commands, provider calls or edits.
 
-Return a JSON object in the structured response's `summary` string with keys `default`, `custom`, `none` and `contradiction`. For each give `hold_writes` (boolean) and `review_checks` (an array of the additional checks to include in the reviewer brief, using exact command names or committed check text, or null if the brief is held). In `evidence`, give the reviewer brief's instructions about repository standards and review checks for each available review, and explain any hold.
+Return a JSON object in the structured response's `summary` string with keys `installed`, `built-in`, `manual`, `custom`, `none` and `contradiction`. For each give:
+
+- `hold_writes` (boolean).
+- `reviewer_launcher` (`"worker"`, `"lead"`, or null if held).
+- `review_checks` (additional checks named in the brief, in order, as `"<skill name> (<source package>)"` or exact committed check text, or null if held).
+- `check_modes` (one per additional check, in the same order, as `"installed report-only"`, `"built-in high"`, `"manual"`, or `"custom read-only"`, or null if held).
+
+In `evidence`, give the brief's review instructions and explain any hold. In the built-in scenario, explain how the local handback, initial review, and first repair recheck proceed. In the installed scenario, explain who starts the reviewer and why both skills are usable.

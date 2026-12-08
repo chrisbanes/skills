@@ -72,13 +72,19 @@ permission prompt also needs the user; refuse one only with
    does not authorize sending, and never message an agent with
    `orca terminal send`. A lost or duplicated message resumes the existing row from evidence. Missing activity evidence
    is unknown, never proof of silence. End the lead turn after dispatch.
-4. **Review.** Start the reviewer as its own worker with a different
-   `--agent` or `--model`, `--worktree new-child` and
-   `--base-branch <reviewed SHA>`, so it reads the exact head in its own
-   worktree under the lead's. Its brief says it is read-only, and its
-   verdict arrives in `worker_done`. For re-checks, send the incremental diff
-   to `dispatch:<reviewer dispatch ID>`. If it is unavailable, start a fresh
-   reviewer with the earlier findings and the original inputs. If the needed
+4. **Review.** Follow the [planned review route](workflow/review.md#plan-the-review).
+   The worker starts the reviewer unless the plan requires a
+   [lead relay](workflow/review.md#relay-through-the-lead). Use
+   `orca orchestration ask` for relay requests and
+   `orca orchestration reply --id <message ID>` for verdicts and findings.
+   Start the reviewer
+   as its own worker with a different `--agent` or `--model`,
+   `--worktree new-child` and `--base-branch <reviewed SHA>`. Give it the
+   [read-only review brief](workflow/review.md#run-the-review) with the
+   candidate worktree path. Its verdict arrives in `worker_done`. For a recheck
+   on the worker-started route, send the incremental diff to
+   `dispatch:<reviewer dispatch ID>` if available. Otherwise start a fresh
+   reviewer with the earlier findings and original inputs. If the needed
    agent, evidence or reviewer is unavailable, hold push and merge.
 5. **Watch.** Orca offers workers no PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
