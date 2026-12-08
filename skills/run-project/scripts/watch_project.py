@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 import sys
 import time
@@ -369,22 +370,27 @@ def fetch_checks(
 
 
 def fetch(
-    args: argparse.Namespace, deadline: datetime | None = None, *, replacement_prs: list[int] | None = None
+    args: argparse.Namespace, deadline: datetime | None = None, *,
+    replacement_prs: list[int] | None = None, replacement_issues: list[int] | None = None,
 ) -> dict[str, Any] | None:
     """Return the complete scope graph plus watched repository records.
 
-    `replacement_prs` limits a board-preserving snapshot to selected PRs.
+    Passing `replacement_prs` skips the board read and fetches only the supplied
+    PRs and `replacement_issues`.
     `rate` aggregates cost and remaining budget within the latest rate window.
     Returns None if the deadline arrives while waiting out the rate budget.
     """
-    pr_only = replacement_prs is not None
-    prs = replacement_prs if pr_only else args.pr
+    targeted = replacement_prs is not None
+    prs = replacement_prs if targeted else args.pr
+    issues = (replacement_issues or []) if targeted else args.issue
     pages: list[dict[str, Any]] = []
-    parent = fetch_parent(args, deadline) if args.parent_id and not pr_only else None
-    if args.parent_id and not pr_only and parent is None:
+    parent = fetch_parent(args, deadline) if args.parent_id and not targeted else None
+    if args.parent_id and not targeted and parent is None:
         return None
     after = ""
-    while not pr_only and not args.parent_id:
+    seen_cursors = set()
+    seen_items = set()
+    while not targeted and not args.parent_id:
         variables = {"id": args.project_id, "status": args.status_field}
         if after:
             variables["after"] = after
@@ -395,13 +401,28 @@ def fetch(
         items = (data.get("node") or {}).get("items")
         if items is None:
             raise WatchError(f"Project {args.project_id} returned no items")
-        if not items["pageInfo"]["hasNextPage"]:
+        nodes = items["nodes"]
+        if not isinstance(nodes, list):
+            raise WatchError(f"Project {args.project_id}: incomplete items page")
+        for node in nodes:
+            item_id = node.get("id") if isinstance(node, dict) else None
+            if not isinstance(item_id, str) or not item_id or item_id in seen_items:
+                raise WatchError(f"Project {args.project_id}: missing or duplicate item identity")
+            seen_items.add(item_id)
+        info = items["pageInfo"]
+        more = info["hasNextPage"]
+        cursor = info["endCursor"]
+        if cursor is not None and (not isinstance(cursor, str) or not cursor or cursor in seen_cursors):
+            raise WatchError(f"Project {args.project_id}: invalid item cursor")
+        if more is False:
             break
-        after = items["pageInfo"]["endCursor"]
+        if more is not True or cursor is None or not nodes:
+            raise WatchError(f"Project {args.project_id}: incomplete item pagination")
+        seen_cursors.add(cursor)
+        after = cursor
     repo = None
     checks = {}
     limits = [*(parent["limits"] if parent else []), *(page["rateLimit"] for page in pages)]
-    issues = [] if pr_only else args.issue
     if prs or issues:
         owner, _, name = args.repository.partition("/")
         if limits and not await_budget(limits[-1], deadline):
@@ -412,17 +433,22 @@ def fetch(
         records = repo.get("repository")
         if not isinstance(records, dict):
             raise WatchError(f"repository {args.repository} not found")
+        for number in issues:
+            if not isinstance(records.get(f"issue{number}"), dict):
+                raise WatchError(f"issue{number} not found")
         limits.append(repo["rateLimit"])
         for number in dict.fromkeys(prs):
             fields = fetch_checks(number, records.get(f"pr{number}"), owner, name, limits, deadline)
             if fields is None:
                 return None
             checks[f"pr{number}"] = fields
-    reset_at = max(parse_time(r["resetAt"]) for r in limits)
-    window = [r for r in limits if parse_time(r["resetAt"]) == reset_at]
-    rate = {"cost": sum(r["cost"] for r in window),
-            "remaining": min(r["remaining"] for r in window),
-            "resetAt": reset_at.isoformat()}
+    rate = None
+    if limits:
+        reset_at = max(parse_time(r["resetAt"]) for r in limits)
+        window = [r for r in limits if parse_time(r["resetAt"]) == reset_at]
+        rate = {"cost": sum(r["cost"] for r in window),
+                "remaining": min(r["remaining"] for r in window),
+                "resetAt": reset_at.isoformat()}
     return {"pages": pages, "repository": repo, "checks": checks, "rate": rate,
             "parent": parent["records"] if parent else {}}
 
@@ -543,16 +569,30 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def load_baseline(path: str) -> dict[str, Any]:
+def snapshot_scope(args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "projectId": args.project_id,
+        "parentId": args.parent_id,
+        "repository": args.repository.casefold(),
+        "statusField": args.status_field,
+    }
+
+
+def load_baseline(path: str, args: argparse.Namespace) -> dict[str, Any]:
     with open(path) as handle:
         baseline = json.load(handle)
     if not isinstance(baseline, dict) or not all(isinstance(baseline.get(k), dict) for k in KINDS):
         raise WatchError(f"{path} is not a snapshot fingerprint")
+    if baseline.get("scope") != snapshot_scope(args):
+        raise WatchError(
+            f"{path}: baseline scope is missing or differs from --project-id, --parent-id, "
+            "--repository or --status-field; take a fresh full snapshot with this scope"
+        )
     return baseline
 
 
 def wait(args: argparse.Namespace) -> int:
-    baseline = load_baseline(args.baseline)
+    baseline = load_baseline(args.baseline, args)
     deadline = parse_time(args.deadline)
     while now() < deadline:
         responses = fetch(args, deadline)
@@ -577,23 +617,33 @@ def wait(args: argparse.Namespace) -> int:
 def main() -> int:
     args = parse_args()
     try:
+        owner, _, name = args.repository.partition("/")
+        if not owner.strip() or not name.strip() or "/" in name:
+            raise WatchError("--repository must be owner/name")
         if args.command == "snapshot":
             refresh = set(args.refresh_pr)
             if refresh and not args.board_from:
                 raise WatchError("--refresh-pr requires --board-from")
             if refresh.difference(args.pr):
                 raise WatchError("--refresh-pr must be in the --pr watch set")
-            prior = load_baseline(args.board_from) if args.board_from else None
+            prior = load_baseline(args.board_from, args) if args.board_from else None
             if prior is not None:
                 old_prs = prior["pullRequest"]
                 selected = sorted({n for n in args.pr if n in refresh or str(n) not in old_prs})
-                fresh = fingerprint(fetch(args, replacement_prs=selected))["pullRequest"] if selected else {}
-                # Keep unrefreshed and removed PRs visible as drift on the next wait.
-                current = {**prior, "pullRequest": {**old_prs, **fresh}}
+                new_issues = sorted({n for n in args.issue if str(n) not in prior["issue"]})
+                fresh = fingerprint(fetch(args, replacement_prs=selected, replacement_issues=new_issues))
+                # Keep unrefreshed and removed identities visible as drift on the next wait.
+                current = {
+                    **prior,
+                    "pullRequest": {**old_prs, **fresh["pullRequest"]},
+                    "issue": {**prior["issue"], **fresh["issue"]},
+                }
             else:
-                current = fingerprint(fetch(args))
+                current = {**fingerprint(fetch(args)), "scope": snapshot_scope(args)}
             report(current)
             return 0
+        if not math.isfinite(args.interval) or args.interval <= 0:
+            raise WatchError("--interval must be finite and positive")
         return wait(args)
     except (WatchError, OSError, ValueError, KeyError, TypeError) as error:
         report({"status": "error", "message": str(error) or type(error).__name__})

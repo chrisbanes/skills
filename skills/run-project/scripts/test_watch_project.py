@@ -226,7 +226,7 @@ class WatchProjectTests(unittest.TestCase):
         return json.loads(result.stdout), path
 
     def wait(
-        self, baseline, responses, *extra, deadline=None, interval="0", loop_from=None
+        self, baseline, responses, *extra, deadline=None, interval="0.01", loop_from=None
     ):
         result = self.run_script(
             [
@@ -260,6 +260,28 @@ class WatchProjectTests(unittest.TestCase):
         self.assertEqual(fingerprint["item"]["I2"]["labels"], ["a", "b"])
         self.assertEqual(len(self.calls["argv"]), 2)
         self.assertIn("after=C1", self.calls["argv"][1])
+
+    def test_snapshot_rejects_incomplete_or_duplicate_item_pages(self):
+        first = page([item("I1", "Todo")], next_cursor="C1")
+        missing_cursor = page([item("I2", "Todo")])
+        missing_cursor["data"]["node"]["items"]["pageInfo"]["hasNextPage"] = True
+        invalid_has_next = page([item("I2", "Todo")])
+        invalid_has_next["data"]["node"]["items"]["pageInfo"]["hasNextPage"] = 0
+        missing_project = page([])
+        missing_project["data"]["node"] = None
+        for responses, message in (
+            ([first, page([item("I2", "Todo")], next_cursor="C1")], "invalid item cursor"),
+            ([missing_cursor], "incomplete item pagination"),
+            ([invalid_has_next], "incomplete item pagination"),
+            ([missing_project], "returned no items"),
+            ([page([None])], "missing or duplicate item identity"),
+            ([first, page([item("I1", "Done")])], "missing or duplicate item identity"),
+        ):
+            with self.subTest(responses=responses):
+                result = self.run_script(["snapshot", *COMMON], responses)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(message, json.loads(result.stdout)["message"])
+                self.assertEqual(self.calls["calls"], len(responses))
 
     def test_blocker_count_drop_is_reported(self):
         _, baseline = self.snapshot([page([item("I1", "Todo", blocked_by=1)])])
@@ -384,6 +406,30 @@ class WatchProjectTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), before)
         self.assertEqual(self.calls["calls"], 0)
+
+    def test_snapshot_board_from_reads_new_issues_and_preserves_existing_issues(self):
+        before, prior = self.snapshot(
+            [page([item("I1", "Todo")]), repository(issues={9: issue()})], "--issue", "9",
+        )
+        replacement, _ = self.snapshot(
+            [repository(issues={10: issue("IC_10")})],
+            "--issue", "9", "--issue", "10", "--board-from", str(prior),
+        )
+        self.assertEqual(self.calls["calls"], 1)
+        query = " ".join(self.calls["argv"][0])
+        self.assertNotIn("ProjectV2", query)
+        self.assertNotIn("issue(number: 9)", query)
+        self.assertIn("issue(number: 10)", query)
+        self.assertEqual(replacement["item"], before["item"])
+        self.assertEqual(replacement["issue"]["9"], before["issue"]["9"])
+        self.assertEqual(replacement["issue"]["10"]["comment"]["id"], "IC_10")
+
+        result = self.run_script(
+            ["snapshot", *COMMON, "--issue", "11", "--board-from", str(prior)],
+            [repository()],
+        )
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["message"], "issue11 not found")
 
     def test_targeted_replacement_preserves_second_pr_change_for_next_wait(self):
         watch_set = ("--pr", "7", "--pr", "8")
@@ -900,7 +946,6 @@ class WatchProjectTests(unittest.TestCase):
                 page([item("I1", "Backlog")], rate=exhausted),
                 page([item("I1", "Todo")]),
             ],
-            interval="0",
         )
         self.assertEqual(report["status"], "changed")
 
@@ -914,7 +959,6 @@ class WatchProjectTests(unittest.TestCase):
                 page([item("I1", "Todo")]),
             ],
             deadline=iso(3),
-            interval="0",
         )
         self.assertEqual(report, {"status": "deadline"})
         self.assertEqual(self.calls["calls"], 1)
@@ -957,7 +1001,7 @@ class WatchProjectTests(unittest.TestCase):
         _, baseline = self.snapshot([page([])])
         started = time.monotonic()
         result, report = self.wait(
-            baseline, [{"__sleep__": 30}], deadline=iso(3), interval="0"
+            baseline, [{"__sleep__": 30}], deadline=iso(3)
         )
         self.assertLess(time.monotonic() - started, 15)
         self.assertIn(report["status"], ("error", "deadline"))
@@ -981,7 +1025,7 @@ class WatchProjectTests(unittest.TestCase):
             page([], rate={"cost": 1, "remaining": 1, "resetAt": reset_at}),
         ]
         _, baseline = self.snapshot(responses)
-        _, report = self.wait(baseline, responses, deadline=iso(3), interval="0")
+        _, report = self.wait(baseline, responses, deadline=iso(3))
         self.assertEqual(report, {"status": "deadline"})
         self.assertEqual(self.calls["calls"], 2)
 
@@ -1039,6 +1083,53 @@ class WatchProjectTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertEqual(report["status"], "error")
                 self.assertEqual(self.calls["calls"], 0)
+
+    def test_wait_and_targeted_snapshot_reject_baseline_scope_mismatches(self):
+        _, project_baseline = self.snapshot([page([])])
+        root = self.root / "parent.json"
+        parent = ("--parent-id", "ROOT", "--repository", "acme/repo")
+        result = self.run_script(["snapshot", *parent], [parent_page("ROOT")])
+        self.assertEqual(result.returncode, 0, result.stdout)
+        root.write_text(result.stdout)
+        for baseline, scope in (
+            (project_baseline, (*COMMON, "--project-id", "PVT_2")),
+            (project_baseline, (*COMMON, "--repository", "acme/other")),
+            (project_baseline, (*COMMON, "--status-field", "Workflow")),
+            (project_baseline, parent),
+            (root, (*parent, "--parent-id", "OTHER")),
+        ):
+            for command, option, extra in (
+                ("snapshot", "--board-from", ()), ("wait", "--baseline", ("--deadline", iso(60))),
+            ):
+                with self.subTest(scope=scope, command=command):
+                    result = self.run_script([command, *scope, option, str(baseline), *extra], [])
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn("baseline scope", json.loads(result.stdout)["message"])
+                    self.assertEqual(self.calls["calls"], 0)
+
+    def test_unscoped_baseline_requires_a_full_snapshot(self):
+        snapshot, baseline = self.snapshot([page([])])
+        del snapshot["scope"]
+        baseline.write_text(json.dumps(snapshot))
+        result, report = self.wait(baseline, [])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("take a fresh full snapshot", report["message"])
+        self.assertEqual(self.calls["calls"], 0)
+
+    def test_wait_rejects_non_finite_and_non_positive_intervals(self):
+        _, baseline = self.snapshot([page([])])
+        for interval in ("nan", "inf", "-1", "0"):
+            with self.subTest(interval=interval):
+                result, report = self.wait(baseline, [], interval=interval)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("--interval must be finite and positive", report["message"])
+                self.assertEqual(self.calls["calls"], 0)
+
+    def test_snapshot_rejects_a_repository_with_an_extra_path_segment(self):
+        result = self.run_script(["snapshot", *COMMON, "--repository", "acme/repo/extra"], [])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(json.loads(result.stdout)["message"], "--repository must be owner/name")
+        self.assertEqual(self.calls["calls"], 0)
 
     def test_parent_scope_reads_descendants_without_a_project(self):
         responses = [parent_page("ROOT", children=["CHILD"]), parent_page("CHILD")]

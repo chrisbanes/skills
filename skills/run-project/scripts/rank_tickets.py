@@ -17,11 +17,6 @@ class InputError(ValueError):
 
 IMPLEMENTATION_ACTIONS = {"resume-pr", "resume-implementation"}
 AGENT_WORK_LABEL = "ready-for-agent"
-CLAIM_ACTION_RANK = {
-    "resume-pr": 1,
-    "resume-implementation": 1,
-    "resume-wayfinder-reconciliation": 2,
-}
 CANDIDATE_ACTION_RANK = {
     "resume-pr": 0,
     "resume-implementation": 1,
@@ -171,7 +166,7 @@ def configured_wayfinder_labels(args: argparse.Namespace) -> dict[str, str] | No
             "Wayfinder labels must be configured together; missing "
             + ", ".join(missing),
         )
-    if any(not isinstance(label, str) or not label for label in labels.values()):
+    if any(not isinstance(label, str) or not label.strip() for label in labels.values()):
         raise InputError("Wayfinder labels must be non-empty strings")
     if len(set(labels.values())) != len(labels):
         raise InputError("Wayfinder labels must be unique")
@@ -334,8 +329,8 @@ def require_ticket_shape(ticket: Any) -> dict[str, Any]:
             f"ticket {ticket.get('number', '?')}: missing implementationPlans",
         )
     number = ticket["number"]
-    if not isinstance(number, int) or isinstance(number, bool):
-        raise InputError(f"ticket {number!r}: number must be an integer")
+    if type(number) is not int or number <= 0:
+        raise InputError(f"ticket {number!r}: number must be a positive integer")
     if not isinstance(ticket["title"], str) or not isinstance(ticket["itemRef"], str):
         raise InputError(f"ticket {number}: title and itemRef must be strings")
     if not isinstance(ticket["itemId"], str) or not ticket["itemId"]:
@@ -378,7 +373,7 @@ def parse_claim_marker(value: str) -> dict[str, Any]:
         or set(marker) not in ({"status", "requiresAssignment"}, {"label", "requiresAssignment"})
         or not isinstance(marker["requiresAssignment"], bool)
         or not isinstance(marker.get("status", marker.get("label")), str)
-        or not marker.get("status", marker.get("label"))
+        or not marker.get("status", marker.get("label")).strip()
     ):
         raise InputError("claim marker requires exactly one non-empty status or label and requiresAssignment boolean")
     return marker
@@ -776,9 +771,11 @@ def analyze_ticket(
         plan_is_usable = bool(replan_revisions) and plan_is_usable
         if not replan_revisions and (project_status != planning_status or marker_matches):
             exclusions.append("implementation plan awaits a verified replan revision")
-        if any(
-            plan["replanRequest"] != replan_request["permalink"]
-            for plan in replan_revisions
+        revision = min(replan_revisions, key=lambda plan: plan["revision"], default=None)
+        report_link = replan_request["permalink"]
+        if revision is not None and (
+            revision["replanRequest"] != report_link
+            or any(plan["replanRequest"] not in (None, report_link) for plan in replan_revisions)
         ):
             exclusions.append("active plan revision does not link the verified replan report")
 
@@ -803,14 +800,14 @@ def analyze_ticket(
     wrong_target_pull_requests = [
         pull_request for pull_request in own_linked_pull_requests
         if (
-            pull_request["baseRepository"] != repository
+            pull_request["baseRepository"].casefold() != repository.casefold()
             or pull_request["baseRefName"] != base_branch
         )
     ]
     resumable_pull_requests = [
         pull_request for pull_request in own_linked_pull_requests
         if (
-            pull_request["baseRepository"] == repository
+            pull_request["baseRepository"].casefold() == repository.casefold()
             and pull_request["baseRefName"] == base_branch
         )
     ]
@@ -867,6 +864,7 @@ def analyze_ticket(
         "projectPosition": project_position,
         "assignedToCurrentUser": assigned_to_current_user,
         "activeClaim": active_claim,
+        "preservedReplan": valid_autonomous_replan_report and retained_pr_matches_report,
         "resumeAction": action,
         "errors": errors,
         "exclusions": exclusions,
@@ -1235,6 +1233,16 @@ def ticket_rank(item: dict[str, Any]) -> tuple[int, float, int]:
     )
 
 
+def claim_rank(item: dict[str, Any]) -> int:
+    if item["resumeAction"] in IMPLEMENTATION_ACTIONS:
+        return 0
+    if item.get("preservedReplan"):
+        return 1
+    if item["resumeAction"] == "resume-wayfinder-reconciliation":
+        return 3
+    return 2
+
+
 def main() -> int:
     args = parse_args()
     try:
@@ -1244,6 +1252,8 @@ def main() -> int:
 
         claim_marker = parse_claim_marker(args.claim_marker)
         priorities = tuple(args.priorities)
+        if any(not priority.strip() for priority in priorities):
+            raise InputError("project priorities must be non-empty")
         if len(set(priorities)) != len(priorities):
             raise InputError("project priorities must be unique")
         wayfinder_labels = configured_wayfinder_labels(args)
@@ -1261,6 +1271,8 @@ def main() -> int:
             args.in_progress_status,
             args.done_status,
         )
+        if any(not status.strip() for status in statuses):
+            raise InputError("project statuses must be non-empty")
         if len(set(statuses)) != len(statuses):
             raise InputError("project statuses must be unique")
         role_labels = (
@@ -1269,7 +1281,7 @@ def main() -> int:
             args.human_work_label,
             args.agent_work_label,
         )
-        if any(not label for label in role_labels):
+        if any(not label.strip() for label in role_labels):
             raise InputError("role labels must be non-empty")
         if len(set(role_labels)) != len(role_labels):
             raise InputError("role labels must be unique")
@@ -1277,8 +1289,13 @@ def main() -> int:
             set(role_labels) & set(wayfinder_labels.values())
         ):
             raise InputError("Wayfinder labels cannot overlap existing role labels")
-        if not args.configuration_digest:
-            raise InputError("configuration digest must be a non-empty string")
+        if claim_marker.get("status") in (args.planning_status, args.done_status):
+            raise InputError("claim marker status cannot match planning or done status")
+        if claim_marker.get("label") in (*role_labels, *(wayfinder_labels or {}).values()):
+            raise InputError("claim marker label cannot match a role or Wayfinder label")
+        for field in ("current_user", "repository", "configuration_digest", "base_branch"):
+            if not getattr(args, field).strip():
+                raise InputError(f"--{field.replace('_', '-')} must be a non-empty string")
         if args.wayfinder_ticket is not None:
             if args.wayfinder_ticket <= 0:
                 raise InputError("Wayfinder ticket must be a positive integer")
@@ -1305,8 +1322,9 @@ def main() -> int:
                 if number in seen_numbers:
                     raise InputError(f"duplicate ticket number {number}")
                 seen_numbers.add(number)
-            if isinstance(raw_ticket, dict):
-                labels = raw_ticket.get("labels")
+            try:
+                ticket = require_ticket_shape(raw_ticket)
+                labels = ticket["labels"]
                 if isinstance(labels, list) and all(isinstance(label, str) for label in labels):
                     human_frontier = (
                         raw_ticket.get("projectStatus") == args.planning_status
@@ -1323,9 +1341,6 @@ def main() -> int:
                             "reasons": [f"missing {args.agent_work_label} label; human restoration required"],
                         })
                         continue
-            try:
-                ticket = require_ticket_shape(raw_ticket)
-                labels = ticket["labels"]
                 has_wayfinder_map_label = (
                     wayfinder_labels is not None
                     and isinstance(labels, list)
@@ -1351,7 +1366,7 @@ def main() -> int:
                             ),
                         ],
                     }
-                    if is_wayfinder and has_current_user_assignment(
+                    if has_current_user_assignment(
                         ticket,
                         args.current_user,
                     ):
@@ -1359,6 +1374,10 @@ def main() -> int:
                     else:
                         invalid_unclaimed.append(invalid)
                 elif is_wayfinder:
+                    if ticket["assignees"] == [] and is_active_claim(
+                        ticket, claim_marker, args.current_user,
+                    ):
+                        raise InputError("Wayfinder child has an active claim marker without an assignee")
                     if isinstance(labels, list) and any(label in labels for label in (
                         args.human_work_label, args.needs_triage_label, args.epic_label,
                     )):
@@ -1397,7 +1416,7 @@ def main() -> int:
                     )
                     if (
                         has_current_user_assignment(ticket, args.current_user)
-                        and args.human_work_label not in labels
+                        and (args.human_work_label not in labels or args.agent_work_label in labels)
                     ):
                         invalid_planning_claimed.append({
                             "number": ticket["number"],
@@ -1434,6 +1453,7 @@ def main() -> int:
                     and not matches_claim_marker(raw_ticket, claim_marker)
                     and isinstance(raw_ticket.get("labels"), list)
                     and args.human_work_label in raw_ticket["labels"]
+                    and args.agent_work_label not in raw_ticket["labels"]
                 )
                 is_wayfinder_claim = (
                     isinstance(raw_ticket, dict)
@@ -1584,7 +1604,7 @@ def main() -> int:
         ]
         claimed.sort(
             key=lambda item: (
-                CLAIM_ACTION_RANK.get(item["resumeAction"], 2),
+                claim_rank(item),
                 *ticket_rank(item),
             ),
         )
@@ -1670,13 +1690,6 @@ def main() -> int:
             ),
             key=ticket_rank,
         )
-        ready_epics = sorted(
-            (
-                item for item in eligible_roles
-                if item["action"] == "close-epic" and not item["blockerReasons"]
-            ),
-            key=ticket_rank,
-        )
         human_actions = sorted(
             (
                 item for item in eligible_roles
@@ -1738,13 +1751,7 @@ def main() -> int:
                 }
                 for item in triage_candidates
             ],
-            "readyEpics": [
-                {
-                    "ticket": item["ticket"],
-                    "action": item["action"],
-                }
-                for item in ready_epics
-            ],
+            "readyEpics": [],
             "humanActions": [
                 {
                     "ticket": item["ticket"],

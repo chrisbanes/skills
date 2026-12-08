@@ -337,6 +337,55 @@ class NeutralContractTest(unittest.TestCase):
                 self.assertEqual(2, code)
                 self.assertIn("claim marker", str(output))
 
+    def test_binding_rejects_empty_cli_values(self):
+        for option in (
+            "--current-user", "--repository", "--configuration-digest", "--base-branch",
+            "--planning-status", "--in-progress-status", "--done-status", "--priority",
+            "--human-work-label", "--wayfinder-map-label",
+        ):
+            for value in ("", " "):
+                with self.subTest(option=option, value=value):
+                    code, output = run_ranker([], *DEFAULT_WAYFINDER_ARGUMENTS, option, value)
+                    self.assertEqual(2, code)
+                    self.assertIn("non-empty", str(output))
+
+    def test_claim_marker_cannot_double_as_a_non_claim_status_or_role(self):
+        for field, value in (
+            ("status", "Todo"), ("status", "Done"), ("label", "ready-for-agent"),
+            ("label", "ready-for-human"), ("label", "needs-triage"), ("label", "epic"),
+            ("label", "wayfinder:map"), ("label", "wayfinder:research"),
+        ):
+            with self.subTest(field=field, value=value):
+                marker = json.dumps({field: value, "requiresAssignment": False})
+                code, output = run_ranker([], *DEFAULT_WAYFINDER_ARGUMENTS, "--claim-marker", marker)
+                self.assertEqual(2, code)
+                self.assertIn(f"claim marker {field} cannot match", str(output))
+
+    def test_ticket_number_must_be_positive(self):
+        code, output = run_ranker([ticket(0), ticket(-1)])
+        self.assertEqual(0, code)
+        self.assertEqual([], output["candidates"])
+        self.assertEqual([0, -1], [item["number"] for item in output["excluded"]])
+        for item in output["excluded"]:
+            self.assertIn("number must be a positive integer", item["reasons"][0])
+
+    def test_stopped_claim_requires_ticket_shape(self):
+        item = ticket(1, projectStatus="In progress", assignees=["chris"], labels=[])
+        del item["itemId"]
+        code, output = run_ranker([item])
+        self.assertEqual(0, code)
+        self.assertEqual([], output["stoppedItems"])
+        self.assertEqual([{"number": 1, "reasons": ["ticket 1: missing itemId"]}],
+                         output["blockedClaims"])
+
+    def test_runner_assigned_todo_with_conflicting_action_labels_blocks_planning(self):
+        item = ticket(1, assignees=["chris"], labels=["ready-for-agent", "ready-for-human"])
+        code, output = run_ranker([item])
+        self.assertEqual(0, code)
+        self.assertEqual([], output["excluded"])
+        self.assertEqual([1], [claim["number"] for claim in output["blockedPlanningClaims"]])
+        self.assertIn("conflicting Todo action labels", output["blockedPlanningClaims"][0]["reasons"])
+
     def test_parked_must_be_an_explicit_boolean(self):
         for value in (None, "false", 0, []):
             with self.subTest(value=value):
@@ -857,6 +906,22 @@ class RankTicketsTest(unittest.TestCase):
                                    for entry in output[key] for reason in entry["reasons"]]
                         self.assertIn("implementation plan awaits a verified replan revision",
                                       reasons)
+
+    def test_replan_revision_can_be_superseded_without_repeating_the_report_link(self):
+        report = replan_request(413)
+        original = implementation_plan(413)
+        replanned = implementation_plan(
+            413, revision=2, commentId="IC_v2", permalink="plan-v2",
+            supersedes=original["permalink"], replanRequest=report["permalink"],
+        )
+        amended = implementation_plan(
+            413, revision=3, commentId="IC_v3", permalink="plan-v3", supersedes="plan-v2",
+        )
+        item = ticket(413, assignees=["chris"], replanRequest=report,
+                      implementationPlans=[amended, original, replanned])
+        code, output = run_ranker([item])
+        self.assertEqual(0, code)
+        self.assertEqual("resume-planning-handoff", first_entry(output)["action"])
 
     def test_unassigned_todo_with_historical_human_report_starts_planning(self) -> None:
         planning = ticket(
@@ -1863,6 +1928,13 @@ class RankTicketsTest(unittest.TestCase):
             output["excluded"],
         )
 
+    def test_resume_pr_matches_configured_repository_case_insensitively(self):
+        active = ticket(140, projectStatus="In progress", assignees=["chris"],
+                        openPullRequests=[pull_request(140, baseRepository="Acme/REPO")])
+        code, output = run_ranker([active])
+        self.assertEqual(0, code)
+        self.assertEqual("resume-pr", first_entry(output)["action"])
+
     def test_assignee_display_name_is_not_treated_as_login(self) -> None:
         ambiguous = ticket(150, assignees=[{"name": "chris"}])
         valid = ticket(151)
@@ -2413,6 +2485,30 @@ class RankTicketsTest(unittest.TestCase):
             output["blockedPlanningClaims"],
         )
 
+    def test_assigned_map_without_a_child_label_blocks_planning(self):
+        map_only = ticket(314, labels=["wayfinder:map", "ready-for-agent"], assignees=["chris"])
+        code, output = run_ranker([map_only], *DEFAULT_WAYFINDER_ARGUMENTS)
+        self.assertEqual(0, code)
+        self.assertEqual([], output["excluded"])
+        self.assertEqual([{"number": 314, "reasons": ["Wayfinder map is not a child candidate"]}],
+                         output["blockedPlanningClaims"])
+
+    def test_unassigned_wayfinder_child_with_status_claim_uses_implementation_capacity(self):
+        child = wayfinder_ticket(315, projectStatus="In progress", assignees=[])
+        marker = '{"status":"In progress","requiresAssignment":false}'
+        arguments = (*DEFAULT_WAYFINDER_ARGUMENTS, "--claim-marker", marker)
+        code, output = run_ranker([child], *arguments)
+        self.assertEqual(0, code)
+        self.assertEqual([], output["excluded"])
+        self.assertEqual([315], [claim["number"] for claim in output["blockedClaims"]])
+        self.assertIn("without an assignee", output["blockedClaims"][0]["reasons"][0])
+
+        second_claim = ticket(316, projectStatus="In progress")
+        code, output = run_ranker([child, second_claim], *arguments)
+        self.assertEqual(2, code)
+        self.assertEqual("over-capacity-claims", output["reason"])
+        self.assertEqual([315, 316], output["claimed"])
+
     def test_preserves_an_assigned_map_and_child_collision_as_a_planning_blocker(
         self,
     ) -> None:
@@ -2616,10 +2712,9 @@ class RankTicketsTest(unittest.TestCase):
         cleanup = ticket(
             335,
             projectStatus="Todo",
-            labels=[],
             projectPriority="Low",
             assignees=["chris"],
-            replanRequest=replan_request(335, disposition="human-required"),
+            replanRequest=replan_request(335),
         )
         implementation = ticket(
             336,
@@ -2635,19 +2730,26 @@ class RankTicketsTest(unittest.TestCase):
             projectPriority="Critical",
             wayfinderReconciliation=wayfinder_reconciliation(337),
         )
+        planning = ticket(338, assignees=["chris"], implementationPlans=[], projectPriority="High")
+        handoff = ticket(339, assignees=["chris"], projectPriority="High")
+        wayfind = wayfinder_ticket(340, assignees=["chris"], projectPriority="High")
 
         returncode, output = run_ranker(
-            [reconciliation, implementation, cleanup],
+            [reconciliation, implementation, cleanup, planning, handoff, wayfind],
             *DEFAULT_WAYFINDER_ARGUMENTS,
         )
 
         self.assertEqual(0, returncode)
         self.assertEqual(
             [
-                "resume-implementation",
-                "resume-wayfinder-reconciliation",
+                (336, "resume-implementation"),
+                (335, "resume-planning"),
+                (338, "resume-planning"),
+                (339, "resume-planning-handoff"),
+                (340, "resume-wayfind"),
+                (337, "resume-wayfinder-reconciliation"),
             ],
-            [entry["action"] for entry in output["claims"]],
+            [(entry["ticket"]["number"], entry["action"]) for entry in output["claims"]],
         )
 
     def test_rejects_a_wayfinder_reconciliation_for_another_project_item(self) -> None:

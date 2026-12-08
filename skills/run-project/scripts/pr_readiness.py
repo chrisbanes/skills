@@ -19,7 +19,10 @@ from urllib.parse import quote
 
 CODEX_AUTHOR = {"__typename": "Bot", "login": "chatgpt-codex-connector"}
 PASSING = ("SUCCESS", "NEUTRAL", "SKIPPED")
-CODEX_MARKER = re.compile(r"<!--\s*codex-review-state:v1\s+(\{.*?\})\s*-->", re.S)
+PENDING = ("EXPECTED", "IN_PROGRESS", "PENDING", "QUEUED", "REQUESTED", "WAITING")
+NON_FAILURE = (*PASSING, *PENDING)
+CODEX_MARKER = re.compile(r"<!--\s*codex-review-state:v1\s+(.*?)\s*-->", re.S)
+COMMENT_PAGE_LIMIT = 10
 # The compare API lists at most 300 files; a full page may be truncated.
 COMPARE_FILE_LIMIT = 300
 
@@ -38,6 +41,11 @@ def contexts(required: bool) -> str:
   }}
 """
 
+
+COMMENT_FIELDS = """
+        pageInfo { hasPreviousPage startCursor }
+        nodes { author { __typename login } body }
+"""
 
 PRE_QUERY = """
 query($owner: String!, $name: String!, $pr: Int!) {
@@ -60,14 +68,25 @@ query($owner: String!, $name: String!, $pr: Int!) {
         pageInfo { hasNextPage }
         nodes { path changeType }
       }
-      comments(last: 100) { nodes { author { __typename login } body } }
+      comments(last: 100) { %s }
       commits(last: 1) {
         nodes { commit { oid statusCheckRollup { state %s } } }
       }
     }
   }
 }
-""" % contexts(required=True)
+""" % (COMMENT_FIELDS, contexts(required=True))
+
+OLDER_COMMENTS_QUERY = """
+query($owner: String!, $name: String!, $pr: Int!, $before: String!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $pr) {
+      headRefOid
+      comments(last: 100, before: $before) { %s }
+    }
+  }
+}
+""" % COMMENT_FIELDS
 
 POST_QUERY = """
 query($owner: String!, $name: String!, $pr: Int!, $status: String!) {
@@ -145,20 +164,18 @@ def checks(rollup: dict | None) -> dict | None:
         else:
             name, state = node["context"], node["state"]
         if node.get("isRequired"):
-            # Same-named required checks report the worst result, not the last.
-            if required.get(name) in PASSING or name not in required:
+            previous = required.get(name)
+            if (
+                previous is None or previous in PASSING
+                or (previous in PENDING and state not in NON_FAILURE)
+            ):
                 required[name] = state
         elif state not in PASSING:
             not_passing[name] = state
     return {"rollup": rollup["state"], "required": required, "otherNotPassing": not_passing}
 
 
-def codex_review(comments: list[dict], head: str) -> dict | None:
-    """Latest Codex code-review state marker, or None when absent.
-
-    shortcut: reads only the last 100 PR comments; page back if the edited
-    summary comment ever falls outside them.
-    """
+def codex_review_marker(comments: list[dict], head: str) -> dict | None:
     for comment in reversed(comments):
         # Only the app's bot account; a user login can imitate the name.
         if comment.get("author") != CODEX_AUTHOR:
@@ -166,13 +183,50 @@ def codex_review(comments: list[dict], head: str) -> dict | None:
         match = CODEX_MARKER.search(comment.get("body") or "")
         if not match:
             continue
-        review = json.loads(match.group(1)).get("code_review") or {}
+        try:
+            payload = json.loads(match.group(1))
+        except json.JSONDecodeError as error:
+            raise ReadinessError(f"invalid Codex review marker JSON: {error}") from error
+        if not isinstance(payload, dict):
+            raise ReadinessError("Codex review marker must be a JSON object")
+        review = payload.get("code_review") or {}
+        if not isinstance(review, dict):
+            raise ReadinessError("Codex review marker must contain a code_review object")
         return {
             "status": review.get("status"),
             "commit": review.get("commit_sha"),
             "currentHead": review.get("commit_sha") == head,
             "unresolvedFindings": review.get("has_unresolved_findings"),
         }
+    return None
+
+
+def codex_review(owner: str, name: str, number: int, comments: dict, head: str) -> dict | None:
+    """Find the newest marker, or return None if absent or pagination is incomplete."""
+    seen_cursors = set()
+    for page in range(COMMENT_PAGE_LIMIT):
+        nodes = comments.get("nodes") if isinstance(comments, dict) else None
+        if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
+            return None
+        review = codex_review_marker(nodes, head)
+        if review is not None:
+            return review
+        info = comments.get("pageInfo")
+        if not isinstance(info, dict) or info.get("hasPreviousPage") is not True:
+            return None
+        cursor = info.get("startCursor")
+        if not isinstance(cursor, str) or not cursor or cursor in seen_cursors:
+            return None
+        if page + 1 == COMMENT_PAGE_LIMIT:
+            return None
+        seen_cursors.add(cursor)
+        try:
+            pr = pull_request(OLDER_COMMENTS_QUERY, owner, name, number, before=cursor)
+        except (ReadinessError, AttributeError):
+            return None
+        if not isinstance(pr, dict) or pr.get("headRefOid") != head:
+            return None
+        comments = pr.get("comments")
     return None
 
 
@@ -187,7 +241,9 @@ def base_drift(owner: str, name: str, pr: dict) -> dict:
         f"{pr['headRefOid']}...{quote(pr['baseRefName'], safe='')}"
     )
     behind = compare["ahead_by"]
-    files = compare.get("files") or []
+    files = compare.get("files")
+    if files is None:
+        return {"behindBy": behind, "overlap": None if behind else []}
     changed = {f["filename"] for f in files} | {
         f["previous_filename"] for f in files if f.get("previous_filename")
     }
@@ -215,7 +271,10 @@ def names(labels: dict) -> list[str] | None:
 
 def pre(owner: str, name: str, number: int) -> dict:
     pr = pull_request(PRE_QUERY, owner, name, number)
-    commit = pr["commits"]["nodes"][0]["commit"]
+    commits = pr["commits"]["nodes"]
+    if not commits:
+        raise ReadinessError("PR returned no head commit; rerun")
+    commit = commits[0]["commit"]
     if commit["oid"] != pr["headRefOid"]:
         raise ReadinessError("head changed during the read; rerun")
     closing = pr["closingIssuesReferences"]
@@ -238,7 +297,7 @@ def pre(owner: str, name: str, number: int) -> dict:
             not t["isResolved"] for t in threads["nodes"]
         ),
         "checks": checks(commit["statusCheckRollup"]),
-        "codexReview": codex_review(pr["comments"]["nodes"], pr["headRefOid"]),
+        "codexReview": codex_review(owner, name, number, pr["comments"], pr["headRefOid"]),
         "baseDrift": base_drift(owner, name, pr) if pr["state"] == "OPEN" else None,
     }
 
@@ -273,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Project Status field name (post mode)")
     args = parser.parse_args(argv)
     owner, _, name = args.repository.partition("/")
-    if not owner or not name:
+    if not owner.strip() or not name.strip() or "/" in name:
         parser.error("--repository must be owner/name")
     try:
         if args.mode == "pre":

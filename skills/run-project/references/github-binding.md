@@ -1207,10 +1207,15 @@ scope graph for parent scope too.
 For a targeted replacement, add `--board-from <prior baseline>` to
 `snapshot` and pass repeatable `--refresh-pr <N>` for exactly the PRs covered
 by the following authoritative read. Keep the complete watch set in `--pr`.
-The snapshot queries those refresh PRs and newly watched PRs. It preserves
-other prior PR fingerprints, including removed identities, as well as item
-and issue fingerprints. `--refresh-pr` requires `snapshot --board-from` and
-each refresh PR must be in `--pr`.
+The snapshot queries those refresh PRs, newly watched PRs and newly watched
+issues. It preserves item fingerprints and all other prior PR and issue
+fingerprints, including removed identities. `--refresh-pr` requires
+`snapshot --board-from` and each refresh PR must be in `--pr`.
+
+The snapshot's `scope` key records the Project or parent node ID, repository
+and Status field. Both `--board-from` and `wait --baseline` reject a baseline
+with missing or mismatched scope. Take a fresh full snapshot with the intended
+scope before retrying.
 
 The PR fingerprint includes the aggregate check status and each check run and
 status context on the observed head. The watcher reads every context page and
