@@ -28,6 +28,12 @@
    inventories for the recorded intent. Adopt one verified match. Replay the
    same key only after establishing absence and safe deduplication. Escalate
    uncertain absence or multiple matches.
+   Launch investigations with the same `t3_thread_launch` worktree and launch
+   key procedure. Include the source ref and SHA recorded at admission in the
+   read-only brief. Use the recorded ref as `baseRef`, normally the verified
+   `<remote>/<default branch>` with `startFromOrigin: true`. Require the
+   investigator to verify checkout HEAD equals the recorded SHA before analysis
+   and hold on mismatch.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
    user grant and reviewer verdict. Use `t3_thread_send` for a worker nudge
    or continuation. Give the worker the lead handle; send both local and PR
@@ -35,6 +41,8 @@
    the worker thread and checkout or PR. A lost or duplicated notification
    resumes the existing row from evidence. If messaging is unavailable, surface the thread link to
    the user. Missing activity evidence is unknown, never proof of silence.
+   For an investigation, send the task ID and answer handback to the lead with
+   `t3_thread_send`. The lead reads the answer and evidence in the worker thread.
    The worker asks for decisions in its own thread. End the lead turn after
    dispatch; reserve its waiting state for the lead's own user questions.
 4. **Review.** Select an independent review route with a readable reviewer record. With
@@ -44,11 +52,6 @@
    new delegate for re-checks, include prior findings and both the original
    and incremental diff. Read the reviewer's actual verdict. If the needed
    model, evidence or reviewer thread is unavailable, hold push and merge.
-   For a user-requested investigation, use `delegate_task` with the `research`
-   role and a bounded read-only brief. Include the intended source ref and SHA
-   recorded at admission, defaulting to the verified default branch and its SHA.
-   Require the investigator to verify its checkout HEAD matches that SHA before
-   analysis and hold on mismatch. Read its answer and evidence in its thread.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. Use `watch_pull_request` with `until: merged` and end
    the turn. If watching is unavailable, the next lead wake reads the PR and
