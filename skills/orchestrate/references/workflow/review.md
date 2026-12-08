@@ -51,9 +51,11 @@ review lenses.
    For the defaults:
 
    - Use the `code-review` skill from mattpocock-skills with the recorded base
-     SHA as the fixed point. If the skill is missing, use the built-in
-     `/code-review` at effort `high`, targeting the supplied candidate branch
-     by name. Hold review if that branch does not resolve to the reviewed SHA.
+     SHA as the fixed point. The built-in `/code-review` never counts as an
+     installed match for that skill, even if listed under the same name.
+     If the skill is missing, use the built-in at effort `high`, targeting the
+     supplied candidate branch by name. Hold review if that branch does not
+     resolve to the reviewed SHA.
      If the built-in is also unavailable, check standards and spec manually.
    - Use [`simplify-changes`](../../../simplify-changes/SKILL.md) from
      chrisbanes-skills on the base..head range. If the skill is missing,
@@ -62,10 +64,10 @@ review lenses.
    Name what you looked for and disclose any fallback you used.
 4. Check for correctness bugs yourself using
    [behavioral review](../../../implement-with-subagents/references/behavioral-review.md),
-   regardless of the configured checks. Re-verify HEAD, branch or detached
-   state, and cleanliness after the checks. If any changed or cannot be
-   verified, report a blocker and hold review. Otherwise include the check
-   findings in the SHA-bound `ship`, `fix-first` or `rethink` verdict.
+   regardless of the configured checks. Repeat step 1's verification after
+   the checks and compare with the initial state. If anything changed or
+   cannot be verified, report a blocker and hold review. Otherwise include
+   the check findings in the SHA-bound `ship`, `fix-first` or `rethink` verdict.
 
 ## Record the verdict and recheck repairs
 
@@ -91,5 +93,6 @@ review lenses.
    reviewer in another agent using the runtime binding.
 3. Relay the verified verdict and findings to the worker.
    The worker owns every repair and sends a new review request for each
-   repair commit. Start a fresh reviewer for each request. Keep the existing
-   two-round limit, dispute escalation and exact-clean-head push gate.
+   repair commit. Start a fresh reviewer for each request with the
+   [recheck inputs](#record-the-verdict-and-recheck-repairs). Keep the
+   existing two-round limit, dispute escalation and exact-clean-head push gate.
