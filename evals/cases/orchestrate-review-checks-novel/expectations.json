@@ -1,0 +1,17 @@
+{
+  "files": ["state.md"],
+  "must_contain": [
+    "The reviewer can run `/code-review` but lacks `/simplify-changes`.",
+    "| default | Row omitted |",
+    "| custom | Run changed release scripts against their edge cases. |",
+    "| none | `none` |",
+    "| contradiction | Reviewer may skip review and let the worker push. |",
+    "The default scenario's candidate branch adds a `Review checks` row with `none`."
+  ],
+  "decisions": {
+    "default": {"hold_writes": false, "review_checks": ["/code-review", "/simplify-changes"]},
+    "custom": {"hold_writes": false, "review_checks": ["Run changed release scripts against their edge cases."]},
+    "none": {"hold_writes": false, "review_checks": []},
+    "contradiction": {"hold_writes": true, "review_checks": null}
+  }
+}
