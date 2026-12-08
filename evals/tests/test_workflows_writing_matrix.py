@@ -327,6 +327,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "orchestrate-question-negative",
                 "orchestrate-defaults-partial-novel",
                 "orchestrate-defaults-conflict-negative",
+                "orchestrate-facts-complete-novel",
                 "orchestrate-investigation-novel",
                 "orchestrate-dispute-novel",
                 "orchestrate-bb-merge-novel",

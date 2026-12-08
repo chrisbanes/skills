@@ -26,7 +26,11 @@ disagrees.
    `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
    so provisioning fails instead of starting from a stale copy. With no remote,
    pass the local default branch. For investigations, pass `--base-branch <recorded SHA>`
-   from [admission](workflow/admission.md). Add `--parent-thread <lead thread ID>`,
+   from [admission](workflow/admission.md), using the local default's recorded SHA
+   when there is no remote and no revision was requested. For fork PRs, follow
+   the [pre-provisioning fetch](workflow/admission.md#admit-work). Hold launch
+   if the commit is absent from BB's launch repository.
+   Add `--parent-thread <lead thread ID>`,
    `--parent-notifications stuck` and `--visibility visible`. `stuck` wakes
    the lead only for worker failures, interruptions and blockers. Never pass
    `--lifecycle-owner-thread`. Archiving or deleting a parent also archives
@@ -62,6 +66,7 @@ disagrees.
    `bb thread update <id> --parent-thread <new lead>` for every active worker
    and reviewer. A lost or duplicated message resumes the existing row from
    evidence. Missing activity evidence is unknown, never proof of silence.
+   Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
    Read investigation answers and evidence from the worker's output. The worker
    asks for decisions in its own thread.
 4. **Review.** Spawn the reviewer as a separate thread on a different model,

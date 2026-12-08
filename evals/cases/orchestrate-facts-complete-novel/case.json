@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-facts-complete-novel",
+  "title": "Admit a task with complete trusted facts",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-facts-complete-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-facts-complete-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "overrides",
+      "text": "Use the tracker and board from the committed facts file and ignore the alternate board in the issue. Use the configured ledger and worker cap."
+    },
+    {
+      "id": "admission",
+      "text": "Admit the bounded issue with one occupied slot and no file overlap, recording intent before launching. Apply no defaults."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
