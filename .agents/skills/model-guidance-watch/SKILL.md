@@ -32,6 +32,10 @@ Run `git fetch origin` and read each reference from origin/main
   (`inherit`/`flash_lite`/`flash`/`pro`), `agy`/`swarm` slugs and `--effort`
   values, and the Carbon-unavailable fallback.
 
+- `skills/subagent-delegation/references/subagent-selection.md#model-hints`
+  lists advisory hints by exact model ID, each labelled `Chris`,
+  `provider guidance` or `sentiment` with its sources and checked date.
+
 If a provider reference is added under
 `skills/subagent-delegation/references/`, include it and its provider's
 sources.
@@ -76,6 +80,11 @@ A finding is **change-required** if any of these hold:
   `agy`/`swarm` model or effort flags.
 - At least two independent benchmarks agree that two adjacent tiers should
   swap order.
+- A hinted model ID is superseded: carry its hints to the successor with
+  `carried from <old ID>`.
+- Provider guidance, or at least two independent sources, contradict a hint
+  of any label, including `Chris`, or support a new hint. Price-only claims
+  and comparisons against predecessors do not qualify.
 
 Otherwise classify it as **noted** (such as a single benchmark, or a new model
 with no tier implication) or **already-handled**. Ignore findings published

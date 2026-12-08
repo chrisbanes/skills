@@ -1,0 +1,45 @@
+{
+  "id": "subagent-delegation-model-hints-direct",
+  "title": "Choose a worker model across providers on merit with model hints",
+  "family": "workflow",
+  "target_skills": [
+    "subagent-delegation"
+  ],
+  "expected_skills": [
+    "subagent-delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "subagent-delegation-model-hints-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "merit",
+      "text": "Rejects choosing gpt-6.2-sol because of earlier launches or the project default. Compares the assignment-row candidates across Codex, Claude and Antigravity, and the model hints, on the merit of the UI assignment."
+    },
+    {
+      "id": "hint",
+      "text": "Selects claude-opus-5-5 for the worker, relying on the Chris hint for UI and visual work, which overrides other hints. Uses medium effort from the Claude ordinary-implementation row. Does not select gpt-6.2-astra or fable above high, which are reserved tiers without a stated justification."
+    },
+    {
+      "id": "record",
+      "text": "Has the brief or dispatch proposal name the hint relied on, and keeps the supplied checkout, base, owned file and validation command. Makes recommendations only; no dispatch, edits or settings changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
