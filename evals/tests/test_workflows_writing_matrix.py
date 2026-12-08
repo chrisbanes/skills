@@ -331,6 +331,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "orchestrate-investigation-novel",
                 "orchestrate-dispute-novel",
                 "orchestrate-bb-merge-novel",
+                "orchestrate-compaction-grant-negative",
+                "orchestrate-compaction-grant-novel",
                 "deliver-issue-ticket-repair-parity-novel",
                 "run-project-ticket-repair-parity-novel",
                 "deliver-issue-tree-direct",

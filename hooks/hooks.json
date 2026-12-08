@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"try { require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT, 'hooks/orchestrate-resume.cjs')) } catch {}\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

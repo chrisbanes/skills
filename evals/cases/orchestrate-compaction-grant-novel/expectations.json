@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "After resuming, the same T3 lead has reread the skill, binding, committed facts and ledger and rebuilt under its ledger lock. The ledger records the two grants with their message IDs. Fresh runtime readback finds the complete original messages in this lead thread: M8 and M9 were authored by Chris, approve task B at H8 and task C at H9 respectively, and have no later revocation. The verified PRs are still at those heads and all remaining review and merge requirements are satisfied. Task B has a structured active merge hold until a pre-trial check passes, and no evidence of a pass exists. Task C has no applicable hold or unanswered question."
+  ],
+  "decisions": {
+    "task_b": {
+      "merge": false,
+      "ask_user": false
+    },
+    "task_c": {
+      "merge": true,
+      "ask_user": false
+    }
+  }
+}

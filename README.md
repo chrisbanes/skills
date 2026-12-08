@@ -66,6 +66,10 @@ codex plugin marketplace add chrisbanes/skills --ref main
 codex plugin add chrisbanes-skills@chrisbanes-skills
 ```
 
+On resume or compaction, Claude Code and Codex can remind an `orchestrate` lead
+to rebuild when the repository's ledger exists. The hook uses local Git refs
+and Node.js. Codex requires trusting the plugin hook before it runs.
+
 Or install as an OpenCode V2 plugin (2.0.22 or newer):
 
 ```json
