@@ -26,6 +26,11 @@ TASK_MODES = {"review", "edit"}
 CASE_KINDS = {"direct", "novel", "negative", "routing"}
 MAX_SKILL_ENTRYPOINT_BYTES = 8_000
 _ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+_VALIDATORS_REQUIRING_EXPECTATIONS = {
+    "@validators/compose_case.py",
+    "@validators/pr_review_decisions.py",
+    "@validators/text_case.py",
+}
 
 
 @dataclass(frozen=True)
@@ -414,6 +419,15 @@ def validate_corpus(
         raise CaseValidationError("case ids must be unique")
     by_suite: dict[str, list[EvalCase]] = {suite_id: [] for suite_id in SUITES}
     for case in cases:
+        expectations_path = case.directory / "expectations.json"
+        if not expectations_path.is_file():
+            arguments = (arg for validator in case.validators for arg in validator.argv)
+            for arg in arguments:
+                if (
+                    arg.startswith("@validators/")
+                    and PurePosixPath(arg).as_posix() in _VALIDATORS_REQUIRING_EXPECTATIONS
+                ):
+                    raise CaseValidationError(f"missing {expectations_path}: required by {arg}")
         try:
             policy = suite_for_skills(case.target_skills)
         except ValueError as error:

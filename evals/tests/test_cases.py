@@ -174,6 +174,25 @@ class CaseContractTest(unittest.TestCase):
         validator.touch()
         self.assertEqual(load_case(manifest, self.root).directory, case_dir.resolve())
 
+    def test_requires_expectations_only_for_validators_that_read_them(self):
+        manifest = valid_manifest()
+        case_dir = self.write_case(manifest)
+        self.assertEqual(1, validate_corpus(self.root, allow_incomplete=True).case_count)
+
+        validator = self.root / "evals" / "validators" / "text_case.py"
+        validator.parent.mkdir()
+        validator.touch()
+        manifest["validators"][0]["argv"] = ["python3", "@validators/text_case.py", manifest["id"]]
+        (case_dir / "case.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+        with self.assertRaisesRegex(
+            CaseValidationError, r"expectations\.json.*required by @validators/text_case\.py",
+        ):
+            validate_corpus(self.root, allow_incomplete=True)
+
+        (case_dir / "expectations.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(1, validate_corpus(self.root, allow_incomplete=True).case_count)
+
     def test_rejects_invalid_expectations_even_with_incomplete_corpus_allowed(self):
         source = self.write_case(valid_manifest()) / "expectations.json"
         for payload, message in (
