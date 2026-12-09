@@ -1,15 +1,17 @@
 # Review checks
 
 Use independent behavioral review for every candidate. Configured checks add
-review lenses.
+review lenses. The worker's owner is the task lead on the task-lead path
+and the repository bot on the worker path.
 
 ## Plan the review
 
-1. Use [review routing](../../../delegation/SKILL.md) to select an
-   independent reviewer on a different model. Plan for the worker to start
-   the reviewer. If the worker runtime would block sending the diff to that
+1. Use [review routing](../../delegation/SKILL.md) to select an
+   independent reviewer on a different model. On the task-lead path the owner
+   starts the reviewer: use the [owner-started steps below](#start-through-the-owner).
+   On the worker path, plan for the worker to start the reviewer. If the worker runtime would block sending the diff to that
    reviewer (for example, cross-provider delegation rejected by Codex
-   auto-approval), plan a [lead relay](#relay-through-the-lead). Record the route
+   auto-approval), plan a [owner relay](#start-through-the-owner). Record the route
    in the plan or bounded brief. In a relay worker's brief, require a review
    request and forbid starting a reviewer. Hold if no permitted independent
    route is available.
@@ -25,7 +27,7 @@ review lenses.
    candidate branch name separately, including for a detached worktree.
    Exclude the worker's account. Require the [review procedure](#run-the-review)
    and a SHA-bound verdict. In the brief's Further delegation field, state
-   the lead's explicit grant for configured check skills to start their own
+   the owner's explicit grant for configured check skills to start their own
    subagents. Require those subagents to stay read-only, make no remote
    writes and start no further subagents. Forbid all other delegation.
 
@@ -57,13 +59,13 @@ review lenses.
      supplied candidate branch by name. Hold review if that branch does not
      resolve to the reviewed SHA.
      If the built-in is also unavailable, check standards and spec manually.
-   - Use [`simplify-changes`](../../../simplify-changes/SKILL.md) from
+   - Use [`simplify-changes`](../../simplify-changes/SKILL.md) from
      chrisbanes-skills on the base..head range. If the skill is missing,
      check manually for worthwhile behavior-preserving simplifications.
 
    Name what you looked for and disclose any fallback you used.
 4. Check for correctness bugs yourself using
-   [behavioral review](../../../implement-with-subagents/references/behavioral-review.md),
+   [behavioral review](../../implement-with-subagents/references/behavioral-review.md),
    regardless of the configured checks. Repeat step 1's verification after
    the checks and compare with the initial state. If anything changed or
    cannot be verified, report a blocker and hold review. Otherwise include
@@ -76,17 +78,17 @@ review lenses.
    A reviewer handle includes the task ID and thread ID, or the runtime's
    equivalent.
    Hold push and merge if the required model, evidence or reviewer record
-   is unavailable. The lead treats an unsupported fallback as a review
+   is unavailable. The owner treats an unsupported fallback as a review
    defect and starts a fresh recheck.
 2. Start a fresh independent reviewer for every recheck on either route.
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and incremental diff.
 
-## Relay through the lead
+## Start through the owner
 
 1. Have the worker send `<id> review-request: head <SHA>, checks <state>` to
-   the lead after local checks and commit. Hold the worker before push and
+   the owner after local checks and commit. Hold the worker before push and
    require it to wait for the relayed verdict.
 2. Verify the worker's clean head and check evidence. If verification fails,
    return it to the worker before starting any reviewer. Write the reviewer

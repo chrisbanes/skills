@@ -69,7 +69,7 @@ disagrees.
    Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
    Read investigation answers and evidence from the worker's output. The worker
    asks for decisions in its own thread.
-4. **Review.** Follow the [review workflow](workflow/review.md). Spawn a
+4. **Review.** Follow the [review workflow](../../lead-task/references/review.md). Spawn a
    separate reviewer thread with the worker's parent, notification and
    visibility flags and `--new-environment worktree --base-branch <reviewed SHA>`
    to keep its worktree separate from the worker's checkout. Provision a new

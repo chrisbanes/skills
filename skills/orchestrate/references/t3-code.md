@@ -47,7 +47,7 @@
    evidence in the worker thread.
    The worker asks for decisions in its own thread. End the lead turn after
    dispatch; reserve its waiting state for the lead's own user questions.
-4. **Review.** Follow the [review workflow](workflow/review.md). Use
+4. **Review.** Follow the [review workflow](../../lead-task/references/review.md). Use
    `t3_thread_send` for relay requests and responses. With T3 delegation,
    discover `orchestrator_capabilities` and use a fresh `delegate_task` for
    each review round. Pass the worker's candidate worktree path for read-only

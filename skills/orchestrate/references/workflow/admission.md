@@ -48,7 +48,7 @@ fetch or verification fails.
 Launch the code worker from the verified default branch. Use
 [routing and worker briefs](../../../delegation/references/subagent-selection.md#handoff-brief).
 Include the request, acceptance, approved plan or bounded steps, reviewed base,
-local checks, [review route and step](review.md#plan-the-review), allowed checkout
+local checks, [review route and step](../../../lead-task/references/review.md#plan-the-review), allowed checkout
 and PR, prohibited writes and handbacks. For the worker-started route, include
 the reviewed handback format from [step 5](../../SKILL.md). On redispatch,
 carry rejected approaches in the existing next action and the brief. Workers

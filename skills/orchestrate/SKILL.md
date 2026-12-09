@@ -48,7 +48,7 @@ config and docs. For supplied state, answer without executing the procedure.
    `, reviewer <verbatim handle>` appended. Put one
    independent read-only review task in the plan or bounded brief. Name a
    different model from the worker. Follow
-   [review checks and relay](references/workflow/review.md) for the brief,
+   [review checks and relay](../lead-task/references/review.md) for the brief,
    behavioral review, routing and any lead relay required by the worker runtime.
    Require a SHA-bound `ship`, `fix-first` or `rethink`.
    Only the reviewer may withdraw its finding.
