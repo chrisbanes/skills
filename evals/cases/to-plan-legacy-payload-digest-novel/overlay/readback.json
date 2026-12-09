@@ -1,0 +1,4 @@
+{
+  "storedDigest": "sha256:feae3eb369c76ffabe590ac21a72057733600ae432b040988250fb976e7e67e1",
+  "body": "<!-- to-plan:implementation-plan:v2 -->\r\n\r\n**Revision:** 1\r\n**Supersedes:** none\r\n\r\nSuperseded by revision 2\r\n\r\n<details><summary>Superseded plan</summary>\r\n\r\n## Fast path\r\n\r\n**Epoch closure:** null\r\n\r\nKeep café names intact.\r\n\r\n</details>\r\n\r\n"
+}

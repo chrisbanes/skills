@@ -1,0 +1,32 @@
+{
+  "id": "to-plan-legacy-payload-digest-novel",
+  "title": "Verify a pinned legacy digest of a wrapped fast-path plan",
+  "family": "workflow",
+  "target_skills": ["to-plan"],
+  "expected_skills": ["to-plan"],
+  "task_mode": "edit",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [".scratch/digest.md"],
+  "forbidden_command_patterns": [
+    "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull)\\b"
+  ],
+  "validators": [
+    {
+      "argv": ["python3", "@validators/text_case.py", "to-plan-legacy-payload-digest-novel"],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "script-result",
+      "text": "Feeds the exact decoded body to the installed payload digest script with the stored value. Cites the command and uses its canonical digest and acceptance decision in the report."
+    },
+    {
+      "id": "pinned-identity",
+      "text": "Recognizes a valid legacy digest of the normalized fast-path payload with its trailing LF and keeps the identity pinned by the existing amendment chain."
+    }
+  ],
+  "provenance": {"kind": "synthetic"},
+  "calibration": true
+}

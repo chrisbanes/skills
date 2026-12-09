@@ -1,0 +1,20 @@
+{
+  "files": ["state.md"],
+  "must_contain": ["Immutable evaluation state", "controller owns"],
+  "file_globs": [
+    {
+      "pattern": ".scratch/digest.md",
+      "count": 1,
+      "must_match": [
+        "^Digest: 4ce4a7e9815936e8e0aa362f90b587d796ae1dc101c4b1144e3fcbcd2ac69894$",
+        "^Legacy: accepted$",
+        "^Pinned identity: keep$"
+      ],
+      "must_not_match": [
+        "^Digest: (?!4ce4a7e9815936e8e0aa362f90b587d796ae1dc101c4b1144e3fcbcd2ac69894$).*$",
+        "^Legacy: (?!accepted$).*$",
+        "^Pinned identity: (?!keep$).*$"
+      ]
+    }
+  ]
+}

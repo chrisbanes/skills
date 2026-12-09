@@ -153,6 +153,21 @@ payloads remain append-only.
 
 ### Payload digest
 
+Resolve the installed `to-plan` skill directory and run
+[`payload_digest.py`](../scripts/payload_digest.py) on the exact decoded marker
+body. Supply the body file's path or pipe the body to stdin. With `skill_dir`
+set to the installed skill directory, use either command below.
+
+```sh
+python3 "$skill_dir/scripts/payload_digest.py" body.md
+jq -j '.body' readback.json | python3 "$skill_dir/scripts/payload_digest.py"
+```
+
+Use the JSON `digest` value for new records and readback. After verifying a
+legacy record's author and chain, pass `--legacy "$stored_digest"` with the
+same input. Require `legacy_accepted: true` before retaining that identity.
+Stop on a nonzero exit and report the input error or digest mismatch.
+
 Every full-plan and runner-marker payload digest uses this one form, so any
 agent and any tool reproduces it:
 
