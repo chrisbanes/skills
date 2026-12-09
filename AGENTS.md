@@ -76,6 +76,10 @@ Before considering any skill addition or edit complete, verify:
 - Don't add CI, repository-wide build tooling, or standalone scripts unless
   asked. Skill-local scripts are allowed when they are part of an explicitly
   requested skill and provide deterministic behavior; test them.
+- Keep Python tooling dependencies in the `pyproject.toml` dev group and run
+  them through `uv` in CI and local development. Keep shipped
+  `skills/*/scripts/*.py` compatible with Python 3.9+ and standard-library only.
+- Keep raw `.log` files out of `evals/artifacts/` commits.
 - Don't reorganise existing skills "for consistency" without a concrete reason; renames break user references.
 
 ## Agent skills
