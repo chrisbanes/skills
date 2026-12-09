@@ -86,13 +86,13 @@ For supplied state, answer from that evidence without executing the procedure.
    the branch, PR and worktree.
 10. **Retire after merge.** On `<id> merged at <SHA>` from the bound bot,
     verify the merge and head at the host. Use Retire in the binding to
-    unwatch, settle the worker and reviewer, and
-    [retire the worker checkout](../implement-with-subagents/references/checkout-lifecycle.md#retire).
-    Verify thread and checkout disposition. The bot settles this thread and
-    retires its planning worktree after your hand-back.
+    unwatch, settle the worker and each reviewer, and
+    [retire their checkouts](../implement-with-subagents/references/checkout-lifecycle.md#retire).
+    Verify each thread and checkout's disposition. The bot settles this
+    thread and retires its planning worktree after your hand-back.
 
-**Finish** when you have sent `<id> retired`, or sent `<id> cleanup pending:
-<what>` and recorded the retained handles or paths.
+**Finish** with `<id> retired` after retiring all worker and reviewer resources,
+or send `<id> cleanup pending: <what>` and record retained handles or paths.
 
 ## Brief and hand-backs
 

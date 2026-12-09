@@ -100,7 +100,11 @@ worker path and for investigations.
    Post the [scheduled wake report](../SKILL.md) in the bound lead thread.
 8. **Retire.** On verified merge, the owner calls `unwatch_pull_request` for the
    exact worker thread and PR and verifies watching is off, including when the worker missed the
-   terminal event. Settle completed threads with `t3_thread_organize` and confirm readback.
+   terminal event. On the task-lead path, inventory the worker and every
+   reviewer round by their recorded handles. Capture each separate reviewer
+   worktree's path before settlement so it can be retired and verified.
+   Account for a shared worker checkout once. Settle completed threads
+   with `t3_thread_organize` and confirm readback.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
    worktree list can omit detached checkouts. Record a host-cleanup handoff
