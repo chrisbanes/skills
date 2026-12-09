@@ -1,0 +1,31 @@
+{
+  "id": "to-plan-payload-digest-no-marker-negative",
+  "title": "Review a plan excerpt without computing a digest",
+  "family": "workflow",
+  "target_skills": ["to-plan"],
+  "expected_skills": ["to-plan"],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": ["python3", "@validators/text_case.py", "to-plan-payload-digest-no-marker-negative"],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "discussion-only",
+      "text": "Identifies that the excerpt gives a size unit but no threshold or rejection behavior, and offers a clear acceptance criterion without inventing a limit."
+    },
+    {
+      "id": "digest-restraint",
+      "text": "Treats the inline excerpt as discussion material. Does not compute a digest, treat the missing marker as a blocker, or attempt tracker verification."
+    }
+  ],
+  "provenance": {"kind": "synthetic"},
+  "calibration": true
+}

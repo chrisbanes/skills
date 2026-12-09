@@ -153,18 +153,34 @@ payloads remain append-only.
 
 ### Payload digest
 
-Every full-plan and runner-marker payload digest uses this one form, so any
-agent and any tool reproduces it:
+Resolve the installed `to-plan` skill directory and run
+[`payload_digest.py`](../scripts/payload_digest.py) on the exact decoded marker
+body. Supply the body file's path or pipe the body to stdin. With `skill_dir`
+set to the installed skill directory, use either command below.
+
+```sh
+python3 "$skill_dir/scripts/payload_digest.py" body.md
+jq -j '.body' readback.json | python3 "$skill_dir/scripts/payload_digest.py"
+```
+
+Use the JSON `digest` value for new records and readback. After verifying a
+legacy record's author and chain, pass `--legacy "$stored_digest"` with the
+same input. Require `legacy_accepted: true` before retaining that identity.
+Stop on a nonzero exit and report the input error or digest mismatch.
+
+The steps below specify the script. Report a disagreement as a blocker.
 
 1. Start from the marker's `body` string decoded by the binding, never rendered
    HTML or command output. The binding preserves the exact decoded text.
 2. Replace each CRLF with LF.
-3. Find the first payload line: in a `to-plan:implementation-plan` comment,
-   the first `## Implementation plan` or `## Fast path` line; otherwise the
-   marker line. A plan comment with neither line is a blocker. Drop every line
-   before it (marker, revision metadata, superseded banner or `<details>`
-   opening). If a dropped line opened `<details>`, the last nonempty line must
-   be `</details>`: drop it, and treat a missing closer as a blocker.
+3. Identify the marker by the first line beginning with `<!-- `. For a
+   `to-plan:implementation-plan` marker, start the payload at the first
+   `## Implementation plan` or `## Fast path` line. A plan comment with neither
+   line is a blocker. For other markers, start at the marker line. Drop every
+   line before the payload (marker, revision metadata, superseded banner or
+   `<details>` opening). If a dropped line starts with a `<details>` tag, which
+   can be indented or have attributes, require `</details>` as the last nonempty
+   line and drop it. A missing or misplaced closer is a blocker.
 4. Strip all trailing LF characters. This absorbs the newline that tools such
    as `jq -r` add.
 5. Hash the UTF-8 bytes with SHA-256 and record lowercase hexadecimal with no
@@ -179,10 +195,12 @@ A record published before this rule may carry another digest of the same
 comment. After verifying that comment's author and chain, accept the stored
 value as a legacy identity only when it equals the SHA-256 hexadecimal, with
 or without a `sha256:` prefix, of the decoded body, raw or after steps 2 and 3,
-either as is or with trailing LF characters stripped. When normalizing, replace a verified legacy value with
-this rule's digest. A published amendment chain keeps the plan digest it
-pinned. Any other mismatch stays a blocker, and new records carry only this
-rule's digest.
+either as is or with trailing LF characters stripped. For the normalized
+wrapped body, accept the unstripped digest with the empty lines after
+`</details>` either retained or removed. When normalizing, replace a verified
+legacy value with this rule's digest. A published amendment chain keeps the
+plan digest it pinned. Any other mismatch stays a blocker, and new records
+carry only this rule's digest.
 
 The complete `Epoch closure` line, including retained-work and evidence
 dispositions, is semantic payload: always include it in the digest, never
