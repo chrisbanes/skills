@@ -46,7 +46,8 @@ worker path and for investigations.
    same key only after establishing absence and safe deduplication. Escalate
    uncertain absence or multiple matches.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
-   user grant, authority pointer and reviewer verdict. For a bot grant, read
+   user grant, authority pointer, task-lead question answers and reviewer verdict.
+   For a task-lead answer, read the row's bound task-lead thread. For a bot grant, read
    the current bound bot thread. For an authority pointer, read the bot thread
    named in the pointer. Match the recorded `messageId` to an original local
    item from that thread with `createdBy: "user"` and no `senderThreadId`.
@@ -66,7 +67,10 @@ worker path and for investigations.
 4. **Review.** Follow the [review workflow](../../lead-task/references/review.md). Use
    `t3_thread_send` for owner-started review requests and responses. A task
    lead can launch a visible top-level reviewer using `t3_thread_launch` with
-   read-only scope. With T3 delegation,
+   `workspaceStrategy.type: worktree`, `baseRef` set to the exact reviewed SHA
+   and `startFromOrigin: false`. Verify the SHA is available in the launch
+   repository or hold review. Give the reviewer its own provisioned checkout
+   for read-only checks. With T3 delegation,
    discover `orchestrator_capabilities` and use a fresh `delegate_task` for
    each review round. Pass the worker's candidate worktree path for read-only
    checks. Retain the returned task and thread handles, follow the result's

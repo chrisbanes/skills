@@ -80,7 +80,8 @@ For supplied state, answer from that evidence without executing the procedure.
    to merge or enable auto-merge, direct it to the bot's merge gate.
 9. **Escalate only when needed.** Ask material questions in this thread.
    Send the question link for a decision Chris must make or a reason for a
-   stall you cannot recover. On a verified nudge, rebuild and reconcile the
+   stall you cannot recover. The bot verifies Chris's exact answer here to
+   close that question. On a verified nudge, rebuild and reconcile the
    existing work by handle. On a verified stop, stop writers and preserve
    the branch, PR and worktree.
 10. **Retire after merge.** On `<id> merged at <SHA>` from the bound bot,
