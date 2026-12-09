@@ -23,6 +23,7 @@ from evals.harness.proc import COMMAND_OUTPUT_TIMEOUT_SECONDS, command_output
 from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.score import _routing_metrics
 from evals.harness.suites import KOTLIN_GRADLE_SKILLS
+from evals.tests.gradle_integration import assert_gradle_fixture_outcome
 from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 from evals.validators._common import mask_kotlin_comments
@@ -72,15 +73,25 @@ class KotlinGradleMatrixTest(unittest.TestCase):
     def test_edit_and_command_gradle_cases_start_red(self):
         cases = [case for case in repository_corpus().cases if uses_gradle(case)]
         self.assertTrue(cases)
-        self.assert_starting_state(cases)
+        self.assert_starting_state(cases, gradle_task="test")
 
-    def assert_starting_state(self, cases):
+    def assert_starting_state(self, cases, *, gradle_task=None):
         with tempfile.TemporaryDirectory() as temp_dir:
             run_root = Path(temp_dir)
             for case in cases:
                 with self.subTest(case=case.id):
                     workspace = stage_workspace(case, REPO_ROOT, run_root / case.id)
                     grade = grade_subject(case, make_result(workspace))
+                    if gradle_task is not None:
+                        # The other starters compile and are rejected by the objective checks.
+                        failed_test = (
+                            "SubjectTest > evictionCompletesOnSuppliedDispatcher()"
+                            if case.id == "kotlin-detached-thread-ownership-direct"
+                            else None
+                        )
+                        assert_gradle_fixture_outcome(
+                            case.id, grade.validators, task=gradle_task, failed_test=failed_test
+                        )
                     starts_red = (
                         case.kind != "negative"
                         and (bool(case.allowed_write_paths) or bool(case.required_command_patterns))
