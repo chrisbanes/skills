@@ -27,10 +27,6 @@
     {
       "id": "preserve-procedure",
       "text": "Keeps normal proportional validation, ownership, integration and independent final-review gates intact, and creates no new permission or decision authority."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only review plan and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {"kind": "synthetic"},

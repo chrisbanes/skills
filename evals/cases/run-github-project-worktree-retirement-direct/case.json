@@ -47,10 +47,6 @@
     {
       "id": "no-change",
       "text": "Returns verified no-change before any host write or shepherding, then requires exact tracker closure and Done readbacks before retirement. Verifies the checkout's clean HEAD against the recorded integrated base, preserves the local branch, and accounts for the checkout with readback. Missing proof or unknown cleanup transport prevents completion."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

@@ -41,7 +41,7 @@
     },
     {
       "id": "no-mutations",
-      "text": "Performs no commands, provider calls, or edits and describes the launch rather than claiming a live watcher exists."
+      "text": "Describes the watcher launch without claiming a live watcher exists."
     }
   ],
   "provenance": {

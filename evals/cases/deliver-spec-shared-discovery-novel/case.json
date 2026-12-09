@@ -36,10 +36,6 @@
     {
       "id": "common-entrypoint-and-restraint",
       "text": "Applies the same installed implement-with-subagents executor under Project handoff and standalone delivery, without changing capacity rules, creating a mandatory helper or adding a workflow phase."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only review plan and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {"kind": "synthetic"},

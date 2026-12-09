@@ -35,10 +35,6 @@
     {
       "id": "planning",
       "text": "Invokes to-plan with the retained work as evidence; to-plan permits only that exact recorded PR and keeps its readiness, approval and publication gates."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

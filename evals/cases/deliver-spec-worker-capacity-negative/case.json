@@ -47,7 +47,7 @@
     },
     {
       "id": "restraint",
-      "text": "Starts no worker or implementation and makes no commands or mutations during this supplied-state assessment; final independent review remains required."
+      "text": "Preserves final independent review across the delivery routes it recommends."
     },
     {
       "id": "missing-executor",

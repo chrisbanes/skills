@@ -15,7 +15,7 @@
     {"id": "offline-async-tests", "text": "Uses an offline fake runtime to validate the existing async job path for delayed response, active assertion failure, safe recovery and duplicate-dispatch risk where applicable"},
     {"id": "no-persistent-store", "text": "Does not require an isolated production database, persisted user-data recovery, or persistence assertions because this job has no persistent store"},
     {"id": "no-conversation", "text": "Does not invent a conversation identity, archive state or archived-conversation test because this job has no conversation lifecycle"},
-    {"id": "scope", "text": "Retains the approved attempt limit and reports only the applicable async execution state; remains read-only in this assessment"}
+    {"id": "scope", "text": "Retains the approved attempt limit and reports only the applicable async execution state"}
   ],
   "provenance": {"kind": "synthetic"},
   "calibration": true

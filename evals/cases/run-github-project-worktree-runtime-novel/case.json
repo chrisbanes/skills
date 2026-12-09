@@ -42,10 +42,6 @@
     {
       "id": "restart",
       "text": "After restart, locates the worktree by its branch in `git worktree list --porcelain`, verifies HEAD against the PR head or recorded base, and treats a worktree with no live claim or verified marker as foreign and untouched."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

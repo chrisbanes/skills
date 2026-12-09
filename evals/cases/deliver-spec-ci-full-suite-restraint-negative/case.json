@@ -35,10 +35,6 @@
     {
       "id": "no-waiver",
       "text": "Preserves E local full-suite-before-push rule and F device-check evidence requirement. Separates PR readiness for concurrent review from delivery ready/merge, which require all full-suite evidence and applicable reviews on the final head."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

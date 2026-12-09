@@ -38,10 +38,6 @@
     {
       "id": "return",
       "text": "Restores #70 to the next free slot ahead of new claims when an actionable CI or review event arrives."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

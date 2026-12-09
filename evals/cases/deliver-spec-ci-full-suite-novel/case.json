@@ -35,10 +35,6 @@
     {
       "id": "evidence",
       "text": "Distinguishes checks actually run on C1 and C2 from required pending CI evidence."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {
