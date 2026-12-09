@@ -21,8 +21,9 @@ import sys
 import tempfile
 import uuid
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
-from typing import Any, Mapping, Protocol, Sequence
+from typing import Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 from urllib.parse import unquote_to_bytes, urlsplit
 
 
@@ -49,39 +50,189 @@ class PrepareResult:
 @dataclass(frozen=True)
 class PublishResult:
     completed: bool
-    output: str
 
 
-def require(value: Any, message: str) -> Any:
+def require(value: object, message: str) -> object:
     if not value:
         raise ValueError(message)
     return value
 
 
-def require_string(value: Any, field: str) -> str:
+def require_string(value: object, field: str) -> str:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{field} must be a non-empty string")
     return value
 
 
-def validate_release_version(config: Mapping[str, Any]) -> str:
-    release = require(config.get("release_version"), "release_version is required")
-    if not isinstance(release, str) or not VERSION.fullmatch(release) or release.endswith("-SNAPSHOT"):
-        raise ValueError("release_version must be an explicit non-SNAPSHOT Maven version")
-    return release
+@dataclass(frozen=True)
+class ChangelogConfig:
+    _raw: Mapping[str, object]
+
+    @cached_property
+    def path(self) -> str:
+        return relative_path(require(self._raw.get("path"), "changelog.path is required"))
+
+    @cached_property
+    def headings(self) -> tuple[str, str]:
+        unreleased = require(self._raw.get("unreleased_heading"), "changelog.unreleased_heading is required")
+        heading = require(self._raw.get("release_heading"), "changelog.release_heading is required")
+        if not isinstance(unreleased, str) or not isinstance(heading, str):
+            raise ValueError("changelog headings must be strings")
+        return unreleased, heading
 
 
-def validate_versions(config: Mapping[str, Any]) -> tuple[str, str]:
-    release = validate_release_version(config)
-    next_version = require(config.get("next_version"), "next_version is required")
-    if not isinstance(next_version, str) or not VERSION.fullmatch(next_version) or not next_version.endswith("-SNAPSHOT"):
-        raise ValueError("next_version must be an explicit Maven -SNAPSHOT version")
-    return release, next_version
+@dataclass(frozen=True)
+class ReadbackConfig:
+    artifact_check: list[str]
+    credentials: list[str]
+
+
+@dataclass(frozen=True)
+class PublicationConfig:
+    mode: Literal["local", "tag-ci"]
+    command: list[str]
+    readback: ReadbackConfig
+
+
+@dataclass(frozen=True)
+class ReleaseConfig:
+    """Validate each input when its phase needs it, and reuse validated values."""
+
+    _raw: Mapping[str, object]
+
+    @classmethod
+    def parse(cls, raw: object) -> ReleaseConfig:
+        if isinstance(raw, cls):
+            return raw
+        if not isinstance(raw, Mapping):
+            raise ValueError("release config must be a JSON object")
+        return cls(raw)
+
+    @cached_property
+    def release_version(self) -> str:
+        release = require(self._raw.get("release_version"), "release_version is required")
+        if not isinstance(release, str) or not VERSION.fullmatch(release) or release.endswith("-SNAPSHOT"):
+            raise ValueError("release_version must be an explicit non-SNAPSHOT Maven version")
+        return release
+
+    @cached_property
+    def versions(self) -> tuple[str, str]:
+        release = self.release_version
+        next_version = require(self._raw.get("next_version"), "next_version is required")
+        if not isinstance(next_version, str) or not VERSION.fullmatch(next_version) or not next_version.endswith("-SNAPSHOT"):
+            raise ValueError("next_version must be an explicit Maven -SNAPSHOT version")
+        return release, next_version
+
+    @cached_property
+    def tag(self) -> str:
+        return require_string(self._raw.get("tag", self.release_version), "tag")
+
+    @cached_property
+    def branch(self) -> str:
+        return require_string(self._raw.get("branch"), "branch")
+
+    @cached_property
+    def release_remote(self) -> str:
+        remote = require(self._raw.get("remote"), "remote is required")
+        if not isinstance(remote, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", remote):
+            raise ValueError("remote must be a simple Git remote name")
+        return remote
+
+    @cached_property
+    def recovery_remote(self) -> str:
+        return require_string(self._raw.get("remote"), "remote")
+
+    @cached_property
+    def version_file(self) -> str:
+        return relative_path(require(self._raw.get("version_file"), "version_file is required"))
+
+    @cached_property
+    def version_key(self) -> str:
+        return require_string(require(self._raw.get("version_key"), "version_key is required"), "version_key")
+
+    @cached_property
+    def changelog(self) -> ChangelogConfig | None:
+        raw = self._raw.get("changelog")
+        if raw is None:
+            return None
+        if not isinstance(raw, Mapping):
+            raise ValueError("changelog must be an object or null")
+        return ChangelogConfig(raw)
+
+    @cached_property
+    def api_snapshots(self) -> Literal["haze-published", "disabled"]:
+        mode = self._raw.get("api_snapshots", "haze-published")
+        if not isinstance(mode, str) or mode not in ("haze-published", "disabled"):
+            raise ValueError("api_snapshots must be haze-published or disabled")
+        return mode
+
+    @cached_property
+    def release_date(self) -> str:
+        date = self._raw.get("release_date", dt.date.today().isoformat())
+        if not isinstance(date, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", date):
+            raise ValueError("release_date must use YYYY-MM-DD")
+        try:
+            dt.date.fromisoformat(date)
+        except ValueError as error:
+            raise ValueError("release_date must use YYYY-MM-DD") from error
+        return date
+
+    @cached_property
+    def env_file(self) -> Path:
+        path = self._raw.get("env_file", "~/.env")
+        if not isinstance(path, str):
+            raise ValueError("env_file must be a path string")
+        return Path(path).expanduser()
+
+    @cached_property
+    def _publication(self) -> Mapping[str, object]:
+        publication = require(self._raw.get("publication"), "publication configuration is required")
+        if not isinstance(publication, Mapping):
+            raise ValueError("publication must be an object")
+        return publication
+
+    @cached_property
+    def readback(self) -> ReadbackConfig:
+        artifact_check = command_argv(self._publication.get("artifact_check"), self)
+        credentials = self._publication.get("required_credentials", [])
+        if not isinstance(credentials, list) or not all(
+            isinstance(key, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
+            for key in credentials
+        ):
+            raise ValueError("publication.required_credentials must be environment variable names")
+        return ReadbackConfig(artifact_check, credentials)
+
+    @cached_property
+    def publication(self) -> PublicationConfig:
+        self.versions  # Recovery can use readback without validating the next version.
+        readback = self.readback
+        mode = self._publication.get("mode")
+        if not isinstance(mode, str) or mode not in ("local", "tag-ci"):
+            raise ValueError("publication.mode must be local or tag-ci")
+        command = command_argv(self._publication.get("command" if mode == "local" else "ci_check"), self)
+        return PublicationConfig(mode, command, readback)
+
+    def check_commands(self) -> Iterator[list[str]]:
+        checks = self._raw.get("checks", [])
+        if not isinstance(checks, list):
+            raise ValueError("checks must be a list of command arrays")
+        for check in checks:
+            yield command_argv(check, self)
+
+    @cached_property
+    def digest(self) -> str:
+        return hashlib.sha256(
+            json.dumps(self._raw, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+
+
+def relative_path(path: object) -> str:
+    if not isinstance(path, str) or not path or Path(path).is_absolute():
+        raise ValueError("configured paths must be non-empty paths relative to the repository root")
+    return path
 
 
 def root_path(root: Path, configured_path: str, *, must_exist: bool = False) -> Path:
-    if not isinstance(configured_path, str) or not configured_path or Path(configured_path).is_absolute():
-        raise ValueError("configured paths must be non-empty paths relative to the repository root")
     candidate = (root / configured_path).resolve(strict=False)
     try:
         candidate.relative_to(root.resolve())
@@ -148,11 +299,8 @@ def find_published_api_files(root: Path) -> list[Path]:
     return sorted(result)
 
 
-def updated_changelog(content: str, changelog: Mapping[str, Any], release: str, date: str) -> str:
-    unreleased = require(changelog.get("unreleased_heading"), "changelog.unreleased_heading is required")
-    heading_template = require(changelog.get("release_heading"), "changelog.release_heading is required")
-    if not isinstance(unreleased, str) or not isinstance(heading_template, str):
-        raise ValueError("changelog headings must be strings")
+def updated_changelog(content: str, changelog: ChangelogConfig, release: str, date: str) -> str:
+    unreleased, heading_template = changelog.headings
     matches = list(re.finditer(rf"^{re.escape(unreleased)}[ \t]*(?=\r?$)", content, re.MULTILINE))
     if len(matches) != 1:
         raise ValueError(f"changelog must contain exactly one {unreleased!r} section")
@@ -230,63 +378,23 @@ def git_status(root: Path) -> list[str]:
     return status.split("\0")[:-1]
 
 
-def command_argv(template: Any, config: Mapping[str, Any]) -> list[str]:
+def command_argv(template: object, config: ReleaseConfig) -> list[str]:
     if not isinstance(template, list) or not template or not all(isinstance(item, str) and item for item in template):
         raise ValueError("commands must be non-empty JSON arrays of strings")
-    release = validate_release_version(config)
-    values = {"release_version": release, "tag": require_string(config.get("tag", release), "tag")}
+    values = {"release_version": config.release_version, "tag": config.tag}
     if any("{next_version}" in item for item in template):
-        values["next_version"] = validate_versions(config)[1]
+        values["next_version"] = config.versions[1]
     try:
         return [item.format(**values) for item in template]
     except (KeyError, ValueError) as error:
         raise ValueError("command arguments only support {release_version}, {next_version}, and {tag}") from error
 
 
-def readback_config(config: Mapping[str, Any]) -> Mapping[str, Any]:
-    publication = require(config.get("publication"), "publication configuration is required")
-    if not isinstance(publication, Mapping):
-        raise ValueError("publication must be an object")
-    command_argv(publication.get("artifact_check"), config)
-    credentials = publication.get("required_credentials", [])
-    if not isinstance(credentials, list) or not all(
-        isinstance(key, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
-        for key in credentials
-    ):
-        raise ValueError("publication.required_credentials must be environment variable names")
-    return publication
-
-
-def publication_config(config: Mapping[str, Any]) -> Mapping[str, Any]:
-    validate_versions(config)
-    publication = readback_config(config)
-    if not isinstance(publication.get("mode"), str) or publication["mode"] not in {"local", "tag-ci"}:
-        raise ValueError("publication.mode must be local or tag-ci")
-    if publication["mode"] == "local":
-        command_argv(publication.get("command"), config)
-    else:
-        command_argv(publication.get("ci_check"), config)
-    return publication
-
-
-def config_digest(config: Mapping[str, Any]) -> str:
-    return hashlib.sha256(
-        json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
-
-
-def release_paths(root: Path, config: Mapping[str, Any]) -> tuple[Path, Path | None, list[Path]]:
-    version_file = root_path(root, require(config.get("version_file"), "version_file is required"), must_exist=True)
-    changelog_config = config.get("changelog")
-    changelog_path = None
-    if changelog_config is not None:
-        if not isinstance(changelog_config, Mapping):
-            raise ValueError("changelog must be an object or null")
-        changelog_path = root_path(root, require(changelog_config.get("path"), "changelog.path is required"), must_exist=True)
-    api_mode = config.get("api_snapshots", "haze-published")
-    if not isinstance(api_mode, str) or api_mode not in {"haze-published", "disabled"}:
-        raise ValueError("api_snapshots must be haze-published or disabled")
-    api_files = find_published_api_files(root) if api_mode == "haze-published" else []
+def release_paths(root: Path, config: ReleaseConfig) -> tuple[Path, Path | None, list[Path]]:
+    version_file = root_path(root, config.version_file, must_exist=True)
+    changelog = config.changelog
+    changelog_path = root_path(root, changelog.path, must_exist=True) if changelog is not None else None
+    api_files = find_published_api_files(root) if config.api_snapshots == "haze-published" else []
     return version_file, changelog_path, api_files
 
 
@@ -332,13 +440,11 @@ def destination_trailer(destination: str) -> str:
     return f"Release-Destination-SHA256: {digest}"
 
 
-def common_preflight(root: Path, config: Mapping[str, Any], *, require_prepared: bool) -> str:
-    release, _ = validate_versions(config)
-    tag = require_string(config.get("tag", release), "tag")
-    branch = require_string(config.get("branch"), "branch")
-    remote = require(config.get("remote"), "remote is required")
-    if not isinstance(remote, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", remote):
-        raise ValueError("remote must be a simple Git remote name")
+def common_preflight(root: Path, config: ReleaseConfig, *, require_prepared: bool) -> str:
+    release, _ = config.versions
+    tag = config.tag
+    branch = config.branch
+    remote = config.release_remote
     run_git(root, ["check-ref-format", "--branch", branch])
     run_git(root, ["check-ref-format", f"refs/tags/{tag}"])
     if git_status(root):
@@ -347,7 +453,7 @@ def common_preflight(root: Path, config: Mapping[str, Any], *, require_prepared:
         raise ValueError(f"release must run on configured branch {branch}")
     destination = push_destination(root, remote)
     version_file, _changelog, _api_files = release_paths(root, config)
-    version = get_property(require(config.get("version_key"), "version_key is required"), version_file)
+    version = get_property(config.version_key, version_file)
     local_tag = run_git(root, ["rev-parse", "--verify", f"refs/tags/{tag}"], allow_failure=True)
     if require_prepared:
         if local_tag != run_git(root, ["rev-parse", "HEAD"]):
@@ -377,37 +483,32 @@ def common_preflight(root: Path, config: Mapping[str, Any], *, require_prepared:
     return destination
 
 
-def require_config_binding(root: Path, config: Mapping[str, Any]) -> None:
-    expected = f"Release-Config-SHA256: {config_digest(config)}"
+def require_config_binding(root: Path, config: ReleaseConfig) -> None:
+    expected = f"Release-Config-SHA256: {config.digest}"
     message = run_git(root, ["log", "-1", "--format=%B"])
     if expected not in message.splitlines():
         raise RecoveryRequired("current prepared release commit was made with different release configuration")
 
 
-def require_prepared_intact(root: Path, config: Mapping[str, Any], prepared_sha: str) -> None:
-    release, _ = validate_versions(config)
-    tag = config.get("tag", release)
+def require_prepared_intact(root: Path, config: ReleaseConfig, prepared_sha: str) -> None:
     if git_status(root) or run_git(root, ["rev-parse", "HEAD"]) != prepared_sha:
         raise RecoveryRequired("prepared release state changed; inspect before publishing")
-    if run_git(root, ["rev-parse", "--verify", f"refs/tags/{tag}"], allow_failure=True) != prepared_sha:
+    if run_git(root, ["rev-parse", "--verify", f"refs/tags/{config.tag}"], allow_failure=True) != prepared_sha:
         raise RecoveryRequired("prepared release tag changed; inspect before publishing")
     require_config_binding(root, config)
 
 
-def non_publication_env(config: Mapping[str, Any], process_env: Mapping[str, str] | None = None) -> dict[str, str]:
+def non_publication_env(readback: ReadbackConfig, process_env: Mapping[str, str] | None = None) -> dict[str, str]:
     environment = dict(os.environ if process_env is None else process_env)
-    for key in readback_config(config).get("required_credentials", []):
+    for key in readback.credentials:
         environment.pop(key, None)
     return environment
 
 
-def run_checks(root: Path, config: Mapping[str, Any], command_runner: CommandRunner,
+def run_checks(root: Path, checks: Iterable[list[str]], readback: ReadbackConfig, command_runner: CommandRunner,
                process_env: Mapping[str, str] | None = None) -> None:
-    checks = config.get("checks", [])
-    if not isinstance(checks, list):
-        raise ValueError("checks must be a list of command arrays")
     for check in checks:
-        command_runner(command_argv(check, config), cwd=root, env=non_publication_env(config, process_env))
+        command_runner(check, cwd=root, env=non_publication_env(readback, process_env))
 
 
 def expected_worktree_changes(root: Path, files: Mapping[Path, str]) -> None:
@@ -420,29 +521,22 @@ def expected_worktree_changes(root: Path, files: Mapping[Path, str]) -> None:
             raise ValueError("release check modified a prepared release file")
 
 
-def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRunner = subprocess_command) -> PrepareResult:
+def prepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
+            command_runner: CommandRunner = subprocess_command) -> PrepareResult:
     root = root.resolve()
-    publication_config(config)
-    checks = config.get("checks", [])
-    if not isinstance(checks, list):
-        raise ValueError("checks must be a list of command arrays")
-    for check in checks:
-        command_argv(check, config)
+    config = ReleaseConfig.parse(config)
+    publication = config.publication
+    checks = list(config.check_commands())
     destination = common_preflight(root, config, require_prepared=False)
-    release, _next = validate_versions(config)
+    release = config.release_version
     version_file, changelog_path, api_files = release_paths(root, config)
-    version_key = require(config.get("version_key"), "version_key is required")
-    version_content = updated_property(version_key, release, version_file)
-    date = config.get("release_date", dt.date.today().isoformat())
-    if not isinstance(date, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", date):
-        raise ValueError("release_date must use YYYY-MM-DD")
-    try:
-        dt.date.fromisoformat(date)
-    except ValueError as error:
-        raise ValueError("release_date must use YYYY-MM-DD") from error
+    version_content = updated_property(config.version_key, release, version_file)
+    date = config.release_date
     changelog_content = None
     if changelog_path is not None:
-        changelog_content = updated_changelog(changelog_path.read_bytes().decode("utf-8"), config["changelog"], release, date)
+        changelog = config.changelog
+        assert changelog is not None
+        changelog_content = updated_changelog(changelog_path.read_bytes().decode("utf-8"), changelog, release, date)
     snapshots = [(api_file.parent / f"{release}.txt", api_file.read_bytes().decode("utf-8")) for api_file in api_files]
     for snapshot, _content in snapshots:
         if snapshot.is_symlink() or snapshot.exists():
@@ -458,14 +552,14 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     planned_files.update(snapshots)
     written = []
     staging_started = False
-    tag = config.get("tag", release)
+    tag = config.tag
     # Bind validation evidence to the exact prepared release content. Checks
     # never receive release credentials.
     try:
         for path, content in planned_files.items():
             atomic_write(path, content.encode("utf-8"), create=originals[path] is None)
             written.append(path)
-        run_checks(root, config, command_runner)
+        run_checks(root, checks, publication.readback, command_runner)
         if run_git(root, ["rev-parse", "HEAD"]) != initial_sha:
             raise ValueError("release check changed HEAD")
         expected_worktree_changes(root, planned_files)
@@ -475,7 +569,7 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
             root,
             [
                 "commit", "-m", f"Prepare for release {release}\n\n"
-                f"Release-Config-SHA256: {config_digest(config)}\n{destination_trailer(destination)}",
+                f"Release-Config-SHA256: {config.digest}\n{destination_trailer(destination)}",
             ],
         )
     except Exception as error:
@@ -519,9 +613,11 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     return PrepareResult(release_version=release, release_sha=release_sha, tag=tag)
 
 
-def artifact_state(root: Path, config: Mapping[str, Any], command_runner: CommandRunner,
+def artifact_state(root: Path, readback: ReadbackConfig, command_runner: CommandRunner,
                    process_env: Mapping[str, str] | None = None) -> str:
-    output = command_runner(command_argv(readback_config(config)["artifact_check"], config), cwd=root, env=non_publication_env(config, process_env))
+    output = command_runner(
+        list(readback.artifact_check), cwd=root, env=non_publication_env(readback, process_env)
+    )
     try:
         state = json.loads(output)["state"]
     except (json.JSONDecodeError, KeyError, TypeError) as error:
@@ -531,14 +627,9 @@ def artifact_state(root: Path, config: Mapping[str, Any], command_runner: Comman
     return state
 
 
-def credential_environment(config: Mapping[str, Any], process_env: Mapping[str, str]) -> dict[str, str]:
-    publication = publication_config(config)
-    configured = config.get("env_file", "~/.env")
-    env_file = Path(configured).expanduser() if isinstance(configured, str) else None
-    if env_file is None:
-        raise ValueError("env_file must be a path string")
-    loaded = load_release_env(env_file, process_env)
-    credentials = publication.get("required_credentials", [])
+def credential_environment(config: ReleaseConfig, process_env: Mapping[str, str]) -> dict[str, str]:
+    loaded = load_release_env(config.env_file, process_env)
+    credentials = config.publication.readback.credentials
     missing = [key for key in credentials if not loaded.get(key) and not process_env.get(key)]
     if missing:
         raise ValueError("required release credentials are unavailable: " + ", ".join(missing))
@@ -547,51 +638,51 @@ def credential_environment(config: Mapping[str, Any], process_env: Mapping[str, 
     return child
 
 
-def verify_remote_git(root: Path, config: Mapping[str, Any], destination: str) -> None:
-    release, _ = validate_versions(config)
-    tag = config.get("tag", release)
-    branch = config["branch"]
+def verify_remote_git(root: Path, config: ReleaseConfig, destination: str) -> None:
     sha = run_git(root, ["rev-parse", "HEAD"])
-    remote_branch = git_at_destination(root, destination, "ls-remote", f"refs/heads/{branch}")
-    remote_tag = git_at_destination(root, destination, "ls-remote", f"refs/tags/{tag}")
+    remote_branch = git_at_destination(root, destination, "ls-remote", f"refs/heads/{config.branch}")
+    remote_tag = git_at_destination(root, destination, "ls-remote", f"refs/tags/{config.tag}")
     if not remote_branch.startswith(sha) or not remote_tag.startswith(sha):
         raise RecoveryRequired("remote branch or tag does not verify the prepared release commit")
 
 
-def publish(root: Path, config: Mapping[str, Any], *, command_runner: CommandRunner = subprocess_command,
+def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command_runner: CommandRunner = subprocess_command,
             process_env: Mapping[str, str] | None = None) -> PublishResult:
     root = root.resolve()
-    publication = publication_config(config)
+    config = ReleaseConfig.parse(config)
+    publication = config.publication
     destination = common_preflight(root, config, require_prepared=True)
     require_config_binding(root, config)
     prepared_sha = run_git(root, ["rev-parse", "HEAD"])
-    branch_ref = f"refs/heads/{config['branch']}"
-    tag_ref = f"refs/tags/{config.get('tag', config['release_version'])}"
+    branch_ref = f"refs/heads/{config.branch}"
+    tag_ref = f"refs/tags/{config.tag}"
 
     def push_prepared_refs() -> None:
         git_at_destination(root, destination, "push", f"{prepared_sha}:{branch_ref}",
                            f"{prepared_sha}:{tag_ref}", atomic=True)
 
     try:
-        run_checks(root, config, command_runner, process_env)
+        run_checks(root, config.check_commands(), publication.readback, command_runner, process_env)
     except Exception as error:
         raise RecoveryRequired("prepared release validation failed; inspect before publishing") from error
     require_prepared_intact(root, config, prepared_sha)
     try:
-        state = artifact_state(root, config, command_runner, process_env)
+        state = artifact_state(root, publication.readback, command_runner, process_env)
     except Exception as error:
         raise RecoveryRequired("artifact inspection failed; inspect recovery state before publishing") from error
     if state != "absent":
         raise RecoveryRequired(f"artifact state is {state}; inspect recovery state before retrying publication")
     require_prepared_intact(root, config, prepared_sha)
-    if publication["mode"] == "local":
+    if publication.mode == "local":
         environment = credential_environment(config, dict(os.environ if process_env is None else process_env))
     try:
-        if publication["mode"] == "local":
-            command_runner(command_argv(publication["command"], config), cwd=root, env=environment)
+        if publication.mode == "local":
+            command_runner(list(publication.command), cwd=root, env=environment)
         else:
             push_prepared_refs()
-            ci = command_runner(command_argv(publication["ci_check"], config), cwd=root, env=non_publication_env(config, process_env))
+            ci = command_runner(
+                list(publication.command), cwd=root, env=non_publication_env(publication.readback, process_env)
+            )
             try:
                 ci_state = json.loads(ci)["state"]
             except (json.JSONDecodeError, KeyError, TypeError) as error:
@@ -603,13 +694,13 @@ def publish(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     except Exception as error:
         raise RecoveryRequired("publication command failed; inspect remote and artifact state before retrying") from error
     try:
-        final_state = artifact_state(root, config, command_runner, process_env)
+        final_state = artifact_state(root, publication.readback, command_runner, process_env)
     except Exception as error:
         raise RecoveryRequired("artifact verification failed; inspect recovery state before retrying") from error
     if final_state != "published":
         raise RecoveryRequired("artifact did not verify as published; do not retry automatically")
     require_prepared_intact(root, config, prepared_sha)
-    if publication["mode"] == "local":
+    if publication.mode == "local":
         try:
             push_prepared_refs()
         except Exception as error:
@@ -617,8 +708,8 @@ def publish(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     verify_remote_git(root, config, destination)
     try:
         version_file, _changelog, _api_files = release_paths(root, config)
-        _release, next_version = validate_versions(config)
-        atomic_write(version_file, updated_property(config["version_key"], next_version, version_file).encode("utf-8"))
+        _release, next_version = config.versions
+        atomic_write(version_file, updated_property(config.version_key, next_version, version_file).encode("utf-8"))
         run_git(root, ["add", "--", f":(literal){version_file.relative_to(root).as_posix()}"])
         run_git(root, ["commit", "-m", "Prepare next development version"])
         next_sha = run_git(root, ["rev-parse", "HEAD"])
@@ -628,17 +719,18 @@ def publish(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
             raise RecoveryRequired("next development branch did not verify after push")
     except Exception as error:
         raise RecoveryRequired("release verified but next development version could not be completed; inspect before retrying") from error
-    return PublishResult(completed=True, output="publication and verification completed")
+    return PublishResult(completed=True)
 
 
-def recover(root: Path, config: Mapping[str, Any], *, command_runner: CommandRunner = subprocess_command) -> dict[str, str]:
+def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
+            command_runner: CommandRunner = subprocess_command) -> dict[str, str]:
     """Read live recovery evidence without publishing, pushing, or changing files."""
     root = root.resolve()
-    readback_config(config)
-    release = validate_release_version(config)
-    tag = require_string(config.get("tag", release), "tag")
-    remote = require_string(config.get("remote"), "remote")
-    branch = require_string(config.get("branch"), "branch")
+    config = ReleaseConfig.parse(config)
+    readback = config.readback
+    tag = config.tag
+    remote = config.recovery_remote
+    branch = config.branch
     local_tag = run_git(root, ["rev-parse", "--verify", f"refs/tags/{tag}"], allow_failure=True)
     destination: str | None
     try:
@@ -659,7 +751,7 @@ def recover(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
             return "unknown"
 
     try:
-        artifact = artifact_state(root, config, command_runner)
+        artifact = artifact_state(root, readback, command_runner)
     except Exception:
         artifact = "unknown"
     return {
@@ -677,17 +769,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", choices=("preflight", "prepare", "publish", "recover"))
     args = parser.parse_args(argv)
     try:
-        config = json.loads(args.config.read_text(encoding="utf-8"))
-        if not isinstance(config, dict):
-            raise ValueError("release config must be a JSON object")
+        config = ReleaseConfig.parse(json.loads(args.config.read_text(encoding="utf-8")))
         if args.command == "preflight":
-            publication_config(config)
-            common_preflight(args.root.resolve(), config, require_prepared=False)
-            run_checks(args.root.resolve(), config, subprocess_command)
+            publication = config.publication
+            root = args.root.resolve()
+            common_preflight(root, config, require_prepared=False)
+            run_checks(root, config.check_commands(), publication.readback, subprocess_command)
         elif args.command == "prepare":
             print(json.dumps(prepare(args.root, config).__dict__, sort_keys=True))
         elif args.command == "publish":
-            print(json.dumps(publish(args.root, config).__dict__, sort_keys=True))
+            published = publish(args.root, config)
+            print(json.dumps({
+                "completed": published.completed,
+                "output": "publication and verification completed",
+            }, sort_keys=True))
         else:
             print(json.dumps(recover(args.root, config), sort_keys=True))
     except (ValueError, RecoveryRequired, RuntimeError) as error:

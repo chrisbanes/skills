@@ -58,8 +58,10 @@ class ReleaseLogicTest(unittest.TestCase):
         config = {"release_version": "1.2.0"}
         for tag in (None, ""):
             with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "tag must be"):
-                self.release.command_argv(["artifact", "{tag}"], {**config, "tag": tag})
-        self.assertEqual(self.release.command_argv(["artifact", "{tag}"], config), ["artifact", "1.2.0"])
+                model = self.release.ReleaseConfig.parse({**config, "tag": tag})
+                self.release.command_argv(["artifact", "{tag}"], model)
+        model = self.release.ReleaseConfig.parse(config)
+        self.assertEqual(self.release.command_argv(["artifact", "{tag}"], model), ["artifact", "1.2.0"])
 
     def test_updated_property_preserves_line_endings_and_literal_replacement(self):
         path = self.root / "gradle.properties"
@@ -99,7 +101,9 @@ class ReleaseLogicTest(unittest.TestCase):
                     self.release.parse_dotenv(f"TOKEN={quote}{value}{quote}")
 
     def test_updated_changelog_inserts_the_release_under_unreleased(self):
-        changelog = {"unreleased_heading": "## Unreleased", "release_heading": "## {version} ({date})"}
+        changelog = self.release.ChangelogConfig({
+            "unreleased_heading": "## Unreleased", "release_heading": "## {version} ({date})",
+        })
         self.assertEqual(
             self.release.updated_changelog(CHANGELOG, changelog, "1.2.0", "2026-09-06"),
             CHANGELOG.replace("## Unreleased\n\n", "## Unreleased\n\n## 1.2.0 (2026-09-06)\n\n"),
@@ -337,7 +341,8 @@ class ReleaseHelperTest(unittest.TestCase):
 
         self.assertTrue(result.completed)
         self.assertEqual(events, [(("artifact", "1.2.0"), None), (("publish",), canary), (("artifact", "1.2.0"), None)])
-        self.assertNotIn(canary, result.output)
+        self.assertNotIn(canary, repr(result))
+        self.assertNotIn("output", vars(result))
 
     def test_publish_stops_when_artifact_state_is_published_or_unknown(self):
         self.release.prepare(self.root, self.config())
@@ -596,7 +601,9 @@ class ReleaseHelperTest(unittest.TestCase):
             sys.executable, "-c", "import sys; assert sys.argv[1] == '1.2.0'", "{tag}",
         ]])
         config["publication"]["command"] = [
-            sys.executable, "-c", "from pathlib import Path; import sys; Path(sys.argv[1]).touch()", str(marker_path),
+            sys.executable, "-c",
+            "from pathlib import Path; import sys; Path(sys.argv[1]).touch(); print('synthetic-sensitive-output')",
+            str(marker_path),
         ]
         config["publication"]["artifact_check"] = [
             sys.executable, "-c", "from pathlib import Path; import json, sys; "
@@ -615,6 +622,7 @@ class ReleaseHelperTest(unittest.TestCase):
 
         preflight = subprocess.run([*cli, "preflight"], capture_output=True, text=True)
         self.assertEqual(preflight.returncode, 0, preflight.stderr)
+        self.assertEqual((preflight.stdout, preflight.stderr), ("", ""))
         self.assertEqual(self.snapshot(), before)
         self.assertFalse(marker_path.exists())
         for phase, field, value in (("prepare", "tag", "1.2.0"), ("publish", "completed", True),
@@ -622,7 +630,13 @@ class ReleaseHelperTest(unittest.TestCase):
             with self.subTest(phase=phase):
                 result = subprocess.run([*cli, phase], capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(json.loads(result.stdout)[field], value)
+                self.assertEqual(result.stderr, "")
+                output = json.loads(result.stdout)
+                self.assertEqual(output[field], value)
+                if phase == "publish":
+                    self.assertEqual(output, {
+                        "completed": True, "output": "publication and verification completed",
+                    })
 
     def test_publish_next_version_write_failure_requires_recovery(self):
         config = self.config()
