@@ -31,7 +31,7 @@ from evals.harness.experiment import (
     rejudge_packets,
     write_rejudged_reports,
 )
-from evals.harness.judge import JudgeConfig, build_judge_command
+from evals.harness.judge import JudgeConfig, JudgeResult, build_judge_command
 from evals.harness.cases import Validator
 from evals.harness.runner import RunConfig, record_judge_runtime, record_runtime
 from evals.harness.results import (
@@ -962,12 +962,12 @@ class ClaudeExperimentTest(unittest.TestCase):
         )
         self.output = self.root / "runs" / "out"
 
-    def run_experiment(self, judge_runtime, judge_model):
+    def run_experiment(self, judge_runtime, judge_model, arm="forced"):
         with patch("evals.harness.experiment.discover_skill_paths", return_value=()):
             return execute_experiment(
                 self.root,
                 [self.case],
-                arms=["forced"],
+                arms=[arm],
                 repetitions=1,
                 run_config=RunConfig("claude-haiku-5-5", "high"),
                 judge_config=JudgeConfig(judge_model, "high"),
@@ -985,6 +985,59 @@ class ClaudeExperimentTest(unittest.TestCase):
     def raw_payload(self):
         (path,) = (self.output / "raw").glob("*/*/*.json")
         return json.loads(path.read_text(encoding="utf-8"))["payload"]
+
+    def assert_skipped_judge(self, record):
+        self.assertFalse(record["forced_target_preflight"]["valid"])
+        self.assertEqual(1, len(record["subject"]["attempts"]))
+        self.assertEqual(0, record["subject"]["retries"])
+        self.assertEqual([], record["judge"]["attempts"])
+        self.assertEqual(0, record["judge"]["retries"])
+        self.assertIsNone(record["judge"]["returncode"])
+        self.assertFalse(record["judge_pass"])
+        self.assertEqual([], list((self.output / "judge-packets").glob("*.json")))
+
+    def test_forced_preflight_failure_does_not_retry_or_judge(self):
+        with (
+            patch("evals.harness.claude.ClaudeRuntime.forced_target_preflight",
+                  return_value={"valid": False, "targets": []}) as preflight_check,
+            patch("evals.harness.experiment.run_judge") as judge,
+        ):
+            self.run_experiment("claude", "claude-haiku-5-5")
+
+        preflight_check.assert_called_once()
+        judge.assert_not_called()
+        self.assertEqual(["version", "discovery"], self.calls())
+        record = self.raw_payload()
+        self.assert_skipped_judge(record)
+        with patch("evals.harness.experiment.discover_skill_paths", return_value=()):
+            paths = write_rejudged_reports(self.output, [record], audit_seed=1, repo_root=self.root)
+        self.assertEqual([record], json.loads(paths["results"].read_text()))
+
+    def test_automatic_claude_isolation_failure_does_not_retry_or_judge(self):
+        invalid = {"valid": False, "problems": {"mcp_servers": ["unexpected"]}}
+        with (
+            patch("evals.harness.claude.init_isolation", return_value=invalid) as isolation,
+            patch("evals.harness.experiment.run_judge") as judge,
+        ):
+            self.run_experiment("claude", "claude-haiku-5-5", arm="automatic")
+
+        isolation.assert_called_once()
+        judge.assert_not_called()
+        self.assertEqual(["version", "discovery", "subject"], self.calls())
+        record = self.raw_payload()
+        self.assertEqual(invalid, record["forced_target_preflight"]["isolation"])
+        self.assert_skipped_judge(record)
+
+    def test_judge_retries_a_contradictory_overall_pass(self):
+        valid = JudgeResult(0, (), JUDGMENT, {}, "", "", 0.0)
+        contradictory = replace(valid, output={**JUDGMENT, "overall_pass": False})
+        with patch("evals.harness.experiment.run_judge", side_effect=[contradictory, valid]) as judge:
+            self.run_experiment("codex", "gpt-6-sol")
+
+        self.assertEqual(2, judge.call_count)
+        record = self.raw_payload()
+        self.assertEqual(1, record["judge"]["retries"])
+        self.assertTrue(record["judge_pass"])
 
     def test_claude_subject_with_codex_judge_records_both_runtimes(self):
         paths = self.run_experiment("codex", "gpt-6-sol")

@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from evals.harness.cases import COMPOSE_SKILLS, ROUTER_SKILL
 from evals.harness.claude import ClaudeRuntime
@@ -518,9 +519,12 @@ class ClaudeJudgeTest(unittest.TestCase):
         return command[command.index(flag) + 1]
 
     def test_command_is_read_only_isolated_and_uses_the_codex_prompt(self):
-        command = build_judge_command(
-            self.packet, self.root, self.config, runtime="claude", executable="claude"
-        )
+        hidden = [self.root, self.root.parent / "sibling-checkout"]
+        with patch("evals.harness.claude._unreadable_roots", return_value=hidden) as roots:
+            command = build_judge_command(
+                self.packet, self.root, self.config, runtime="claude", executable="claude"
+            )
+        roots.assert_called_once_with(self.root)
 
         self.assertEqual(["claude", "-p", judge_prompt(self.packet)], command[:3])
         self.assertEqual("Read", self.option(command, "--tools"))
@@ -538,6 +542,10 @@ class ClaudeJudgeTest(unittest.TestCase):
         settings = json.loads(self.option(command, "--settings"))
         self.assertTrue(settings["sandbox"]["enabled"])
         self.assertFalse(settings["sandbox"]["allowUnsandboxedCommands"])
+        self.assertEqual([str(path) for path in hidden], settings["sandbox"]["filesystem"]["denyRead"])
+        self.assertEqual(
+            [f"Read(/{path}/**)" for path in hidden], settings["permissions"]["deny"]
+        )
         self.assertFalse(settings["autoMemoryEnabled"])
         for tool in ("Edit", "Write", "Bash"):
             self.assertNotIn(tool, self.option(command, "--tools"))

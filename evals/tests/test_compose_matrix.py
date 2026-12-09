@@ -1,4 +1,5 @@
 import json
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ from evals.harness.cases import EVALUATED_TOPICS, validate_corpus
 from evals.harness.runner import prepare_workspace
 from evals.harness.grade import grade_subject
 from evals.harness.experiment import (
+    _gradle_was_executed,
     filter_cases,
     reconcile_automatic_eligibility,
     regrade_records,
@@ -105,6 +107,25 @@ class ComposeMatrixTest(unittest.TestCase):
         )
         self.assertEqual([challenge_id], [case.id for case in selected])
         self.assertTrue(selected[0].calibration)
+
+    def test_shell_wrapping_preserves_gradle_execution_evidence(self):
+        scripts = (
+            ("./gradlew --offline test || true", 0, True),
+            ("./gradlew --offline test; echo done", 0, True),
+            ("ls\n./gradlew --offline test", 1, True),
+            ("ls # check what's changed\n./gradlew --offline test", 0, True),
+            ("true || ./gradlew --offline test", 0, False),
+            ("false &&\n./gradlew --offline test", 1, False),
+        )
+        for script, exit_code, expected in scripts:
+            for command in (script, shlex.join(("sh", "-c", script)),
+                            shlex.join(("/bin/zsh", "-lc", script)),
+                            shlex.join(("env", "A=1", "sh", "-c", script, "--"))):
+                with self.subTest(command=command, exit_code=exit_code):
+                    event = {"type": "item.completed", "item": {
+                        "type": "command_execution", "command": command, "exit_code": exit_code,
+                    }}
+                    self.assertEqual(expected, _gradle_was_executed((event,), "codex"))
 
     def test_automatic_prompts_do_not_name_or_invoke_expected_skills(self):
         report = validate_corpus(REPO_ROOT, suite="compose")

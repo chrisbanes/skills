@@ -15,7 +15,6 @@ from evals.harness.claude import ClaudeRuntime, discover_builtin_skills
 from evals.harness.codex import discover_skill_paths
 from evals.harness.grade import (
     ObjectiveGrade,
-    _command_invocations,
     _command_text,
     _SHELL_CONTROL_WORDS,
     _segment_invocations,
@@ -168,19 +167,27 @@ def _definite_segments(
 
 def _executed_invocations(commands: Iterable[Any]) -> tuple[str, ...]:
     """Return invocations that surely ran, whatever the command's exit status."""
+    def definite_invocations(command: str) -> tuple[tuple[str, ...], ...]:
+        segments, separators = _shell_parts(command)
+        return tuple(
+            invocation
+            for segment in _definite_segments(segments, separators)
+            for invocation in _segment_invocations(
+                segment, nested_invocations=definite_invocations
+            )
+        )
+
     invocations: list[tuple[str, ...]] = []
     for record in commands:
-        command = _command_text(record)
+        command = _command_text(record, shlex.join)
         if not isinstance(command, str) or record.status == "denied":
             continue
-        segments, separators = _shell_parts(command)
-        for segment in _definite_segments(segments, separators):
-            invocations.extend(_segment_invocations(segment, successful_only=True))
+        invocations.extend(definite_invocations(command))
         if record.exit_code == 0:
             invocations.extend(_successful_command_invocations(command))
     # shortcut: shell conditions are not evaluated. Known misses: a Gradle run after a
-    # completed if/for block or behind `false && true ||`; known false hit:
-    # `bash -c 'false && gradle' || true`. Upgrade if such commands appear in real transcripts.
+    # completed if/for block or behind `false && true ||`. Upgrade if such commands
+    # appear in real transcripts.
     return tuple(shlex.join(invocation) for invocation in dict.fromkeys(invocations))
 
 
@@ -466,6 +473,10 @@ def _judge_retryable(result: JudgeResult) -> bool:
     return result.returncode != 0 or not judge_output_valid(result.output)
 
 
+def _subject_preflight_valid(manifest: dict[str, Any] | None) -> bool:
+    return manifest is None or manifest.get("valid") is True
+
+
 def _validator_payload(grade: ObjectiveGrade) -> list[dict[str, Any]]:
     return [asdict(validator) for validator in grade.validators]
 
@@ -706,44 +717,56 @@ def execute_experiment(
 
             subject, subject_retries = run_with_one_retry(
                 recorded_subject_attempt,
-                lambda result: result.returncode != 0
-                or not subject_output_valid(result.final_output),
+                lambda result: _subject_preflight_valid(result.forced_target_preflight)
+                and (result.returncode != 0 or not subject_output_valid(result.final_output)),
             )
             subject_stdout_artifacts = write_subject_stdout_artifacts(
                 output_dir, case.id, arm, repetition, subject_attempts
             )
             grade = grade_subject(case, subject)
-            packet = build_judge_packet(case, subject, grade)
-            packet_path = _judge_packet_path(
-                output_dir,
-                str(packet["candidate_id"]),
-                fingerprint,
-                repetition,
-            )
-            packet_path.parent.mkdir(parents=True, exist_ok=True)
-            packet_path.write_text(
-                json.dumps(packet, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-            )
-
             judge_attempts: list[JudgeResult] = []
-
-            def run_judge_attempt() -> JudgeResult:
-                result = run_judge(
-                    packet_path,
-                    repo_root,
-                    judge_config,
-                    runtime=judge_runtime,
-                    executable=executables[judge_runtime],
-                    skill_paths=skill_paths,
+            if _subject_preflight_valid(subject.forced_target_preflight):
+                packet = build_judge_packet(case, subject, grade)
+                packet_path = _judge_packet_path(
+                    output_dir,
+                    str(packet["candidate_id"]),
+                    fingerprint,
+                    repetition,
                 )
-                judge_attempts.append(result)
-                return result
+                packet_path.parent.mkdir(parents=True, exist_ok=True)
+                packet_path.write_text(
+                    json.dumps(packet, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+                )
 
-            judge, judge_retries = run_with_one_retry(
-                run_judge_attempt,
-                lambda result: _judge_retryable(result)
-                or not judge_covers_rubric(result.output, case.rubric),
-            )
+                def run_judge_attempt() -> JudgeResult:
+                    result = run_judge(
+                        packet_path,
+                        repo_root,
+                        judge_config,
+                        runtime=judge_runtime,
+                        executable=executables[judge_runtime],
+                        skill_paths=skill_paths,
+                    )
+                    judge_attempts.append(result)
+                    return result
+
+                judge, judge_retries = run_with_one_retry(
+                    run_judge_attempt,
+                    lambda result: _judge_retryable(result)
+                    or not judge_covers_rubric(result.output, case.rubric),
+                )
+            else:
+                judge = JudgeResult(
+                    returncode=None,
+                    events=(),
+                    output={},
+                    usage={},
+                    stdout="",
+                    stderr="judge skipped because subject preflight or isolation failed",
+                    elapsed_seconds=0.0,
+                    runtime=judge_runtime,
+                )
+                judge_retries = 0
             payload = _result_payload(
                 case,
                 arm,
@@ -1008,6 +1031,9 @@ def write_rejudged_reports(
     for original in records:
         if not is_measured_in_arm(original, str(original.get("arm"))):
             continue
+        if not _subject_preflight_valid(original.get("forced_target_preflight")):
+            rejudged.append(deepcopy(original))
+            continue
         fingerprint = original.get("fingerprint")
         repetition = original.get("repetition")
         if not isinstance(fingerprint, str) or not isinstance(repetition, int):
@@ -1078,6 +1104,8 @@ def rejudge_packets(
         eligible_packets: set[tuple[str, int]] = set()
         for record in records:
             if not is_measured_in_arm(record, str(record.get("arm"))):
+                continue
+            if not _subject_preflight_valid(record.get("forced_target_preflight")):
                 continue
             fingerprint = record.get("fingerprint")
             repetition = record.get("repetition")
