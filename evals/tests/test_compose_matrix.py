@@ -2,9 +2,11 @@ import json
 import shlex
 import tempfile
 import unittest
-from unittest.mock import patch
 from functools import cache
 from pathlib import Path
+from unittest.mock import patch
+
+import pytest
 
 from evals.harness.cases import EVALUATED_TOPICS, validate_corpus
 from evals.harness.runner import prepare_workspace, stage_workspace
@@ -15,8 +17,8 @@ from evals.harness.experiment import (
     reconcile_automatic_eligibility,
     regrade_records,
 )
-from evals.tests.validator_cli import run_fixture_validator
 from evals.tests.test_grade import make_result
+from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -299,7 +301,7 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertNotIn("recommend", seam_criterion)
         self.assertIn("report findings only", case.prompt.lower())
 
-    def test_fixture_declares_pinned_compose_jvm_dependencies_and_offline_wrapper(self):
+    def assert_pinned_fixture(self):
         fixture = REPO_ROOT / "evals" / "fixtures" / "compose-jvm"
 
         build = (fixture / "build.gradle.kts").read_text(encoding="utf-8")
@@ -315,11 +317,21 @@ class ComposeMatrixTest(unittest.TestCase):
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_direct_cases_start_red_while_reviews_and_negatives_start_green(self):
-        report = repository_corpus()
+        self.assert_pinned_fixture()
+        cases = [case for case in repository_corpus().cases if not uses_gradle(case)]
+        self.assert_starting_state(cases)
 
+    @pytest.mark.integration
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
+    def test_direct_gradle_cases_start_red(self):
+        cases = [case for case in repository_corpus().cases if uses_gradle(case)]
+        self.assertTrue(cases)
+        self.assert_starting_state(cases)
+
+    def assert_starting_state(self, cases):
         with tempfile.TemporaryDirectory() as temp_dir:
             run_root = Path(temp_dir)
-            for case in report.cases:
+            for case in cases:
                 with self.subTest(case=case.id):
                     workspace = stage_workspace(case, REPO_ROOT, run_root / case.id)
                     result = make_result(workspace)

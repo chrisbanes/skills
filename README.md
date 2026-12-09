@@ -311,6 +311,8 @@ npm run lint
 
 This also runs on CI for all PRs.
 
+Run `npm run test:integration` with JDK 21 to exercise the Gradle fixture validators.
+
 For a taxonomy change, also run the durable
 [cluster behavior evaluation](tests/cluster-behavior.md). It checks routing,
 required references, safeguards, exceptions, and finish gates at the public

@@ -9,7 +9,8 @@
   "scripts": {
     "references:check": "uv run --locked python -m unittest evals.tests.test_plugin_references",
     "lint": "remark --frail skills/ README.md evals/README.md",
-    "test": "node --test .opencode/tests/*.test.js hooks/*.test.cjs && uv run --locked python -m pytest -n auto --maxschedchunk=4",
+    "test": "node --test .opencode/tests/*.test.js hooks/*.test.cjs && uv run --locked python -m pytest -n auto --maxschedchunk=4 -m 'not integration'",
+    "test:integration": "uv run --locked python -m pytest -m integration",
     "evals:validate": "uv run --locked python evals/run.py validate",
     "evals:plan": "uv run --locked python evals/run.py plan --model gpt-6-luna --reasoning high --judge-model gpt-6-sol --judge-reasoning high"
   },

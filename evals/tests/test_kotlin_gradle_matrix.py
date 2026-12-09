@@ -8,6 +8,8 @@ from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from evals.harness.cases import validate_corpus
 from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.experiment import (
@@ -23,8 +25,8 @@ from evals.harness.grade import grade_subject
 from evals.harness.score import _routing_metrics
 from evals.harness.suites import KOTLIN_GRADLE_SKILLS
 from evals.validators.text_case import _mask_kotlin_comments
-from evals.tests.validator_cli import run_fixture_validator
 from evals.tests.test_grade import make_result
+from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -62,11 +64,21 @@ class KotlinGradleMatrixTest(unittest.TestCase):
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_positive_edits_and_required_command_cases_start_red(self):
-        report = repository_corpus()
+        self.assert_pinned_fixture()
+        cases = [case for case in repository_corpus().cases if not uses_gradle(case)]
+        self.assert_starting_state(cases)
 
+    @pytest.mark.integration
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
+    def test_edit_and_command_gradle_cases_start_red(self):
+        cases = [case for case in repository_corpus().cases if uses_gradle(case)]
+        self.assertTrue(cases)
+        self.assert_starting_state(cases)
+
+    def assert_starting_state(self, cases):
         with tempfile.TemporaryDirectory() as temp_dir:
             run_root = Path(temp_dir)
-            for case in report.cases:
+            for case in cases:
                 with self.subTest(case=case.id):
                     workspace = stage_workspace(case, REPO_ROOT, run_root / case.id)
                     grade = grade_subject(case, make_result(workspace))
@@ -393,7 +405,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
         self.assertIn("gradle-run", records[0]["expected_skills"])
         self.assertIn("gradle-run", records[0]["allowed_skills"])
 
-    def test_kotlin_fixture_is_pinned_and_offline_ready(self):
+    def assert_pinned_fixture(self):
         fixture = REPO_ROOT / "evals" / "fixtures" / "kotlin-jvm"
         build = (fixture / "build.gradle.kts").read_text(encoding="utf-8")
         wrapper = (fixture / "gradle" / "wrapper" / "gradle-wrapper.properties").read_text(

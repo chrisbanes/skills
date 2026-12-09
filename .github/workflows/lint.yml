@@ -35,6 +35,13 @@ jobs:
 
       - run: npm test
 
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - run: npm run test:integration
+
   shipped-python:
     runs-on: ubuntu-latest
     steps:
