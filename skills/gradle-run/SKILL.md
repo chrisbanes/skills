@@ -11,7 +11,8 @@ Treat complete Gradle output as a temporary, sensitive artifact. Every
 agent-initiated Gradle command runs through the compact-output wrapper; never
 stream, `tee`, paste, or reopen a full build log.
 
-The wrapper masks common credentials in bounded summaries and ledgers.
+The wrapper identifies its log by a relative name and masks common credentials
+in bounded summaries and ledgers.
 Unfamiliar formats can survive. Check before quoting or sharing those outputs
 and replace any remaining secret with `[REDACTED]`, including in handoffs and
 the final response.

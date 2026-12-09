@@ -25,9 +25,13 @@
    | `finished` | The stored result has been removed. Retrieve needed results before finishing. An unknown ID fails closed. |
 
 3. Treat legacy or incomplete ledgers, unproven ownership and ambiguous
-   transitions as uncertain. Unrelated lock contention cannot establish
-   activity. Use read-only evidence to identify the recorded wrapper, child
-   and descendants. Absent PIDs alone cannot rule out live descendants.
+   transitions as uncertain. Use `owner_lock_held` and
+   `recovery_marker_present` to distinguish observed lock contention from
+   recovery. Each is `true`, `false`, or `null` when unavailable or inapplicable.
+   `wrapper_pid_presence` and `child_pid_presence` report `live`, `absent`,
+   `unverifiable`, or `null` when there is no valid PID to check. A live PID
+   may have been reused. Use read-only evidence to identify the recorded
+   wrapper, child and descendants. Absent PIDs alone cannot rule out live descendants.
    While any PID is live, possibly reused or unverifiable, or descendant
    ownership is unclear, leave the workflow unresolved. Do not terminate
    processes, rerun, replace, clean up or finish it.

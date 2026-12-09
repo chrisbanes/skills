@@ -156,7 +156,9 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertLessEqual(len(result.stdout.encode("utf-8")), 16_384)
         self.assertEqual(len(result.stdout.splitlines()), 1)
         summary = json.loads(result.stdout)
-        log = Path(summary["log"])
+        self.assertEqual(summary["log"], "0001.log")
+        log = self.root / workflow / summary["log"]
+        self.assertNotIn(str(log), result.stdout)
         self.assertTrue(log.is_file())
         self.assertGreater(log.stat().st_size, 100_000)
         self.assertNotIn(payload, result.stdout)
@@ -356,7 +358,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         summary = json.loads(stdout)
         self.assertEqual(summary["interrupted_signal"], signal.SIGTERM)
         self.assertNotIn("launch_error", summary)
-        self.assertTrue(Path(summary["log"]).is_file())
+        self.assertTrue((self.root / workflow / summary["log"]).is_file())
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGTERM)
         self.assert_process_gone(int(pid_file.read_text()))
@@ -800,7 +802,7 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertEqual(self.status(workflow)["state"], "idle")
         result = self.run_gradle(workflow, "targeted", "Does recovery work?", "print('BUILD SUCCESSFUL')")
         expected = json.loads(result.stdout)
-        Path(expected["log"]).unlink()
+        (self.root / workflow / expected["log"]).unlink()
         before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.rglob("*") if p.is_file()}
         status = self.status(workflow)
         self.assertEqual(status["state"], "completed")
@@ -809,9 +811,32 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertEqual(status["run"]["question"], "Does recovery work?")
         self.assertIsInstance(status["run"]["wrapper_pid"], int)
         self.assertIsInstance(status["run"]["child_pid"], int)
+        self.assertTrue(all(status[field] is None for field in GRADLE_RUN.STATUS_OWNER_FIELDS))
         self.assertEqual(before, {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.rglob("*") if p.is_file()})
         self.invoke("finish", "--workflow", workflow)
         self.assertEqual(self.status(workflow)["state"], "finished")
+
+    def test_legacy_summary_does_not_reexpose_a_managed_log_path(self) -> None:
+        workflow = self.create_workflow()
+        directory = self.root / workflow
+        log = directory / "0001.log"
+        log.mkdir()
+        result = self.run_gradle(workflow, "targeted", "Can the log open?", "raise AssertionError")
+        self.assertEqual(result.returncode, 125)
+        self.assertNotIn(str(log), result.stdout)
+        self.assertIn("0001.log", json.loads(result.stdout)["launch_error"])
+        path = directory / "ledger.json"
+        ledger = json.loads(path.read_text())
+        stored = ledger["runs"][0]["result"]
+        stored.update(log=str(log), launch_error=f"Could not open {str(log)!r}")
+        path.write_text(json.dumps(ledger))
+        before = path.read_bytes()
+
+        status = self.status(workflow)
+        self.assertEqual(status["result"]["log"], "0001.log")
+        self.assertEqual(status["result"]["launch_error"], "Could not open '0001.log'")
+        self.assertNotIn(str(log), json.dumps(status))
+        self.assertEqual(path.read_bytes(), before)
 
     def test_failed_build_is_completed_and_result_is_bounded_and_redacted(self) -> None:
         workflow = self.create_workflow()
@@ -1252,13 +1277,42 @@ class GradleRunStatusTest(GradleRunTestCase):
         with GRADLE_RUN.WorkflowLock(GRADLE_RUN.lock_path(self.root, workflow)), GRADLE_RUN.WorkflowLock(directory / "0001.run.lock"):
             ledger["active_run"] = identity
             path.write_text(json.dumps(ledger))
-            self.assertEqual(self.status(workflow)["state"], "running")
+            status = self.status(workflow)
+            self.assertEqual(status["state"], "running")
+            self.assertIs(status["owner_lock_held"], True)
+            self.assertIs(status["recovery_marker_present"], False)
+            self.assertEqual(status["wrapper_pid_presence"], "live")
+            self.assertIsNone(status["child_pid_presence"])
             for key, value in {"started_at": 0, "child_pid": os.getpid(), "scope": "", "cwd": "",
                                "question": "", "command": "", "log": "bogus"}.items():
                 with self.subTest(key=key):
                     ledger["active_run"] = {**identity, key: value}
                     path.write_text(json.dumps(ledger))
                     self.assertEqual(self.status(workflow)["state"], "uncertain")
+
+    def test_unheld_and_unavailable_owner_locks_are_distinguished(self) -> None:
+        workflow = self.create_workflow()
+        directory = self.root / workflow
+        path = directory / "ledger.json"
+        ledger = json.loads(path.read_text())
+        ledger["active_run"] = {
+            "sequence": 1, "wrapper_pid": os.getpid(), "child_pid": None, "started_at": 1,
+            "cwd": str(directory), "scope": "targeted", "question": "Did it pass?", "command": "gradlew",
+            "log": "0001.log",
+        }
+        path.write_text(json.dumps(ledger))
+        owner_lock = directory / "0001.run.lock"
+        snapshot = self.status(workflow)
+        self.assertEqual(snapshot["state"], "uncertain")
+        self.assertIsNone(snapshot["owner_lock_held"])
+        self.assertFalse(owner_lock.exists())
+        owner_lock.touch()
+        with mock.patch.object(GRADLE_RUN, "process_presence", return_value="unverifiable"):
+            snapshot = GRADLE_RUN.status_snapshot(directory, workflow, busy=False)
+        self.assertEqual(snapshot["state"], "uncertain")
+        self.assertIs(snapshot["owner_lock_held"], False)
+        self.assertIs(snapshot["recovery_marker_present"], False)
+        self.assertEqual(snapshot["wrapper_pid_presence"], "unverifiable")
 
     def test_log_open_failure_is_the_latest_recoverable_result(self) -> None:
         for prior_success in (False, True):
@@ -1546,10 +1600,15 @@ class GradleRunRecoveryTest(GradleRunTestCase):
         for presence, code, final_state in (("live", 2, "uncertain"), ("absent", 0, "abandoned")):
             with self.subTest(presence=presence):
                 def probe(_pid):
-                    status = self.status()
+                    with mock.patch.object(GRADLE_RUN, "process_presence", return_value=presence):
+                        status = self.status()
                     self.assertEqual(status["state"], "uncertain")
                     self.assertEqual(status["run"]["sequence"], 1)
                     self.assertIsNone(status["result"])
+                    self.assertIs(status["owner_lock_held"], True)
+                    self.assertIs(status["recovery_marker_present"], True)
+                    self.assertEqual(status["wrapper_pid_presence"], presence)
+                    self.assertEqual(status["child_pid_presence"], presence)
                     return presence
 
                 with mock.patch.object(GRADLE_RUN, "process_presence", side_effect=probe) as check:
