@@ -43,6 +43,28 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - uses: gradle/actions/setup-gradle@v6.4.1
+        with:
+          cache-provider: basic
+
+      - name: Warm Gradle fixture dependencies
+        run: |
+          init_script="$RUNNER_TEMP/resolve-fixture-test-dependencies.gradle"
+          cat > "$init_script" <<'GRADLE'
+          gradle.projectsEvaluated {
+              rootProject.tasks.register('resolveFixtureTestDependencies') {
+                  doLast {
+                      rootProject.configurations.testCompileClasspath.resolve()
+                      rootProject.configurations.testRuntimeClasspath.resolve()
+                  }
+              }
+          }
+          GRADLE
+
+          (cd evals/fixtures/compose-jvm && ./gradlew --no-scan compileKotlin)
+          (cd evals/fixtures/kotlin-jvm && ./gradlew --no-scan --init-script "$init_script" \
+            compileKotlin resolveFixtureTestDependencies)
+
       - run: npm run test:integration
 
   shipped-python:
