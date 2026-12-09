@@ -1413,279 +1413,100 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual([], failures)
 
     def test_specificity_validator_rejects_grouped_independent_call_sites(self):
-        report = repository_corpus()
-        case = next(
-            case for case in report.cases if case.id == "to-plan-specificity-calibration"
-        )
-        rules = json.loads(
-            (case.directory / "expectations.json").read_text(encoding="utf-8")
-        )
-        grouped = (
-            "## Implementation slices\n\n"
-            "### 1. Quote both diagnostics\n"
-            "**Task ID:** `T1`\n"
-            "**Depends on:** `none`\n"
-            "**Files and symbols:** Edit `manifest_reader.py` and "
-            "`tests/test_manifest_reader.py`; edit `profile_loader.py` and "
-            "`tests/test_profile_loader.py`.\n"
-            "## Acceptance coverage\n"
-        )
-        separation_failures = validate_task_graph(grouped, rules["task_graph"])
-        self.assertTrue(
-            any("share slice" in failure for failure in separation_failures),
-            separation_failures,
-        )
+        case = next(c for c in repository_corpus().cases if c.id == "to-plan-specificity-calibration")
+        rules = json.loads((case.directory / "expectations.json").read_text())["task_graph"]
+        manifest_files = "`manifest_reader.py`, `tests/test_manifest_reader.py`"
+        profile_files = "`profile_loader.py`, `tests/test_profile_loader.py`"
+        manifest_symbol = "`missing_manifest_error`"
+        profile_symbol = "`invalid_profile_error`"
 
-        separated = (
-            "## Implementation slices\n\n"
-            "### 1. Quote missing-manifest paths\n"
-            "**Task ID:** `T1`\n"
-            "**Depends on:** `none`\n"
-            "**Files and symbols:** Existing `tests/test_manifest_reader.py` —\n"
-            "`ManifestReaderTest.test_quotes_missing_manifest_path`; existing\n"
-            "`manifest_reader.py` — `missing_manifest_error(path: str) -> str`.\n"
-            "**Test:** Change the manifest assertion and observe a red test.\n"
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n\n"
-            "### 2. Quote invalid-profile paths\n"
-            "**Task ID:** `T2`\n"
-            "**Depends on:** `none`\n"
-            "**Files and symbols:** Existing `tests/test_profile_loader.py` —\n"
-            "`ProfileLoaderTest.test_quotes_invalid_profile_path`; existing\n"
-            "`profile_loader.py` — `invalid_profile_error(path: str) -> str`.\n"
-            "**Test:** Change the profile assertion and observe a red test.\n"
-            "**Implementation:** Change `profile_loader.py` to quote the path.\n"
-            "## Acceptance coverage\n"
-        )
-        separated = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n"
-            "**Validate:** Also inspect `profile_loader.py` and `tests/test_profile_loader.py`.\n",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(separated, rules["task_graph"]),
-        )
+        def slice_text(number, task, files, symbols, prose="", *, depends="none"):
+            return (
+                f"### {number}. Quote diagnostic paths\n"
+                f"**Task ID:** `{task}`\n**Depends on:** `{depends}`\n"
+                f"**Owned files:** {files}\n**Owned symbols:** {symbols}\n"
+                f"{prose}\n"
+            )
 
-        inspection_only = separated.replace(
-            "**Files and symbols:** Existing `tests/test_profile_loader.py` —\n"
-            "`ProfileLoaderTest.test_quotes_invalid_profile_path`; existing\n"
-            "`profile_loader.py` — `invalid_profile_error(path: str) -> str`.\n",
-            "**Files and symbols:** Inspect `profile_loader.py` and "
-            "`tests/test_profile_loader.py`; no edit required.\n",
-        )
-        inspection_failures = validate_task_graph(inspection_only, rules["task_graph"])
-        self.assertTrue(
-            any("invalid-profile" in failure for failure in inspection_failures),
-            inspection_failures,
-        )
+        def plan(*slices):
+            return "## Implementation slices\n\n" + "".join(slices) + "## Acceptance coverage\n"
 
-        hidden_grouping = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path; "
-            "also change `profile_loader.py` and `tests/test_profile_loader.py` here.\n",
+        manifest = slice_text(1, "T1", manifest_files, manifest_symbol)
+        profile = slice_text(2, "T2", profile_files, profile_symbol)
+        self.assertEqual([], validate_task_graph(plan(manifest, profile), rules))
+        grouped = slice_text(
+            1, "T1", f"{manifest_files}, {profile_files}", f"{manifest_symbol}, {profile_symbol}",
         )
-        hidden_failures = validate_task_graph(hidden_grouping, rules["task_graph"])
-        self.assertTrue(
-            any("edits independent behavior 'invalid-profile'" in failure for failure in hidden_failures),
-            hidden_failures,
-        )
-
-        hidden_symbol = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path; "
-            "also update `invalid_profile_error` here.\n",
-        )
-        symbol_failures = validate_task_graph(hidden_symbol, rules["task_graph"])
-        self.assertTrue(
-            any("edits independent behavior 'invalid-profile'" in failure for failure in symbol_failures),
-            symbol_failures,
-        )
-
-        later_edit = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path; "
-            "inspect `profile_loader.py` for conventions, then edit "
-            "`profile_loader.py` here.\n",
-        )
-        later_edit_failures = validate_task_graph(later_edit, rules["task_graph"])
-        self.assertTrue(
-            any("edits independent behavior 'invalid-profile'" in failure for failure in later_edit_failures),
-            later_edit_failures,
-        )
-
-        unmatched_edit = separated.replace(
-            "## Implementation slices\n\n",
-            "## Implementation slices\n\n"
-            "### 1. Edit both formatters\n"
-            "**Task ID:** `T0`\n**Depends on:** `none`\n"
-            "**Files and symbols:** Edit `manifest_reader.py` and "
-            "`profile_loader.py`.\n\n",
-        ).replace(
-            "### 1. Quote missing-manifest paths", "### 2. Quote missing-manifest paths"
-        ).replace(
-            "### 2. Quote invalid-profile paths", "### 3. Quote invalid-profile paths"
-        )
-        unmatched_failures = validate_task_graph(unmatched_edit, rules["task_graph"])
-        self.assertTrue(
-            any("slice 'T0' edits independent behavior" in failure for failure in unmatched_failures),
-            unmatched_failures,
-        )
-
-        implement_wording = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path; "
-            "implement quoting in `profile_loader.py` here.\n",
-        )
-        implement_failures = validate_task_graph(implement_wording, rules["task_graph"])
-        self.assertTrue(
-            any("edits independent behavior 'invalid-profile'" in failure for failure in implement_failures),
-            implement_failures,
-        )
-
-        verification_only = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path. "
-            "Inspect `profile_loader.py` and `tests/test_profile_loader.py` "
-            "afterward to verify no regression.\n",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(verification_only, rules["task_graph"]),
-        )
-
-        mixed_actions = separated.replace(
-            "**Files and symbols:** Existing `tests/test_manifest_reader.py` —\n"
-            "`ManifestReaderTest.test_quotes_missing_manifest_path`; existing\n"
-            "`manifest_reader.py` — `missing_manifest_error(path: str) -> str`.\n",
-            "**Files and symbols:** Edit `manifest_reader.py` and "
-            "`tests/test_manifest_reader.py`, and inspect `profile_loader.py` "
-            "and `tests/test_profile_loader.py`.\n",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(mixed_actions, rules["task_graph"]),
-        )
-
-        unchanged_reference = separated.replace(
-            "`manifest_reader.py` — `missing_manifest_error(path: str) -> str`.\n",
-            "`manifest_reader.py` — `missing_manifest_error(path: str) -> str`; "
-            "leave `profile_loader.py` and `tests/test_profile_loader.py` unchanged.\n",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(unchanged_reference, rules["task_graph"]),
-        )
-
-        mixed_unchanged = separated.replace(
-            "**Files and symbols:** Existing `tests/test_manifest_reader.py` —\n"
-            "`ManifestReaderTest.test_quotes_missing_manifest_path`; existing\n"
-            "`manifest_reader.py` — `missing_manifest_error(path: str) -> str`.\n",
-            "**Files and symbols:** Edit `manifest_reader.py` and "
-            "`tests/test_manifest_reader.py`, leave `profile_loader.py` unchanged.\n",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(mixed_unchanged, rules["task_graph"]),
-        )
-
-        mixed_no_edit = mixed_unchanged.replace(
-            "leave `profile_loader.py` unchanged",
-            "do not edit `profile_loader.py`",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(mixed_no_edit, rules["task_graph"]),
-        )
-
-        unchanged_symbol = separated.replace(
-            "**Implementation:** Change `manifest_reader.py` to quote the path.\n",
-            "**Implementation:** Change `manifest_reader.py` to quote the path "
-            "while keeping `invalid_profile_error` unchanged.\n",
-        )
-        self.assertEqual(
-            [],
-            validate_task_graph(unchanged_symbol, rules["task_graph"]),
-        )
-
-        dotted_paths = separated
-        for path in (
-            "manifest_reader.py",
-            "tests/test_manifest_reader.py",
-            "profile_loader.py",
-            "tests/test_profile_loader.py",
+        self.assertTrue(any("share slice" in error for error in validate_task_graph(plan(grouped), rules)))
+        for files, symbols, expected in (
+            ("`none`", "`none`", "missing-manifest"),
+            ("`tests/test_manifest_reader.py`", manifest_symbol, "missing-manifest"),
+            (manifest_files, "`none`", "missing-manifest"),
+            (manifest_files.replace("tests/", "other/tests/"), manifest_symbol, "missing-manifest"),
+            (f"{manifest_files}, `profile_loader.py`", manifest_symbol, "declares independent behavior 'invalid-profile'"),
+            (manifest_files, f"{manifest_symbol}, {profile_symbol}", "declares independent behavior 'invalid-profile'"),
+            (f"{manifest_files}, `./manifest_reader.py`", manifest_symbol, "repeats an entry"),
+            (manifest_files.replace("`manifest_reader.py`", "`../manifest_reader.py`"), manifest_symbol, "invalid entry"),
+            (manifest_files.replace("`manifest_reader.py`", "manifest_reader.py"), manifest_symbol, "malformed Owned files"),
         ):
-            dotted_paths = dotted_paths.replace(f"`{path}`", f"`./{path}`")
-        self.assertEqual(
-            [],
-            validate_task_graph(dotted_paths, rules["task_graph"]),
-        )
+            with self.subTest(files=files, symbols=symbols):
+                invalid = slice_text(1, "T1", files, symbols)
+                failures = validate_task_graph(plan(invalid, profile), rules)
+                self.assertTrue(any(expected in error for error in failures), failures)
 
-        existing_inspection_only = separated.replace(
-            "**Files and symbols:** Existing `tests/test_profile_loader.py` —\n"
-            "`ProfileLoaderTest.test_quotes_invalid_profile_path`; existing\n"
-            "`profile_loader.py` — `invalid_profile_error(path: str) -> str`.\n",
-            "**Files and symbols:** Existing `profile_loader.py` — inspect only, "
-            "no edit; existing `tests/test_profile_loader.py` — inspect only, no edit.\n",
-        ).replace(
-            "**Implementation:** Change `profile_loader.py` to quote the path.\n",
-            "**Implementation:** No change required.\n",
-        )
-        existing_inspection_failures = validate_task_graph(
-            existing_inspection_only, rules["task_graph"]
-        )
-        self.assertTrue(
-            any("invalid-profile" in failure for failure in existing_inspection_failures),
-            existing_inspection_failures,
-        )
+        for disguised_declaration in (
+            f"<!-- **Owned files:** {manifest_files} -->",
+            f"```markdown\n**Owned files:** {manifest_files}\n```",
+            f"**Owned files:** {manifest_files}\n**Owned files:** `none`",
+        ):
+            malformed = manifest.replace(f"**Owned files:** {manifest_files}", disguised_declaration)
+            failures = validate_task_graph(plan(malformed, profile), rules)
+            self.assertTrue(any("exactly one Owned files" in error for error in failures), failures)
+
+        unmatched = slice_text(3, "T0", "`manifest_reader.py`, `profile_loader.py`", "`none`")
+        failures = validate_task_graph(plan(manifest, profile, unmatched), rules)
+        self.assertTrue(any("slice 'T0' declares independent behavior" in error for error in failures), failures)
+
+        dotted_manifest = manifest.replace("`manifest_reader", "`./manifest_reader").replace("`tests/", "`./tests/")
+        self.assertEqual([], validate_task_graph(plan(dotted_manifest, profile), rules))
+        intermediate = slice_text(2, "T3", "`none`", "`none`", depends="T1")
+        dependent = slice_text(3, "T2", profile_files, profile_symbol, depends="T3")
+        failures = validate_task_graph(plan(manifest, intermediate, dependent), rules)
+        self.assertTrue(any("must not depend on each other" in error for error in failures), failures)
+
+        for prose in (
+            "**Implementation:** Refactor `manifest_reader.py` to quote the path.",
+            "**Implementation:** Quote the path in `manifest_reader.py` and inspect `profile_loader.py`.",
+            "**Implementation:** Leave `profile_loader.py` and `invalid_profile_error` unchanged.",
+            "**Files and symbols:** Inspect `profile_loader.py` for conventions before the refactor.",
+            "**Implementation:** Also update `profile_loader.py` and `invalid_profile_error`.",
+        ):
+            with self.subTest(prose=prose):
+                owner = slice_text(1, "T1", manifest_files, manifest_symbol, prose)
+                self.assertEqual([], validate_task_graph(plan(owner, profile), rules))
+        rubric = next(item["text"] for item in case.rubric if item["id"] == "independent-slice-boundaries")
+        self.assertIn("prose", rubric)
+        self.assertIn("undeclared edits", rubric)
 
         revision4_artifact = (
             REPO_ROOT / "evals/artifacts/2026-09-24-to-plan-specificity-revision4-run.md"
         ).read_text(encoding="utf-8")
         revision4_plan = re.search(r"```markdown\n(.*?)\n```", revision4_artifact, re.DOTALL)
         assert revision4_plan is not None
-        self.assertEqual(
-            [],
-            validate_task_graph(revision4_plan.group(1), rules["task_graph"]),
-        )
-
-        test_file_only = separated.replace(
-            "`manifest_reader.py` — `missing_manifest_error(path: str) -> str`.",
-            "",
-        )
-        ownership_failures = validate_task_graph(test_file_only, rules["task_graph"])
-        self.assertTrue(
-            any("missing-manifest" in failure for failure in ownership_failures),
-            ownership_failures,
-        )
-
-        wrong_prefix = separated.replace(
-            "tests/test_manifest_reader.py", "other/tests/test_manifest_reader.py"
-        ).replace(
-            "tests/test_profile_loader.py", "other/tests/test_profile_loader.py"
-        )
-        prefix_failures = validate_task_graph(wrong_prefix, rules["task_graph"])
-        self.assertTrue(
-            any("missing-manifest" in failure for failure in prefix_failures),
-            prefix_failures,
-        )
-        self.assertTrue(
-            any("invalid-profile" in failure for failure in prefix_failures),
-            prefix_failures,
-        )
-
-        dependent = separated.replace(
-            "### 2. Quote invalid-profile paths\n"
-            "**Task ID:** `T2`\n**Depends on:** `none`",
-            "### 2. Prepare shared fixture\n"
-            "**Task ID:** `T3`\n**Depends on:** `T1`\n\n"
-            "### 3. Quote invalid-profile paths\n"
-            "**Task ID:** `T2`\n**Depends on:** `T3`",
-        )
-        dependency_failures = validate_task_graph(dependent, rules["task_graph"])
-        self.assertTrue(
-            any("must not depend on each other" in failure for failure in dependency_failures),
-            dependency_failures,
-        )
+        historical = revision4_plan.group(1)
+        self.assertEqual([], validate_task_graph(historical, {"require_acyclic": True}))
+        missing_ownership = validate_task_graph(historical, rules)
+        self.assertTrue(any("exactly one Owned files" in error for error in missing_ownership))
+        for file, files, symbol in (
+            ("manifest_reader", manifest_files, manifest_symbol),
+            ("profile_loader", profile_files, profile_symbol),
+        ):
+            original_field = f"**Files and symbols:** `tests/test_{file}.py`"
+            self.assertIn(original_field, historical)
+            historical = historical.replace(
+                original_field, f"**Owned files:** {files}\n**Owned symbols:** {symbol}\n{original_field}",
+            )
+        self.assertEqual([], validate_task_graph(historical, rules))
 
     def test_specificity_proportionality_rejects_prior_verbose_plan(self):
         artifact = (
@@ -1728,6 +1549,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "## Implementation slices\n\n"
             "### 1. Quote missing-manifest paths\n"
             "**Task ID:** `T1`\n**Depends on:** `none`\n"
+            "**Owned files:** `manifest_reader.py`, `tests/test_manifest_reader.py`\n"
+            "**Owned symbols:** `missing_manifest_error`\n"
             "**Files and symbols:** Edit `manifest_reader.py`, "
             "`tests/test_manifest_reader.py`.\n"
             "**Test:** Change the exact expected output for "
@@ -1740,6 +1563,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "**Complete when:** The exact quoted result passes its focused test.\n\n"
             "### 2. Quote invalid-profile paths\n"
             "**Task ID:** `T2`\n**Depends on:** `none`\n"
+            "**Owned files:** `profile_loader.py`, `tests/test_profile_loader.py`\n"
+            "**Owned symbols:** `invalid_profile_error`\n"
             "**Files and symbols:** Edit `profile_loader.py`, "
             "`tests/test_profile_loader.py`.\n"
             "**Test:** Change the exact expected output for "

@@ -419,6 +419,11 @@ invalidated at an integrated head. Additional orchestration calibrations cover
 direct TDD at an approved behavior seam, documentation without TDD, completed
 integration failures repaired forward, final review freshness, dirty-start
 restraint, runtime owner capability, and the accepted-item no-op behavior.
+The specificity calibration prompt requests explicit `Owned files` and `Owned
+symbols` lists per slice. The validator checks those declarations and graph
+edges. The judge checks whether the plan's prose agrees with its declared
+ownership and explains how the slices can be delivered independently.
+
 Five worktree lifecycle cases cover bounded slot reuse, same-owner repair in a
 different slot, repair in the only reserved checkout when idle and waiting when
 it is busy, preservation of checkouts and artifacts that are unsafe to retire,
