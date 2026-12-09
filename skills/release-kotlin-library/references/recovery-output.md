@@ -8,7 +8,8 @@ compares the full supplied configuration with the candidate recorded by
 preparation. `destination_match` compares the resolved push destination.
 `null` means the binding or value could not be established. A partial recovery
 config can read provider state without matching the original configuration.
-Keep unknown evidence unknown and omit credential values.
+Keep unknown evidence unknown. Never claim an inspection or mutation that did
+not occur. Omit credential values.
 
 1. **Verified state and next action.** Report artifact, tag, branch and CI
    evidence, candidate validation and unresolved release note coverage. CI

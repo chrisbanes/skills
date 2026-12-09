@@ -838,6 +838,28 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertNotIn(str(log), json.dumps(status))
         self.assertEqual(path.read_bytes(), before)
 
+    def test_run_retains_the_build_result_when_pruning_a_log_fails(self) -> None:
+        workflow = self.create_workflow()
+        stale = self.root / workflow / "0099.log"
+        stale.touch()
+        unlink = Path.unlink
+
+        def fail_pruning(path, *args, **kwargs):
+            if path.name == stale.name:
+                raise PermissionError(errno.EACCES, "cannot unlink log", str(path))
+            return unlink(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "unlink", fail_pruning):
+            result = self.run_gradle(workflow, "targeted", "Did the build pass?", "print('ok')")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+        summary = json.loads(result.stdout)
+        self.assertIn("cannot unlink log", summary["cleanup_error"])
+        self.assertIn(stale.name, summary["cleanup_error"])
+        self.assertNotIn(str(stale.parent.resolve()), result.stdout)
+        self.assertEqual(self.status(workflow)["result"], summary)
+        self.assertTrue(stale.exists())
+
     def test_failed_build_is_completed_and_result_is_bounded_and_redacted(self) -> None:
         workflow = self.create_workflow()
         result = self.run_gradle(workflow, "targeted", "Does token=secret-canary-42 remain hidden?", "import sys; print('token=secret-canary-42'); print('x' * 200000); sys.exit(7)")
@@ -1646,23 +1668,29 @@ class GradleRunRecoveryTest(GradleRunTestCase):
 
     def test_recovery_reports_committed_abandonment_when_pruning_fails(self) -> None:
         self.save_active()
+        stale = self.directory / "0099.log"
+        stale.touch()
+        unlink = Path.unlink
 
-        def fail_pruning(_directory, _ledger):
+        def fail_pruning(path, *args, **kwargs):
+            if path.name != stale.name:
+                return unlink(path, *args, **kwargs)
             status = self.status()
             self.assertEqual(status["state"], "abandoned")
             self.assertEqual(status["result_sequence"], 1)
-            raise PermissionError("cannot prune old log")
+            raise PermissionError(errno.EACCES, "cannot prune old log", str(path))
 
         with (
             mock.patch.object(GRADLE_RUN, "process_presence", return_value="absent"),
-            mock.patch.object(GRADLE_RUN, "prune_logs", side_effect=fail_pruning),
+            mock.patch.object(Path, "unlink", fail_pruning),
         ):
             code, output, error = self.recover()
         self.assertEqual(code, 1, error)
         self.assertEqual(json.loads(output), {
             "workflow": self.workflow, "state": "abandoned", "result_sequence": 1,
-            "result": {"outcome": "unknown"}, "cleanup_error": "cannot prune old log",
+            "result": {"outcome": "unknown"}, "cleanup_error": "[Errno 13] cannot prune old log: '0099.log'",
         })
+        self.assertNotIn(str(stale.parent.resolve()), output)
         self.assertEqual(self.status()["result"], {"outcome": "unknown"})
         self.assert_refused("expected recoverable active run")
 

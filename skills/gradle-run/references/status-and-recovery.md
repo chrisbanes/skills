@@ -18,8 +18,8 @@
    | --- | --- |
    | `idle` | The workflow is new. |
    | `running` | Poll status and wait for the owner. The run's held owner lock supplies activity evidence. A lock held by recovery does not. PIDs identify processes. |
-   | `completed` | Check the matching `result.exit_status` for build or launch failures. |
-   | `interrupted` | Report the recorded signal and bounded diagnostics. |
+   | `completed` | Check the matching `result.exit_status` for build or launch failures. Report any `result.cleanup_error` separately. |
+   | `interrupted` | Report the recorded signal, bounded diagnostics and any `result.cleanup_error`. |
    | `uncertain` | Report the unknown outcome and investigate ownership under step 3. |
    | `abandoned` | Report an unknown outcome for that sequence and any `cleanup_error`. The ledger is settled even if cleanup failed. |
    | `finished` | The stored result has been removed. Retrieve needed results before finishing. An unknown ID fails closed. |

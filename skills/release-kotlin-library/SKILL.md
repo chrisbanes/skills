@@ -26,8 +26,9 @@ snapshots when the repository does not maintain them.
    version properties, publishing configuration and checks. For supplied-state
    review, run no commands and mark missing facts unknown. Verify that published
    modules apply `com.vanniktech.maven.publish` directly or via a convention
-   plugin. If unverified, report the gate and stop before mutation. Select the
-   finish path for readiness review, preparation or authorized publication.
+   plugin. Declaration alone is insufficient. If unverified, stop before
+   mutation. Do not install or migrate publishing plugins. Select the finish
+   path for readiness review, preparation or publication.
    For recovery or recovery review, select and read the
    [recovery answer form](references/recovery-output.md) before analysis. For
    changelog-related review, also load
@@ -35,7 +36,7 @@ snapshots when the repository does not maintain them.
    For release preparation, including its changelog portion, read the
    [preparation answer form](references/preparation-output.md) completely, in
    its own call, before analysis.
-   Keep reviews and credentials read-only. Follow the repository's publishing mechanism. Read the
+   Keep reviews read-only. Follow the publishing mechanism. Do not migrate it. Read the
    [helper contract](references/helper.md) before configuring the bundled script.
    Stop before mutation on unsupported layouts or ambiguous destinations.
 2. Before preparation, use [changelog](../changelog/SKILL.md)
@@ -65,10 +66,11 @@ snapshots when the repository does not maintain them.
 4. Configure and preflight the helper with explicit versions, paths, heading
    style, API snapshot applicability, branch, remote, tag and command arguments.
    Keep configuration and evidence outside tracked release files. Check the
-   index, snapshot collisions and Git destinations before writes. For local
-   publication, parse `~/.env` as data and preserve explicit environment values.
-   Missing required credentials block local publication. Keep values private.
-   For tag-triggered CI, use existing Git authentication and CI-managed secrets.
+   index, snapshot collisions and Git destinations. Parse `~/.env` as data,
+   never by shell sourcing or printing it. Preserve explicit environment
+   values. Missing required credentials block local publication. Do not
+   request or log their values. For tag-triggered CI, use existing Git auth
+   and CI-managed secrets without loading or requiring local dotenv values.
 5. Prepare the release: update the version, finalize the changelog heading and
    applicable published-module API snapshots, run configured checks, and commit
    only release files. Recheck the finalized changelog against the
@@ -85,10 +87,9 @@ snapshots when the repository does not maintain them.
    a general request to release does not approve unseen release details.
    Reuse approval already given for this exact prepared release. If the code,
    versions, notes or publishing scope change, prepare and validate the revised
-   release and obtain approval again. Run `unprepare` only when the user
-   explicitly asks to undo the prepared release. Use the original config and
-   follow the refusal and readback rules in the
-   [helper contract](references/helper.md#commands). Preparation-only and readiness requests
+   release and obtain approval again. On explicit request to undo preparation,
+   follow the [`unprepare` procedure](references/helper.md#commands).
+   Preparation-only and readiness requests
    stop at their requested scope without soliciting publication approval.
 7. Once the prepared release is approved and all gates pass, publish from that
    commit via the repository's selected mechanism. Local publication and

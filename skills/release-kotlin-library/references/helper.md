@@ -54,7 +54,11 @@ for a prior publication attempt or recorded push, verified artifact absence,
 and live branch and tag reachability at the bound push destination. Unknown
 evidence, a matching remote ref, or lock contention stops rollback. The helper
 cannot detect an out-of-band push whose remote refs were later deleted or
-rewritten. On success it restores the parent and removes the local tag, then
+rewritten. If reachability is unknown because remote tips are missing locally,
+check that the remote's fetch URL matches the bound push destination. If it
+matches, run `git fetch <remote> --tags` before retrying authorized rollback.
+Otherwise retain the prepared state and reconcile the destination. On success
+the helper restores the parent and removes the local tag, then
 reports `head_sha`, `removed_release_sha`, and `removed_tag`. Verify the clean
 parent and absent local tag before preparing a revision. If rollback stops
 partway through, inspect HEAD, the workspace and the tag before any further
@@ -75,9 +79,13 @@ stage describes progress before any cleanup. A failed Gradle wrapper check can
 include `gradle_run` with bounded numeric and Boolean evidence from its summary.
 Use the original Gradle workflow's `status` for its bounded task and source
 diagnostics. The release helper withholds command arguments, free-form build
-output and child stderr. Git subprocesses time out after 60 seconds and
-configured commands after 15 minutes. After a configured-command timeout, the
-helper allows up to 10 seconds for termination before killing the process.
+output and child stderr. Git subprocesses time out after 60 seconds. Configured
+checks and verifiers default to 900 seconds. Local publication defaults to
+3600 seconds. Set `command_timeout_seconds` and `publication_timeout_seconds`
+in the original config to override them. Each accepts an integer from 1 to
+14400. After a configured-command timeout, the helper allows up to 10 seconds
+for termination before killing the process. On POSIX it signals the command's
+process group.
 Inspect the latest state before retrying a timed-out or partial mutation.
 
 ## Configuration
@@ -99,6 +107,7 @@ Configure these fields from the repository:
 | `changelog` | Null when absent; otherwise `path`, exact `unreleased_heading`, and `release_heading` template |
 | `api_snapshots` | `haze-published` for published-module Metalava API discovery, or `disabled` for repositories without it |
 | `checks` | Argument arrays for required validation commands |
+| `command_timeout_seconds`, `publication_timeout_seconds` | Optional timeouts for checks and verifiers, and for local publication respectively |
 | `publication.mode` | `local` or `tag-ci` |
 | `publication.command` | Local publishing argument array; omit for tag CI |
 | `publication.artifact_check` | Read-only verifier argument array covering every expected artifact/version |

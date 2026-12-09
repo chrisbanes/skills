@@ -17,13 +17,14 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, partial
 from pathlib import Path
 from typing import Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 from urllib.parse import unquote_to_bytes, urlsplit
@@ -34,6 +35,8 @@ ENV_KEY = re.compile(r"(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*(.*
 ENV_PARAMETER = re.compile(r"\$[A-Za-z_0-9?*@#!$-]")
 GIT_TIMEOUT = 60
 COMMAND_TIMEOUT = 900
+PUBLICATION_TIMEOUT = 3600
+MAX_COMMAND_TIMEOUT = 14_400
 COMMAND_TERMINATION_GRACE = 10
 MAX_COMMAND_OUTPUT = 16_384
 GIT_OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
@@ -257,12 +260,28 @@ class ReleaseConfig:
     @cached_property
     def publication(self) -> PublicationConfig:
         self.versions  # Recovery can use readback without validating the next version.
+        self.command_timeout_seconds
+        self.publication_timeout_seconds
         readback = self.readback
         mode = self._publication.get("mode")
         if not isinstance(mode, str) or mode not in ("local", "tag-ci"):
             raise ValueError("publication.mode must be local or tag-ci")
         command = command_argv(self._publication.get("command" if mode == "local" else "ci_check"), self)
         return PublicationConfig(mode, command, readback)
+
+    def timeout_seconds(self, field: str, default: int) -> int:
+        value = self._raw.get(field, default)
+        if type(value) is not int or not 1 <= value <= MAX_COMMAND_TIMEOUT:
+            raise ValueError(f"{field} must be an integer from 1 to {MAX_COMMAND_TIMEOUT} seconds")
+        return value
+
+    @cached_property
+    def command_timeout_seconds(self) -> int:
+        return self.timeout_seconds("command_timeout_seconds", COMMAND_TIMEOUT)
+
+    @cached_property
+    def publication_timeout_seconds(self) -> int:
+        return self.timeout_seconds("publication_timeout_seconds", PUBLICATION_TIMEOUT)
 
     def check_commands(self) -> Iterator[list[str]]:
         checks = self._raw.get("checks", [])
@@ -449,7 +468,7 @@ def gradle_run_diagnostics(output: bytes) -> dict[str, object] | None:
         if isinstance(value, int) and 0 <= value <= 2**31 - 1:
             evidence[key] = value
     elapsed = summary.get("elapsed_seconds")
-    if isinstance(elapsed, (float, int)) and 0 <= elapsed <= COMMAND_TIMEOUT + COMMAND_TERMINATION_GRACE:
+    if isinstance(elapsed, (float, int)) and 0 <= elapsed <= MAX_COMMAND_TIMEOUT + COMMAND_TERMINATION_GRACE:
         evidence["elapsed_seconds"] = elapsed
     for key in ("failed_tasks", "failure_fingerprints", "warning_fingerprints"):
         values = summary.get(key)
@@ -458,31 +477,48 @@ def gradle_run_diagnostics(output: bytes) -> dict[str, object] | None:
     return evidence
 
 
-def subprocess_command(argv: Sequence[str], *, cwd: Path, env: Mapping[str, str] | None = None) -> str:
+def stop_timed_out_command(process: subprocess.Popen[bytes]) -> int:
+    if os.name == "posix":
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGTERM)
+    else:
+        process.terminate()
+    try:
+        process.wait(timeout=COMMAND_TERMINATION_GRACE)
+    except subprocess.TimeoutExpired:
+        if os.name != "posix":
+            process.kill()
+    if os.name == "posix":
+        # The leader can exit while other processes in the group remain.
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+    return process.wait()
+
+
+def subprocess_command(argv: Sequence[str], *, cwd: Path, env: Mapping[str, str] | None = None,
+                       timeout: float | None = None) -> str:
     wrapper = invokes_gradle_run(argv)
     verb = "gradle-run run" if wrapper else None
     with tempfile.TemporaryFile() as stdout:
         try:
-            with subprocess.Popen(list(argv), cwd=cwd, env=env, stdout=stdout, stderr=subprocess.DEVNULL) as process:
+            with subprocess.Popen(list(argv), cwd=cwd, env=env, stdout=stdout, stderr=subprocess.DEVNULL,
+                                  start_new_session=os.name == "posix") as process:
                 timed_out = False
                 try:
-                    exit_code = process.wait(timeout=COMMAND_TIMEOUT)
+                    exit_code = process.wait(timeout=COMMAND_TIMEOUT if timeout is None else timeout)
                 except subprocess.TimeoutExpired:
                     timed_out = True
                     # A Gradle wrapper handles termination by cleaning up its child
                     # process tree and persisting the interrupted result.
-                    process.terminate()
-                    try:
-                        exit_code = process.wait(timeout=COMMAND_TERMINATION_GRACE)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                        exit_code = process.wait()
+                    exit_code = stop_timed_out_command(process)
         except OSError as error:
             raise CommandFailure("command could not be executed", verb=verb) from error
         stdout.seek(0)
-        output = stdout.read(MAX_COMMAND_OUTPUT + 1)
+        output = stdout.read(MAX_COMMAND_OUTPUT + 3)
     if timed_out or exit_code:
-        gradle_run = gradle_run_diagnostics(output) if wrapper and len(output) <= MAX_COMMAND_OUTPUT else None
+        payload = output.removesuffix(b"\n").removesuffix(b"\r")
+        gradle_run = (gradle_run_diagnostics(payload)
+                      if wrapper and len(output) < MAX_COMMAND_OUTPUT + 3 and len(payload) <= MAX_COMMAND_OUTPUT else None)
         raise CommandFailure("command timed out" if timed_out else "command failed", verb=verb,
                              exit_code=None if timed_out else exit_code, gradle_run=gradle_run)
     return output.decode("utf-8", errors="replace")
@@ -670,9 +706,9 @@ def require_config_binding(root: Path, config: ReleaseConfig) -> None:
 
 def require_prepared_intact(root: Path, config: ReleaseConfig, prepared_sha: str, *, check_submodules: bool = False) -> None:
     if git_status(root, check_submodules=check_submodules) or run_git(root, ["rev-parse", "HEAD"]) != prepared_sha:
-        raise RecoveryRequired("prepared release state changed; inspect before publishing")
+        raise RecoveryRequired("prepared release state changed; inspect before continuing")
     if run_git(root, ["rev-parse", "--verify", f"refs/tags/{config.tag}"], allow_failure=True) != prepared_sha:
-        raise RecoveryRequired("prepared release tag changed; inspect before publishing")
+        raise RecoveryRequired("prepared release tag changed; inspect before continuing")
     require_config_binding(root, config)
 
 
@@ -700,10 +736,12 @@ def expected_worktree_changes(root: Path, files: Mapping[Path, str]) -> None:
 
 
 def prepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
-            command_runner: CommandRunner = subprocess_command, progress: Progress | None = None) -> PrepareResult:
+            command_runner: CommandRunner | None = None, progress: Progress | None = None) -> PrepareResult:
     root = root.resolve()
+    config = ReleaseConfig.parse(config)
+    runner = command_runner or partial(subprocess_command, timeout=config.command_timeout_seconds)
     with repository_lock(root):
-        return prepare_locked(root, ReleaseConfig.parse(config), command_runner, progress or Progress())
+        return prepare_locked(root, config, runner, progress or Progress())
 
 
 def prepare_locked(root: Path, config: ReleaseConfig, command_runner: CommandRunner, progress: Progress) -> PrepareResult:
@@ -833,7 +871,7 @@ def verify_remote_git(root: Path, config: ReleaseConfig, destination: str) -> No
         raise RecoveryRequired("remote branch or tag does not verify the prepared release commit")
 
 
-def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command_runner: CommandRunner = subprocess_command,
+def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command_runner: CommandRunner | None = None,
             process_env: Mapping[str, str] | None = None, progress: Progress | None = None) -> PublishResult:
     root = root.resolve()
     with repository_lock(root) as git_dir:
@@ -860,9 +898,10 @@ def ci_state(output: str) -> str:
     return state
 
 
-def publish_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_runner: CommandRunner,
+def publish_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_runner: CommandRunner | None,
                    process_env: Mapping[str, str] | None, progress: Progress) -> PublishResult:
     publication = config.publication
+    runner = command_runner or partial(subprocess_command, timeout=config.command_timeout_seconds)
     destination = common_preflight(root, config, require_prepared=True)
     require_config_binding(root, config)
     prepared_sha = run_git(root, ["rev-parse", "HEAD"])
@@ -876,14 +915,14 @@ def publish_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_run
 
     try:
         progress.start("check")
-        run_checks(root, config.check_commands(), publication.readback, command_runner, process_env)
+        run_checks(root, config.check_commands(), publication.readback, runner, process_env)
     except Exception as error:
         raise RecoveryRequired("prepared release validation failed; inspect before publishing") from error
     require_prepared_intact(root, config, prepared_sha)
     progress.complete("checks_passed")
     try:
         progress.start("artifact-check")
-        state = artifact_state(root, publication.readback, command_runner, process_env)
+        state = artifact_state(root, publication.readback, runner, process_env)
     except Exception as error:
         raise RecoveryRequired("artifact inspection failed; inspect recovery state before publishing") from error
     if state != "absent":
@@ -896,13 +935,14 @@ def publish_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_run
         record_publication_attempt(git_dir, prepared_sha)
         if publication.mode == "local":
             progress.start("publish")
-            command_runner(list(publication.command), cwd=root, env=environment)
+            publisher = command_runner or partial(subprocess_command, timeout=config.publication_timeout_seconds)
+            publisher(list(publication.command), cwd=root, env=environment)
             progress.complete("publication_command_completed")
         else:
             push_prepared_refs()
             progress.complete("release_refs_pushed")
             progress.start("ci-check")
-            ci = command_runner(
+            ci = runner(
                 list(publication.command), cwd=root, env=non_publication_env(publication.readback, process_env)
             )
             if ci_state(ci) != "passed":
@@ -914,7 +954,7 @@ def publish_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_run
         raise RecoveryRequired("publication command failed; inspect remote and artifact state before retrying") from error
     try:
         progress.start("artifact-check")
-        final_state = artifact_state(root, publication.readback, command_runner, process_env)
+        final_state = artifact_state(root, publication.readback, runner, process_env)
     except Exception as error:
         raise RecoveryRequired("artifact verification failed; inspect recovery state before retrying") from error
     if final_state != "published":
@@ -954,7 +994,9 @@ def commit_is_ancestor(root: Path, ancestor: str, tip: str) -> bool:
     except GitFailure as error:
         if error.exit_code == 1:
             return False
-        raise RecoveryRequired("remote or recorded Git history is unverified; retain the prepared release") from error
+        raise RecoveryRequired("remote or recorded Git history is unverified; retain the prepared release. "
+                               "If remote tips are unfetched and the fetch URL matches the bound destination, "
+                               "run git fetch <remote> --tags before retrying") from error
     return True
 
 
@@ -986,10 +1028,12 @@ def require_unpushed_refs(root: Path, config: ReleaseConfig, destination: str, p
 
 
 def unprepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
-              command_runner: CommandRunner = subprocess_command, progress: Progress | None = None) -> dict[str, str]:
+              command_runner: CommandRunner | None = None, progress: Progress | None = None) -> dict[str, str]:
     root = root.resolve()
+    config = ReleaseConfig.parse(config)
+    runner = command_runner or partial(subprocess_command, timeout=config.command_timeout_seconds)
     with repository_lock(root) as git_dir:
-        return unprepare_locked(root, git_dir, ReleaseConfig.parse(config), command_runner, progress or Progress())
+        return unprepare_locked(root, git_dir, config, runner, progress or Progress())
 
 
 def unprepare_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_runner: CommandRunner,
@@ -1050,10 +1094,11 @@ def unprepare_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_r
 
 
 def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
-            command_runner: CommandRunner = subprocess_command) -> dict[str, str | bool | None]:
+            command_runner: CommandRunner | None = None) -> dict[str, str | bool | None]:
     """Read live recovery evidence without publishing, pushing, or changing files."""
     root = root.resolve()
     config = ReleaseConfig.parse(config)
+    runner = command_runner or partial(subprocess_command, timeout=config.command_timeout_seconds)
     readback = config.readback
     tag = config.tag
     remote = config.recovery_remote
@@ -1084,7 +1129,7 @@ def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
             return "unknown"
 
     try:
-        artifact = artifact_state(root, readback, command_runner)
+        artifact = artifact_state(root, readback, runner)
     except Exception:
         artifact = "unknown"
     result: dict[str, str | bool | None] = {
@@ -1100,7 +1145,7 @@ def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
     ci = config._publication.get("ci_check")
     if ci is not None:
         try:
-            output = command_runner(command_argv(ci, config), cwd=root, env=non_publication_env(readback))
+            output = runner(command_argv(ci, config), cwd=root, env=non_publication_env(readback))
             result["ci"] = ci_state(output)
         except Exception:
             result["ci"] = "unknown"
@@ -1123,7 +1168,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 common_preflight(root, config, require_prepared=False)
                 progress.complete("preflight")
                 progress.start("check")
-                run_checks(root, config.check_commands(), publication.readback, subprocess_command)
+                run_checks(root, config.check_commands(), publication.readback,
+                           partial(subprocess_command, timeout=config.command_timeout_seconds))
         elif args.command == "prepare":
             print(json.dumps(prepare(args.root, config, progress=progress).__dict__, sort_keys=True))
         elif args.command == "publish":

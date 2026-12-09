@@ -261,6 +261,7 @@ class RunIdentity(TypedDict):
 
 class _RunResultOptions(TypedDict, total=False):
     interrupted_signal: int
+    cleanup_error: str
 
 
 class RunResult(_RunResultOptions):
@@ -675,7 +676,7 @@ def bounded_summary(payload: Mapping[str, Any], max_bytes: int = MAX_SUMMARY_BYT
             "log": shortened(str(summary.get("log", "")), 256),
             "summary_truncated": True,
         }
-        for key in ("interrupted_signal", "launch_error"):
+        for key in ("interrupted_signal", "launch_error", "cleanup_error"):
             if key in summary:
                 fallback[key] = summary[key]
         summary = fallback
@@ -688,6 +689,14 @@ def emit_summary(summary: Mapping[str, Any]) -> None:
 
 def without_log_path(message: str, log: Path) -> str:
     return message.replace(repr(str(log)), repr(log.name)).replace(str(log), log.name)
+
+
+def cleanup_diagnostic(error: OSError) -> str:
+    message = str(error)
+    for filename in (error.filename, error.filename2):
+        if filename:
+            message = without_log_path(message, Path(os.fsdecode(filename)))
+    return shortened(redact(message), 1024)
 
 
 def emit_heartbeat(child: subprocess.Popen[bytes], sequence: int, delay: float) -> None:
@@ -959,7 +968,10 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
             if launch_error is not None:
                 summary["launch_error"] = shortened(redact(without_log_path(str(launch_error), log)), 1024)
                 if output is not None:
-                    log.unlink(missing_ok=True)
+                    try:
+                        log.unlink(missing_ok=True)
+                    except OSError as error:
+                        summary["cleanup_error"] = cleanup_diagnostic(error)
             # Leave room for status identity within the same output bound.
             summary = bounded_summary(summary, MAX_SUMMARY_BYTES // 2)
             assert active_run is not None
@@ -980,7 +992,15 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                 })
             ledger.pop("active_run", None)
             write_ledger(directory, ledger)
-            prune_logs(directory, ledger)
+            try:
+                prune_logs(directory, ledger)
+            except OSError as error:
+                summary["cleanup_error"] = cleanup_diagnostic(error)
+                summary = bounded_summary(summary, MAX_SUMMARY_BYTES // 2)
+                terminal = ledger["runs"][-1]
+                assert terminal["state"] != "abandoned"
+                terminal["result"] = cast(RunResult, summary)
+                write_ledger(directory, ledger)
             emit_summary(summary)
             return exit_status
         finally:
@@ -1198,7 +1218,7 @@ def recover_workflow(root: Path, arguments: argparse.Namespace) -> int:
             try:
                 prune_logs(directory, ledger)
             except OSError as error:
-                summary["cleanup_error"] = shortened(redact(str(error)), 1024)
+                summary["cleanup_error"] = cleanup_diagnostic(error)
             emit_summary(summary)
             if "cleanup_error" in summary:
                 return 1

@@ -6,9 +6,11 @@ import importlib.util
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -142,6 +144,47 @@ class ReleaseLogicTest(unittest.TestCase):
         self.assertEqual(invoked.call_args.kwargs["timeout"], 60)
         self.assertEqual(progress.failure(git_error.exception)["command"], "git ls-remote")
         self.assertNotIn(canary, json.dumps(progress.failure(git_error.exception)))
+
+    def test_gradle_summary_keeps_a_payload_at_the_exact_limit(self):
+        script = self.root / "gradle_run.py"
+        prefix = b'{"exit_status":7,"padding":"'
+        suffix = b'"}'
+        for extra in (0, 1):
+            data = prefix + b"x" * (self.release.MAX_COMMAND_OUTPUT - len(prefix) - len(suffix) + extra) + suffix
+            line = data + b"\r\n"
+            script.write_text(f"import sys\nsys.stdout.buffer.write({line!r})\nraise SystemExit(7)\n")
+            with self.subTest(extra=extra), self.assertRaises(self.release.CommandFailure) as error:
+                self.release.subprocess_command([sys.executable, str(script), "run"], cwd=self.root)
+            self.assertEqual(error.exception.gradle_run, {"exit_status": 7} if extra == 0 else None)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process-group signals")
+    def test_child_ignoring_sigterm_is_killed_after_the_timeout_grace(self):
+        ready = self.root / "ready"
+        popen = subprocess.Popen
+
+        def start_ready(*args, **kwargs):
+            process = popen(*args, **kwargs)
+            deadline = time.monotonic() + 5
+            while not ready.exists() and time.monotonic() < deadline:
+                time.sleep(0.005)
+            if not ready.exists():
+                process.kill()
+                process.wait()
+                self.fail("synthetic child never installed its signal handler")
+            return process
+
+        child = [sys.executable, "-c", "import signal, time; from pathlib import Path; "
+                 "signal.signal(signal.SIGTERM, signal.SIG_IGN); Path('ready').touch(); time.sleep(30)"]
+        with (
+            patch.object(self.release.subprocess, "Popen", side_effect=start_ready),
+            patch.object(self.release.os, "killpg", wraps=os.killpg) as kill_group,
+            patch.object(self.release, "COMMAND_TERMINATION_GRACE", 0.02),
+            self.assertRaisesRegex(self.release.CommandFailure, "command timed out"),
+        ):
+            self.release.subprocess_command(child, cwd=self.root, timeout=0.02)
+        signals = [call.args[1] for call in kill_group.call_args_list]
+        self.assertEqual(signals, [signal.SIGTERM, signal.SIGKILL])
+        self.assertEqual(kill_group.call_args_list[0].args[0], kill_group.call_args_list[1].args[0])
 
 
 class ReleaseHelperTest(unittest.TestCase):
@@ -771,6 +814,37 @@ class ReleaseHelperTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", f"refs/tags/{prepared.tag}"), prepared.release_sha)
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual(progress.completed_stage, "prepared_commit_removed_from_branch")
+
+    def test_unprepare_leaves_git_state_intact_if_git_reset_cannot_lock_the_index(self):
+        config = self.config()
+        self.release.prepare(self.root, config)
+        index = self.root / ".git/index"
+        before = index.read_bytes()
+        index.with_suffix(".lock").touch()
+        self.assert_unprepare_refused(config, "unprepare could not finish")
+        self.assertEqual(index.read_bytes(), before)
+
+    def test_configured_checks_and_publisher_use_independent_timeout_overrides(self):
+        config = self.config(checks=[["check"]], command_timeout_seconds=1234, publication_timeout_seconds=4567)
+        seen = []
+
+        def command(argv, *, cwd, env=None, timeout=None):
+            seen.append((argv[0], timeout))
+            if argv[0] == "artifact":
+                return '{"state":"published"}' if ("publish", 4567) in seen else '{"state":"absent"}'
+            return ""
+
+        with patch.object(self.release, "subprocess_command", side_effect=command):
+            self.release.prepare(self.root, config)
+            self.release.publish(self.root, config)
+        self.assertEqual(seen, [("check", 1234), ("check", 1234), ("artifact", 1234),
+                                ("publish", 4567), ("artifact", 1234)])
+        defaults = self.release.ReleaseConfig.parse({})
+        self.assertEqual((defaults.command_timeout_seconds, defaults.publication_timeout_seconds), (900, 3600))
+        for field in ("command_timeout_seconds", "publication_timeout_seconds"):
+            for invalid in (True, 0, -1, 14_401, 1.5, "30"):
+                with self.subTest(field=field, invalid=invalid), self.assertRaisesRegex(ValueError, field):
+                    getattr(self.release.ReleaseConfig.parse({field: invalid}), field)
 
     def test_prepare_git_add_and_commit_failures_restore_owned_changes(self):
         before = self.snapshot()
