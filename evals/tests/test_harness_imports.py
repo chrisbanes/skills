@@ -35,6 +35,7 @@ def test_harness_imports_are_acyclic():
         TopologicalSorter(graph).prepare()
     except CycleError as error:
         pytest.fail("import cycle: " + " -> ".join(error.args[1]), pytrace=False)
+    assert "evals/harness/shell.py" in graph["evals/harness/grade.py"], "Ruff did not resolve the grade-to-shell import"
 
 
 def test_harness_does_not_import_private_members():

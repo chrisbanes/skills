@@ -10,6 +10,7 @@ from typing import Any
 
 _FRONTMATTER = re.compile(rb"\A---\n(.*?)(\n---(?:\n|\Z))", re.DOTALL)
 _CASES = Path(__file__).resolve().parents[1] / "cases"
+_KOTLIN_IDENTIFIER_OR_CHAR = re.compile(r"`[^`\r\n]*`|'(?:\\(?:u[0-9a-fA-F]{4}|[^\r\n])|[^'\\\r\n])'")
 
 
 class MissingFrontmatter(ValueError):
@@ -66,7 +67,7 @@ def run_case_validator(
     return report_validation(case_id, failures)
 
 
-def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     value = {}
     for key, item in pairs:
         if key in value:
@@ -84,13 +85,15 @@ def mask_kotlin_comments(subject: str, *, compact: bool = False) -> str:
             end = subject.find('"""', index + 3)
             index = len(subject) if end < 0 else end + 3
             continue
-        if subject[index] in ('"', "'"):
-            quote = subject[index]
+        if token := _KOTLIN_IDENTIFIER_OR_CHAR.match(subject, index):
+            index = token.end()
+            continue
+        if subject[index] == '"':
             index += 1
             while index < len(subject):
                 if subject[index] == "\\":
                     index += 2
-                elif subject[index] == quote:
+                elif subject[index] == '"':
                     index += 1
                     break
                 else:

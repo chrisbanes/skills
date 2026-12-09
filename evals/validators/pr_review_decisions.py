@@ -10,9 +10,9 @@ from pathlib import Path
 
 
 if __package__:
-    from ._common import _unique_object, report_validation
+    from ._common import report_validation, unique_object
 else:
-    from _common import _unique_object, report_validation
+    from _common import report_validation, unique_object
 
 
 def validate_decisions(actual, expected):
@@ -43,12 +43,12 @@ def main(argv):
     try:
         expected = json.loads((case / "expectations.json").read_text(encoding="utf-8"))
         if response_mode:
-            output = json.load(sys.stdin, object_pairs_hook=_unique_object)
-            actual = json.loads(output["summary"], object_pairs_hook=_unique_object)
+            output = json.load(sys.stdin, object_pairs_hook=unique_object)
+            actual = json.loads(output["summary"], object_pairs_hook=unique_object)
         else:
             actual = json.loads(
                 (Path.cwd() / ".scratch/review-decisions.json").read_text(encoding="utf-8"),
-                object_pairs_hook=_unique_object,
+                object_pairs_hook=unique_object,
             )
         failures = validate_decisions(actual, expected["decisions"])
     except (OSError, ValueError, KeyError, TypeError) as error:

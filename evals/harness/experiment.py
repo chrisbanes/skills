@@ -26,7 +26,7 @@ from evals.harness.judge import (
     run_judge,
 )
 from evals.harness.prompts import judge_prompt
-from evals.harness.records import restore_preflight
+from evals.harness.records import RunConfig, SubjectResult, restore_preflight
 from evals.harness.report import write_reports
 from evals.harness.results import (
     load_result,
@@ -36,9 +36,6 @@ from evals.harness.results import (
 )
 from evals.harness.runner import (
     GRADLE_OUTPUT_DIRECTORIES,
-    RunConfig,
-    SubjectResult,
-    automatically_invokable_public_skills,
     captured_skill_file_evidence,
     get_runtime,
     is_generated_skill_path,
@@ -53,6 +50,7 @@ from evals.harness.shell import (
     PYTHON_EXECUTABLE,
     executed_invocations,
 )
+from evals.harness.skills import automatically_invokable_public_skills
 from evals.harness.suites import PUBLIC_SKILLS, ROUTER_SKILL, suite_for_skills
 
 
