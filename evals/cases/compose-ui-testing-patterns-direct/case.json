@@ -23,6 +23,10 @@
         "compose-ui-testing-patterns-direct"
       ],
       "timeout_seconds": 30
+    },
+    {
+      "argv": ["./gradlew", "--offline", "--no-scan", "compileTestKotlin"],
+      "timeout_seconds": 180
     }
   ],
   "rubric": [

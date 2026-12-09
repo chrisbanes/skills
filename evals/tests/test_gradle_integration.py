@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from evals.harness import grade
 from evals.harness.cases import load_case
 from evals.harness.shell import is_gradle_executable
 from evals.tests import test_compose_matrix, test_kotlin_gradle_matrix
@@ -33,6 +34,10 @@ DETACHED = "kotlin-detached-thread-ownership-direct"
             1, "anotherTest() FAILED", id="unexpected-test-failure",
         ),
         pytest.param(COMPOSE, "> Task :compileKotlin", "", 0, None, id="compose-compiles"),
+        pytest.param(
+            COMPOSE, "> Task :compileKotlin NO-SOURCE", "", 0,
+            "Expected successful Gradle task :compileKotlin", id="compose-must-compile-sources",
+        ),
         pytest.param(KOTLIN, "> Task :test NO-SOURCE", "", 0, None, id="kotlin-no-test-sources"),
         pytest.param(
             DETACHED, "> Task :test FAILED\nSubjectTest > evictionCompletesOnSuppliedDispatcher() FAILED", "",
@@ -51,21 +56,34 @@ def test_gradle_matrix_with_fake_wrapper(monkeypatch, case_id, stdout, stderr, e
     root = matrix.REPO_ROOT
     case = load_case(root / "evals" / "cases" / case_id / "case.json", root)
     launcher = next(v.argv[0] for v in case.validators if is_gradle_executable(v.argv[0]))
-    stage_workspace = matrix.stage_workspace
-
-    def stage_with_fake_wrapper(case, repo_root, destination):
-        workspace = stage_workspace(case, repo_root, destination)
-        wrapper = workspace / launcher
+    def install_fake_wrapper(workspace):
+        wrapper = workspace / "gradlew"
         wrapper.write_text(
             f"#!/bin/sh\nprintf '%s\\n' {shlex.quote(stdout)}\n"
             f"printf '%s\\n' {shlex.quote(stderr)} >&2\nexit {exit_code}\n",
             encoding="utf-8",
         )
         wrapper.chmod(0o755)
-        return workspace
 
     monkeypatch.setattr(matrix, "repository_corpus", lambda: SimpleNamespace(cases=[case]))
-    monkeypatch.setattr(matrix, "stage_workspace", stage_with_fake_wrapper)
+    if launcher == "./gradlew-real":
+        stage_fixture = grade.stage_fixture
+
+        def stage_for_evaluator(case, repo_root, destination, *, for_subject):
+            assert not for_subject
+            stage_fixture(case, repo_root, destination, for_subject=for_subject)
+            install_fake_wrapper(destination)
+
+        monkeypatch.setattr(grade, "stage_fixture", stage_for_evaluator)
+    else:
+        stage_workspace = matrix.stage_workspace
+
+        def stage_for_subject(case, repo_root, destination):
+            workspace = stage_workspace(case, repo_root, destination)
+            install_fake_wrapper(workspace)
+            return workspace
+
+        monkeypatch.setattr(matrix, "stage_workspace", stage_for_subject)
     if expected_error is None:
         run_integration_test()
     else:

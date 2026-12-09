@@ -2,6 +2,7 @@ import json
 import shlex
 import tempfile
 import unittest
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from unittest.mock import patch
@@ -17,6 +18,7 @@ from evals.harness.experiment import (
 )
 from evals.harness.grade import grade_subject
 from evals.harness.runner import prepare_workspace, stage_workspace
+from evals.harness.shell import is_gradle_executable
 from evals.harness.suites import COMPOSE_TOPICS
 from evals.tests.gradle_integration import assert_gradle_fixture_outcome
 from evals.tests.test_grade import make_result
@@ -29,6 +31,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 @cache
 def repository_corpus():
     return validate_corpus(REPO_ROOT, suite="compose")
+
+
+def without_gradle(case):
+    return replace(case, validators=tuple(
+        validator for validator in case.validators if not is_gradle_executable(validator.argv[0])
+    ))
 
 
 class ComposeMatrixTest(unittest.TestCase):
@@ -229,7 +237,7 @@ class ComposeMatrixTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             workspace = prepare_workspace(case, REPO_ROOT, Path(temp_dir) / case.id)
             undeclared_build_edit = grade_subject(
-                case,
+                without_gradle(case),
                 make_result(
                     workspace,
                     paths=(
@@ -321,17 +329,28 @@ class ComposeMatrixTest(unittest.TestCase):
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_direct_cases_start_red_while_reviews_and_negatives_start_green(self):
         self.assert_pinned_fixture()
-        cases = [case for case in repository_corpus().cases if not uses_gradle(case)]
+        cases = [without_gradle(case) for case in repository_corpus().cases]
         self.assert_starting_state(cases)
+
+    def test_compile_tasks_cover_direct_kotlin_edits(self):
+        for case in repository_corpus().cases:
+            with self.subTest(case=case.id):
+                gradle_commands = [v.argv for v in case.validators if is_gradle_executable(v.argv[0])]
+                if case.kind == "direct" and case.task_mode == "edit" and case.fixture == "compose-jvm":
+                    test_source = any(path.startswith("src/test/kotlin/") for path in case.allowed_write_paths)
+                    task = "compileTestKotlin" if test_source else "compileKotlin"
+                    self.assertEqual([("./gradlew", "--offline", "--no-scan", task)], gradle_commands)
+                else:
+                    self.assertEqual([], gradle_commands)
 
     @pytest.mark.integration
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_direct_gradle_cases_start_red(self):
         cases = [case for case in repository_corpus().cases if uses_gradle(case)]
         self.assertTrue(cases)
-        self.assert_starting_state(cases, gradle_task="compileKotlin")
+        self.assert_starting_state(cases, compile_sources=True)
 
-    def assert_starting_state(self, cases, *, gradle_task=None):
+    def assert_starting_state(self, cases, *, compile_sources=False):
         with tempfile.TemporaryDirectory() as temp_dir:
             run_root = Path(temp_dir)
             for case in cases:
@@ -339,14 +358,24 @@ class ComposeMatrixTest(unittest.TestCase):
                     workspace = stage_workspace(case, REPO_ROOT, run_root / case.id)
                     result = make_result(workspace)
                     grade = grade_subject(case, result)
-                    if gradle_task is not None:
-                        assert_gradle_fixture_outcome(case.id, grade.validators, task=gradle_task)
+                    if compile_sources:
+                        gradle_task = next(v.argv[-1] for v in case.validators if is_gradle_executable(v.argv[0]))
+                        assert_gradle_fixture_outcome(
+                            case.id, grade.validators, task=gradle_task, allow_no_source=False,
+                        )
                     if case.kind == "direct":
                         self.assertFalse(grade.objective_pass)
                     else:
                         self.assertTrue(grade.objective_pass)
 
     def test_state_authoring_accepts_private_backing_state_with_public_read(self):
+        self.assert_state_authoring_repair(compile_source=False)
+
+    @pytest.mark.integration
+    def test_state_authoring_compiles_a_valid_repair_and_rejects_an_unresolved_reference(self):
+        self.assert_state_authoring_repair(compile_source=True)
+
+    def assert_state_authoring_repair(self, *, compile_source):
         report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "compose-state-authoring-direct"
@@ -375,7 +404,22 @@ class Counter {
                 workspace, paths=("src/main/kotlin/example/Subject.kt",)
             )
 
-            self.assertTrue(grade_subject(case, result).objective_pass)
+            grade = grade_subject(case if compile_source else without_gradle(case), result)
+            self.assertTrue(grade.objective_pass)
+            if not compile_source:
+                return
+
+            assert_gradle_fixture_outcome(case.id, grade.validators, task="compileKotlin", allow_no_source=False)
+
+            subject.write_text(subject.read_text() + "\nval broken = missingReference\n", encoding="utf-8")
+            invalid = grade_subject(case, result)
+            structural, compilation = invalid.validators
+            self.assertEqual(0, structural.returncode, structural.stderr)
+            self.assertFalse(compilation.timed_out)
+            self.assertNotEqual(0, compilation.returncode)
+            self.assertIn("> Task :compileKotlin FAILED", compilation.stdout)
+            self.assertIn("Unresolved reference 'missingReference'", compilation.stderr)
+            self.assertFalse(invalid.objective_pass)
 
     def test_state_authoring_accepts_private_mutable_state_value(self):
         report = repository_corpus()
@@ -403,7 +447,7 @@ class CounterState {
                 workspace, paths=("src/main/kotlin/example/Subject.kt",)
             )
 
-            self.assertTrue(grade_subject(case, result).objective_pass)
+            self.assertTrue(grade_subject(without_gradle(case), result).objective_pass)
 
     def test_permission_plan_can_explain_the_old_fake_callback(self):
         report = repository_corpus()
@@ -470,7 +514,7 @@ private fun captureScreenshot(options: Any, tolerance: Float) = Unit
         with tempfile.TemporaryDirectory() as temp_dir:
             for index, (case_id, source) in enumerate(replacements):
                 with self.subTest(case=case_id):
-                    case = next(case for case in report.cases if case.id == case_id)
+                    case = without_gradle(next(case for case in report.cases if case.id == case_id))
                     workspace = stage_workspace(
                         case, REPO_ROOT, Path(temp_dir) / f"{case_id}-{index}"
                     )
@@ -601,7 +645,7 @@ import androidx.compose.runtime.Composable
             }
 
             paths = regrade_records(
-                REPO_ROOT, list(report.cases), output_dir, [record], audit_seed=3
+                REPO_ROOT, [without_gradle(case)], output_dir, [record], audit_seed=3
             )
             regraded = json.loads(paths["results"].read_text(encoding="utf-8"))
 

@@ -8,6 +8,7 @@ def assert_gradle_fixture_outcome(
     *,
     task: str,
     failed_test: str | None = None,
+    allow_no_source: bool = True,
 ) -> None:
     gradle = tuple(result for result in validators if is_gradle_executable(result.argv[0]))
     assert gradle, f"{case_id}: no Gradle validator result"
@@ -16,8 +17,9 @@ def assert_gradle_fixture_outcome(
         task_line,
         f"{task_line} UP-TO-DATE",
         f"{task_line} FROM-CACHE",
-        f"{task_line} NO-SOURCE",
     }
+    if allow_no_source:
+        successful_task_lines.add(f"{task_line} NO-SOURCE")
     for result in gradle:
         lines = {line.strip() for line in result.stdout.splitlines()}
         if failed_test is None:
