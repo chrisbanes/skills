@@ -57,7 +57,9 @@ test('looks up the remote default ledger from a subdirectory and stays quiet if 
   const input = JSON.stringify({ source: 'compact', cwd });
   assert.equal(run(input), '');
   ledger(join(home, '.local/state/orchestrate/example.com/owner/project/tasks.json'));
-  assert.match(run(input), /reread the orchestrate skill.*rebuild before any mutation/);
+  const output = run(input);
+  assert.match(output, /reread the orchestrate skill.*rebuild before any mutation/);
+  assert.match(output, /If you are a task lead.*reread the lead-task skill.*task state file.*rebuild before any mutation/);
   assert.equal(run(JSON.stringify({ source: 'startup', cwd })), '');
 });
 
