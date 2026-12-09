@@ -20,7 +20,11 @@ HEAD = "2b3f4316216ddca87989f33b0056ab7057d5c758"
 SPEC = importlib.util.spec_from_file_location("pr_readiness", SCRIPT)
 assert SPEC and SPEC.loader
 PR_READINESS = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(PR_READINESS)
+sys.path.insert(0, str(SCRIPT.parent))
+try:
+    SPEC.loader.exec_module(PR_READINESS)
+finally:
+    sys.path.pop(0)
 
 
 def fixture(name):
@@ -227,6 +231,21 @@ class PrReadinessTests(unittest.TestCase):
         self.assertIsNone(out["codexReview"])
         self.assertEqual(out["baseDrift"], {"behindBy": 0, "overlap": []})
         self.assertEqual(len(self.argv), 3)
+
+    def test_codex_review_distinguishes_absent_marker_from_unknown_history(self):
+        def unexpected_request(*args, **kwargs):
+            self.fail("unexpected request for an older page")
+
+        for page_info, expected in (
+            ({"hasPreviousPage": False}, None),
+            ({"hasPreviousPage": True}, PR_READINESS.CommentHistory.UNKNOWN),
+            ({}, PR_READINESS.CommentHistory.UNKNOWN),
+        ):
+            with self.subTest(page_info=page_info):
+                result = PR_READINESS.codex_review(
+                    unexpected_request, "acme", "repo", 42, {"nodes": [], "pageInfo": page_info}, HEAD,
+                )
+                self.assertIs(result, expected)
 
     def test_pre_keeps_readiness_facts_if_comment_pagination_cannot_finish(self):
         recent = fixture("pre_open")

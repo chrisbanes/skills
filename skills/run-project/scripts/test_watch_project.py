@@ -21,7 +21,11 @@ SPEC = importlib.util.spec_from_file_location("watch_project", SCRIPT)
 assert SPEC and SPEC.loader
 WATCH_PROJECT = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = WATCH_PROJECT
-SPEC.loader.exec_module(WATCH_PROJECT)
+sys.path.insert(0, str(SCRIPT.parent))
+try:
+    SPEC.loader.exec_module(WATCH_PROJECT)
+finally:
+    sys.path.pop(0)
 START = datetime(2026, 10, 1, tzinfo=timezone.utc)
 
 COMMON = (

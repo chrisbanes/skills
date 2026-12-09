@@ -16,6 +16,7 @@ SCRIPT = Path(__file__).with_name("rank_tickets.py")
 SPEC = importlib.util.spec_from_file_location("rank_tickets", SCRIPT)
 assert SPEC and SPEC.loader
 RANK_TICKETS = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = RANK_TICKETS
 SPEC.loader.exec_module(RANK_TICKETS)
 DEFAULT_PRIORITY_ARGUMENTS = (
     "--priority",
@@ -1932,6 +1933,18 @@ class RankTicketsTest(unittest.TestCase):
         code, output = run_ranker([active])
         self.assertEqual(0, code)
         self.assertEqual("resume-pr", first_entry(output)["action"])
+
+    def test_resumes_pr_without_head_repository(self):
+        pr = pull_request(140)
+        del pr["headRepository"]
+        active = ticket(140, projectStatus="In progress", assignees=["chris"],
+                        openPullRequests=[pr])
+
+        code, output = run_ranker([active])
+
+        self.assertEqual(0, code)
+        self.assertEqual("resume-pr", first_entry(output)["action"])
+        self.assertEqual([pr], first_entry(output)["ticket"]["openPullRequests"])
 
     def test_assignee_display_name_is_not_treated_as_login(self) -> None:
         ambiguous = ticket(150, assignees=[{"name": "chris"}])
