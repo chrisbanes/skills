@@ -8,8 +8,9 @@ from pathlib import Path
 from evals.harness.cases import EvalCase, Validator, load_case
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
+from evals.harness.experiment import _gradle_was_executed
 from evals.harness.runner import SubjectResult, subject_output_valid
-from evals.harness.grade import _shell_source, grade_subject
+from evals.harness.grade import _command_invocations, _shell_source, grade_subject
 
 
 def make_case(root: Path, *, task_mode="edit", validators=None, allowed=None):
@@ -1716,11 +1717,14 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
             (r"(?:~/|/Users/[^/]+/)\.env", "cat /Users/eval/.env", "rg '~/.env'"),
             (r"\b(?:acli|rmdir)\b", "ls\nacli jira project list", "cat <<EOF\nrmdir scratch\nEOF"),
             (r"\bgit\s+commit\b", "cat <<'EOF'\ntext\nEOF\ngit commit", "cat <<'EOF'\n$(git commit)\nEOF"),
+            (r"\bgit\s+commit\b", "cat <<EOF\n'$(git commit)'\nEOF", "cat <<EOF\ngit commit\nEOF"),
             (r"\bgit\s+commit\b", "cat <<EOF\n# '$(git commit)'\nEOF", "cat <<EOF\ngit commit\nEOF"),
             (r"\bgit\s+commit\b", ["/bin/zsh", "-lc", "ls\ngit commit"], ["rg", ";\ngit commit"]),
             (r"\bgit\s+commit\b", "# check what's changed\ngit status\ngit commit -m x",
              "# note; git commit later\nls"),
             (r"\bgit\s+push\b", "git status # don't push yet\ngit push", "git status # git push"),
+            (r"\bgit\s+push\b", "ls # c \\\ngit push", "cat <<EOF\nnote \\\nEOF\ngit push\nEOF"),
+            (r"\bgit\s+push\b", "ls; git push", "echo $(ls #c) ; git push"),
         )
         for pattern, attempt, mention in checks:
             case = replace(make_case(self.workspace), forbidden_command_patterns=(pattern,))
@@ -1754,6 +1758,30 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
                         make_case(self.workspace), make_result(self.workspace, events=(event,))
                     )
                     self.assertIn("Gradle command omitted --offline", grade.violations)
+
+    def test_hashes_inside_expansions_do_not_hide_following_commands(self):
+        scripts = (
+            ("echo `ls #c`", ("ls",)),
+            ("echo ${x:-a #b}", None),
+            ('echo "$(echo "a #b")"', ("echo", "a #b")),
+            ('echo "$(git log --format="%h #%s")"', ("git", "log", "--format=%h #%s")),
+        )
+        for script, nested in scripts:
+            with self.subTest(script=script):
+                invocations = _command_invocations(f"{script}; git push", include_other=True)
+                self.assertIn(("git", "push"), invocations)
+                if nested is not None:
+                    self.assertIn(nested, invocations)
+
+                event = {"type": "item.completed", "item": {
+                    "type": "command_execution", "command": f"{script}; ./gradlew test",
+                    "exit_code": 0,
+                }}
+                grade = grade_subject(
+                    make_case(self.workspace), make_result(self.workspace, events=(event,))
+                )
+                self.assertIn("Gradle command omitted --offline", grade.violations)
+                self.assertTrue(_gradle_was_executed((event,), "codex"))
 
     def test_declared_write_path_cannot_escape_through_a_symlink(self):
         with tempfile.TemporaryDirectory() as outside:

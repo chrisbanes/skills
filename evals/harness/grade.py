@@ -177,8 +177,7 @@ _LITERAL_CAT_HEREDOC = re.compile(
     r"""[\s\S]*?^(?P=delimiter)(?=\n|\Z)"""
 )
 _LOCAL_READ_EXECUTABLES = {"cat", "grep", "head", "rg", "sed", "tail"}
-# shortcut: grep/rg operands can be search text. Upgrade if a case needs those paths or
-# wrapper/option forms such as git rm, xargs rm, sudo git push, or npx -y skills add.
+# shortcut: grep/rg operands can be search text. Upgrade if a case needs those file arguments.
 _FILE_OPERAND_COMMANDS = {".", "source", "cat", "head", "tail", "cp", "mv", "rm", "touch"}
 _SHELL_EXECUTABLES = {"bash", "dash", "sh", "zsh"}
 _SHELL_QUOTE_OR_ESCAPE = r"""'[^']*'|"(?:[^"\\]|\\[\s\S])*"|\\[\s\S]"""
@@ -188,10 +187,11 @@ _SHELL_TOKEN = re.compile(
     r"""(?P<invalid>[^ \t\r])"""
 )
 _SHELL_ESCAPE = re.compile(r"\\[\s\S]")
+_SHELL_WORD_BREAKS = " \t\r\n;&|()<>"
 _SHELL_SOURCE_MARKER = re.compile(
     r"""(?P<comment>(?:\\\n)*\#[^\n]*)|"""
     r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)|(?P<newline>\n)|"""
-    rf"""(?:{_SHELL_QUOTE_OR_ESCAPE}|[^ \t\r\n;&|()<>'"\\])+"""
+    rf"(?P<word>[^{re.escape(_SHELL_WORD_BREAKS)}])"
 )
 _SHELL_OPTIONS_WITH_OPERANDS = {
     "+O",
@@ -338,6 +338,42 @@ def _split_shell_parts(
     return tuple(segments), tuple(separators[: max(0, len(segments) - 1)])
 
 
+def _shell_word_end(command: str, index: int, comments: list[tuple[int, int]]) -> int:
+    closers: list[str] = []
+    word_start = False
+    while index < len(command):
+        character = command[index]
+        closer = closers[-1] if closers else None
+        if closer is None and character in _SHELL_WORD_BREAKS:
+            break
+        if character == "\\" and closer != "'":
+            if command[index + 1:index + 2] != "\n":
+                word_start = False
+            index += 2
+            continue
+        if character == closer:
+            closers.pop()
+        elif closer in {"'", "`"}:
+            pass
+        elif character in {'"', "`"} or (character == "'" and closer != '"'):
+            closers.append(character)
+        elif character == "$" and command[index + 1:index + 2] in {"(", "{"}:
+            index += 1
+            character = command[index]
+            closers.append(")" if character == "(" else "}")
+        elif closer == ")" and character == "(":
+            closers.append(")")
+        elif closer == ")" and word_start and character == "#":
+            newline = command.find("\n", index)
+            end = newline if newline != -1 else len(command)
+            comments.append((index, end))
+            index = end
+            continue
+        word_start = character in _SHELL_WORD_BREAKS
+        index += 1
+    return min(index, len(command))
+
+
 def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = None) -> str:
     if not any(marker in command for marker in ("<<", "#", "\\\n")):
         return command
@@ -349,6 +385,12 @@ def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = Non
         if marker["comment"]:
             chunks.append(command[start:marker.start()])
             start = cursor
+        elif marker["word"]:
+            comments: list[tuple[int, int]] = []
+            cursor = _shell_word_end(command, marker.start(), comments)
+            for begin, end in comments:
+                chunks.append(command[start:begin])
+                start = end
         elif delimiter := marker["delimiter"]:
             pending.append((delimiter, marker["tabs"]))
         elif marker["newline"] and pending:
@@ -359,6 +401,13 @@ def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = Non
                 delimiter = delimiter.strip("'\"")
                 end = re.compile(rf"^{prefix}{re.escape(delimiter)}(?:\n|\Z)", re.M)
                 closing = end.search(command, cursor)
+                while not quoted and closing is not None and closing.start() > cursor:
+                    line_end = closing.start() - 1
+                    line_start = command.rfind("\n", cursor, line_end) + 1
+                    before = command[max(cursor, line_start):line_end]
+                    if (len(before) - len(before.rstrip("\\"))) % 2 == 0:
+                        break
+                    closing = end.search(command, closing.end())
                 if not quoted and closing is not None and heredoc_substitutions is not None:
                     heredoc_substitutions.extend(
                         _command_substitutions(command[cursor:closing.start()], heredoc=True)
@@ -1304,6 +1353,8 @@ def _forbidden_command_matches(pattern: str, invocation: tuple[str, ...]) -> boo
     basename = PurePosixPath(executable).name or executable
     regex = re.compile(pattern, re.DOTALL)
     # Command patterns start at the executable, so data arguments cannot impersonate commands.
+    # shortcut: upgrade if a case needs wrapper or option forms such as git rm,
+    # xargs rm, sudo git push, or npx -y skills add.
     if any(regex.match(" ".join((name, *arguments))) for name in (executable, basename)):
         return True
     # Path patterns may also describe a file operand, such as sourcing ~/.env.
