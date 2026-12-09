@@ -1,11 +1,16 @@
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from evals.harness.contracts import (
+    CaseValidationError,
+    read_json,
+    skill_invocation,
+    validate_schema,
+)
 from evals.harness.suites import (
     COMPOSE_TOPICS,
     PUBLIC_SKILLS,
@@ -21,10 +26,6 @@ TASK_MODES = {"review", "edit"}
 CASE_KINDS = {"direct", "novel", "negative", "routing"}
 MAX_SKILL_ENTRYPOINT_BYTES = 8_000
 _ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-
-
-class CaseValidationError(ValueError):
-    """Raised when a case or corpus cannot produce a trustworthy evaluation."""
 
 
 @dataclass(frozen=True)
@@ -128,10 +129,7 @@ def _validate_provenance(value: Any) -> dict[str, str]:
 def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
     manifest_path = manifest_path.resolve()
     repo_root = repo_root.resolve()
-    try:
-        data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        raise CaseValidationError(f"cannot read {manifest_path}: {error}") from error
+    data = read_json(manifest_path)
     if not isinstance(data, dict):
         raise CaseValidationError("case manifest must be a JSON object")
 
@@ -241,6 +239,7 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
     if not isinstance(raw_validators, list) or not raw_validators:
         raise CaseValidationError("validators must be a non-empty array")
     validators: list[Validator] = []
+    validators_root = repo_root / "evals" / "validators"
     for raw in raw_validators:
         if not isinstance(raw, dict):
             raise CaseValidationError("validator must be an object")
@@ -255,6 +254,11 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
             raise CaseValidationError("validator argv must contain safe argument strings")
         if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0:
             raise CaseValidationError("validator timeout_seconds must be a positive integer")
+        for arg in argv:
+            if arg.startswith("@validators/"):
+                target = (validators_root / arg.removeprefix("@validators/")).resolve()
+                if not target.is_relative_to(validators_root) or not target.is_file():
+                    raise CaseValidationError(f"{manifest_path}: missing validator file: {arg}")
         validators.append(Validator(tuple(argv), timeout))
 
     raw_rubric = data.get("rubric")
@@ -295,7 +299,7 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
                 raise CaseValidationError(f"invalid {field} regex: {pattern}") from error
         command_patterns[field] = patterns
 
-    return EvalCase(
+    case = EvalCase(
         id=case_id,
         title=_require_string(data, "title"),
         family=_require_string(data, "family"),
@@ -320,6 +324,8 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
         forbid_all_commands=forbid_all_commands,
         allow_skill_reference_reads=allow_skill_reference_reads,
     )
+    validate_schema(data, manifest_path, "evals/schemas/case.schema.json")
+    return case
 
 
 def _coverage_gaps(policy: SuitePolicy, cases: list[EvalCase]) -> list[str]:
@@ -391,7 +397,17 @@ def validate_corpus(
     validate_skill_entrypoint_sizes(repo_root)
     if not (repo_root / "skills" / ROUTER_SKILL / "SKILL.md").is_file():
         raise CaseValidationError(f"missing router path: skills/{ROUTER_SKILL}/SKILL.md")
-    manifest_paths = sorted((repo_root / "evals" / "cases").glob("*/case.json"))
+    skill_invocation(repo_root)
+    cases_root = repo_root / "evals" / "cases"
+    for source in sorted(cases_root.glob("*/expectations.json")):
+        expectations = read_json(source)
+        validate_schema(expectations, source, "evals/schemas/expectations.schema.json")
+        if isinstance(expectations, dict) and "effective_contract" in expectations:
+            case_root = source.parent.resolve()
+            trusted = (case_root / expectations["effective_contract"]["trusted"]).resolve()
+            if not trusted.is_relative_to(case_root) or not trusted.is_file():
+                raise CaseValidationError(f"{source}: missing trusted expectation file: {trusted}")
+    manifest_paths = sorted(cases_root.glob("*/case.json"))
     cases = [load_case(path, repo_root) for path in manifest_paths]
     ids = [case.id for case in cases]
     if len(ids) != len(set(ids)):

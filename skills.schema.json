@@ -15,7 +15,8 @@
       "type": "string",
       "description": "What this skill does and when it should be used",
       "minLength": 1,
-      "maxLength": 1024
+      "maxLength": 1024,
+      "pattern": "^Use when\\b"
     },
     "license": {
       "type": "string",
@@ -29,7 +30,12 @@
     },
     "metadata": {
       "type": "object",
-      "description": "Client-defined string metadata",
+      "description": "Client-defined string metadata with a boolean or string OpenCode invocation override",
+      "properties": {
+        "opencode/autoinvoke": {
+          "type": ["boolean", "string"]
+        }
+      },
       "additionalProperties": {
         "type": "string"
       }
