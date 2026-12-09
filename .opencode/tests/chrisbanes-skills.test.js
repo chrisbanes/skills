@@ -9,6 +9,10 @@ import definition, { ChrisBanesSkillsPlugin } from "../plugins/chrisbanes-skills
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const marker = "CHRISBANES_SKILLS_OPENCODE_GUIDANCE";
+const crossClientExceptions = new Map([
+  ["implement-with-subagents", "Claude Code needs model invocation for deliver-issue chaining (#118); Codex and OpenCode stay explicit-only"],
+  ["shepherd", "Claude Code needs model invocation for deliver-issue chaining (#118); Codex and OpenCode stay explicit-only"],
+]);
 
 async function register(plugin = definition) {
   let transform;
@@ -94,6 +98,7 @@ test("V2 registers every repository skill with decoded metadata and exact source
   const entries = (await fs.readdir(path.join(root, "skills"), { withFileTypes: true }))
     .filter((entry) => entry.isDirectory());
   const expected = [];
+  const mismatches = new Set();
   for (const entry of entries) {
     const file = path.join(root, "skills", entry.name, "SKILL.md");
     const source = await fs.readFile(file, "utf8");
@@ -120,7 +125,18 @@ test("V2 registers every repository skill with decoded metadata and exact source
     } else {
       assert.equal(skill.autoinvoke, ![false, "false"].includes(policy?.allow_implicit_invocation), entry.name);
     }
+    const claudeImplicit = disabled !== true;
+    const codexImplicit = policy?.allow_implicit_invocation ?? true;
+    assert.equal(skill.autoinvoke, codexImplicit, `${entry.name}: OpenCode and Codex invocation differ`);
+    if (claudeImplicit !== codexImplicit) {
+      const reason = crossClientExceptions.get(entry.name);
+      assert.ok(typeof reason === "string" && reason.trim(), `${entry.name}: Claude Code invocation differs without an exception`);
+      assert.equal(claudeImplicit, true, `${entry.name}: exception requires implicit Claude Code invocation`);
+      assert.equal(codexImplicit, false, `${entry.name}: exception requires explicit-only Codex invocation`);
+      mismatches.add(entry.name);
+    }
   }
+  assert.deepEqual(mismatches, new Set(crossClientExceptions.keys()), "stale cross-client invocation exceptions");
   assert.deepEqual([...skills.keys()].sort(), expected.sort());
   assert.equal(skills.get("implement-with-subagents").autoinvoke, false);
   assert.equal(skills.get("shepherd").autoinvoke, false);

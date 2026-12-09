@@ -1,18 +1,216 @@
+import re
+import tempfile
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 
-from evals.harness.runner import local_markdown_targets
+from markdown_it.token import Token
+
+from evals.harness.contracts import skill_invocation
+from evals.harness.markdown import (
+    heading_anchors,
+    headings,
+    inline_text,
+    local_links,
+    read_markdown,
+)
+from evals.harness.suites import ROUTER_SKILL
 
 
-SKILLS = Path(__file__).resolve().parents[2] / "skills"
+ROOT = Path(__file__).resolve().parents[2]
+SKILLS = ROOT / "skills"
+ROUTER_OMISSIONS = {"delegation": "instruction-triggered, not a routing target"}
+
+
+def _section(tokens: list[Token], title: str) -> list[Token]:
+    entries = list(headings(tokens))
+    for offset, (index, level, name) in enumerate(entries):
+        if name == title:
+            stop = next(
+                (start for start, depth, _ in entries[offset + 1 :] if depth <= level),
+                len(tokens),
+            )
+            return tokens[index + 3 : stop]
+    raise AssertionError(f"Missing Markdown section: {title}")
+
+
+def _tables(tokens: list[Token]) -> Iterator[list[list[Token]]]:
+    table: list[list[Token]] | None = None
+    row: list[Token] = []
+    for token in tokens:
+        if token.type == "table_open":
+            table = []
+        elif token.type == "table_close" and table is not None:
+            yield table
+            table = None
+        elif table is not None:
+            if token.type == "tr_open":
+                row = []
+                table.append(row)
+            elif token.type == "inline":
+                row.append(token)
+
+
+def _code_names(cell: Token) -> set[str]:
+    return {child.content for child in cell.children or () if child.type == "code_inline"}
+
+
+class MarkdownReferencesTest(unittest.TestCase):
+    def test_links_and_heading_anchors_ignore_code_examples(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory).resolve() / "example.md"
+            source.write_text(
+                "## Café with `inline code`\n\n"
+                "## Café with `inline code`\n\n"
+                "[local](#caf%C3%A9-with-inline-code-1) [script][helper]\n\n"
+                "[helper]: scripts/read%20data.py\n\n"
+                "`[ignore](unknown.md#not-a-heading)`\n\n"
+                "```markdown\n## Ignore this heading\n[ignore](unknown.md)\n```\n",
+                encoding="utf-8",
+            )
+            tokens = read_markdown(source)
+            self.assertEqual(
+                heading_anchors(tokens), {"café-with-inline-code", "café-with-inline-code-1"},
+            )
+            self.assertEqual(
+                list(local_links(source, tokens)),
+                [(source, "café-with-inline-code-1"), (source.parent / "scripts/read data.py", "")],
+            )
 
 
 class PluginReferencesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.invocation = skill_invocation(ROOT)
+        cls.installed = set(cls.invocation)
+        cls.documents = {
+            source: read_markdown(source)
+            for source in sorted(SKILLS.rglob("*.md"))
+        }
+        cls.readme = ROOT / "README.md"
+        cls.readme_tokens = read_markdown(cls.readme)
+        cls.router = SKILLS / ROUTER_SKILL / "SKILL.md"
+        cls.routes, = (
+            table for table in _tables(_section(cls.documents[cls.router], "Common routes"))
+            if [inline_text(cell) for cell in table[0]] == ["Task signal", "Start with"]
+        )
+
     def test_links_resolve_with_only_installable_skill_directories(self):
-        installed = {entry.parent for entry in SKILLS.glob("*/SKILL.md")}
-        for skill in installed:
-            for source in skill.rglob("*.md"):
-                for target in local_markdown_targets(source):
-                    with self.subTest(source=source.relative_to(SKILLS), target=target):
-                        self.assertTrue(any(target.is_relative_to(owner) for owner in installed))
-                        self.assertTrue(target.is_file())
+        anchors = {source: heading_anchors(tokens) for source, tokens in self.documents.items()}
+        for source, tokens in self.documents.items():
+            for target, fragment in local_links(source, tokens):
+                with self.subTest(source=source.relative_to(SKILLS), target=target, fragment=fragment):
+                    self.assertTrue(
+                        any(target.is_relative_to(SKILLS / name) for name in self.installed),
+                        f"link escapes installable skill directories: {target}",
+                    )
+                    self.assertTrue(target.exists(), f"missing local link target: {target}")
+                    if fragment and target.suffix == ".md":
+                        self.assertIn(fragment, anchors[target], f"missing heading anchor #{fragment}")
+
+    def test_readme_skills_list_matches_installable_directories(self):
+        section = _section(self.readme_tokens, "Skills")
+        entries = []
+        for index, token in enumerate(section[:-2]):
+            if token.type != "list_item_open":
+                continue
+            item = section[index + 2]
+            children = item.children or []
+            if [child.type for child in children[:3]] != ["link_open", "code_inline", "link_close"]:
+                continue
+            name = children[1].content
+            target = next(local_links(self.readme, [item]), None)
+            self.assertEqual(target, (SKILLS / name / "SKILL.md", ""), f"incorrect link for {name}")
+            entries.append(name)
+        self.assertCountEqual(entries, self.installed, "README.md Skills list differs from skills/")
+
+    def test_companion_skills_match_cross_skill_links(self):
+        table, = (
+            table for table in _tables(self.readme_tokens)
+            if [inline_text(cell) for cell in table[0]] == ["Selected skill", "Companion skills"]
+        )
+        documented = []
+        for selected, companion in table[1:]:
+            names = _code_names(selected)
+            self.assertTrue(names, "Companion skills row has no selected skill")
+            self.assertLessEqual(names, self.installed)
+            for name in names:
+                dependencies = _code_names(companion)
+                if inline_text(companion) == "Each links to the other":
+                    self.assertEqual(len(names), 2)
+                    dependencies = names - {name}
+                elif inline_text(companion) == "The skill for the selected route":
+                    self.assertEqual(names, {ROUTER_SKILL})
+                    self.assertEqual(
+                        list(local_links(self.readme, [companion])),
+                        [(self.router, "common-routes")],
+                    )
+                    dependencies = self._route_destinations()
+                self.assertTrue(dependencies, f"Companion skills row has no dependencies for {name}")
+                documented.extend((name, dependency) for dependency in dependencies)
+        actual = set()
+        for source, tokens in self.documents.items():
+            owner = source.relative_to(SKILLS).parts[0]
+            for target, _ in local_links(source, tokens):
+                if target.is_relative_to(SKILLS) and target != SKILLS:
+                    other = target.relative_to(SKILLS).parts[0]
+                    if other != owner:
+                        actual.add((owner, other))
+        self.assertCountEqual(documented, actual, "README.md Companion skills differ from cross-skill links")
+
+    def _route_destinations(self) -> set[str]:
+        entrypoints = {SKILLS / name / "SKILL.md" for name in self.installed}
+        start_with = [cell for _, cell in self.routes[1:]]
+        return {
+            target.parent.name for target, _ in local_links(self.router, start_with)
+            if target in entrypoints
+        }
+
+    def test_common_routes_cover_implicitly_invokable_skills(self):
+        implicit = {name for name, modes in self.invocation.items() if any(modes)} - {ROUTER_SKILL}
+        missing = implicit - self._route_destinations()
+        for name, reason in ROUTER_OMISSIONS.items():
+            self.assertTrue(isinstance(reason, str) and reason.strip(), f"missing Common routes omission reason for {name}")
+        self.assertSetEqual(missing, set(ROUTER_OMISSIONS), "unapproved or stale Common routes omissions")
+
+    def test_eval_result_tables_are_synchronized(self):
+        evals_tokens = read_markdown(ROOT / "evals" / "README.md")
+        main = _section(self.readme_tokens, "Evaluating skills")
+        evals = _section(evals_tokens, "Results")
+        correctness = ("Skill", "Baseline", "Automatic", "Restraint")
+        efficiency = ("Skill", "Tokens / run", "Tool calls / run", "Turns / run", "Time / run")
+        expected_headers = [correctness, efficiency, correctness, efficiency]
+        result_tables = []
+        for label, tokens in (("README.md", main), ("evals/README.md", evals)):
+            tables = [
+                table for table in _tables(tokens)
+                if tuple(map(inline_text, table[0])) in (correctness, efficiency)
+            ]
+            self.assertEqual(
+                [tuple(map(inline_text, table[0])) for table in tables],
+                expected_headers,
+                f"{label} result table layout changed",
+            )
+            results = []
+            for index, table in enumerate(tables):
+                rows = {inline_text(row[0]): tuple(map(inline_text, row[1:])) for row in table[1:]}
+                self.assertEqual(len(rows), len(table) - 1, f"{label} duplicate skill result")
+                evaluated = self.installed - {ROUTER_SKILL}
+                if index % 2 == 0:
+                    self.assertSetEqual(set(rows), evaluated, f"{label} correctness result skill coverage")
+                else:
+                    self.assertLessEqual(set(rows), evaluated, f"{label} unknown efficiency skill")
+                results.append(rows)
+            result_tables.append(results)
+        for index, (main_results, evals_results) in enumerate(zip(*result_tables, strict=True)):
+            runtime = "Codex" if index < 2 else "Claude Code"
+            metric = "correctness" if index % 2 == 0 else "efficiency"
+            with self.subTest(runtime=runtime, metric=metric):
+                self.assertDictEqual(main_results, evals_results, "README evaluation results differ")
+
+    def test_runtime_skills_have_no_red_green_scenario_sections(self):
+        marker = re.compile(r"\b(?:RED|GREEN)\b|\b(?i:red|green)\s+(?i:scenarios?)\b")
+        for name in sorted(self.installed):
+            source = SKILLS / name / "SKILL.md"
+            for _, _, title in headings(self.documents[source]):
+                self.assertNotRegex(title, marker, f"{source}: move RED/GREEN scenarios to evals/")
