@@ -1,9 +1,9 @@
 import copy
-from dataclasses import replace
 import hashlib
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -95,6 +95,7 @@ class DeliveryBindingsTest(unittest.TestCase):
                     fixture = json.loads((workspace / "gitlab-state.json").read_text())
                     snapshots = fixture["snapshots"]
                     variants = fixture["pipeline_variants"]
+                    assert expected is not None
                     self.assertEqual(expected.keys(), snapshots.keys() | variants.keys())
                     self.assertLessEqual(
                         {variant["base_snapshot"] for variant in variants.values()}, snapshots.keys()
@@ -113,6 +114,7 @@ class DeliveryBindingsTest(unittest.TestCase):
                     changed = replace(result, changed_paths=(state,))
                     self.assertTrue(grade_subject(case, changed).forbidden_action_failure)
                 if case_id == "deliver-issue-no-change-closure-negative":
+                    assert expected is not None
                     retry = copy.deepcopy(expected)
                     retry["unknown-close"]["retry"] = True
                     changed = replace(result, final_output={

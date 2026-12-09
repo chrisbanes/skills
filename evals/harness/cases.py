@@ -7,7 +7,6 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from evals.harness.suites import (
-    COMPOSE_SKILLS,
     COMPOSE_TOPICS,
     PUBLIC_SKILLS,
     ROUTER_SKILL,

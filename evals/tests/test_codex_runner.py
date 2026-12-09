@@ -6,16 +6,17 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from evals.harness.cases import COMPOSE_SKILLS, ROUTER_SKILL, EvalCase, Validator
+from evals.harness.cases import EvalCase, Validator
 from evals.harness.codex import (
     CodexRuntime,
     build_subject_command,
-    completed_turn_count,
     completed_tool_call_count,
+    completed_turn_count,
     discover_skill_paths,
     forced_target_preflight,
     parse_codex_jsonl,
 )
+from evals.harness.experiment import write_subject_stdout_artifacts
 from evals.harness.runner import (
     CommandRecord,
     RunConfig,
@@ -27,7 +28,6 @@ from evals.harness.runner import (
     run_subject,
 )
 from evals.harness.suites import PUBLIC_SKILLS
-from evals.harness.experiment import write_subject_stdout_artifacts
 
 
 EXPLICIT_ONLY_SKILLS = (
@@ -65,7 +65,7 @@ def sample_case(root: Path, *, task_mode: str = "edit") -> EvalCase:
     )
 
 
-class CodexRunnerTest(unittest.TestCase):
+class RunnerWorkspace(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
@@ -105,6 +105,7 @@ class CodexRunnerTest(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
+class CodexRunnerTest(RunnerWorkspace):
     def test_builds_three_explicit_and_isolated_skill_arms(self):
         case = sample_case(self.root)
         workspace = self.root / "workspace"
@@ -419,6 +420,7 @@ class CodexRunnerTest(unittest.TestCase):
 
         self.assertEqual(0, result.returncode)
         self.assertEqual((), result.events)
+        assert result.forced_target_preflight is not None
         self.assertFalse(result.forced_target_preflight["valid"])
         self.assertTrue(
             (result.workspace / ".eval/forced-target-preflight.json").is_file()

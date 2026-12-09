@@ -1,14 +1,20 @@
 """Test the KAN write boundary and receipts through a fake Jira v3 transport."""
 
-from copy import deepcopy
-from pathlib import Path
 import sys
 import unittest
+from copy import deepcopy
+from pathlib import Path
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qualify_jira import (
-    CLEANUP_RESERVE, PROJECT_ID, RECONCILE_READS, WRITE_LIMIT, Failure,
-    Qualification, RequestFailed,
+    CLEANUP_RESERVE,
+    PROJECT_ID,
+    RECONCILE_READS,
+    WRITE_LIMIT,
+    Failure,
+    Qualification,
+    RequestFailed,
 )
 
 

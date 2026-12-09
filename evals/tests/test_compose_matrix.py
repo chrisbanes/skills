@@ -9,14 +9,14 @@ from unittest.mock import patch
 import pytest
 
 from evals.harness.cases import EVALUATED_TOPICS, validate_corpus
-from evals.harness.runner import prepare_workspace, stage_workspace
-from evals.harness.grade import grade_subject
 from evals.harness.experiment import (
     _gradle_was_executed,
     filter_cases,
     reconcile_automatic_eligibility,
     regrade_records,
 )
+from evals.harness.grade import grade_subject
+from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 

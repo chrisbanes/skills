@@ -10,26 +10,29 @@ deliberately separates reversible preparation from publication.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import datetime as dt
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-from urllib.parse import unquote_to_bytes, urlsplit
 import uuid
-from typing import Any, Callable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping, Protocol, Sequence
+from urllib.parse import unquote_to_bytes, urlsplit
 
 
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+)+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$")
 ENV_KEY = re.compile(r"(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*(.*)$")
 ENV_PARAMETER = re.compile(r"\$[A-Za-z_0-9?*@#!$-]")
-CommandRunner = Callable[..., str]
+
+
+class CommandRunner(Protocol):
+    def __call__(self, argv: Sequence[str], *, cwd: Path, env: Mapping[str, str] | None = None) -> str: ...
 
 
 class RecoveryRequired(RuntimeError):
@@ -445,12 +448,12 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
         if snapshot.is_symlink() or snapshot.exists():
             raise ValueError(f"API snapshot already exists: {snapshot.relative_to(root)}")
     initial_sha = run_git(root, ["rev-parse", "HEAD"])
-    originals = {version_file: version_file.read_bytes()}
-    if changelog_content is not None:
+    originals: dict[Path, bytes | None] = {version_file: version_file.read_bytes()}
+    if changelog_path is not None and changelog_content is not None:
         originals[changelog_path] = changelog_path.read_bytes()
     originals.update({path: None for path, _ in snapshots})
     planned_files = {version_file: version_content}
-    if changelog_content is not None:
+    if changelog_path is not None and changelog_content is not None:
         planned_files[changelog_path] = changelog_content
     planned_files.update(snapshots)
     written = []
@@ -494,10 +497,11 @@ def prepare(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
                         staged.difference_update(own_staged)
                 for name in owned.keys() - staged:
                     path = owned[name]
-                    if originals[path] is None:
+                    original = originals[path]
+                    if original is None:
                         path.unlink()
                     else:
-                        atomic_write(path, originals[path])
+                        atomic_write(path, original)
             elif staging_started:
                 raise RecoveryRequired("HEAD changed during Git preparation; inspect the commit and tag state before retrying")
         except (OSError, ValueError) as rollback_error:
@@ -636,6 +640,7 @@ def recover(root: Path, config: Mapping[str, Any], *, command_runner: CommandRun
     remote = require_string(config.get("remote"), "remote")
     branch = require_string(config.get("branch"), "branch")
     local_tag = run_git(root, ["rev-parse", "--verify", f"refs/tags/{tag}"], allow_failure=True)
+    destination: str | None
     try:
         destination = push_destination(root, remote)
         if local_tag:

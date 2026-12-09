@@ -185,7 +185,7 @@ def wayfinder_reconciliation(number: int, **overrides: object) -> dict:
 
 
 def configuration_renewal(number: int, **overrides: object) -> dict:
-    result = {
+    result: dict[str, object] = {
         "commentId": f"IC_renewal_{number}",
         "permalink": f"https://github.com/acme/repo/issues/{number}#issuecomment-renewal",
         "author": "chris",
@@ -1829,11 +1829,6 @@ class RankTicketsTest(unittest.TestCase):
                         implementationHeadSha="wrong-head",
                     ),
                 )
-                transition = {
-                    "id": "PVTE_recovery", "actor": "chris",
-                    "createdAt": "2026-07-28T12:00:00Z",
-                    "status": status, "wasAutomated": False,
-                }
                 for head in ("wrong-head", "head-208"):
                     retained["replanRequest"]["implementationHeadSha"] = head
                     returncode, output = run_ranker(

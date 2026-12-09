@@ -5,15 +5,11 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-from ctypes import wintypes
 import errno
-from collections import deque
-from dataclasses import dataclass
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import secrets
 import shutil
@@ -23,7 +19,11 @@ import sys
 import tempfile
 import threading
 import time
-from typing import Any
+from collections import deque
+from ctypes import wintypes
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, TypedDict
 
 
 MAX_SUMMARY_BYTES = 16_384
@@ -168,13 +168,13 @@ class WorkflowLock:
             raise ValueError("workflow lock is unavailable") from error
 
         try:
-            if os.name == "posix":
+            if sys.platform == "win32":
+                windows_file_lock(self.file.fileno(), read_only=self.read_only)
+            elif os.name == "posix":
                 import fcntl
 
                 mode = fcntl.LOCK_SH if self.read_only else fcntl.LOCK_EX
                 fcntl.flock(self.file.fileno(), mode | fcntl.LOCK_NB)
-            elif os.name == "nt":
-                windows_file_lock(self.file.fileno(), read_only=self.read_only)
             else:
                 raise ValueError("workflow locking is unsupported on this platform")
         except ValueError:
@@ -192,12 +192,12 @@ class WorkflowLock:
         if self.file is None:
             return
         try:
-            if os.name == "posix":
+            if sys.platform == "win32":
+                windows_file_lock(self.file.fileno(), read_only=self.read_only, unlock=True)
+            elif os.name == "posix":
                 import fcntl
 
                 fcntl.flock(self.file.fileno(), fcntl.LOCK_UN)
-            elif os.name == "nt":
-                windows_file_lock(self.file.fileno(), read_only=self.read_only, unlock=True)
         finally:
             self.file.close()
             self.file = None
@@ -600,7 +600,12 @@ def wait_for_child(child: subprocess.Popen[bytes], sequence: int) -> int:
             timer.join()
 
 
-def process_launch_options(platform: str) -> dict[str, Any]:
+class ProcessLaunchOptions(TypedDict, total=False):
+    start_new_session: bool
+    creationflags: int
+
+
+def process_launch_options(platform: str) -> ProcessLaunchOptions:
     if platform == "posix":
         return {"start_new_session": True}
     if platform == "nt":
@@ -650,7 +655,7 @@ def terminate_child(
     if not isolated_process_group:
         terminate_direct_child()
         return
-    if os.name == "nt":
+    if sys.platform == "win32":
         terminate_windows_tree()
         return
     if os.name != "posix":
@@ -940,7 +945,7 @@ def require_settled_ledger(directory: Path) -> dict[str, Any]:
 
 
 def valid_pid(pid: Any) -> bool:
-    maximum = 0xFFFFFFFF if os.name == "nt" else 0x7FFFFFFF
+    maximum = 0xFFFFFFFF if sys.platform == "win32" else 0x7FFFFFFF
     return type(pid) is int and 0 < pid <= maximum
 
 
@@ -962,7 +967,7 @@ def valid_run_identity(run: dict[str, Any]) -> bool:
         and valid_pid(run.get("wrapper_pid"))
         and "child_pid" in run
         and (child is None or (valid_pid(child) and child != run["wrapper_pid"]))
-        and type(started) in (int, float) and 0 < started <= sys.float_info.max
+        and (type(started) is int or type(started) is float) and 0 < started <= sys.float_info.max
         and run.get("scope") in ("targeted", "broad")
         and all(valid_bounded_text(run.get(key), 1024) for key in ("cwd", "question", "command"))
         and run.get("log") == f"{sequence:04d}.log"
@@ -1014,7 +1019,7 @@ def windows_process_presence(pid: int) -> str:
 def process_presence(pid: int) -> str:
     if not valid_pid(pid):
         return "unverifiable"
-    if os.name == "nt":
+    if sys.platform == "win32":
         return windows_process_presence(pid)
     if os.name != "posix":
         return "unverifiable"
@@ -1140,9 +1145,11 @@ def status_snapshot(directory: Path, workflow: str, *, busy: bool) -> dict[str, 
     latest = ledger["runs"][-1] if ledger["runs"] else None
     state = settled_state(ledger)
     if state in ("completed", "interrupted"):
+        assert latest is not None  # A settled run has a validated ledger entry.
         snapshot["result"] = bounded_summary(latest["result"], MAX_SUMMARY_BYTES // 2)
         snapshot["result_sequence"] = latest["sequence"]
     elif state == "abandoned":
+        assert latest is not None
         snapshot["result"] = latest["result"]
         snapshot["result_sequence"] = latest["sequence"]
         snapshot["recovery_reason"] = redact(latest["recovery_reason"])

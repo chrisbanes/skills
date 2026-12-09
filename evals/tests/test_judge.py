@@ -6,7 +6,6 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from evals.harness.cases import COMPOSE_SKILLS, ROUTER_SKILL
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.grade import ObjectiveGrade, ValidatorResult
 from evals.harness.judge import (
@@ -19,6 +18,7 @@ from evals.harness.judge import (
     judge_prompt,
     run_judge,
 )
+from evals.harness.suites import COMPOSE_SKILLS, ROUTER_SKILL
 from evals.tests.test_grade import make_case, make_result
 
 

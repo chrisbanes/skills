@@ -13,6 +13,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any, Optional, cast
 
 
 SCRIPT = Path(__file__).with_name("watch_project.py")
@@ -89,7 +90,7 @@ def page(items, *, next_cursor=None, rate=None):
 def pull_request(
     sha="abc",
     mergeable="MERGEABLE",
-    checks="SUCCESS",
+    checks: Optional[str] = "SUCCESS",
     review="APPROVED",
     state="OPEN",
     review_id=None,
@@ -223,7 +224,7 @@ class WatchProjectTests(unittest.TestCase):
             try:
                 code = WATCH_PROJECT.main(args, runtime=runtime)
             except SystemExit as error:
-                code = error.code
+                code = cast(int, error.code)
         return subprocess.CompletedProcess(args, code, stdout.getvalue(), stderr.getvalue())
 
     def snapshot(self, responses, *extra):
@@ -812,14 +813,14 @@ class WatchProjectTests(unittest.TestCase):
         self.assertEqual(self.calls["calls"], 5)
 
     def test_wait_discards_check_change_completed_after_deadline(self):
-        first = repository(prs={
+        first: dict[str, Any] = repository(prs={
             7: pull_request(checks="PENDING", contexts=[check_run("optional")], next_cursor="C1", total=2)
         })
         pending = repository(prs={
             7: pull_request(checks="PENDING", contexts=[status_context("build")], total=2)
         })
         _, baseline = self.snapshot([page([]), first, pending], "--pr", "7")
-        completed = repository(prs={
+        completed: dict[str, Any] = repository(prs={
             7: pull_request(checks="PENDING", contexts=[status_context("build", "SUCCESS")], total=2)
         })
         deadline = START + timedelta(seconds=2)

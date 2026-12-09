@@ -368,12 +368,13 @@ def parse_claim_marker(value: str) -> dict[str, Any]:
         marker = json.loads(value)
     except json.JSONDecodeError as error:
         raise InputError("claim marker must be a JSON object") from error
+    target = marker.get("status", marker.get("label")) if isinstance(marker, dict) else None
     if (
         not isinstance(marker, dict)
         or set(marker) not in ({"status", "requiresAssignment"}, {"label", "requiresAssignment"})
         or not isinstance(marker["requiresAssignment"], bool)
-        or not isinstance(marker.get("status", marker.get("label")), str)
-        or not marker.get("status", marker.get("label")).strip()
+        or not isinstance(target, str)
+        or not target.strip()
     ):
         raise InputError("claim marker requires exactly one non-empty status or label and requiresAssignment boolean")
     return marker
@@ -408,7 +409,7 @@ def matches_issue_policy(
 def parse_replan_request(value: Any, number: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise InputError(f"ticket {number}: replanRequest must be an object")
-    result = {
+    result: dict[str, Any] = {
         field: nonempty_string(
             value.get(field),
             f"replanRequest.{field}",
@@ -764,6 +765,7 @@ def analyze_ticket(
         elif not retained_pr_matches_report:
             exclusions.append(f"{planning_status} requeue lacks verified retained PR evidence")
     if valid_autonomous_replan_report:
+        assert prior_plan is not None and replan_request is not None
         replan_revisions = [
             plan for plan in implementation_plans
             if plan["revision"] > prior_plan["revision"]
@@ -1000,7 +1002,7 @@ def parse_wayfinder_reconciliation(
         raise InputError(
             f"ticket {number}: wayfinderReconciliation.markerVersion must be 1",
         )
-    result = {
+    result: dict[str, Any] = {
         field: nonempty_string(
             value.get(field),
             f"wayfinderReconciliation.{field}",
@@ -1374,6 +1376,7 @@ def main(argv: list[str] | None = None) -> int:
                     else:
                         invalid_unclaimed.append(invalid)
                 elif is_wayfinder:
+                    assert wayfinder_labels is not None
                     if ticket["assignees"] == [] and is_active_claim(
                         ticket, claim_marker, args.current_user,
                     ):

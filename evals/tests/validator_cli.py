@@ -5,7 +5,12 @@ import sys
 from contextlib import chdir, redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from evals.harness.grade import ValidatorResult, _is_gradle_executable, _run_validator, _validator_argv
+from evals.harness.grade import (
+    ValidatorResult,
+    _is_gradle_executable,
+    _run_validator,
+    _validator_argv,
+)
 from evals.validators import pr_review_decisions, text_case
 
 

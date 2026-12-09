@@ -1,5 +1,5 @@
-import importlib.util
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -17,6 +17,7 @@ RELEASE_SCRIPT = ROOT / "scripts" / "release.py"
 
 def load_release_module():
     spec = importlib.util.spec_from_file_location("release", RELEASE_SCRIPT)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

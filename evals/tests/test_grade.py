@@ -1,16 +1,16 @@
-from dataclasses import replace
 import json
 import shlex
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from evals.harness.cases import EvalCase, Validator, load_case
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
 from evals.harness.experiment import _gradle_was_executed
-from evals.harness.runner import SubjectResult, subject_output_valid
 from evals.harness.grade import _command_invocations, _shell_source, grade_subject
+from evals.harness.runner import SubjectResult, subject_output_valid
 
 
 def make_case(root: Path, *, task_mode="edit", validators=(), allowed=None):
@@ -1261,7 +1261,7 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
 
         for exit_code in (None, 1):
             with self.subTest(exit_code=exit_code):
-                item = {
+                item: dict[str, str | int] = {
                     "type": "command_execution",
                     "command": "python3 gradle_run.py create",
                 }

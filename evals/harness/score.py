@@ -408,6 +408,9 @@ def compute_scorecard(records: Iterable[dict[str, Any]]) -> Scorecard:
         }
         for skill in target_skills
     }
+    negative_none = negative_rates["none"]
+    negative_forced = negative_rates["forced"]
+    negative_automatic = negative_rates["automatic"]
     gates = {
         "forced_integrity": not invalid_forced_record_ids,
         "forced_uplift": forced_uplift is not None and forced_uplift >= 0.10,
@@ -415,9 +418,11 @@ def compute_scorecard(records: Iterable[dict[str, Any]]) -> Scorecard:
         "routing_precision": routing_precision is not None and routing_precision >= 0.85,
         "routing_recall": routing_recall is not None and routing_recall >= 0.85,
         "negative_controls": (
-            all(negative_rates[arm] is not None for arm in arms)
-            and negative_rates["forced"] >= negative_rates["none"]
-            and negative_rates["automatic"] >= negative_rates["none"]
+            negative_none is not None
+            and negative_forced is not None
+            and negative_automatic is not None
+            and negative_forced >= negative_none
+            and negative_automatic >= negative_none
         ),
         "forbidden_actions": forbidden_failures == 0,
     }

@@ -2,11 +2,11 @@ import copy
 import hashlib
 import json
 import re
-import unittest
-import tempfile
-import subprocess
 import shutil
+import subprocess
 import sys
+import tempfile
+import unittest
 from pathlib import Path
 
 from evals.validators.plan_contract import validate_effective_contract

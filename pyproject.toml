@@ -21,6 +21,9 @@ extend-exclude = ["evals/artifacts", "evals/cases", "evals/fixtures"]
 [tool.ruff.lint]
 select = ["E9", "F", "I"]
 
+[tool.ruff.lint.isort]
+lines-after-imports = 2
+
 [tool.pyright]
 include = ["evals", "scripts", "skills/*/scripts/**/*.py"]
 exclude = ["evals/artifacts", "evals/cases", "evals/fixtures", "**/__pycache__"]

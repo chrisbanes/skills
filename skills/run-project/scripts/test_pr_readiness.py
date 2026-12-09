@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from typing import cast
 
 
 SCRIPT = Path(__file__).with_name("pr_readiness.py")
@@ -51,7 +52,7 @@ class PrReadinessTests(unittest.TestCase):
             try:
                 code = PR_READINESS.main(args, run_command=run_command)
             except SystemExit as error:
-                code = error.code
+                code = cast(int, error.code)
         return subprocess.CompletedProcess(args, code, stdout.getvalue(), stderr.getvalue())
 
     def test_cli_uses_gh_and_prints_readiness_json(self):

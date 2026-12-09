@@ -18,6 +18,7 @@ from evals.harness.runner import (
     _subject_prompt,
 )
 
+
 _TOOL_EVENT_TYPES = {
     "command_execution",
     "file_change",
@@ -347,7 +348,7 @@ def execute_subject(
         returncode = 124
         stdout = error.stdout if isinstance(error.stdout, str) else ""
         stderr = error.stderr if isinstance(error.stderr, str) else ""
-        stderr += f"\nsubject timed out after {timeout}s"
+        stderr = f"{stderr}\nsubject timed out after {timeout}s"
     return returncode, stdout, stderr, None
 
 

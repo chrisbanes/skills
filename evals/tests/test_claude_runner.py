@@ -10,17 +10,20 @@ from pathlib import Path
 
 from evals.harness.cases import load_case
 from evals.harness.claude import (
-    ClaudeRuntime, _unreadable_roots, discover_builtin_skills, init_isolation,
+    ClaudeRuntime,
+    _unreadable_roots,
+    discover_builtin_skills,
+    init_isolation,
 )
 from evals.harness.grade import grade_subject
 from evals.harness.runner import (
     RunConfig,
-    _enabled_skills,
     SubjectResult,
+    _enabled_skills,
+    _subject_prompt,
     captured_skill_file_evidence,
     prepare_workspace,
     reported_skill_names,
-    _subject_prompt,
     run_subject,
 )
 from evals.harness.score import forced_integrity_status, is_behavioral_evidence
@@ -61,10 +64,7 @@ def option(command, flag):
     return command[command.index(flag) + 1]
 
 
-class ClaudeRunnerTest(unittest.TestCase):
-    setUp = test_codex_runner.CodexRunnerTest.setUp
-    tearDown = test_codex_runner.CodexRunnerTest.tearDown
-
+class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
     def write_subject_schema(self):
         (self.root / "evals" / "schemas" / "subject-output.schema.json").write_text(
             json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -272,7 +272,9 @@ class ClaudeParseTest(unittest.TestCase):
             [(c.command, c.exit_code) for c in commands],
         )
         self.assertEqual("hello probe", commands[0].output)
-        self.assertTrue(commands[1].output.startswith("Exit code 1\nls: missing"))
+        output = commands[1].output
+        assert output is not None
+        self.assertTrue(output.startswith("Exit code 1\nls: missing"))
         self.assertEqual({"completed"}, {c.status for c in commands})
         self.assertEqual(["toolu_04", "toolu_06", "toolu_08"], [c.id for c in commands])
 
@@ -686,11 +688,9 @@ TARGET = "compose-state-and-effects"
 BODY = "# State and effects\n\nHoist state.\n"
 
 
-class ClaudeForcedIntegrityTest(unittest.TestCase):
-    setUp = test_codex_runner.CodexRunnerTest.setUp
-    tearDown = test_codex_runner.CodexRunnerTest.tearDown
-
-    def forced_lines(self):
+class ClaudeForcedIntegrityTest(test_codex_runner.RunnerWorkspace):
+    @staticmethod
+    def forced_lines():
         lines = fixture_lines()[1:]
         lines[0]["message"]["content"][0]["input"]["skill"] = f"chrisbanes-skills:{TARGET}"
         lines[2]["message"]["content"][0]["text"] = (
@@ -700,7 +700,7 @@ class ClaudeForcedIntegrityTest(unittest.TestCase):
         return lines
 
     def run_forced(
-        self, *lines, arm="forced", init_skills=(TARGET,), runtime="claude", case=None
+        self, *lines, arm="forced", init_skills=(TARGET,), runtime: str | ClaudeRuntime = "claude", case=None
     ):
         (self.root / "skills" / TARGET / "SKILL.md").write_text(
             f"---\nname: {TARGET}\ndescription: Use when testing.\n---\n\n{BODY}",
@@ -885,6 +885,7 @@ class ClaudeExplicitOnlyTargetTest(unittest.TestCase):
 
         self.assertEqual(self.source.replace(EXPLICIT_LINE, "", 1), staged)
         self.assertEqual((), result.changed_paths)
+        assert result.forced_target_preflight is not None
         target = result.forced_target_preflight["targets"][0]
         self.assertEqual("valid", target["status"])
         self.assertEqual("removed disable-model-invocation", target["frontmatter_edit"])
@@ -965,6 +966,7 @@ class BuiltinCollisionTest(unittest.TestCase):
             self.case, "automatic", REPO, self.root / "automatic", self.config,
             runtime=self.runtime, executable=str(self.fake),
         )
+        assert automatic.forced_target_preflight is not None
         self.assertEqual(
             ["grounded-writing"],
             automatic.forced_target_preflight["isolation"]["problems"]["builtin_collision"],
@@ -973,6 +975,7 @@ class BuiltinCollisionTest(unittest.TestCase):
             self.case, "forced", REPO, self.root / "forced", self.config,
             runtime=self.runtime, executable=str(self.fake),
         )
+        assert forced.forced_target_preflight is not None
         self.assertEqual(
             "not_uniquely_enabled", forced.forced_target_preflight["targets"][0]["status"]
         )

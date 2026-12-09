@@ -6,10 +6,10 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
-from evals.harness.cases import COMPOSE_SKILLS, ROUTER_SKILL
+from evals.harness.cases import Validator
 from evals.harness.experiment import (
     JUDGE_PROTOCOL_SOURCES,
     _attempt_payload,
@@ -33,8 +33,6 @@ from evals.harness.experiment import (
     write_rejudged_reports,
 )
 from evals.harness.judge import JudgeConfig, JudgeResult, build_judge_command
-from evals.harness.cases import Validator
-from evals.harness.runner import RunConfig, record_judge_runtime, record_runtime
 from evals.harness.results import (
     FingerprintMismatch,
     load_result,
@@ -42,8 +40,14 @@ from evals.harness.results import (
     run_with_one_retry,
     write_result,
 )
+from evals.harness.runner import RunConfig, record_judge_runtime, record_runtime
+from evals.harness.suites import COMPOSE_SKILLS, ROUTER_SKILL
 from evals.tests import test_codex_runner
-from evals.tests.test_claude_runner import BODY, TARGET, ClaudeForcedIntegrityTest, fixture_lines
+from evals.tests.test_claude_runner import (
+    BODY,
+    TARGET,
+    ClaudeForcedIntegrityTest,
+)
 from evals.tests.test_codex_runner import sample_case
 
 
@@ -121,7 +125,10 @@ class ResultLifecycleTest(unittest.TestCase):
         self.assertFalse(path.with_suffix(".json.tmp").exists())
 
     def test_attempt_payload_counts_completed_turns(self):
-        attempt = SimpleNamespace(
+        attempt = JudgeResult(
+            output={},
+            stdout="",
+            stderr="",
             returncode=0,
             usage={"input_tokens": 10, "output_tokens": 2},
             events=(
@@ -144,7 +151,7 @@ class ResultLifecycleTest(unittest.TestCase):
             load_result(path, "new")
 
     def test_skill_catalog_changes_the_experiment_fingerprint(self):
-        common = {
+        common: dict[str, Any] = {
             "case_digest": "case-sha",
             "arm": "automatic",
             "skill_sha": "skill-sha",
@@ -159,7 +166,7 @@ class ResultLifecycleTest(unittest.TestCase):
         self.assertNotEqual(first, second)
 
     def test_judge_protocol_changes_the_experiment_fingerprint(self):
-        common = {
+        common: dict[str, Any] = {
             "case_digest": "case-sha",
             "arm": "automatic",
             "skill_sha": "skill-sha",
@@ -190,7 +197,7 @@ class ResultLifecycleTest(unittest.TestCase):
         (case_dir / "prompt.md").write_text("Inspect it.\n", encoding="utf-8")
         source = fixture / "Fixture.kt"
         source.write_text("class Fixture\n", encoding="utf-8")
-        case = SimpleNamespace(directory=case_dir, fixture="sample-jvm")
+        case = replace(sample_case(self.root), directory=case_dir, fixture="sample-jvm")
 
         original = _case_digest(case)
         source.write_text("class ChangedFixture\n", encoding="utf-8")
@@ -206,7 +213,7 @@ class ResultLifecycleTest(unittest.TestCase):
         self.assertEqual(changed, _case_digest(case))
 
     def test_judge_packet_paths_are_unique_across_arms_without_disclosing_them(self):
-        common = {
+        common: dict[str, Any] = {
             "case_digest": "case-sha",
             "skill_sha": "skill-sha",
             "codex_version": "codex-cli 1",
@@ -744,7 +751,7 @@ class ResultLifecycleTest(unittest.TestCase):
                     load_raw_records(self.root)
 
     def test_builtin_skills_change_the_fingerprint_only_when_given(self):
-        common = {
+        common: dict[str, Any] = {
             "case_digest": "case-sha", "arm": "none", "skill_sha": "skill-sha",
             "codex_version": None, "model": "claude-haiku-5-5", "reasoning": "high",
             "runtime": "claude", "runtime_version": "2.1.296",
@@ -838,7 +845,7 @@ class ResultLifecycleTest(unittest.TestCase):
 
     def test_codex_fingerprint_unchanged(self):
         # Golden digests computed at baseline, before the runtime fields existed.
-        fields = {
+        fields: dict[str, Any] = {
             "case_digest": "c" * 64,
             "arm": "forced",
             "skill_sha": "abc123",
@@ -926,11 +933,9 @@ JUDGMENT = {
 }
 
 
-class ClaudeExperimentTest(unittest.TestCase):
-    tearDown = test_codex_runner.CodexRunnerTest.tearDown
-
+class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
     def setUp(self):
-        test_codex_runner.CodexRunnerTest.setUp(self)
+        super().setUp()
         (self.root / "evals" / "schemas" / "judge-output.schema.json").write_text(
             "{}\n", encoding="utf-8"
         )
@@ -949,7 +954,7 @@ class ClaudeExperimentTest(unittest.TestCase):
         subject.write_text(
             "".join(
                 json.dumps(line) + "\n"
-                for line in ClaudeForcedIntegrityTest.forced_lines(None)
+                for line in ClaudeForcedIntegrityTest.forced_lines()
             ),
             encoding="utf-8",
         )

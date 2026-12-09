@@ -16,7 +16,7 @@ import time
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, cast
 from urllib.parse import urlparse
 
 
@@ -263,6 +263,7 @@ def fetch_parent(runtime: WatchRuntime, args: argparse.Namespace, deadline: date
                     seen_cursors[name].add(info["endCursor"])
                 else:
                     raise WatchError(f"issue {node_id}: incomplete {name} pagination")
+        assert metadata is not None  # The connection loop reads the issue before processing its pages.
         repository = metadata["repository"]["nameWithOwner"]
         url = urlparse(metadata["url"])
         prefix = f"/{repository}/issues/"
@@ -643,7 +644,8 @@ def main(argv: list[str] | None = None, *, runtime: WatchRuntime = WatchRuntime(
                 old_prs = prior["pullRequest"]
                 selected = sorted({n for n in args.pr if n in refresh or str(n) not in old_prs})
                 new_issues = sorted({n for n in args.issue if str(n) not in prior["issue"]})
-                fresh = fingerprint(fetch(runtime, args, replacement_prs=selected, replacement_issues=new_issues))
+                responses = fetch(runtime, args, replacement_prs=selected, replacement_issues=new_issues)
+                fresh = fingerprint(cast(dict[str, Any], responses))
                 # Keep unrefreshed and removed identities visible as drift on the next wait.
                 current = {
                     **prior,
@@ -651,7 +653,7 @@ def main(argv: list[str] | None = None, *, runtime: WatchRuntime = WatchRuntime(
                     "issue": {**prior["issue"], **fresh["issue"]},
                 }
             else:
-                current = {**fingerprint(fetch(runtime, args)), "scope": snapshot_scope(args)}
+                current = {**fingerprint(cast(dict[str, Any], fetch(runtime, args))), "scope": snapshot_scope(args)}
             report(current)
             return 0
         if not math.isfinite(args.interval) or args.interval <= 0:
