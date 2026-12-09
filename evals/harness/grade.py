@@ -249,19 +249,23 @@ def _run_validator(
     try:
         with ExitStack() as stack:
             command, workspace = argv, result.workspace
-            if argv[0] == "./gradlew-real":
+            if argv[0] in {"./gradlew", "./gradlew-real"}:
                 directory = stack.enter_context(tempfile.TemporaryDirectory(prefix="eval-gradle-"))
                 workspace = Path(directory) / "project"
                 stage_fixture(case, case.directory.parents[2], workspace, for_subject=False)
                 subject_root = result.workspace.resolve()
-                # Only declared Kotlin sources enter the trusted build and test configuration.
+                # Copy declared source and test-resource edits into the trusted project.
                 for relative in case.allowed_write_paths:
                     source = subject_root / relative
-                    if (
-                        not relative.startswith("src/") or source.suffix != ".kt"
-                        or source.resolve() != source or not source.is_file()
-                    ):
-                        raise OSError(f"invalid Gradle validator source: {relative}")
+                    is_kotlin_source = (
+                        relative.startswith(("src/main/kotlin/", "src/test/kotlin/"))
+                        and source.suffix == ".kt"
+                    )
+                    is_test_resource = relative.startswith("src/test/resources/")
+                    if not (is_kotlin_source or is_test_resource):
+                        raise OSError(f"unsupported Gradle validator input: {relative}")
+                    if source.resolve() != source or not source.is_file():
+                        raise OSError(f"invalid Gradle validator input: {relative}")
                     target = workspace / relative
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(source, target)

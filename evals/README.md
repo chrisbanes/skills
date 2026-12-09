@@ -522,11 +522,11 @@ included in result fingerprints.
 `expectations.json` is consumed only by the external deterministic grader and is
 not copied into the subject workspace.
 
-Compose direct Kotlin edits also compile offline. Main-source cases run
-`compileKotlin` and the screenshot test case runs `compileTestKotlin`. The
-Android permission case edits a Markdown plan, and the performance challenges
-grade review or no-change decisions. `npm run test:integration` checks the
-real compiler results.
+Compose direct Kotlin edits also compile offline in an evaluator-owned copy.
+Main-source cases run `compileKotlin` and the screenshot test case runs
+`compileTestKotlin`. The Android permission case edits a Markdown plan, and
+the performance challenges grade review or no-change decisions.
+`npm run test:integration` checks the real compiler results.
 
 No-change controls still expect the relevant domain skill to be consulted. They
 measure behavioral restraint through the unchanged-workspace requirement rather

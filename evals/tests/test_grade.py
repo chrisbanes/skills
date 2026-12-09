@@ -85,13 +85,16 @@ class DeterministicGradeTest(unittest.TestCase):
         source.write_text("edited-source\n")
         (subject / "build.gradle.kts").write_text("subject-config\n")
 
-        grade = grade_subject(case, make_result(subject, paths=case.allowed_write_paths))
+        for wrapper, task in (("./gradlew-real", "test"), ("./gradlew", "compileKotlin")):
+            with self.subTest(wrapper=wrapper):
+                build = replace(case, validators=(Validator((wrapper, "--offline", "--no-scan", task), 5),))
+                grade = grade_subject(build, make_result(subject, paths=case.allowed_write_paths))
 
-        self.assertTrue(grade.objective_pass, grade.objective_failures)
-        cwd, *output = grade.validators[0].stdout.splitlines()
-        self.assertFalse(Path(cwd).resolve().is_relative_to(subject.resolve()))
-        self.assertFalse(Path(cwd).exists())
-        self.assertEqual(["--offline", "--no-scan", "test", "trusted-config", "edited-source"], output)
+                self.assertTrue(grade.objective_pass, grade.objective_failures)
+                cwd, *output = grade.validators[0].stdout.splitlines()
+                self.assertFalse(Path(cwd).resolve().is_relative_to(subject.resolve()))
+                self.assertFalse(Path(cwd).exists())
+                self.assertEqual(["--offline", "--no-scan", task, "trusted-config", "edited-source"], output)
         self.assertEqual("subject-config\n", (subject / "build.gradle.kts").read_text())
 
     def test_passes_objective_checks_for_declared_edit(self):
