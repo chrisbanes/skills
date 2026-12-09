@@ -140,7 +140,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         timer.join.side_effect = lambda: signal.raise_signal(signal.SIGTERM)
         with mock.patch.object(GRADLE_RUN.threading, "Timer", return_value=timer), mock.patch("sys.stdout", new=io.StringIO()):
             self.assertEqual(GRADLE_RUN.run_command(self.root, arguments), 0)
-        run = GRADLE_RUN.read_ledger(self.root / workflow)["runs"][-1]
+        run = GRADLE_RUN.require_settled_ledger(self.root / workflow)["runs"][-1]
         self.assertEqual(run["state"], "completed")
         self.assertEqual(run["exit_status"], 0)
 
@@ -1208,20 +1208,25 @@ class GradleRunStatusTest(GradleRunTestCase):
         for _ in range(2):
             self.assertEqual(self.run_gradle(workflow, "targeted", "Does it pass?", "pass").returncode, 0)
         directory = self.root / workflow
-        original = GRADLE_RUN.read_ledger(directory)
+        path = directory / "ledger.json"
+        original = json.loads(path.read_text())
         for index in (0, 1):
             with self.subTest(index=index):
                 ledger = json.loads(json.dumps(original))
                 ledger["runs"][index]["cwd"] = ""
-                GRADLE_RUN.write_ledger(directory, ledger)
+                path.write_text(json.dumps(ledger))
                 self.assertEqual(self.status(workflow)["state"], "uncertain")
                 result = self.run_gradle(workflow, "targeted", "Can this run?", "raise AssertionError")
                 self.assertIn("uncertain run", result.stderr)
-                self.assertEqual(GRADLE_RUN.read_ledger(directory), ledger)
-        interrupted = {**original["runs"][-1], "state": "interrupted", "cwd": "", "exit_status": -signal.SIGINT,
+                self.assertEqual(json.loads(path.read_text()), ledger)
+        interrupted = {**original["runs"][-1], "state": "interrupted", "exit_status": -signal.SIGINT,
                        "interrupted_signal": signal.SIGINT,
                        "result": {"exit_status": -signal.SIGINT, "interrupted_signal": signal.SIGINT}}
-        self.assertFalse(GRADLE_RUN.valid_terminal_run(original, interrupted))
+        path.write_text(json.dumps({**original, "runs": [original["runs"][0], interrupted]}))
+        self.assertEqual(GRADLE_RUN.require_settled_ledger(directory)["runs"][-1]["state"], "interrupted")
+        interrupted["cwd"] = ""
+        path.write_text(json.dumps({**original, "runs": [original["runs"][0], interrupted]}))
+        self.assertIsInstance(GRADLE_RUN.read_ledger(directory), GRADLE_RUN.UncertainLedger)
 
     def test_busy_status_reports_the_persisted_idle_or_completed_state(self) -> None:
         workflow = self.create_workflow()
@@ -1237,7 +1242,8 @@ class GradleRunStatusTest(GradleRunTestCase):
     def test_busy_status_requires_a_valid_active_identity(self) -> None:
         workflow = self.create_workflow()
         directory = self.root / workflow
-        ledger = GRADLE_RUN.read_ledger(directory)
+        path = directory / "ledger.json"
+        ledger = json.loads(path.read_text())
         identity = {
             "sequence": 1, "wrapper_pid": os.getpid(), "child_pid": None, "started_at": 1,
             "cwd": str(directory), "scope": "targeted", "question": "Did it pass?", "command": "gradlew",
@@ -1245,13 +1251,13 @@ class GradleRunStatusTest(GradleRunTestCase):
         }
         with GRADLE_RUN.WorkflowLock(GRADLE_RUN.lock_path(self.root, workflow)), GRADLE_RUN.WorkflowLock(directory / "0001.run.lock"):
             ledger["active_run"] = identity
-            GRADLE_RUN.write_ledger(directory, ledger)
+            path.write_text(json.dumps(ledger))
             self.assertEqual(self.status(workflow)["state"], "running")
             for key, value in {"started_at": 0, "child_pid": os.getpid(), "scope": "", "cwd": "",
                                "question": "", "command": "", "log": "bogus"}.items():
                 with self.subTest(key=key):
                     ledger["active_run"] = {**identity, key: value}
-                    GRADLE_RUN.write_ledger(directory, ledger)
+                    path.write_text(json.dumps(ledger))
                     self.assertEqual(self.status(workflow)["state"], "uncertain")
 
     def test_log_open_failure_is_the_latest_recoverable_result(self) -> None:
@@ -1843,7 +1849,7 @@ class GradleRunWorkflowTest(GradleRunTestCase):
     def test_ledger_and_tombstone_sync_unique_temps_before_replacing(self) -> None:
         workflow = self.create_workflow()
         directory = self.root / workflow
-        ledger = GRADLE_RUN.read_ledger(directory)
+        ledger = GRADLE_RUN.require_settled_ledger(directory)
         tombstone = GRADLE_RUN.finished_path(self.root, workflow)
         for destination, write in (
             (directory / "ledger.json", lambda: GRADLE_RUN.write_ledger(directory, ledger)),
