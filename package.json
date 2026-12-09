@@ -8,7 +8,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "references:check": "uv run --locked python -m unittest evals.tests.test_plugin_references",
-    "lint": "remark --frail skills/ README.md evals/README.md",
+    "lint": "remark --frail skills/ README.md evals/README.md && uv run --locked ruff check evals/ scripts/ skills/*/scripts/ && uv run --locked pyright",
     "test": "node --test .opencode/tests/*.test.js hooks/*.test.cjs && uv run --locked python -m pytest -n auto --maxschedchunk=4 -m 'not integration'",
     "test:integration": "uv run --locked python -m pytest -m integration",
     "evals:validate": "uv run --locked python evals/run.py validate",
