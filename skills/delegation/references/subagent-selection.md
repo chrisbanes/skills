@@ -29,9 +29,10 @@ owns delegation triggers, scope, grants, and acceptance rules.
    standard, and required verdict and coverage; pointers may provide supporting
    context but cannot make those essentials depend on inherited conversation.
 4. After bounding the assignment, select model and reasoning together under
-   the user's model-selection policy for delegated work. Classify the actual delegated
-   work independently of the parent ticket, caller's model, or role name:
-   worker and independent reviewer describe responsibilities, not model tiers.
+   the user's model-selection policy for delegated work. Classify the actual
+   delegated work independently of the parent ticket, caller's model, or role
+   name: worker and independent reviewer describe responsibilities, not model
+   tiers.
    Preserve explicit configured selections and apply that policy to unspecified
    settings before dispatch; do not duplicate its model table here. When the
    route can launch more than one provider and none is required, apply

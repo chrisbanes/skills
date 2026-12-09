@@ -1095,16 +1095,16 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             # Single-word skill names can also be ordinary task language.
             self.assertNotRegex(
                 prompt,
-                rf"`{skill}`|\b{skill}\s+skill\b|"
-                rf"(?:\bchrisbanes-skills:|\bskills[/\\]|(?<![\w/])/){skill}(?![\w-])",
+                rf"""[`'"]{skill}[`'"]|\b{skill}\s+skill\b|"""
+                rf"""\bskill\s+(?:named\s+)?[`'"]?{skill}(?![\w-])|"""
+                rf"\b{skill}[/\\]skill\.md\b|"
+                rf"(?:\b[\w-]+:|\bskills[/\\]|(?<![\w/])/){skill}(?![\w-])",
             )
             if skill == "changelog":
                 self.assertNotRegex(
                     prompt,
-                    r"""[`'"]changelog[`'"]|\bskill\s+(?:named\s+)?[`'"]?changelog\b|"""
                     r"\b(?:use|invoke|load|run)\s+(?:the\s+)?changelog(?!\.md\b)"
-                    r"(?=\s*(?:$|[.!?,;:]|\b(?:to|for|on)\b))|"
-                    r"\bchangelog[/\\]skill\.md\b|\b[\w-]+:changelog\b",
+                    r"(?=\s*(?:$|[.!?,;:]|\b(?:to|for|on)\b))",
                 )
 
     def test_workflow_prompts_do_not_disclose_the_target_skill(self):
@@ -1151,6 +1151,11 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             ("Run /delegation.", "delegation"),
             ("Use `delegation`.", "delegation"),
             ("Use the delegation skill.", "delegation"),
+            ("Use 'shepherd'.", "shepherd"),
+            ('Use "shepherd".', "shepherd"),
+            ("Use the skill named shepherd.", "shepherd"),
+            ("Use plugin:shepherd.", "shepherd"),
+            ("Read shepherd/SKILL.md.", "shepherd"),
             ("Use release-kotlin-library.", "release-kotlin-library"),
         ):
             with self.subTest(prompt=prompt), self.assertRaises(AssertionError):
