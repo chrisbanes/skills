@@ -404,6 +404,28 @@ class ScorecardTest(unittest.TestCase):
             compute_scorecard([record("d:none", "none", True)]).isolation_invalid_counts,
         )
 
+    def test_forced_isolation_failure_does_not_count_as_a_missing_target(self):
+        invalid = record(
+            "bad:forced", "forced", False,
+            target=("compose-animations",),
+            preflight={
+                "valid": False,
+                "targets": [{"skill": "compose-animations", "status": "valid"}],
+                "isolation": {"valid": False},
+            },
+        )
+        invalid["runtime"] = "claude"
+
+        score = compute_scorecard([invalid])
+
+        self.assertEqual("isolation_failure", forced_integrity_status(invalid))
+        self.assertEqual(1, score.isolation_invalid_counts["forced"])
+        self.assertEqual((), score.forced_integrity_categories["missing_target"])
+        self.assertEqual(("bad:forced",), score.invalid_forced_record_ids)
+        self.assertFalse(score.gates["forced_integrity"])
+        self.assertIsNone(score.outcome_rates["forced"])
+        self.assertEqual(0, score.efficiency["forced"].runs)
+
     def test_observed_routing_scores_skill_activations_apart_from_reports(self):
         activated = record(
             "one:automatic", "automatic", True,

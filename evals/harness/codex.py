@@ -6,19 +6,23 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+import yaml
+
+from evals.harness import proc
 from evals.harness.cases import EvalCase
-from evals.harness.judge import judge_prompt
-from evals.harness.runner import (
-    ARMS,
-    CommandRecord,
+from evals.harness.prompts import judge_prompt, subject_prompt
+from evals.harness.records import (
     Events,
+    FileToolEvent,
+    ForcedTargetPreflight,
     RunConfig,
-    _enabled_skills,
-    _sha256,
-    _subject_prompt,
+    ShellCommandEvent,
 )
+from evals.harness.skills import ARMS, enabled_skills, file_sha256
+from evals.validators._common import MissingFrontmatter, load_frontmatter
 
 
+CODEX_VERSION_TIMEOUT_SECONDS = 10
 _TOOL_EVENT_TYPES = {
     "command_execution",
     "file_change",
@@ -46,7 +50,7 @@ def completed_turn_count(
 
 
 def discover_skill_paths(
-    repo_root: Path, *, roots: tuple[Path, ...] | None = None
+    *, roots: tuple[Path, ...] | None = None
 ) -> tuple[Path, ...]:
     """Return every discoverable skill file that must be explicitly configured."""
     if roots is None:
@@ -70,18 +74,11 @@ def _workspace_skill_path(workspace: Path, skill: str) -> Path:
 def _canonical_skill_name(skill_path: Path) -> str | None:
     """Read an entrypoint's declared name without assuming its directory name."""
     try:
-        frontmatter, marker, _ = skill_path.read_text(encoding="utf-8").partition(
-            "\n---\n"
-        )
-    except OSError:
+        frontmatter = load_frontmatter(skill_path.read_text(encoding="utf-8"))
+    except (MissingFrontmatter, OSError, UnicodeError, yaml.YAMLError):
         return None
-    if not marker:
-        return None
-    for line in frontmatter.splitlines():
-        if line.startswith("name:"):
-            value = line.removeprefix("name:").strip().strip("'\"")
-            return value or None
-    return None
+    name = frontmatter.get("name") if isinstance(frontmatter, dict) else None
+    return name if isinstance(name, str) and name else None
 
 
 def _configured_skill_entries(
@@ -93,7 +90,7 @@ def _configured_skill_entries(
 ) -> tuple[tuple[Path, bool], ...]:
     enabled = {
         _workspace_skill_path(workspace, skill)
-        for skill in _enabled_skills(case, arm, repo_root)
+        for skill in enabled_skills(case, arm, repo_root)
     }
     enabled.update(
         _workspace_skill_path(workspace, skill) for skill in case.constant_skills
@@ -117,15 +114,15 @@ def forced_target_preflight(
     repo_root: Path,
     workspace: Path,
     skill_paths: tuple[Path, ...],
-) -> dict[str, Any]:
+) -> ForcedTargetPreflight:
     """Record whether each forced target is staged, identical, and uniquely enabled."""
     entries = _configured_skill_entries(case, "forced", repo_root, workspace, skill_paths)
     targets = []
     for skill in case.target_skills:
         source = (repo_root / "skills" / skill / "SKILL.md").resolve()
         staged = _workspace_skill_path(workspace, skill)
-        source_sha = _sha256(source)
-        staged_sha = _sha256(staged)
+        source_sha = file_sha256(source)
+        staged_sha = file_sha256(staged)
         same_name_entries = [
             {
                 "path": str(path),
@@ -217,11 +214,11 @@ def build_subject_command(
             arm,
             repo_root,
             workspace,
-            discover_skill_paths(repo_root) if skill_paths is None else skill_paths,
+            discover_skill_paths() if skill_paths is None else skill_paths,
         ),
     ]
     command.extend(["--sandbox", sandbox])
-    command.extend(["-C", str(workspace.resolve()), _subject_prompt(case, arm, CodexRuntime())])
+    command.extend(["-C", str(workspace.resolve()), subject_prompt(case, arm, CodexRuntime())])
     return command
 
 
@@ -319,7 +316,7 @@ def build_judge_command(
         'web_search="disabled"',
         "-c",
         _disabled_skill_config(
-            discover_skill_paths(repo_root) if skill_paths is None else skill_paths
+            discover_skill_paths() if skill_paths is None else skill_paths
         ),
         "--sandbox",
         "read-only",
@@ -352,7 +349,7 @@ def execute_subject(
     return returncode, stdout, stderr, None
 
 
-def command_records(events: Events) -> tuple[CommandRecord, ...]:
+def command_records(events: Events) -> tuple[ShellCommandEvent, ...]:
     records = []
     for sequence, event in enumerate(events, 1):
         item = event.get("item")
@@ -363,7 +360,7 @@ def command_records(events: Events) -> tuple[CommandRecord, ...]:
             command = tuple(str(part) for part in command)
         elif not isinstance(command, str):
             command = None
-        records.append(CommandRecord(
+        records.append(ShellCommandEvent(
             id=item.get("id"),
             command=command,
             exit_code=item.get("exit_code"),
@@ -493,12 +490,18 @@ class CodexRuntime:
 
     name = "codex"
     skill_dir = ".agents/skills"
+    answer_instruction = ""
+
+    def boundary_instruction(self, case: EvalCase) -> str:
+        return ""
 
     def version(self, executable: str, cwd: Path) -> str:
-        # experiment owns the bounded CLI call and its tested timeout guidance.
-        from evals.harness.experiment import _codex_version
-
-        return _codex_version(cwd, executable)
+        return proc.command_output(
+            [executable, "--version"],
+            cwd=cwd,
+            timeout_seconds=CODEX_VERSION_TIMEOUT_SECONDS,
+            timeout_hint="Check the Codex CLI installation and executable code signature, then retry.",
+        )
 
     def validate_reasoning(self, value: str) -> None:
         """Codex accepts any reasoning effort string."""
@@ -509,12 +512,14 @@ class CodexRuntime:
     def edit_staged_skill(self, arm: str, skill_md: Path) -> None:
         """Codex stages skills byte-identical to their source."""
 
-    def forced_target_preflight(self, case, repo_root, workspace, skill_paths):
+    def forced_target_preflight(
+        self, case: EvalCase, repo_root: Path, workspace: Path, skill_paths: tuple[Path, ...] | None
+    ) -> ForcedTargetPreflight:
         return forced_target_preflight(
             case,
             repo_root,
             workspace,
-            discover_skill_paths(repo_root) if skill_paths is None else skill_paths,
+            discover_skill_paths() if skill_paths is None else skill_paths,
         )
 
     def build_subject_command(
@@ -536,10 +541,10 @@ class CodexRuntime:
     def parse(self, stdout):
         return parse_codex_jsonl(stdout)
 
-    def commands(self, events):
+    def commands(self, events: Events) -> tuple[ShellCommandEvent, ...]:
         return command_records(events)
 
-    def file_tool_actions(self, events):
+    def file_tool_actions(self, events: Events) -> tuple[FileToolEvent, ...]:
         return ()
 
     def tool_call_count(self, events):

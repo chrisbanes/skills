@@ -18,7 +18,7 @@ from evals.harness.judge import (
     judge_prompt,
     run_judge,
 )
-from evals.harness.suites import COMPOSE_SKILLS, ROUTER_SKILL
+from evals.harness.suites import ROUTER_SKILL, SUITES
 from evals.tests.test_grade import make_case, make_result
 
 
@@ -52,7 +52,7 @@ class BlindedJudgeTest(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
-        for skill in (*COMPOSE_SKILLS, ROUTER_SKILL):
+        for skill in (*SUITES["compose"].skills, ROUTER_SKILL):
             (self.root / "skills" / skill).mkdir(parents=True)
         (self.root / "evals" / "schemas").mkdir(parents=True)
         (self.root / "evals" / "schemas" / "judge-output.schema.json").write_text(
@@ -353,7 +353,7 @@ class BlindedJudgeTest(unittest.TestCase):
             JudgeConfig(model="gpt-5.6-sol", reasoning="high"),
             skill_paths=tuple(
                 (self.root / "skills" / skill / "SKILL.md").resolve()
-                for skill in (*COMPOSE_SKILLS, ROUTER_SKILL)
+                for skill in (*SUITES["compose"].skills, ROUTER_SKILL)
             ),
         )
         rendered = " ".join(command)

@@ -12,6 +12,12 @@ import json
 import re
 
 
+if __package__:
+    from ._common import _unique_object
+else:
+    from _common import _unique_object
+
+
 AMENDMENT_FIELDS = frozenset({
     "source", "plan", "sequence", "previous", "old_base", "new_base", "candidate",
     "expected_head", "result_candidate", "owner", "worktree", "branch", "pr",
@@ -26,15 +32,6 @@ def _canonical(value):
 
 def _digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _unique_object(pairs):
-    value = {}
-    for key, item in pairs:
-        if key in value:
-            raise ValueError("duplicate JSON key")
-        value[key] = item
-    return value
 
 
 def _canonical_types(value):

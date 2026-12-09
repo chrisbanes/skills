@@ -11,22 +11,21 @@ from unittest.mock import patch
 import pytest
 
 from evals.harness.cases import validate_corpus
+from evals.harness.codex import CODEX_VERSION_TIMEOUT_SECONDS
 from evals.harness.experiment import (
-    CODEX_VERSION_TIMEOUT_SECONDS,
-    COMMAND_OUTPUT_TIMEOUT_SECONDS,
     GRADLE_PREFLIGHT_TIMEOUT_SECONDS,
-    _command_output,
     filter_cases,
     preflight,
     reconcile_automatic_eligibility,
 )
 from evals.harness.grade import grade_subject
+from evals.harness.proc import COMMAND_OUTPUT_TIMEOUT_SECONDS, command_output
 from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.score import _routing_metrics
 from evals.harness.suites import KOTLIN_GRADLE_SKILLS
 from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
-from evals.validators.text_case import _mask_kotlin_comments
+from evals.validators._common import mask_kotlin_comments
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -204,7 +203,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
                     self.assertIsNotNone(
                         re.search(
                             pattern,
-                            _mask_kotlin_comments(source),
+                            mask_kotlin_comments(source),
                             re.MULTILINE | re.DOTALL,
                         )
                     )
@@ -247,7 +246,7 @@ fun String.loadProfile(store: ProfileStore): User {
                 self.assertIsNone(
                     re.search(
                         shim_delegation,
-                        _mask_kotlin_comments(source),
+                        mask_kotlin_comments(source),
                         re.MULTILINE | re.DOTALL,
                     )
                 )
@@ -378,6 +377,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
 
         for case in cases:
             self.assertEqual(case.target_skills, case.expected_skills)
+            assert case.allowed_skills is not None
             self.assertIn("gradle-run", case.allowed_skills)
         reconcile_automatic_eligibility(REPO_ROOT, cases, records)
         self.assertTrue(
@@ -448,7 +448,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
             return "ok"
 
         with patch(
-            "evals.harness.experiment._command_output", side_effect=inspect_command
+            "evals.harness.proc.command_output", side_effect=inspect_command
         ) as command_output:
             preflight(REPO_ROOT, "codex", report.cases)
 
@@ -480,9 +480,9 @@ fun profileFor(userId: String, store: ProfileStore): User =
             args=["git", "rev-parse", "HEAD"], returncode=0, stdout="abc\n", stderr=""
         )
         with patch(
-            "evals.harness.experiment.subprocess.run", return_value=completed
+            "evals.harness.proc.subprocess.run", return_value=completed
         ) as run:
-            output = _command_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT)
+            output = command_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT)
 
         self.assertEqual("abc", output)
         self.assertEqual(COMMAND_OUTPUT_TIMEOUT_SECONDS, run.call_args.kwargs["timeout"])
@@ -492,7 +492,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
             cmd=["codex", "--version"], timeout=CODEX_VERSION_TIMEOUT_SECONDS
         )
         with patch(
-            "evals.harness.experiment.subprocess.run", side_effect=timeout
+            "evals.harness.proc.subprocess.run", side_effect=timeout
         ) as run:
             with self.assertRaisesRegex(
                 RuntimeError,
@@ -524,7 +524,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
             stderr="",
         )
         with patch(
-            "evals.harness.experiment.subprocess.run",
+            "evals.harness.proc.subprocess.run",
             side_effect=[
                 codex_completed,
                 git_completed,

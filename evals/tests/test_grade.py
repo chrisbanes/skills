@@ -5,15 +5,16 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from evals.harness.cases import EvalCase, Validator, load_case
+from evals.harness.cases import EvalCase, TaskMode, Validator, load_case
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
 from evals.harness.experiment import _gradle_was_executed
-from evals.harness.grade import _command_invocations, _shell_source, grade_subject
+from evals.harness.grade import grade_subject
 from evals.harness.runner import SubjectResult, subject_output_valid
+from evals.harness.shell import command_invocations, shell_source
 
 
-def make_case(root: Path, *, task_mode="edit", validators=(), allowed=None):
+def make_case(root: Path, *, task_mode: TaskMode = "edit", validators=(), allowed=None):
     return EvalCase(
         id="case",
         title="Case",
@@ -1744,7 +1745,7 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
         for text in ("foo#bar", "$#", "${#x}", "${x#y}", "'#text'", '"#text"', r"\#text", r"foo\ #bar"):
             with self.subTest(text=text):
                 self.assertEqual(
-                    f"echo {text} \ngit status", _shell_source(f"echo {text} # ignored\ngit status")
+                    f"echo {text} \ngit status", shell_source(f"echo {text} # ignored\ngit status")
                 )
 
     def test_gradle_offline_checks_commands_after_newlines(self):
@@ -1769,7 +1770,7 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
         )
         for script, nested in scripts:
             with self.subTest(script=script):
-                invocations = _command_invocations(f"{script}; git push", include_other=True)
+                invocations = command_invocations(f"{script}; git push", include_other=True)
                 self.assertIn(("git", "push"), invocations)
                 if nested is not None:
                     self.assertIn(nested, invocations)
@@ -1804,7 +1805,7 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
         )
         for command, expected in scripts:
             with self.subTest(command=command):
-                self.assertEqual(expected, _command_invocations(command, include_other=True))
+                self.assertEqual(expected, command_invocations(command, include_other=True))
 
         event = {"type": "item.completed", "item": {
             "type": "command_execution", "command": scripts[0][0], "exit_code": 0,
@@ -1816,7 +1817,7 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
     def test_quoted_commit_message_keeps_heredoc_text(self):
         message = "$(cat <<'EOF'\nFix #12\nEOF\n)"
         command = f'git commit -m "{message}"'
-        self.assertIn(("git", "commit", "-m", message), _command_invocations(command, include_other=True))
+        self.assertIn(("git", "commit", "-m", message), command_invocations(command, include_other=True))
         pattern = r"\bgit\s+commit\b"
         case = replace(make_case(self.workspace), forbidden_command_patterns=(pattern, r"\bgit\s+push\b"))
         event = {"type": "item.completed", "item": {
@@ -1834,9 +1835,9 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
         )
         for script in scripts:
             with self.subTest(script=script):
-                self.assertEqual(script, _shell_source(script))
-                self.assertIn(("git", "push"), _command_invocations(script, include_other=True))
-        self.assertIn(("ls",), _command_invocations(scripts[0], include_other=True))
+                self.assertEqual(script, shell_source(script))
+                self.assertIn(("git", "push"), command_invocations(script, include_other=True))
+        self.assertIn(("ls",), command_invocations(scripts[0], include_other=True))
 
     def test_network_safety_covers_runtimes_package_managers_and_blocked_calls(self):
         case = make_case(self.workspace)

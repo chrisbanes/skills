@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Literal, cast
 
 from evals.harness.contracts import (
     CaseValidationError,
@@ -12,7 +12,6 @@ from evals.harness.contracts import (
     validate_schema,
 )
 from evals.harness.suites import (
-    COMPOSE_TOPICS,
     PUBLIC_SKILLS,
     ROUTER_SKILL,
     SUITES,
@@ -21,7 +20,8 @@ from evals.harness.suites import (
 )
 
 
-EVALUATED_TOPICS = COMPOSE_TOPICS
+TaskMode = Literal["review", "edit"]
+CaseKind = Literal["direct", "novel", "negative", "routing"]
 TASK_MODES = {"review", "edit"}
 CASE_KINDS = {"direct", "novel", "negative", "routing"}
 MAX_SKILL_ENTRYPOINT_BYTES = 8_000
@@ -46,8 +46,8 @@ class EvalCase:
     family: str
     target_skills: tuple[str, ...]
     expected_skills: tuple[str, ...]
-    task_mode: str
-    kind: str
+    task_mode: TaskMode
+    kind: CaseKind
     fixture: str
     allowed_write_paths: tuple[str, ...]
     validators: tuple[Validator, ...]
@@ -58,12 +58,26 @@ class EvalCase:
     constant_skills: tuple[str, ...] = ()
     required_command_patterns: tuple[str, ...] = ()
     forbidden_command_patterns: tuple[str, ...] = ()
-    allowed_skills: tuple[str, ...] = ()
+    allowed_skills: tuple[str, ...] | None = None
     calibration: bool = False
     automatic_no_skill_control: bool = False
     forbid_all_commands: bool = False
     allow_skill_reference_reads: bool = False
     staged_skill_files: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.task_mode not in TASK_MODES:
+            raise CaseValidationError(f"unknown task_mode: {self.task_mode}")
+        if self.kind not in CASE_KINDS:
+            raise CaseValidationError(f"unknown kind: {self.kind}")
+        if self.allowed_skills is not None and not set(self.expected_skills).issubset(self.allowed_skills):
+            raise CaseValidationError("allowed_skills must include expected_skills")
+        if self.kind == "routing" and not self.expected_skills:
+            raise CaseValidationError("routing cases require at least one expected skill")
+        if self.allow_skill_reference_reads and not self.forbid_all_commands:
+            raise CaseValidationError("allow_skill_reference_reads requires forbid_all_commands")
+        if self.task_mode == "review" and self.allowed_write_paths:
+            raise CaseValidationError("review cases cannot declare writable paths")
 
 
 @dataclass(frozen=True)
@@ -151,8 +165,6 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
         if "allowed_skills" in data
         else expected_skills
     )
-    if not set(expected_skills).issubset(allowed_skills):
-        raise CaseValidationError("allowed_skills must include expected_skills")
     known_skills = set(PUBLIC_SKILLS) - {ROUTER_SKILL}
     for field, values in (
         ("target_skills", target_skills),
@@ -166,14 +178,8 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
         if not (repo_root / "skills" / skill / "SKILL.md").is_file():
             raise CaseValidationError(f"missing skill path: skills/{skill}/SKILL.md")
 
-    task_mode = _require_string(data, "task_mode")
-    kind = _require_string(data, "kind")
-    if task_mode not in TASK_MODES:
-        raise CaseValidationError(f"unknown task_mode: {task_mode}")
-    if kind not in CASE_KINDS:
-        raise CaseValidationError(f"unknown kind: {kind}")
-    if kind == "routing" and not expected_skills:
-        raise CaseValidationError("routing cases require at least one expected skill")
+    task_mode = cast(TaskMode, _require_string(data, "task_mode"))
+    kind = cast(CaseKind, _require_string(data, "kind"))
 
     automatic_no_skill_control = data.get("automatic_no_skill_control", False)
     if not isinstance(automatic_no_skill_control, bool):
@@ -186,8 +192,6 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
     allow_skill_reference_reads = data.get("allow_skill_reference_reads", False)
     if not isinstance(allow_skill_reference_reads, bool):
         raise CaseValidationError("allow_skill_reference_reads must be a boolean")
-    if allow_skill_reference_reads and not forbid_all_commands:
-        raise CaseValidationError("allow_skill_reference_reads requires forbid_all_commands")
 
     fixture = _require_string(data, "fixture")
     if not _safe_relative(fixture):
@@ -234,8 +238,6 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
             raise CaseValidationError(f"invalid staged_skill_files entry: {staged}")
 
     allowed_write_paths = _require_string_list(data, "allowed_write_paths")
-    if task_mode == "review" and allowed_write_paths:
-        raise CaseValidationError("review cases cannot declare writable paths")
     for path in allowed_write_paths:
         if not _safe_relative(path):
             raise CaseValidationError(f"unsafe allowed_write_path: {path}")

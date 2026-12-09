@@ -7,10 +7,10 @@ from unittest.mock import patch
 
 from evals.harness.grade import (
     ValidatorResult,
-    _is_gradle_executable,
     _run_validator,
     _validator_argv,
 )
+from evals.harness.shell import is_gradle_executable
 from evals.validators import pr_review_decisions, text_case
 
 
@@ -21,7 +21,7 @@ VALIDATOR_MAINS = {
 
 
 def uses_gradle(case):
-    return any(_is_gradle_executable(validator.argv[0]) for validator in case.validators)
+    return any(is_gradle_executable(validator.argv[0]) for validator in case.validators)
 
 
 def call_validator_main(main, argv, *, cwd, stdin=""):

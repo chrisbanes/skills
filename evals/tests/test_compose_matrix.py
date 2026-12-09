@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from evals.harness.cases import EVALUATED_TOPICS, validate_corpus
+from evals.harness.cases import validate_corpus
 from evals.harness.experiment import (
     _gradle_was_executed,
     filter_cases,
@@ -17,6 +17,7 @@ from evals.harness.experiment import (
 )
 from evals.harness.grade import grade_subject
 from evals.harness.runner import prepare_workspace, stage_workspace
+from evals.harness.suites import COMPOSE_TOPICS
 from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 
@@ -45,7 +46,7 @@ class ComposeMatrixTest(unittest.TestCase):
         routing = [case for case in benchmark if case.kind == "routing"]
         self.assertEqual(34, len(standalone))
         self.assertEqual(5, len(routing))
-        for topic, skill in EVALUATED_TOPICS:
+        for topic, skill in COMPOSE_TOPICS:
             cases = [case for case in standalone if case.id.startswith(f"{topic}-")]
             self.assertEqual(3, len(cases), skill)
             self.assertTrue(all(case.target_skills == (skill,) for case in cases))
@@ -56,6 +57,7 @@ class ComposeMatrixTest(unittest.TestCase):
     def test_gradle_run_is_expected_only_after_gradle_executes_in_compose_cases(self):
         report = repository_corpus()
         case = next(c for c in report.cases if c.id == "compose-animations-direct")
+        assert case.allowed_skills is not None
         self.assertNotIn("gradle-run", case.allowed_skills)
 
         def record(command, exit_code=0):
@@ -601,6 +603,7 @@ import androidx.compose.runtime.Composable
 
             self.assertTrue(regraded[0]["objective_pass"])
             self.assertTrue(regraded[0]["outcome_pass"])
+            assert case.allowed_skills is not None
             self.assertEqual(
                 list(case.allowed_skills), regraded[0]["allowed_skills"]
             )

@@ -245,7 +245,7 @@ class ContractTest(unittest.TestCase):
             temp = Path(directory)
             validators = temp / 'evals/validators'
             validators.mkdir(parents=True)
-            for name in ['text_case.py', 'plan_contract.py']:
+            for name in ['text_case.py', 'plan_contract.py', '_common.py']:
                 shutil.copyfile(root / 'evals/validators' / name, validators / name)
             case = temp / 'evals/cases/contract-test'
             case.mkdir(parents=True)
