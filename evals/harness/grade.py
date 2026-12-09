@@ -188,9 +188,10 @@ _SHELL_TOKEN = re.compile(
 )
 _SHELL_ESCAPE = re.compile(r"\\[\s\S]")
 _SHELL_WORD_BREAKS = " \t\r\n;&|()<>"
+_HEREDOC_HEADER = re.compile(r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)""")
 _SHELL_SOURCE_MARKER = re.compile(
     r"""(?P<comment>(?:\\\n)*\#[^\n]*)|"""
-    r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)|(?P<newline>\n)|"""
+    rf"{_HEREDOC_HEADER.pattern}|(?P<newline>\n)|"
     rf"(?P<word>[^{re.escape(_SHELL_WORD_BREAKS)}])"
 )
 _SHELL_OPTIONS_WITH_OPERANDS = {
@@ -338,9 +339,36 @@ def _split_shell_parts(
     return tuple(segments), tuple(separators[: max(0, len(segments) - 1)])
 
 
-def _shell_word_end(command: str, index: int, comments: list[tuple[int, int]]) -> int:
+def _skip_heredocs(
+    command: str, cursor: int, pending: list[tuple[str, str]],
+    substitutions: list[str] | None,
+) -> int:
+    for delimiter, strip_tabs in pending:
+        prefix = r"\t*" if strip_tabs else ""
+        quoted = delimiter.startswith(("'", '"'))
+        delimiter = delimiter.strip("'\"")
+        end = re.compile(rf"^{prefix}{re.escape(delimiter)}(?:\n|\Z)", re.M)
+        closing = end.search(command, cursor)
+        while not quoted and closing is not None and closing.start() > cursor:
+            before = command[cursor:closing.start() - 1]
+            if (len(before) - len(before.rstrip("\\"))) % 2 == 0:
+                break
+            closing = end.search(command, closing.end())
+        if not quoted and closing is not None and substitutions is not None:
+            substitutions.extend(
+                _command_substitutions(command[cursor:closing.start()], heredoc=True)
+            )
+        cursor = closing.end() if closing else len(command)
+    return cursor
+
+
+def _shell_word_end(
+    command: str, index: int, heredoc_substitutions: list[str] | None,
+) -> tuple[int, list[tuple[int, int]]]:
     closers: list[str] = []
-    word_start = False
+    removed: list[tuple[int, int]] = []
+    pending: list[tuple[str, str]] = []
+    after_word_break = False
     while index < len(command):
         character = command[index]
         closer = closers[-1] if closers else None
@@ -348,7 +376,7 @@ def _shell_word_end(command: str, index: int, comments: list[tuple[int, int]]) -
             break
         if character == "\\" and closer != "'":
             if command[index + 1:index + 2] != "\n":
-                word_start = False
+                after_word_break = False
             index += 2
             continue
         if character == closer:
@@ -363,15 +391,30 @@ def _shell_word_end(command: str, index: int, comments: list[tuple[int, int]]) -
             closers.append(")" if character == "(" else "}")
         elif closer == ")" and character == "(":
             closers.append(")")
-        elif closer == ")" and word_start and character == "#":
+        elif closer == ")" and after_word_break and character == "#":
             newline = command.find("\n", index)
             end = newline if newline != -1 else len(command)
-            comments.append((index, end))
+            removed.append((index, end))
             index = end
             continue
-        word_start = character in _SHELL_WORD_BREAKS
+        elif closer == ")" and character == "<" and (header := _HEREDOC_HEADER.match(command, index)):
+            pending.append((header["delimiter"], header["tabs"]))
+            index = header.end()
+            after_word_break = False
+            continue
+        elif closer == ")" and character == "\n" and pending:
+            start = index + 1
+            # A quoted substitution is already one word and will be parsed separately.
+            quoted = '"' in closers
+            index = _skip_heredocs(command, start, pending, None if quoted else heredoc_substitutions)
+            if not quoted:
+                removed.append((start, index))
+            pending.clear()
+            after_word_break = True
+            continue
+        after_word_break = character in _SHELL_WORD_BREAKS
         index += 1
-    return min(index, len(command))
+    return min(index, len(command)), removed
 
 
 def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = None) -> str:
@@ -386,33 +429,15 @@ def _shell_source(command: str, *, heredoc_substitutions: list[str] | None = Non
             chunks.append(command[start:marker.start()])
             start = cursor
         elif marker["word"]:
-            comments: list[tuple[int, int]] = []
-            cursor = _shell_word_end(command, marker.start(), comments)
-            for begin, end in comments:
+            cursor, removed = _shell_word_end(command, marker.start(), heredoc_substitutions)
+            for begin, end in removed:
                 chunks.append(command[start:begin])
                 start = end
         elif delimiter := marker["delimiter"]:
             pending.append((delimiter, marker["tabs"]))
         elif marker["newline"] and pending:
             chunks.append(command[start:cursor])
-            for delimiter, strip_tabs in pending:
-                prefix = r"\t*" if strip_tabs else ""
-                quoted = delimiter.startswith(("'", '"'))
-                delimiter = delimiter.strip("'\"")
-                end = re.compile(rf"^{prefix}{re.escape(delimiter)}(?:\n|\Z)", re.M)
-                closing = end.search(command, cursor)
-                while not quoted and closing is not None and closing.start() > cursor:
-                    line_end = closing.start() - 1
-                    line_start = command.rfind("\n", cursor, line_end) + 1
-                    before = command[max(cursor, line_start):line_end]
-                    if (len(before) - len(before.rstrip("\\"))) % 2 == 0:
-                        break
-                    closing = end.search(command, closing.end())
-                if not quoted and closing is not None and heredoc_substitutions is not None:
-                    heredoc_substitutions.extend(
-                        _command_substitutions(command[cursor:closing.start()], heredoc=True)
-                    )
-                cursor = closing.end() if closing else len(command)
+            cursor = _skip_heredocs(command, cursor, pending, heredoc_substitutions)
             pending.clear()
             start = cursor
     chunks.append(command[start:])
@@ -1353,8 +1378,8 @@ def _forbidden_command_matches(pattern: str, invocation: tuple[str, ...]) -> boo
     basename = PurePosixPath(executable).name or executable
     regex = re.compile(pattern, re.DOTALL)
     # Command patterns start at the executable, so data arguments cannot impersonate commands.
-    # shortcut: upgrade if a case needs wrapper or option forms such as git rm,
-    # xargs rm, sudo git push, or npx -y skills add.
+    # shortcut: executable anchoring misses forms like git rm, xargs rm, sudo git push,
+    # or npx -y skills add. Upgrade when a case needs one of those forms.
     if any(regex.match(" ".join((name, *arguments))) for name in (executable, basename)):
         return True
     # Path patterns may also describe a file operand, such as sourcing ~/.env.
