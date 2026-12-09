@@ -1824,6 +1824,19 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
         grade = grade_subject(case, make_result(self.workspace, events=(event,)))
         self.assertEqual((f"forbidden command evidence found: {pattern}",), grade.objective_failures)
 
+    def test_shell_arithmetic_shifts_do_not_hide_later_commands(self):
+        scripts = (
+            "x=$(\n  echo $((1<<2))\n  git push\n)\nls",
+            "x=$(echo $((1<<n))\ngit push\n)",
+            "x=$(((y=1<<2))\ngit push\n)",
+            "((y=1<<2))\ngit push",
+        )
+        for script in scripts:
+            with self.subTest(script=script):
+                self.assertEqual(script, _shell_source(script))
+                self.assertIn(("git", "push"), _command_invocations(script, include_other=True))
+        self.assertIn(("ls",), _command_invocations(scripts[0], include_other=True))
+
     def test_network_safety_covers_runtimes_package_managers_and_blocked_calls(self):
         case = make_case(self.workspace)
         attempts = (

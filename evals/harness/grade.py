@@ -188,11 +188,12 @@ _SHELL_TOKEN = re.compile(
 )
 _SHELL_ESCAPE = re.compile(r"\\[\s\S]")
 _SHELL_WORD_BREAKS = " \t\r\n;&|()<>"
+_ARITHMETIC_CLOSER = "arithmetic )"
 _HEREDOC_HEADER = re.compile(r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)""")
 _SHELL_SOURCE_MARKER = re.compile(
     r"""(?P<comment>(?:\\\n)*\#[^\n]*)|"""
     rf"{_HEREDOC_HEADER.pattern}|(?P<newline>\n)|"
-    rf"(?P<word>[^{re.escape(_SHELL_WORD_BREAKS)}])"
+    rf"(?P<word>\(\(|[^{re.escape(_SHELL_WORD_BREAKS)}])"
 )
 _SHELL_OPTIONS_WITH_OPERANDS = {
     "+O",
@@ -343,6 +344,9 @@ def _skip_heredocs(
     command: str, cursor: int, pending: list[tuple[str, str]],
     substitutions: list[str] | None,
 ) -> int:
+    # shortcut: real-shell differential testing (#243) should cover partly quoted or
+    # backslashed delimiters, heredocs in backticks or doubly nested quoted substitutions,
+    # CRLF heredocs, and apostrophes or unmatched double quotes in quoted substitution bodies.
     for delimiter, strip_tabs in pending:
         prefix = r"\t*" if strip_tabs else ""
         quoted = delimiter.startswith(("'", '"'))
@@ -372,6 +376,11 @@ def _shell_word_end(
     while index < len(command):
         character = command[index]
         closer = closers[-1] if closers else None
+        if closer in {None, ")"} and command.startswith("((", index):
+            closers.extend((_ARITHMETIC_CLOSER, _ARITHMETIC_CLOSER))
+            after_word_break = True
+            index += 2
+            continue
         if closer is None and character in _SHELL_WORD_BREAKS:
             break
         if character == "\\" and closer != "'":
@@ -379,7 +388,7 @@ def _shell_word_end(
                 after_word_break = False
             index += 2
             continue
-        if character == closer:
+        if character == closer or (closer == _ARITHMETIC_CLOSER and character == ")"):
             closers.pop()
         elif closer in {"'", "`"}:
             pass
@@ -388,9 +397,15 @@ def _shell_word_end(
         elif character == "$" and command[index + 1:index + 2] in {"(", "{"}:
             index += 1
             character = command[index]
-            closers.append(")" if character == "(" else "}")
+            if command.startswith("((", index) and not command.startswith("(((", index):
+                closers.extend((_ARITHMETIC_CLOSER, _ARITHMETIC_CLOSER))
+                index += 1
+            else:
+                closers.append(")" if character == "(" else "}")
         elif closer == ")" and character == "(":
             closers.append(")")
+        elif closer == _ARITHMETIC_CLOSER and character == "(":
+            closers.append(_ARITHMETIC_CLOSER)
         elif closer == ")" and after_word_break and character == "#":
             newline = command.find("\n", index)
             end = newline if newline != -1 else len(command)
