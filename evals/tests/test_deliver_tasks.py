@@ -9,10 +9,10 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from evals.harness.cases import validate_corpus
 from evals.harness.grade import grade_subject
-from evals.harness.runner import SubjectResult, prepare_workspace, stage_workspace
+from evals.harness.runner import SubjectResult, stage_workspace
 from evals.tests.validator_cli import call_validator_main, run_fixture_validator
+from evals.tests.workspace_fixtures import load_fixture_case, reuse_skill_references
 from evals.validators.pr_review_decisions import main as decisions_main
 from evals.validators.pr_review_decisions import validate_decisions
 
@@ -76,12 +76,16 @@ def markdown_heading_ids(path):
 DECISIONS_SCRIPT = ROOT / "evals/validators/pr_review_decisions.py"
 
 
+@reuse_skill_references()
 class DeliverTasksTest(unittest.TestCase):
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_read_only_delivery_assessments_pass_only_without_workspace_writes(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         repair_cases = ('deliver-issue-ticket-repair-parity-novel', 'run-project-ticket-repair-parity-novel')
-        standalone, board = (corpus[case_id].directory for case_id in repair_cases)
+        cases = {
+            case_id: load_fixture_case(ROOT, case_id)
+            for case_id in NEGATIVE_CASES + SHARED_CONFIG_CASES + repair_cases
+        }
+        standalone, board = (cases[case_id].directory for case_id in repair_cases)
         standalone_decisions, board_decisions = (
             json.loads((directory / 'expectations.json').read_text())['decisions']
             for directory in (standalone, board)
@@ -89,8 +93,7 @@ class DeliverTasksTest(unittest.TestCase):
         for decisions in (standalone_decisions, board_decisions):
             del decisions['routing']['exhausted_first'], decisions['routing']['changed_first']
         self.assertEqual(standalone_decisions, board_decisions)
-        for case_id in NEGATIVE_CASES + SHARED_CONFIG_CASES + repair_cases:
-            case = corpus[case_id]
+        for case_id, case in cases.items():
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
                 workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
@@ -123,11 +126,14 @@ class DeliverTasksTest(unittest.TestCase):
         for removed in ("deliver-tasks", "deliver-spec", "run-github-project"):
             self.assertNotIn(removed, PUBLIC_SKILLS)
             self.assertFalse((ROOT / "skills" / removed / "SKILL.md").exists())
-        corpus = validate_corpus(ROOT).cases
-        for skill in ("run-project", "deliver-issue"):
-            case = next(c for c in corpus if c.target_skills == (skill,))
+        for skill, case_id in (
+            ("run-project", "deliver-tasks-binding-ambiguity-negative"),
+            ("deliver-issue", "deliver-issue-authority-negative"),
+        ):
+            case = load_fixture_case(ROOT, case_id)
+            self.assertEqual(case.target_skills, (skill,))
             with self.subTest(skill=skill), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=(skill,))
+                workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=(skill,))
                 entry = workspace / ".agents/skills" / skill
                 self.assertTrue((entry / "SKILL.md").is_file())
                 if skill == "deliver-issue":
@@ -148,10 +154,9 @@ class DeliverTasksTest(unittest.TestCase):
                                 self.assertIn(anchor, markdown_heading_ids(target))
 
     def test_github_controller_resolves_shared_binding_and_core_links(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
-        case = corpus["run-github-project-direct"]
+        case = load_fixture_case(ROOT, "run-github-project-direct")
         with tempfile.TemporaryDirectory() as directory:
-            workspace = prepare_workspace(
+            workspace = stage_workspace(
                 case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills,
             )
             installed = workspace / ".agents/skills"
@@ -172,10 +177,9 @@ class DeliverTasksTest(unittest.TestCase):
             self.assertTrue((installed / "run-project/scripts/watch_project.py").is_file())
 
     def test_declined_migration_leaves_immutable_fixture_unchanged(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
-        case = corpus["deliver-tasks-migration-decline-negative"]
+        case = load_fixture_case(ROOT, "deliver-tasks-migration-decline-negative")
         with tempfile.TemporaryDirectory() as directory:
-            workspace = prepare_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
+            workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
             subject = SubjectResult(
                 case_id=case.id, arm="forced", command=("codex",), workspace=workspace,
                 returncode=0, events=(), usage={}, changed_paths=(), diff="", stdout="", stderr="", elapsed_seconds=0.1,
@@ -190,9 +194,8 @@ class DeliverTasksTest(unittest.TestCase):
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_decision_fixtures_pass_cli_and_reject_each_wrong_decision(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         for case_id in CASES + NEGATIVE_CASES:
-            case = corpus[case_id]
+            case = load_fixture_case(ROOT, case_id)
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
                 workspace = stage_workspace(

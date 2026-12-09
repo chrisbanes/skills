@@ -30,6 +30,10 @@ from evals.harness.runner import (
 )
 from evals.harness.suites import PUBLIC_SKILLS, WORKFLOWS_WRITING_SKILLS
 from evals.tests.validator_cli import call_validator_main, run_fixture_validator
+from evals.tests.workspace_fixtures import (
+    reuse_automatic_skill_inventory,
+    reuse_skill_references,
+)
 from evals.validators._common import load_frontmatter
 from evals.validators.text_case import main as text_validator_main
 from evals.validators.text_case import validate_task_graph
@@ -76,6 +80,7 @@ def plan_artifact(dependency: str = "none", review_dependency: str | None = "T1"
     )
 
 
+@reuse_skill_references()
 class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_delivery_rules_link_to_canonical_plugin_references(self):
         behavioral = "skills/implement-with-subagents/references/behavioral-review.md"
@@ -187,7 +192,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertFalse(case.staged_skill_files)
         for skill_dir in (".agents/skills", ".claude/skills"):
             with self.subTest(skill_dir=skill_dir), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, REPO_ROOT, Path(directory) / "fixture",
                     enabled_skills=case.target_skills, skill_dir=skill_dir,
                 )
@@ -195,7 +200,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 self.assertEqual((REPO_ROOT / "skills" / reference).read_bytes(), staged.read_bytes())
                 self.assertFalse((workspace / skill_dir / "deliver-issue" / "SKILL.md").exists())
         with tempfile.TemporaryDirectory() as directory:
-            baseline = prepare_workspace(
+            baseline = stage_workspace(
                 case, REPO_ROOT, Path(directory) / "fixture", enabled_skills=(),
             )
             self.assertFalse((baseline / ".agents/skills" / reference).exists())
@@ -728,7 +733,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 self.assertNotIn(".agents/skills/implement/SKILL.md", rendered)
                 self.assertNotIn("Evaluator-owned fixture dependencies", rendered)
 
-                prepare_workspace(
+                stage_workspace(
                     case,
                     REPO_ROOT,
                     workspace,
@@ -754,7 +759,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual((), case.constant_skills)
         with tempfile.TemporaryDirectory() as temp_dir:
             workspace = Path(temp_dir) / "workspace"
-            prepare_workspace(case, REPO_ROOT, workspace, enabled_skills=())
+            stage_workspace(case, REPO_ROOT, workspace, enabled_skills=())
 
             self.assertFalse(
                 (workspace / ".agents/skills/tdd/SKILL.md").exists()
@@ -796,6 +801,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         )
         self.assertNotIn("paths", schema["properties"])
 
+    @reuse_automatic_skill_inventory()
     def test_automatic_conditions_exclude_explicit_only_workflow_skills(self):
         report = repository_corpus()
 
@@ -1324,6 +1330,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     )
                     self.assertEqual(status, result.returncode, result.stderr)
 
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_planned_review_decisions_reject_implicit_review_and_stale_evidence(self):
         unsafe_decisions = {
             "implement-with-subagents-solo-review-unavailable-negative": (
@@ -1362,7 +1369,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             self.assertTrue(case.forbid_all_commands)
             self.assertEqual((), case.allowed_write_paths)
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, REPO_ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills,
                 )
                 subject = SubjectResult(

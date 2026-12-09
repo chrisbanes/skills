@@ -32,11 +32,12 @@ CHANGELOG = (
 )
 
 
-def git_environment(home):
+def git_environment(home, git_path):
     return patch.dict(os.environ, {
         "HOME": str(home),
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_CONFIG_NOSYSTEM": "1",
+        "PATH": git_path,
     })
 
 
@@ -120,9 +121,23 @@ class ReleaseHelperTest(unittest.TestCase):
         root.mkdir(parents=True)
         home = Path(directory.name) / "home"
         home.mkdir()
-        with git_environment(home):
-            git(cls.template, "init", "--bare", "--initial-branch=main", "remote.git")
-            git(root, "init", "-b", "main")
+        cls.git_path = os.environ.get("PATH", os.defpath)
+        with git_environment(home, cls.git_path):
+            # Resolve Apple's Git launcher once so every child runs the same real tool directly.
+            if sys.platform == "darwin" and shutil.which("git") == "/usr/bin/git":
+                resolved = subprocess.run(
+                    ["/usr/bin/xcrun", "--find", "git"], text=True, capture_output=True,
+                )
+                executable = Path(resolved.stdout.strip())
+                if resolved.returncode == 0 and executable.is_absolute() and executable != Path("/usr/bin/git"):
+                    bin_dir = Path(directory.name) / "bin"
+                    bin_dir.mkdir()
+                    (bin_dir / "git").symlink_to(executable)
+                    cls.git_path = os.pathsep.join((str(bin_dir), cls.git_path))
+        with git_environment(home, cls.git_path):
+            git(cls.template, "init", "--template=", "--bare", "--initial-branch=main", "remote.git")
+            (cls.template / "remote.git" / "hooks").mkdir()
+            git(root, "init", "--template=", "-b", "main")
             git(root, "config", "user.email", "release-test@example.invalid")
             git(root, "config", "user.name", "Release Test")
             for relative, content in {
@@ -147,7 +162,7 @@ class ReleaseHelperTest(unittest.TestCase):
         root = Path(directory.name)
         home = root / "home"
         home.mkdir()
-        environment = git_environment(home)
+        environment = git_environment(home, self.git_path)
         environment.start()
         self.addCleanup(environment.stop)
         shutil.copytree(self.template, root, dirs_exist_ok=True)
@@ -889,7 +904,11 @@ class ReleaseHelperTest(unittest.TestCase):
         return (self.root / relative).read_text(encoding="utf-8")
 
     def snapshot(self):
-        return (self.git("status", "--porcelain"), self.git("rev-parse", "HEAD"), self.read("gradle.properties"), self.read("CHANGELOG.md"))
+        return (
+            self.git("status", "--porcelain=v2", "--branch"),
+            self.read("gradle.properties"),
+            self.read("CHANGELOG.md"),
+        )
 
 
 if __name__ == "__main__":

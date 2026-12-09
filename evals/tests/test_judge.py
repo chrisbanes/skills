@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -49,28 +50,38 @@ def command_event(
 
 
 class BlindedJudgeTest(unittest.TestCase):
-    def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.root = Path(self.temp_dir.name)
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.template = Path(directory.name)
         for skill in (*SUITES["compose"].skills, ROUTER_SKILL):
-            (self.root / "skills" / skill).mkdir(parents=True)
-        (self.root / "evals" / "schemas").mkdir(parents=True)
-        (self.root / "evals" / "schemas" / "judge-output.schema.json").write_text(
+            (cls.template / "skills" / skill).mkdir(parents=True)
+        (cls.template / "evals" / "schemas").mkdir(parents=True)
+        (cls.template / "evals" / "schemas" / "judge-output.schema.json").write_text(
             "{}\n", encoding="utf-8"
         )
-        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
-        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
-        subprocess.run(
-            [
-                "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
-                "commit", "-qm", "baseline",
-            ],
-            cwd=self.root,
-            check=True,
-        )
+        with patch.dict("os.environ", {
+            "HOME": directory.name,
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_NOSYSTEM": "1",
+        }):
+            subprocess.run(["git", "init", "-q", "--template="], cwd=cls.template, check=True)
+            subprocess.run(["git", "add", "."], cwd=cls.template, check=True)
+            subprocess.run(
+                [
+                    "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
+                    "commit", "-qm", "baseline",
+                ],
+                cwd=cls.template,
+                check=True,
+            )
 
-    def tearDown(self):
-        self.temp_dir.cleanup()
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        shutil.copytree(self.template, self.root, dirs_exist_ok=True)
 
     def test_packet_omits_arm_routing_and_deterministic_verdicts(self):
         case = make_case(self.root)

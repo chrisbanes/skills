@@ -31,6 +31,7 @@ from evals.harness.suites import PUBLIC_SKILLS
 from evals.tests import test_codex_runner
 from evals.tests.test_codex_runner import sample_case
 from evals.tests.test_grade import make_case
+from evals.tests.workspace_fixtures import reuse_skill_references, use_direct_git
 
 
 FIXTURE = Path(__file__).parent / "data" / "claude_stream_subject.jsonl"
@@ -689,6 +690,10 @@ BODY = "# State and effects\n\nHoist state.\n"
 
 
 class ClaudeForcedIntegrityTest(test_codex_runner.RunnerWorkspace):
+    @classmethod
+    def setUpClass(cls):
+        use_direct_git(cls)
+
     @staticmethod
     def forced_lines():
         lines = fixture_lines()[1:]
@@ -850,7 +855,12 @@ REPO = Path(__file__).resolve().parents[2]
 EXPLICIT_LINE = "disable-model-invocation: true\n"
 
 
+@reuse_skill_references()
 class ClaudeExplicitOnlyTargetTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        use_direct_git(cls)
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
@@ -928,7 +938,12 @@ class ClaudeExplicitOnlyTargetTest(unittest.TestCase):
         self.assertFalse((result.workspace / ".claude/skills").exists())
 
 
+@reuse_skill_references()
 class BuiltinCollisionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        use_direct_git(cls)
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)

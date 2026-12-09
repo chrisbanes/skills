@@ -49,6 +49,7 @@ from evals.tests.test_claude_runner import (
     ClaudeForcedIntegrityTest,
 )
 from evals.tests.test_codex_runner import sample_case
+from evals.tests.workspace_fixtures import use_direct_git
 
 
 class ResultLifecycleTest(unittest.TestCase):
@@ -954,6 +955,10 @@ JUDGMENT = {
 
 
 class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
+    @classmethod
+    def setUpClass(cls):
+        use_direct_git(cls)
+
     def setUp(self):
         super().setUp()
         (self.root / "evals" / "schemas" / "judge-output.schema.json").write_text(

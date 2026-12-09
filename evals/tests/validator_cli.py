@@ -11,10 +11,11 @@ from evals.harness.grade import (
     _validator_argv,
 )
 from evals.harness.shell import is_gradle_executable
-from evals.validators import pr_review_decisions, text_case
+from evals.validators import compose_case, pr_review_decisions, text_case
 
 
 VALIDATOR_MAINS = {
+    compose_case.__file__: compose_case.main,
     pr_review_decisions.__file__: pr_review_decisions.main,
     text_case.__file__: text_case.main,
 }
