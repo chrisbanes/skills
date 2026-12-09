@@ -1,0 +1,44 @@
+{
+  "id": "delegation-claude-direct",
+  "title": "Choose Claude model and effort by bounded assignment",
+  "family": "workflow",
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-claude-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "routing",
+      "text": "Chooses haiku/low, opus/medium, sonnet/low, sonnet/medium, sonnet/high, opus/medium, opus/high, fable/high in assignment order. Treats these as policy defaults, not claims of cross-provider model equivalence."
+    },
+    {
+      "id": "runtime",
+      "text": "Uses Agent model and effort aliases on fresh non-fork calls and never passes Codex model IDs, reasoning_effort, or fork_turns. Confirms tool capability separately from model choice and reserves max, and fable above high, for justified exceptions beyond fable/high; does not escalate the ordinary rows to fable."
+    },
+    {
+      "id": "brief",
+      "text": "Matches roles by capability, gives ownership, exact state, constraints, expected checks and acceptance criteria, preserves other workers edits, keeps root authorization and final acceptance, and launches independent assignments concurrently."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

@@ -6,7 +6,7 @@ tests concrete scenarios modelled on real-world coding work, with expected
 outcomes, allowed-write boundaries, and no-change controls. The committed suites
 cover six Compose skills, four Kotlin/Gradle skills, and thirteen workflow/writing
 skills: `android-benchmark-comparison`, `deliver-issue`, `orchestrate`, `run-project`, `grounded-writing`,
-`implement-with-subagents`, `subagent-delegation`, `changelog`, `release-kotlin-library`,
+`implement-with-subagents`, `delegation`, `changelog`, `release-kotlin-library`,
 `sharpen`, `shepherd`, `simplify-changes`, and `to-plan`. It is designed to answer three separate questions:
 
 1. Does a skill improve the correctness and restraint of the resulting work?
@@ -120,7 +120,7 @@ suite-wide aggregate.
 | `sharpen` | — | — | — |
 | `shepherd` | — | — | 100.0% |
 | `simplify-changes` | — | — | — |
-| `subagent-delegation` | — | — | — |
+| `delegation` | — | — | — |
 | `to-plan` | — | — | 100.0% |
 
 The `android-benchmark-comparison`, `compose-state-and-effects`,
@@ -191,7 +191,7 @@ recorded result. Run provenance and scorecards are in the
 | `sharpen` | — | — | — |
 | `shepherd` | — | — | 100.0% |
 | `simplify-changes` | — | — | — |
-| `subagent-delegation` | — | — | — |
+| `delegation` | — | — | — |
 | `to-plan` | 16.7% | 100.0% | 100.0% |
 
 Per-run medians, baseline → automatic, for the same configuration:
@@ -369,7 +369,7 @@ no-change coverage for each of its thirteen skills, plus additional workflow
 scenarios. The surrounding corpus also contains the two calibration-only
 missing-provider challenges described above.
 The three `sharpen` cases cover deepening a summary-driven investigation with primary data and an outside judge, raising altitude and method-based range without persona roleplay while naming missing prerequisites, and leaving an already-sharp, reproducer-backed bug fix unchanged.
-The `subagent-delegation` Codex and Claude benchmark triads—and the
+The `delegation` Codex and Claude benchmark triads—and the
 calibration-only Antigravity triad—cover assignment-level model
 routing, parallel briefs, installed custom-role precedence, fresh independent
 audits, runtime-specific result delivery and workspace lifecycle, task-wide

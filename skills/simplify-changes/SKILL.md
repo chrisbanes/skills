@@ -15,7 +15,7 @@ complete when the lead has verified that behavior.
    Otherwise review staged, unstaged and non-ignored untracked changes together.
    On a clean worktree, diff from the merge base with the known target branch.
    Ask if the base is unclear. Stop if the selected diff is empty.
-3. **Review in parallel.** [Brief four read-only reviewers](../subagent-delegation/references/subagent-selection.md#handoff-brief)
+3. **Review in parallel.** [Brief four read-only reviewers](../delegation/references/subagent-selection.md#handoff-brief)
    on the same target. Have one look for existing helpers to reuse, one for
    simpler logic, one for wasted work, and one for places where adding or
    removing an abstraction would clarify the code.

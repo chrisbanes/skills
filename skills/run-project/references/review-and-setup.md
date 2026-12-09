@@ -16,7 +16,7 @@ agent capacity. Finish `review-complete` with evidence, safe next action, and
 uncertainty, or `review-blocked` when permitted evidence is insufficient.
 
 For a supplied implementation routing decision, use
-[Implementation ownership](../../subagent-delegation/references/subagent-selection.md#implementation-ownership)
+[Implementation ownership](../../delegation/references/subagent-selection.md#implementation-ownership)
 with the described runtime and grants. Report the expected route or
 ticket-local blocker and the unrelated work that can proceed.
 

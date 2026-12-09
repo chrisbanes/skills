@@ -5,7 +5,7 @@ review lenses.
 
 ## Plan the review
 
-1. Use [review routing](../../../subagent-delegation/SKILL.md) to select an
+1. Use [review routing](../../../delegation/SKILL.md) to select an
    independent reviewer on a different model. Plan for the worker to start
    the reviewer. If the worker runtime would block sending the diff to that
    reviewer (for example, cross-provider delegation rejected by Codex

@@ -41,13 +41,13 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `kotlin-concurrency-and-flow` | `compose-state-and-effects`, `gradle-run`, `kotlin-control-flow` |
 | `kotlin-control-flow` | `gradle-run`, `kotlin-api-design`, `kotlin-concurrency-and-flow` |
 | `deliver-issue` | `implement-with-subagents` for implementation and repair, `shepherd` for PRs, `to-plan` for planning, `run-project` for shared binding and board references |
-| `gradle-run`, `simplify-changes` | `subagent-delegation` for delegation |
-| `implement-with-subagents` | `subagent-delegation` for routing and handoffs, `to-plan` for boundary validation |
+| `gradle-run`, `simplify-changes` | `delegation` for routing and handoffs |
+| `implement-with-subagents` | `delegation` for routing and handoffs, `to-plan` for boundary validation |
 | `release-kotlin-library` | `changelog`, `gradle-run` |
-| `orchestrate` | `to-plan`, `subagent-delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
-| `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `subagent-delegation`, `to-plan` |
-| `shepherd` | `implement-with-subagents` for repair guidance, `subagent-delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
-| `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, [`subagent-delegation`](skills/subagent-delegation/SKILL.md) for reviewer routing |
+| `orchestrate` | `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
+| `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `delegation`, `to-plan` |
+| `shepherd` | `implement-with-subagents` for repair guidance, `delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
+| `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -174,7 +174,7 @@ for its lane-specific fallback and blocking behavior.
 - [`deliver-issue`](skills/deliver-issue/SKILL.md) — coordinate a named tracker issue and its descendants, or a verified board-controller handoff using the installed `implement-with-subagents` executor for each approved PR, diagnosis before planning for unresolved bugs in direct delivery, a planning-free fast path for small well-understood tickets, CI-supplied full-suite evidence, concurrent external review with verified draft support or earlier PR readiness, reusable scope approval and revision-isolated evidence with preservation checks, verification of the plan’s review verdict before the first push and after repairs, and PR shepherding, delivering to GitHub or GitLab code hosts; validate applicable live-qualification harness paths offline (isolated production stores for persistent paths, fake runtimes for asynchronous paths), then reconcile failures under bounded approved allowances.
 - [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) — assess readiness, prepare, and verify Kotlin library releases; check the `gradle-maven-publish-plugin` prerequisite, use `changelog` for notes, prepare Metalava API snapshots, and follow repository checks and publication gates.
 - [`gradle-run`](skills/gradle-run/SKILL.md) — run every agent-initiated Gradle command through a compact-output wrapper; recover run identity and bounded results by workflow ID with read-only status, and diagnose failures with optional investigation helpers.
-- [`subagent-delegation`](skills/subagent-delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery, Codex, Claude Code, and Antigravity/Gemini model routing, cross-provider model choice with advisory model hints, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
+- [`delegation`](skills/delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery, Codex, Claude Code, and Antigravity/Gemini model routing, cross-provider model choice with advisory model hints, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
 - [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A direct run of an older plan without a review task performs no independent review. Read-only orchestration assessment remains available.
 - [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and an explicit independent review task by default. Record the reason when the requester assigns review elsewhere. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
 - [`orchestrate`](skills/orchestrate/SKILL.md) — act as a repository lead for chat tasks, keep an external ledger, delegate isolated workers and verify review and merge decisions, with T3 Code, BB and Orca runtime bindings.
@@ -208,8 +208,8 @@ their identities. For a local spec without a tracker issue, use
 then use [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md)
 to execute it. When authorized, open one MR from the verified integration branch.
 
-Workflows that delegate agents share the [subagent selection and handoff
-reference](skills/subagent-delegation/references/subagent-selection.md). Each workflow retains its own
+Workflows that delegate agents share the [worker selection and handoff
+reference](skills/delegation/references/subagent-selection.md). Each workflow retains its own
 delegation trigger, authority, and acceptance rules.
 Implementation model and effort requests apply to the agent who edits across
 `implement-with-subagents`, `deliver-issue`, and `run-project`, including the
@@ -233,20 +233,20 @@ Workflows that create worktrees (`implement-with-subagents` and `run-project`) s
 
 ### Delegation on another machine
 
-Install a revision of `chrisbanes-skills` containing `subagent-delegation`, then
+Install a revision of `chrisbanes-skills` containing `delegation`, then
 opt in by adding this line to `~/.codex/AGENTS.md` (Codex), `~/.claude/CLAUDE.md`
 (Claude Code), or your global Antigravity rules under `~/.gemini/config/` (or
 project `GEMINI.md`/`AGENTS.md`):
 
 ```markdown
-Use `chrisbanes-skills:subagent-delegation` before delegating work or deciding whether to delegate.
+Use `chrisbanes-skills:delegation` before delegating work or deciding whether to delegate.
 ```
 
 Without that line, the skill loads only when invoked by name
-(`$chrisbanes-skills:subagent-delegation` in Codex,
-`/chrisbanes-skills:subagent-delegation` in Claude Code, or invoking
-`subagent-delegation` by name in Antigravity); its description keeps
-it from loading merely because a task involves subagents. No custom Codex,
+(`$chrisbanes-skills:delegation` in Codex,
+`/chrisbanes-skills:delegation` in Claude Code, or invoking
+`delegation` by name in Antigravity); its description keeps
+it from loading merely because a task involves delegation. No custom Codex,
 Claude, or Antigravity agent definitions are required, and existing custom agent
 pins remain authoritative. Verify available roles, model aliases, effort
 controls, and permissions on each machine. `implement-with-subagents` continues
@@ -397,7 +397,7 @@ for Astra and 5.6 coverage and its current evidence limits.
 | [`sharpen`](skills/sharpen/SKILL.md) | — | — | — |
 | [`shepherd`](skills/shepherd/SKILL.md) | — | — | 100.0% |
 | [`simplify-changes`](skills/simplify-changes/SKILL.md) | — | — | — |
-| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | — | — | — |
+| [`delegation`](skills/delegation/SKILL.md) | — | — | — |
 | [`to-plan`](skills/to-plan/SKILL.md) | — | — | 100.0% |
 
 The `android-benchmark-comparison`, `compose-state-and-effects`,
@@ -468,7 +468,7 @@ recorded result. Run provenance and scorecards are in the
 | [`sharpen`](skills/sharpen/SKILL.md) | — | — | — |
 | [`shepherd`](skills/shepherd/SKILL.md) | — | — | 100.0% |
 | [`simplify-changes`](skills/simplify-changes/SKILL.md) | — | — | — |
-| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | — | — | — |
+| [`delegation`](skills/delegation/SKILL.md) | — | — | — |
 | [`to-plan`](skills/to-plan/SKILL.md) | 16.7% | 100.0% | 100.0% |
 
 Per-run medians, baseline → automatic, for the same configuration:

@@ -28,7 +28,7 @@ Before dispatch, use the complete eligible-column inventory to preflight likely
 runnable tickets and their required qualification. Repeat affected checks when
 their evidence changes; do not deeply hydrate unchanged blocked work.
 For approved implementation, including the fast path, apply
-[Implementation ownership](../../subagent-delegation/references/subagent-selection.md#implementation-ownership)
+[Implementation ownership](../../delegation/references/subagent-selection.md#implementation-ownership)
 using the approved work, invocation settings, verified ticket-context settings
 and actual authority and capacity. Resolve what the controller can establish
 before dispatch. If only the ticket context can verify its effective settings,

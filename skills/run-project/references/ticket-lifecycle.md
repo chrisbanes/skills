@@ -3,7 +3,7 @@
 ## Route agents by task
 
 Apply the shared
-[selection and handoff reference](../../subagent-delegation/references/subagent-selection.md)
+[selection and handoff reference](../../delegation/references/subagent-selection.md)
 when available. The Project-specific routing and authority rules below remain
 binding. If the trusted configuration has Agent Setup, follow
 [agent routing](agent-routing.md) for eligible runtime profiles; keep the
@@ -139,7 +139,7 @@ In implementation briefs, require a search across every test suite for affected
 assertions when changing shared presentation such as labels, copy or action
 names; the plan's suite list does not bound that search. For every delegated
 brief, make result delivery explicit: in Claude Code, include the
-[nested-agent launch rule](../../subagent-delegation/references/subagent-selection.md#claude-code) whenever further
+[nested-agent launch rule](../../delegation/references/subagent-selection.md#claude-code) whenever further
 delegation is allowed and the owner needs its results before returning. Tell
 the owner to open its PR after pre-push qualification from the ticket worktree with the ticket branch named
 as explicit head under the code host's open step

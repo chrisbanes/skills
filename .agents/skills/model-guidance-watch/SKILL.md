@@ -1,6 +1,6 @@
 ---
 name: model-guidance-watch
-description: Use when running the scheduled model-guidance scan that checks provider model releases, deprecations, and benchmarks against the subagent-delegation routing references.
+description: Use when running the scheduled model-guidance scan that checks provider model releases, deprecations, and benchmarks against the delegation routing references.
 metadata:
   internal: true
 ---
@@ -20,25 +20,25 @@ delegate. Do not edit files, commit, push, or open PRs yourself.
 Run `git fetch origin` and read each reference from origin/main
 (`git show origin/main:<path>`):
 
-- `skills/subagent-delegation/references/codex.md` pins full model IDs
+- `skills/delegation/references/codex.md` pins full model IDs
   (Luna/Sol/Terra/Astra) and reasoning efforts per assignment row.
-- `skills/subagent-delegation/references/claude-code.md` uses aliases
+- `skills/delegation/references/claude-code.md` uses aliases
   (haiku/sonnet/opus/fable), effort levels, and Claude Code mechanics
   (per-call effort version floor, Agent fields). A new Claude version behind an
   existing alias does not by itself need an edit.
-- `skills/subagent-delegation/references/antigravity.md` pins Gemini base
+- `skills/delegation/references/antigravity.md` pins Gemini base
   model IDs (Hydrogen/Neon/Carbon, such as `gemini-4-hydrogen`),
   effort/`thought_level` values per assignment row, `invoke_subagent` tiers
   (`inherit`/`flash_lite`/`flash`/`pro`), `agy`/`swarm` slugs and `--effort`
   values, and the Carbon-unavailable fallback.
 
-- `skills/subagent-delegation/references/subagent-selection.md`, under
+- `skills/delegation/references/subagent-selection.md`, under
   `## Model hints`, lists advisory hints by exact model ID: `Chris` hints
   with a date, and `provider guidance` or `sentiment` hints with their sources
   and checked date.
 
 If a provider reference is added under
-`skills/subagent-delegation/references/`, include it and its provider's
+`skills/delegation/references/`, include it and its provider's
 sources.
 
 ## 2. Sources
@@ -108,7 +108,7 @@ open.
 
 Call `orchestrator_capabilities`, then start exactly one `delegate_task` with
 isolation `worktree`, role `implementation`, and title
-`Update subagent-delegation model guidance`. Make its brief self-contained:
+`Update delegation model guidance`. Make its brief self-contained:
 
 - **Objective:** update the model routing guidance to reflect the findings.
   List each finding with its source URL, checked date, and the exact table rows
@@ -119,11 +119,11 @@ isolation `worktree`, role `implementation`, and title
   alias, effort, or tier being replaced across `skills/`, `evals/cases/`,
   `README.md`, and `evals/README.md`, and update them consistently, except
   the `<old ID>` in a `carried from <old ID>` note. Eval cases
-  that name models include `subagent-delegation-*`,
-  `subagent-delegation-antigravity-*`, `subagent-handoff-*`,
+  that name models include `delegation-*`,
+  `delegation-antigravity-*`, `subagent-handoff-*`,
   `run-github-project-*routing*`, and `shepherd-large-log-helper-novel`. Do not
   edit `evals/artifacts/`, which is historical. If
-  `skills/subagent-delegation/references/subagent-selection.md` would change,
+  `skills/delegation/references/subagent-selection.md` would change,
   edit that file directly.
 - **Rules:** follow AGENTS.md's skill authoring checklist. No version bumps,
   no live model evaluations, and no AI attribution in commits or PRs.

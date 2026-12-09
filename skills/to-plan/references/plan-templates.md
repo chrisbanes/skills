@@ -237,7 +237,7 @@ reference in `implement-with-subagents`.
 **Task ID:** `<unique ID>`
 **Depends on:** <IDs that produce the integrated candidate and required pre-push evidence.>
 **Reviewer:** Route a fresh independent read-only agent through
-`subagent-delegation` without the implementation conversation.
+`delegation` without the implementation conversation.
 **Inputs:** Supply the approved source and plan, repository standards,
 applicable review contracts, fixed verified base, exact clean candidate `HEAD`,
 base-to-head diff, and verification evidence. Exclude the implementer's account.

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Delegation"
+  short_description: "Choose, brief, and review delegated workers"
+  default_prompt: "Use $delegation to choose, brief, and review delegated workers using each worker provider's model policy."
+policy:
+  allow_implicit_invocation: true

@@ -61,7 +61,7 @@ grants nothing; run grants stay invocation-scoped and lapse when the run returns
    watcher, establish its replacement through steps 2-3.
 4. Use a native background-command completion notification when the host
    exposes one. Otherwise, launch the cheapest
-   available subagent, briefed under [subagent selection](../../subagent-delegation/references/subagent-selection.md)
+   available subagent, briefed under [subagent selection](../../delegation/references/subagent-selection.md)
    to run that one `wait` command once and return its stdout verbatim, with no
    further delegation. After a command-tool yield, await that same command
    session through the host's supported wait mechanism, respecting its limits;

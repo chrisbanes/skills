@@ -28,7 +28,7 @@ implementation owners and reuse a bounded pool of writer checkouts.
    agent, edit, commit, change branches, perform worktree lifecycle operations,
    or contact a remote service.
 2. Assess the whole task graph and its recorded preflight choice using
-   [Implementation ownership](../subagent-delegation/references/subagent-selection.md#implementation-ownership)
+   [Implementation ownership](../delegation/references/subagent-selection.md#implementation-ownership)
    and the supplied policy, effective settings, authority and capacity.
    For a serial writer chain, keep one lead owner for all writes and repairs
    unless the plan or required implementation settings call for a worker.

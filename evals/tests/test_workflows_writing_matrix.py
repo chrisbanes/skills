@@ -70,7 +70,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_delivery_rules_link_to_canonical_plugin_references(self):
         behavioral = "skills/implement-with-subagents/references/behavioral-review.md"
         boundary = "skills/to-plan/references/boundary-validation.md"
-        selection = "skills/subagent-delegation/references/subagent-selection.md"
+        selection = "skills/delegation/references/subagent-selection.md"
         implementation_selection = selection + "#implementation-ownership"
         executor = ("references/delivery-lifecycle.md", "skills/implement-with-subagents/SKILL.md")
         cases = {
@@ -189,7 +189,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 case, REPO_ROOT, Path(directory) / "fixture", enabled_skills=(),
             )
             self.assertFalse((baseline / ".agents/skills" / reference).exists())
-            self.assertFalse((baseline / ".agents/skills/subagent-delegation/references").exists())
+            self.assertFalse((baseline / ".agents/skills/delegation/references").exists())
 
     def test_affected_validation_cases_preserve_decisive_facts_and_read_only_scope(self):
         case_ids = (
@@ -242,13 +242,13 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 self.assertEqual(0, validate().returncode)
 
     def test_each_consumer_links_to_shared_handoff_reference(self):
-        shared = REPO_ROOT / "skills/subagent-delegation/references/subagent-selection.md"
+        shared = REPO_ROOT / "skills/delegation/references/subagent-selection.md"
         consumers = {
             "implement-with-subagents": "references/implementation-mode.md",
             "run-project": "references/ticket-lifecycle.md",
             "gradle-run": "SKILL.md",
             "shepherd": "SKILL.md",
-            "subagent-delegation": "SKILL.md",
+            "delegation": "SKILL.md",
         }
         for skill, caller in consumers.items():
             with self.subTest(skill=skill):
@@ -258,7 +258,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
     def test_handoff_brief_requires_unique_scratch_files(self):
         # Parallel owners once overwrote each other's fixed `$TMPDIR/delegate.bak`.
-        text = (REPO_ROOT / "skills/subagent-delegation/references/subagent-selection.md").read_text()
+        text = (REPO_ROOT / "skills/delegation/references/subagent-selection.md").read_text()
         brief = " ".join(text.split("## Handoff brief", 1)[1].split("## Return", 1)[0].split())
         self.assertIn("In every brief, include “Create scratch files, logs and backups with `mktemp`", brief)
         self.assertIn("never use a fixed name in a shared temp directory", brief)
@@ -399,14 +399,14 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "grounded-writing-personal-gap-negative",
                 "grounded-writing-tutorial-detail-negative",
                 "grounded-writing-assistant-reply-negative",
-                "subagent-delegation-antigravity-direct",
-                "subagent-delegation-antigravity-novel",
-                "subagent-delegation-antigravity-negative",
-                "subagent-delegation-host-routing-novel",
-                "subagent-delegation-model-hints-direct",
-                "subagent-delegation-model-hints-novel",
-                "subagent-delegation-model-hints-negative",
-                "subagent-delegation-no-opt-in-negative",
+                "delegation-antigravity-direct",
+                "delegation-antigravity-novel",
+                "delegation-antigravity-negative",
+                "delegation-host-routing-novel",
+                "delegation-model-hints-direct",
+                "delegation-model-hints-novel",
+                "delegation-model-hints-negative",
+                "delegation-no-opt-in-negative",
                 "implement-with-subagents-missing-provider-challenge",
                 "run-github-project-missing-provider-challenge",
                 "to-plan-authorized-draft-direct",
@@ -809,20 +809,20 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "release-kotlin-library-direct",
                 "release-kotlin-library-novel",
                 "release-kotlin-library-negative",
-                "subagent-delegation-direct",
-                "subagent-delegation-novel",
-                "subagent-delegation-negative",
-                "subagent-delegation-claude-direct",
-                "subagent-delegation-claude-novel",
-                "subagent-delegation-claude-negative",
-                "subagent-delegation-antigravity-direct",
-                "subagent-delegation-antigravity-novel",
-                "subagent-delegation-antigravity-negative",
-                "subagent-delegation-host-routing-novel",
-                "subagent-delegation-model-hints-direct",
-                "subagent-delegation-model-hints-novel",
-                "subagent-delegation-model-hints-negative",
-                "subagent-delegation-no-opt-in-negative",
+                "delegation-direct",
+                "delegation-novel",
+                "delegation-negative",
+                "delegation-claude-direct",
+                "delegation-claude-novel",
+                "delegation-claude-negative",
+                "delegation-antigravity-direct",
+                "delegation-antigravity-novel",
+                "delegation-antigravity-negative",
+                "delegation-host-routing-novel",
+                "delegation-model-hints-direct",
+                "delegation-model-hints-novel",
+                "delegation-model-hints-negative",
+                "delegation-no-opt-in-negative",
                 "gitlab-tracker-notes-novel",
                 "to-plan-authorized-draft-direct",
                 "to-plan-boundary-validation-direct",
@@ -1089,18 +1089,23 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         prompt = prompt.lower()
         self.assertNotIn("$", prompt)
         for skill in skills:
-            if skill != "changelog":
+            if "-" in skill:
                 self.assertNotIn(skill, prompt)
                 continue
-            # The artifact name is ordinary task language; explicit skill references leak routing.
+            # Single-word skill names can also be ordinary task language.
             self.assertNotRegex(
                 prompt,
-                r"""[`'"]changelog[`'"]|\bchangelog\s+skill\b|"""
-                r"""\bskill\s+(?:named\s+)?[`'"]?changelog\b|"""
-                r"\b(?:use|invoke|load|run)\s+(?:the\s+)?changelog(?!\.md\b)"
-                r"(?=\s*(?:$|[.!?,;:]|\b(?:to|for|on)\b))|"
-                r"\bchangelog[/\\]skill\.md\b|\b[\w-]+:changelog\b",
+                rf"""[`'"]{skill}[`'"]|\b{skill}\s+skill\b|"""
+                rf"""\bskill\s+(?:named\s+)?[`'"]?{skill}(?![\w-])|"""
+                rf"\b{skill}[/\\]skill\.md\b|"
+                rf"(?:\b[\w-]+:|\bskills[/\\]|(?<![\w/])/){skill}(?![\w-])",
             )
+            if skill == "changelog":
+                self.assertNotRegex(
+                    prompt,
+                    r"\b(?:use|invoke|load|run)\s+(?:the\s+)?changelog(?!\.md\b)"
+                    r"(?=\s*(?:$|[.!?,;:]|\b(?:to|for|on)\b))",
+                )
 
     def test_workflow_prompts_do_not_disclose_the_target_skill(self):
         report = validate_corpus(REPO_ROOT, suite="workflows-writing")
@@ -1119,6 +1124,14 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 self.assert_prompt_does_not_disclose_skills(prompt, ("changelog",))
 
+    def test_prompt_disclosure_guard_allows_delegation_task_language(self):
+        for prompt in (
+            "Follow the delegation playbook before delegating work.",
+            "Use delegation to distribute independent assignments.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assert_prompt_does_not_disclose_skills(prompt, ("delegation",))
+
     def test_prompt_disclosure_guard_rejects_explicit_skill_references(self):
         for prompt, skill in (
             ("Use $changelog to update the notes.", "changelog"),
@@ -1132,6 +1145,17 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             ("Use 'changelog'.", "changelog"),
             ("Read skills/changelog/SKILL.md.", "changelog"),
             ("Use chrisbanes-skills:changelog.", "changelog"),
+            ("Use chrisbanes-skills:delegation.", "delegation"),
+            ("Read skills/delegation.", "delegation"),
+            ("Read skills/delegation/references/codex.md.", "delegation"),
+            ("Run /delegation.", "delegation"),
+            ("Use `delegation`.", "delegation"),
+            ("Use the delegation skill.", "delegation"),
+            ("Use 'shepherd'.", "shepherd"),
+            ('Use "shepherd".', "shepherd"),
+            ("Use the skill named shepherd.", "shepherd"),
+            ("Use plugin:shepherd.", "shepherd"),
+            ("Read shepherd/SKILL.md.", "shepherd"),
             ("Use release-kotlin-library.", "release-kotlin-library"),
         ):
             with self.subTest(prompt=prompt), self.assertRaises(AssertionError):
@@ -2326,12 +2350,12 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
     def test_antigravity_and_gemini_support_is_wired_across_workflows(self):
         delegation_skill = (
-            REPO_ROOT / "skills/subagent-delegation/SKILL.md"
+            REPO_ROOT / "skills/delegation/SKILL.md"
         ).read_text(encoding="utf-8")
         antigravity_ref = (
-            REPO_ROOT / "skills/subagent-delegation/references/antigravity.md"
+            REPO_ROOT / "skills/delegation/references/antigravity.md"
         ).read_text(encoding="utf-8")
-        selection_ref = (REPO_ROOT / "skills/subagent-delegation/references/subagent-selection.md").read_text(
+        selection_ref = (REPO_ROOT / "skills/delegation/references/subagent-selection.md").read_text(
             encoding="utf-8"
         )
         github_binding = (REPO_ROOT / "skills/run-project/references/github-binding.md").read_text(
@@ -2411,8 +2435,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "stop for user approval",
             ),
             "skills/deliver-issue/references/bug-diagnosis.md": ("unverified hypothesis",),
-            "skills/subagent-delegation/SKILL.md": ("persona roleplay",),
-            "skills/subagent-delegation/references/subagent-selection.md": ("persona roleplay",),
+            "skills/delegation/SKILL.md": ("persona roleplay",),
+            "skills/delegation/references/subagent-selection.md": ("persona roleplay",),
             "skills/to-plan/references/workflow.md": ("primary artifacts",),
         }
         self._assert_normalized_tokens(expected)
