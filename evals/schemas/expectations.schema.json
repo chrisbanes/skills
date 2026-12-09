@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Evaluation validator expectations",
+  "type": "object",
+  "properties": {
+    "files": { "$ref": "#/definitions/paths" },
+    "must_contain": { "$ref": "#/definitions/strings" },
+    "must_not_contain": { "$ref": "#/definitions/strings" },
+    "must_contain_any": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "must_match": { "$ref": "#/definitions/regexes" },
+    "must_not_match": { "$ref": "#/definitions/regexes" },
+    "mask_kotlin_comments": { "type": "boolean" },
+    "markdown_bullets": { "$ref": "#/definitions/markdown_bullets" },
+    "file_globs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": { "type": "string", "format": "relative-glob" },
+          "count": { "type": "integer", "minimum": 0 },
+          "must_contain": { "$ref": "#/definitions/strings" },
+          "must_not_contain": { "$ref": "#/definitions/strings" },
+          "must_match": { "$ref": "#/definitions/regexes" },
+          "must_not_match": { "$ref": "#/definitions/regexes" },
+          "mask_kotlin_comments": { "type": "boolean" },
+          "markdown_bullets": { "$ref": "#/definitions/markdown_bullets" }
+        },
+        "required": ["pattern", "count"],
+        "additionalProperties": false
+      }
+    },
+    "task_graph": {
+      "type": "object",
+      "properties": {
+        "exact_task_ids": { "$ref": "#/definitions/strings" },
+        "require_acyclic": { "type": "boolean" },
+        "required_edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "separate_slice_requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "\\S" },
+              "owned_files": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "format": "relative-path" }
+              },
+              "owned_symbols": { "$ref": "#/definitions/strings" }
+            },
+            "required": ["id", "owned_files"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "effective_contract": {
+      "type": "object",
+      "properties": {
+        "artifact": { "type": "string", "format": "relative-path" },
+        "trusted": { "type": "string", "format": "relative-path" }
+      },
+      "required": ["artifact", "trusted"],
+      "additionalProperties": false
+    },
+    "must_contain_by_file": {
+      "type": "object",
+      "propertyNames": { "format": "relative-path" },
+      "patternProperties": { ".+": { "$ref": "#/definitions/strings" } },
+      "additionalProperties": false
+    },
+    "exact_content_by_file": {
+      "type": "object",
+      "propertyNames": { "format": "relative-path" },
+      "patternProperties": { ".+": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "minimum_occurrences": {
+      "type": "object",
+      "patternProperties": { ".+": { "type": "integer", "minimum": 0 } },
+      "additionalProperties": false
+    },
+    "required_test_call": { "$ref": "#/definitions/test_call" },
+    "forbidden_test_call": { "$ref": "#/definitions/test_call" },
+    "decisions": {
+      "description": "Scenario IDs and decision fields are defined by each case's prompt.",
+      "type": "object",
+      "patternProperties": {
+        ".+": {
+          "type": "object",
+          "patternProperties": { ".+": {} },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "paths": {
+      "type": "array",
+      "items": { "type": "string", "format": "relative-path" }
+    },
+    "strings": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "regexes": {
+      "type": "array",
+      "items": { "type": "string", "format": "regex" }
+    },
+    "markdown_bullets": {
+      "type": "object",
+      "properties": {
+        "heading": { "type": "string", "minLength": 1 },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": { "$ref": "#/definitions/regexes" },
+              "links": { "$ref": "#/definitions/regexes" }
+            },
+            "required": ["text", "links"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["heading", "required"],
+      "additionalProperties": false
+    },
+    "test_call": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "arguments": {
+          "type": "object",
+          "patternProperties": { ".+": { "type": "string" } },
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    }
+  }
+}

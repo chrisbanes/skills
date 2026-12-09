@@ -3,7 +3,6 @@ from __future__ import annotations
 import difflib
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import time
@@ -13,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable, Protocol
 
 from evals.harness.cases import EvalCase
+from evals.harness.markdown import local_links, read_markdown
 from evals.harness.suites import PUBLIC_SKILLS
 
 
@@ -336,9 +336,9 @@ def _run_git(workspace: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def local_markdown_targets(source: Path) -> Iterator[Path]:
-    for link in re.findall(r"\]\(([^()\s#]+\.md)(?=[)#])", source.read_text(encoding="utf-8")):
-        if ":" not in link:
-            yield (source.parent / link).resolve()
+    for target, _ in local_links(source, read_markdown(source)):
+        if target != source and target.suffix == ".md":
+            yield target
 
 
 def skill_references(repo_root: Path, skill: str) -> set[Path]:

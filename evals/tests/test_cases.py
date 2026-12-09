@@ -38,11 +38,13 @@ class CaseContractTest(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
         (self.root / "skills" / "compose-state-and-effects").mkdir(parents=True)
         (self.root / "skills" / "compose-state-and-effects" / "SKILL.md").write_text(
-            "---\nname: compose-state-and-effects\n---\n", encoding="utf-8"
+            "---\nname: compose-state-and-effects\ndescription: Use when testing skill contracts.\n---\n",
+            encoding="utf-8",
         )
         (self.root / "skills" / "using-chrisbanes-skills").mkdir(parents=True)
         (self.root / "skills" / "using-chrisbanes-skills" / "SKILL.md").write_text(
-            "---\nname: using-chrisbanes-skills\n---\n", encoding="utf-8"
+            "---\nname: using-chrisbanes-skills\ndescription: Use when routing a test case.\n---\n",
+            encoding="utf-8",
         )
         (self.root / "evals" / "fixtures" / "compose-jvm").mkdir(parents=True)
 
@@ -150,6 +152,82 @@ class CaseContractTest(unittest.TestCase):
 
         with self.assertRaisesRegex(CaseValidationError, "full lowercase Git SHA"):
             load_case(case_dir / "case.json", self.root)
+
+    def test_rejects_unknown_manifest_fields(self):
+        manifest = valid_manifest()
+        manifest["validators"][0]["timeout_second"] = 30
+        case_dir = self.write_case(manifest)
+
+        with self.assertRaisesRegex(CaseValidationError, r"\$\.validators\[0\].*timeout_second"):
+            load_case(case_dir / "case.json", self.root)
+
+    def test_requires_referenced_validator_file(self):
+        case_dir = self.write_case(valid_manifest(
+            validators=[{"argv": ["python3", "@validators/check.py"], "timeout_seconds": 30}],
+        ))
+        manifest = case_dir / "case.json"
+        with self.assertRaisesRegex(CaseValidationError, "missing validator file: @validators/check.py"):
+            load_case(manifest, self.root)
+
+        validator = self.root / "evals" / "validators" / "check.py"
+        validator.parent.mkdir()
+        validator.touch()
+        self.assertEqual(load_case(manifest, self.root).directory, case_dir.resolve())
+
+    def test_requires_expectations_only_for_validators_that_read_them(self):
+        manifest = valid_manifest()
+        case_dir = self.write_case(manifest)
+        self.assertEqual(1, validate_corpus(self.root, allow_incomplete=True).case_count)
+
+        validator = self.root / "evals" / "validators" / "text_case.py"
+        validator.parent.mkdir()
+        validator.touch()
+        manifest["validators"][0]["argv"] = ["python3", "@validators/text_case.py", manifest["id"]]
+        (case_dir / "case.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+        with self.assertRaisesRegex(
+            CaseValidationError, r"expectations\.json.*required by @validators/text_case\.py",
+        ):
+            validate_corpus(self.root, allow_incomplete=True)
+
+        (case_dir / "expectations.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(1, validate_corpus(self.root, allow_incomplete=True).case_count)
+
+    def test_rejects_invalid_expectations_even_with_incomplete_corpus_allowed(self):
+        source = self.write_case(valid_manifest()) / "expectations.json"
+        for payload, message in (
+            ("{", r"cannot read .*expectations\.json"),
+            ('{"must_matc": []}', "must_matc"),
+            ('{"file_globs": [{"pattern": "src/*.kt", "count": 1, "must_match": ["["]}]}', "not a 'regex'"),
+            ('{"exact_content_by_file": {"../outside.txt": "value"}}', "not a 'relative-path'"),
+            ('{"file_globs": [{"pattern": "src/**.kt", "count": 1}]}', "not a 'relative-glob'"),
+            (
+                '{"effective_contract": {"artifact": "contract.json", "trusted": "absent.json"}}',
+                "missing trusted expectation file",
+            ),
+        ):
+            with self.subTest(payload=payload):
+                source.write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(CaseValidationError, message):
+                    validate_corpus(self.root, allow_incomplete=True)
+
+    def test_reports_invalid_skill_metadata_during_corpus_validation(self):
+        entrypoint = self.root / "skills" / "compose-state-and-effects" / "SKILL.md"
+        original = entrypoint.read_text(encoding="utf-8")
+        entrypoint.write_text(original.replace("Use when", "Use whenever"), encoding="utf-8")
+        with self.assertRaisesRegex(CaseValidationError, r"SKILL\.md \$\.description"):
+            validate_corpus(self.root, allow_incomplete=True)
+
+        entrypoint.write_text(original.replace("name: compose-state-and-effects", "name: other"), encoding="utf-8")
+        with self.assertRaisesRegex(CaseValidationError, "name must match skill directory"):
+            validate_corpus(self.root, allow_incomplete=True)
+
+        entrypoint.write_text(original, encoding="utf-8")
+        policy = entrypoint.parent / "agents" / "openai.yaml"
+        policy.parent.mkdir()
+        policy.write_text("policy:\n  allow_implicit_invocations: false\n", encoding="utf-8")
+        with self.assertRaisesRegex(CaseValidationError, r"openai\.yaml \$\.policy.*allow_implicit_invocations"):
+            validate_corpus(self.root, allow_incomplete=True)
 
     def test_reports_incomplete_corpus_without_weakening_strict_validation(self):
         self.write_case(valid_manifest())

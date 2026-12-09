@@ -231,7 +231,8 @@ Copy this task into the selected template. Fill in the task IDs and any
 applicable review contracts. Keep the method link retrievable from the draft
 or published plan. It points to the existing
 [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md)
-reference in `implement-with-subagents`.
+reference in `implement-with-subagents`. The reviewer route uses
+[`delegation`](../../delegation/SKILL.md).
 
 ```markdown
 **Task ID:** `<unique ID>`

@@ -8,7 +8,15 @@ package = false
 cache-dir = ".scratch/uv"
 
 [dependency-groups]
-dev = ["pyright", "pytest", "pytest-xdist", "ruff"]
+dev = [
+    "jsonschema>=4.26.0",
+    "markdown-it-py>=4.3.0",
+    "pyright",
+    "pytest",
+    "pytest-xdist",
+    "pyyaml>=6.0.4",
+    "ruff",
+]
 
 [tool.ruff]
 target-version = "py311"
