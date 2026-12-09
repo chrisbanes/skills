@@ -4,7 +4,6 @@ import hashlib
 import json
 import shlex
 import shutil
-import subprocess
 import tempfile
 from copy import deepcopy
 from dataclasses import asdict
@@ -12,19 +11,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+from evals.harness import proc
 from evals.harness.cases import EvalCase
 from evals.harness.claude import ClaudeRuntime, discover_builtin_skills
 from evals.harness.codex import discover_skill_paths
-from evals.harness.grade import (
-    _PYTHON_EXECUTABLE,
-    _SHELL_CONTROL_WORDS,
-    ObjectiveGrade,
-    _command_text,
-    _segment_invocations,
-    _shell_parts,
-    _successful_command_invocations,
-    grade_subject,
-)
+from evals.harness.grade import ObjectiveGrade, grade_subject
 from evals.harness.judge import (
     JudgeConfig,
     JudgeResult,
@@ -32,9 +23,10 @@ from evals.harness.judge import (
     judge_covers_rubric,
     judge_output_valid,
     judge_passes_rubric,
-    judge_prompt,
     run_judge,
 )
+from evals.harness.prompts import judge_prompt
+from evals.harness.records import RunConfig, SubjectResult, restore_preflight
 from evals.harness.report import write_reports
 from evals.harness.results import (
     load_result,
@@ -43,10 +35,7 @@ from evals.harness.results import (
     write_result,
 )
 from evals.harness.runner import (
-    _GRADLE_OUTPUT_DIRECTORIES,
-    RunConfig,
-    SubjectResult,
-    automatically_invokable_public_skills,
+    GRADLE_OUTPUT_DIRECTORIES,
     captured_skill_file_evidence,
     get_runtime,
     is_generated_skill_path,
@@ -57,6 +46,11 @@ from evals.harness.runner import (
     subject_output_valid,
 )
 from evals.harness.score import compute_scorecard, is_measured_in_arm
+from evals.harness.shell import (
+    PYTHON_EXECUTABLE,
+    executed_invocations,
+)
+from evals.harness.skills import automatically_invokable_public_skills
 from evals.harness.suites import PUBLIC_SKILLS, ROUTER_SKILL, suite_for_skills
 
 
@@ -69,8 +63,6 @@ RUN_CONTROL_FIELDS = (
     "judge_model",
 )
 
-COMMAND_OUTPUT_TIMEOUT_SECONDS = 30
-CODEX_VERSION_TIMEOUT_SECONDS = 10
 GRADLE_PREFLIGHT_TIMEOUT_SECONDS = 180
 JUDGE_PROTOCOL_SOURCES = (
     "cases.py",
@@ -79,7 +71,13 @@ JUDGE_PROTOCOL_SOURCES = (
     "experiment.py",
     "grade.py",
     "judge.py",
+    "proc.py",
+    "prompts.py",
+    "records.py",
     "runner.py",
+    "runtime.py",
+    "shell.py",
+    "skills.py",
 )
 
 
@@ -140,65 +138,12 @@ def _apply_routing_expectations(
     record["automatic_eligible"] = _automatic_eligible(case, repo_root)
 
 
-def _definite_segments(
-    segments: tuple[tuple[str, ...], ...], separators: tuple[str, ...]
-) -> list[tuple[str, ...]]:
-    """Segments that always ran: sequence heads, their pipe partners, `false ||` and `true &&` successors."""
-    # An if, for or while body may be skipped, so stop at the first one.
-    cut = next(
-        (i for i, s in enumerate(segments) if s and s[0] in _SHELL_CONTROL_WORDS),
-        len(segments),
-    )
-    segments, separators = segments[:cut], separators[: max(cut - 1, 0)]
-    definite: list[tuple[str, ...]] = []
-    previous = False
-    for index, segment in enumerate(segments):
-        before = separators[index - 1] if index else None
-        ran = (
-            before is None
-            or (before == "|" and previous)
-            or before not in {"&&", "||", "|"}
-            or (before == "||" and previous and segments[index - 1] == ("false",))
-            or (before == "&&" and previous and segments[index - 1] == ("true",))
-        )
-        if ran:
-            definite.append(segment)
-        previous = ran
-    return definite
-
-
-def _executed_invocations(commands: Iterable[Any]) -> tuple[str, ...]:
-    """Return invocations that surely ran, whatever the command's exit status."""
-    def definite_invocations(command: str) -> tuple[tuple[str, ...], ...]:
-        segments, separators = _shell_parts(command)
-        return tuple(
-            invocation
-            for segment in _definite_segments(segments, separators)
-            for invocation in _segment_invocations(
-                segment, nested_invocations=definite_invocations
-            )
-        )
-
-    invocations: list[tuple[str, ...]] = []
-    for record in commands:
-        command = _command_text(record, shlex.join)
-        if not isinstance(command, str) or record.status == "denied":
-            continue
-        invocations.extend(definite_invocations(command))
-        if record.exit_code == 0:
-            invocations.extend(_successful_command_invocations(command))
-    # shortcut: shell conditions are not evaluated. Known misses: a Gradle run after a
-    # completed if/for block or behind `false && true ||`. Upgrade if such commands
-    # appear in real transcripts.
-    return tuple(shlex.join(invocation) for invocation in dict.fromkeys(invocations))
-
-
 def _gradle_was_executed(events: object, runtime: str) -> bool:
     if not isinstance(events, (list, tuple)):
         return False
     normalized_events = tuple(event for event in events if isinstance(event, dict))
     commands = get_runtime(runtime).commands(normalized_events)
-    for invocation in _executed_invocations(commands):
+    for invocation in executed_invocations(commands):
         try:
             words = shlex.split(invocation)
         except ValueError:
@@ -212,7 +157,7 @@ def _gradle_was_executed(events: object, runtime: str) -> bool:
             if Path(word).name == "gradle_run.py"
         ]
         if any(
-            (index == 0 or _PYTHON_EXECUTABLE.fullmatch(executable))
+            (index == 0 or PYTHON_EXECUTABLE.fullmatch(executable))
             and "run" in words[index + 1 :]
             for index in gradle_runner_indexes
         ):
@@ -359,7 +304,7 @@ def _case_digest(case: EvalCase) -> str:
     for label, root in roots:
         for path in sorted(path for path in root.rglob("*") if path.is_file()):
             relative = path.relative_to(root)
-            if label == "fixture" and set(_GRADLE_OUTPUT_DIRECTORIES) & set(
+            if label == "fixture" and set(GRADLE_OUTPUT_DIRECTORIES) & set(
                 relative.parts
             ):
                 continue
@@ -403,44 +348,6 @@ def _skill_source_paths(repo_root: Path) -> tuple[Path, ...]:
     )
 
 
-def _command_output(
-    command: list[str],
-    *,
-    cwd: Path,
-    timeout_seconds: int = COMMAND_OUTPUT_TIMEOUT_SECONDS,
-    timeout_hint: str | None = None,
-) -> str:
-    try:
-        completed = subprocess.run(
-            command,
-            cwd=cwd,
-            text=True,
-            capture_output=True,
-            check=True,
-            timeout=timeout_seconds,
-        )
-    except subprocess.TimeoutExpired as error:
-        message = (
-            f"Command {shlex.join(command)} timed out after {timeout_seconds}s "
-            f"in {cwd}."
-        )
-        if timeout_hint:
-            message += f" {timeout_hint}"
-        raise RuntimeError(message) from error
-    return completed.stdout.strip()
-
-
-def _codex_version(repo_root: Path, codex_executable: str) -> str:
-    return _command_output(
-        [codex_executable, "--version"],
-        cwd=repo_root,
-        timeout_seconds=CODEX_VERSION_TIMEOUT_SECONDS,
-        timeout_hint=(
-            "Check the Codex CLI installation and executable code signature, then retry."
-        ),
-    )
-
-
 def preflight(
     repo_root: Path,
     codex_executable: str,
@@ -457,16 +364,16 @@ def preflight(
         for name, executable in executables.items()
         if name in selected
     }
-    skill_sha = _command_output(["git", "rev-parse", "HEAD"], cwd=repo_root)
+    skill_sha = proc.command_output(["git", "rev-parse", "HEAD"], cwd=repo_root)
     for fixture_name in sorted({case.fixture for case in cases}):
         fixture = repo_root / "evals" / "fixtures" / fixture_name
         if (fixture / "gradlew").is_file():
             with tempfile.TemporaryDirectory(prefix="eval-gradle-preflight-") as directory:
                 workspace = Path(directory) / fixture_name
                 shutil.copytree(
-                    fixture, workspace, ignore=shutil.ignore_patterns(*_GRADLE_OUTPUT_DIRECTORIES)
+                    fixture, workspace, ignore=shutil.ignore_patterns(*GRADLE_OUTPUT_DIRECTORIES)
                 )
-                _command_output(
+                proc.command_output(
                     [str(workspace / "gradlew"), "--offline", "--no-scan", "test"],
                     cwd=workspace,
                     timeout_seconds=GRADLE_PREFLIGHT_TIMEOUT_SECONDS,
@@ -583,7 +490,7 @@ def _result_payload(
         "task_mode": case.task_mode,
         "suite": suite_for_skills(case.target_skills).id,
         "target_skills": list(case.target_skills),
-        "forced_target_preflight": subject.forced_target_preflight,
+        "forced_target_preflight": subject.recorded_preflight,
         "expected_skills": list(expected_skills),
         "allowed_skills": list(allowed_skills),
         "automatic_eligible": automatic_eligible,
@@ -663,7 +570,7 @@ def execute_experiment(
     subject_runtime = (
         ClaudeRuntime(builtin_skills=builtin_skills) if builtin_skills is not None else runtime
     )
-    skill_paths = discover_skill_paths(repo_root)
+    skill_paths = discover_skill_paths()
     skill_sources = _skill_source_paths(repo_root)
     skill_catalog_digest = _skill_catalog_digest(
         repo_root, (*skill_paths, *skill_sources)
@@ -723,7 +630,7 @@ def execute_experiment(
 
             subject, subject_retries = run_with_one_retry(
                 recorded_subject_attempt,
-                lambda result: _subject_preflight_valid(result.forced_target_preflight)
+                lambda result: result.preflight_valid
                 and (result.returncode != 0 or not subject_output_valid(result.final_output)),
             )
             subject_stdout_artifacts = write_subject_stdout_artifacts(
@@ -731,7 +638,7 @@ def execute_experiment(
             )
             grade = grade_subject(case, subject)
             judge_attempts: list[JudgeResult] = []
-            if _subject_preflight_valid(subject.forced_target_preflight):
+            if subject.preflight_valid:
                 packet = build_judge_packet(case, subject, grade)
                 packet_path = _judge_packet_path(
                     output_dir,
@@ -905,6 +812,10 @@ def _subject_result_from_record(
     workspaces_root = (workspace_root / "workspaces").resolve()
     if not workspace.is_relative_to(workspaces_root):
         raise ValueError(f"subject workspace escapes run directory: {workspace}")
+    preflight, isolation = restore_preflight(
+        record.get("forced_target_preflight", subject.get("forced_target_preflight")),
+        forced=record["arm"] == "forced",
+    )
     return SubjectResult(
         case_id=str(record["case_id"]),
         arm=str(record["arm"]),
@@ -919,8 +830,9 @@ def _subject_result_from_record(
         stdout="",
         stderr=str(subject.get("stderr", "")),
         elapsed_seconds=float(subject.get("elapsed_seconds", 0.0)),
-        forced_target_preflight=subject.get("forced_target_preflight"),
+        forced_target_preflight=preflight,
         runtime=record_runtime(record),
+        runtime_isolation=isolation,
     )
 
 
@@ -970,7 +882,7 @@ def write_rejudged_reports(
     audit_seed: int,
     repo_root: Path,
 ) -> dict[str, Path]:
-    skill_paths = discover_skill_paths(repo_root)
+    skill_paths = discover_skill_paths()
     skill_catalog_digest = _skill_catalog_digest(repo_root, skill_paths)
     packets: dict[tuple[str, int], tuple[str, dict[str, Any]]] = {}
     packet_paths: dict[str, Path] = {}
@@ -1139,7 +1051,7 @@ def rejudge_packets(
         return plan
     executable = {"codex": codex_executable, "claude": claude_executable}[judge_runtime]
     version = get_runtime(judge_runtime).version(executable, repo_root)
-    skill_paths = discover_skill_paths(repo_root)
+    skill_paths = discover_skill_paths()
     skill_catalog_digest = _skill_catalog_digest(repo_root, skill_paths)
     completed = 0
     for packet_path in packets:

@@ -14,7 +14,6 @@ from evals.harness.experiment import (
     JUDGE_PROTOCOL_SOURCES,
     _attempt_payload,
     _case_digest,
-    _command_output,
     _judge_packet_path,
     _judge_prompt_digest,
     _judge_protocol_digest,
@@ -33,6 +32,7 @@ from evals.harness.experiment import (
     write_rejudged_reports,
 )
 from evals.harness.judge import JudgeConfig, JudgeResult, build_judge_command
+from evals.harness.proc import command_output
 from evals.harness.results import (
     FingerprintMismatch,
     load_result,
@@ -41,7 +41,7 @@ from evals.harness.results import (
     write_result,
 )
 from evals.harness.runner import RunConfig, record_judge_runtime, record_runtime
-from evals.harness.suites import COMPOSE_SKILLS, ROUTER_SKILL
+from evals.harness.suites import ROUTER_SKILL, SUITES
 from evals.tests import test_codex_runner
 from evals.tests.test_claude_runner import (
     BODY,
@@ -811,7 +811,7 @@ class ResultLifecycleTest(unittest.TestCase):
                     load_raw_records(self.root)
 
     def test_skill_sources_include_references_but_ignore_generated_bytecode(self):
-        for skill in (*COMPOSE_SKILLS, ROUTER_SKILL):
+        for skill in (*SUITES["compose"].skills, ROUTER_SKILL):
             skill_file = self.root / "skills" / skill / "SKILL.md"
             skill_file.parent.mkdir(parents=True)
             skill_file.write_text(f"---\nname: {skill}\n---\n", encoding="utf-8")
@@ -902,6 +902,26 @@ class ResultLifecycleTest(unittest.TestCase):
         self.assertEqual(
             workspace.resolve(), _subject_result_from_record(current, self.root).workspace
         )
+
+    def test_restores_forced_target_preflight_separately_from_recorded_isolation(self):
+        workspace = self.root / "workspaces" / "case"
+        target = {"skill": "compose-animations", "status": "valid"}
+        isolation = {
+            "valid": False, "expected_skills": ["compose-animations"], "init_skills": [],
+            "problems": {"missing_skills": ["compose-animations"]},
+        }
+        preflight = {"valid": False, "targets": [target], "isolation": isolation}
+        record = {
+            "case_id": "case", "arm": "forced", "runtime": "claude",
+            "subject": {"workspace": str(workspace)}, "forced_target_preflight": preflight,
+        }
+
+        result = _subject_result_from_record(record, self.root)
+
+        self.assertEqual({"valid": True, "targets": [target]}, result.forced_target_preflight)
+        self.assertEqual(isolation, result.runtime_isolation)
+        self.assertFalse(result.preflight_valid)
+        self.assertEqual(preflight, result.recorded_preflight)
 
 
 FAKE_CLAUDE = """#!/bin/sh
@@ -1142,7 +1162,7 @@ class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
         wrapper.chmod(0o755)
         (fixture / ".kotlin").mkdir()
 
-        with patch("evals.harness.experiment._command_output", wraps=_command_output) as output:
+        with patch("evals.harness.proc.command_output", wraps=command_output) as output:
             preflight(self.root, "unused", (case,), runtimes=())
 
         copy = output.call_args.kwargs["cwd"]
@@ -1152,7 +1172,7 @@ class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
         self.assertTrue((fixture / ".kotlin").is_dir())
 
     def test_preflight_reports_each_selected_runtime_version(self):
-        with patch("evals.harness.experiment._command_output") as output:
+        with patch("evals.harness.proc.command_output") as output:
             output.side_effect = lambda command, **_: " ".join(command)
             versions, skill_sha = preflight(
                 self.root, "codex-x", (), runtimes=("claude", "codex"),

@@ -8,50 +8,12 @@ from pathlib import Path
 from typing import Any, Iterable, cast
 
 
-def _mask_kotlin_comments(subject: str) -> str:
-    """Blank Kotlin comments while retaining code positions and line breaks."""
-    chars = list(subject)
-    index = 0
-    while index < len(subject):
-        if subject.startswith('"""', index):
-            end = subject.find('"""', index + 3)
-            index = len(subject) if end < 0 else end + 3
-            continue
-        if subject[index] in ('"', "'"):
-            quote = subject[index]
-            index += 1
-            while index < len(subject):
-                if subject[index] == "\\":
-                    index += 2
-                elif subject[index] == quote:
-                    index += 1
-                    break
-                else:
-                    index += 1
-            continue
-        start = index
-        if subject.startswith("//", index):
-            end = subject.find("\n", index)
-            index = len(subject) if end < 0 else end
-        elif subject.startswith("/*", index):
-            depth = 1
-            index += 2
-            while index < len(subject) and depth:
-                if subject.startswith("/*", index):
-                    depth += 1
-                    index += 2
-                elif subject.startswith("*/", index):
-                    depth -= 1
-                    index += 2
-                else:
-                    index += 1
-        else:
-            index += 1
-            continue
-        for offset in range(start, index):
-            if chars[offset] not in "\r\n":
-                chars[offset] = " "
-    return "".join(chars)
+if __package__:
+    from ._common import InvalidExpectations, mask_kotlin_comments, run_case_validator
+    from .plan_contract import validate_effective_contract
+else:
+    from _common import InvalidExpectations, mask_kotlin_comments, run_case_validator
+    from plan_contract import validate_effective_contract
 
 
 def _mask_fenced_code(subject: str) -> str:
@@ -758,33 +720,20 @@ def validate_task_graph(
     return failures
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print("usage: text_case.py <case-id>", file=sys.stderr)
-        return 2
-    case_id = argv[1]
-    evals_root = Path(__file__).resolve().parents[1]
-    expectation_path = evals_root / "cases" / case_id / "expectations.json"
-    try:
-        expectations = json.loads(expectation_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        print(f"cannot read expectations for {case_id}: {error}", file=sys.stderr)
-        return 2
-
+def _validate(expectations: dict[str, Any], expectation_path: Path) -> list[str]:
     workspace = Path.cwd()
     contents: list[str] = []
     for relative in expectations.get("files", []):
         path = workspace / relative
         if not path.is_file():
-            print(f"missing subject file: {relative}", file=sys.stderr)
-            return 1
+            return [f"missing subject file: {relative}"]
         contents.append(path.read_text(encoding="utf-8"))
 
     failures: list[str] = []
 
     def validate_subject(subject: str, rules: dict[str, Any], label: str) -> None:
         regex_subject = (
-            _mask_kotlin_comments(subject)
+            mask_kotlin_comments(subject)
             if rules.get("mask_kotlin_comments")
             else subject
         )
@@ -823,8 +772,7 @@ def main(argv: list[str]) -> int:
         pattern = rule.get("pattern") if isinstance(rule, dict) else None
         count = rule.get("count") if isinstance(rule, dict) else None
         if not isinstance(pattern, str) or not isinstance(count, int):
-            print("file_globs entries require string pattern and integer count", file=sys.stderr)
-            return 2
+            raise InvalidExpectations("file_globs entries require string pattern and integer count")
         matches = sorted(path for path in workspace.glob(pattern) if path.is_file())
         if len(matches) != count:
             failures.append(
@@ -838,25 +786,22 @@ def main(argv: list[str]) -> int:
             graph_rules = expectations.get("task_graph")
             if graph_rules is not None:
                 if not isinstance(graph_rules, dict):
-                    print("task_graph expectation must be an object", file=sys.stderr)
-                    return 2
+                    raise InvalidExpectations("task_graph expectation must be an object")
                 failures.extend(validate_task_graph(subject, graph_rules, label))
     contract_rule = expectations.get("effective_contract")
     if contract_rule is not None:
         # Trust stays with the evaluator; never read it from subject workspace.
-        sys.path.insert(0, str(evals_root.parent))
-        from evals.validators.plan_contract import validate_effective_contract
         try:
             artifact = json.loads((workspace / contract_rule["artifact"]).read_text(encoding="utf-8"))
             trusted = json.loads((expectation_path.parent / contract_rule["trusted"]).read_text(encoding="utf-8"))
             failures.extend(validate_effective_contract(artifact, trusted))
         except (OSError, KeyError, TypeError, ValueError) as error:
             failures.append(f"cannot read effective contract: {error}")
-    if failures:
-        print("\n".join(failures), file=sys.stderr)
-        return 1
-    print(f"validated {case_id}")
-    return 0
+    return failures
+
+
+def main(argv: list[str]) -> int:
+    return run_case_validator(argv, "text_case.py", _validate)
 
 
 if __name__ == "__main__":

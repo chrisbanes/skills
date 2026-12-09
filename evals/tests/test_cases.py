@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from evals.harness.cases import (
@@ -118,6 +119,18 @@ class CaseContractTest(unittest.TestCase):
             CaseValidationError, "allowed_skills must include expected_skills"
         ):
             load_case(case_dir / "case.json", self.root)
+
+    def test_case_rejects_invalid_field_combinations_when_constructed_directly(self):
+        case_dir = self.write_case(valid_manifest())
+        case = load_case(case_dir / "case.json", self.root)
+        for fields, reason in (
+            ({"allowed_skills": ()}, "allowed_skills must include expected_skills"),
+            ({"kind": "routing", "expected_skills": ()}, "routing cases require"),
+            ({"task_mode": "review"}, "review cases cannot declare writable paths"),
+            ({"allow_skill_reference_reads": True}, "requires forbid_all_commands"),
+        ):
+            with self.subTest(fields=fields), self.assertRaisesRegex(CaseValidationError, reason):
+                replace(case, **fields)
 
     def test_requires_calibration_marker_to_be_boolean(self):
         case_dir = self.write_case(valid_manifest(calibration="yes"))

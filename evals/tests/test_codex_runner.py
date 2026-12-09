@@ -6,7 +6,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from evals.harness.cases import EvalCase, Validator
+from evals.harness.cases import EvalCase, TaskMode, Validator
 from evals.harness.codex import (
     CodexRuntime,
     build_subject_command,
@@ -17,8 +17,8 @@ from evals.harness.codex import (
     parse_codex_jsonl,
 )
 from evals.harness.experiment import write_subject_stdout_artifacts
+from evals.harness.records import ShellCommandEvent
 from evals.harness.runner import (
-    CommandRecord,
     RunConfig,
     SubjectResult,
     _changed_paths,
@@ -41,7 +41,7 @@ EXPLICIT_ONLY_SKILLS = (
 )
 
 
-def sample_case(root: Path, *, task_mode: str = "edit") -> EvalCase:
+def sample_case(root: Path, *, task_mode: TaskMode = "edit") -> EvalCase:
     case_dir = root / "evals" / "cases" / "sample"
     case_dir.mkdir(parents=True, exist_ok=True)
     overlay = case_dir / "overlay" / "src" / "main" / "kotlin" / "example"
@@ -112,7 +112,7 @@ class CodexRunnerTest(RunnerWorkspace):
         unrelated = self.root / "global-skills" / "ponytail" / "SKILL.md"
         unrelated.parent.mkdir(parents=True)
         unrelated.write_text("---\nname: ponytail\n---\n", encoding="utf-8")
-        catalog = (*discover_skill_paths(self.root, roots=(unrelated.parents[1],)),)
+        catalog = (*discover_skill_paths(roots=(unrelated.parents[1],)),)
 
         none = build_subject_command(
             case, "none", self.root, workspace, self.config, skill_paths=catalog
@@ -255,9 +255,7 @@ class CodexRunnerTest(RunnerWorkspace):
         external.parent.mkdir(parents=True)
         external.write_text("---\nname: one\n---\n", encoding="utf-8")
 
-        paths = discover_skill_paths(
-            self.root, roots=(external.parents[1], external.parents[1])
-        )
+        paths = discover_skill_paths(roots=(external.parents[1], external.parents[1]))
 
         self.assertEqual(1, len(paths))
         self.assertEqual(1, paths.count(external.resolve()))
@@ -591,7 +589,7 @@ class CodexRunnerTest(RunnerWorkspace):
         # Golden digest for intentional catalog and prompt changes.
         from evals.harness.judge import JudgeConfig, build_judge_command
 
-        catalog = discover_skill_paths(self.root, roots=(self.root / "skills",))
+        catalog = discover_skill_paths(roots=(self.root / "skills",))
         packet = self.root / "packet.json"
         packet.write_text(
             json.dumps({"task": "Review", "task_mode": "review", "rubric": []}),
@@ -642,8 +640,8 @@ class CodexRunnerTest(RunnerWorkspace):
 
         self.assertEqual(
             [
-                CommandRecord("a", "cat x", 0, "contents\n", "completed", 2),
-                CommandRecord("b", "ls missing", 2, "No such file\n", "completed", 4),
+                ShellCommandEvent("a", "cat x", 0, "contents\n", "completed", 2),
+                ShellCommandEvent("b", "ls missing", 2, "No such file\n", "completed", 4),
             ],
             completed,
         )

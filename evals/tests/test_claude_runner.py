@@ -16,17 +16,17 @@ from evals.harness.claude import (
     init_isolation,
 )
 from evals.harness.grade import grade_subject
+from evals.harness.prompts import subject_prompt
 from evals.harness.runner import (
     RunConfig,
     SubjectResult,
-    _enabled_skills,
-    _subject_prompt,
     captured_skill_file_evidence,
     prepare_workspace,
     reported_skill_names,
     run_subject,
 )
 from evals.harness.score import forced_integrity_status, is_behavioral_evidence
+from evals.harness.skills import enabled_skills
 from evals.harness.suites import PUBLIC_SKILLS
 from evals.tests import test_codex_runner
 from evals.tests.test_codex_runner import sample_case
@@ -151,13 +151,13 @@ class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
         with tempfile.TemporaryDirectory() as tmp:
             edit = sample_case(Path(tmp))
             review = replace(edit, task_mode="review", allowed_write_paths=())
-            claude = _subject_prompt(edit, "none", ClaudeRuntime())
+            claude = subject_prompt(edit, "none", ClaudeRuntime())
             self.assertIn("must include `--offline --no-scan`", claude)
             self.assertIn("only `src/main/kotlin/example/Subject.kt`", claude)
-            self.assertNotIn("Create or change", _subject_prompt(review, "none", ClaudeRuntime()))
+            self.assertNotIn("Create or change", subject_prompt(review, "none", ClaudeRuntime()))
             no_write = replace(edit, allowed_write_paths=())
-            self.assertIn("Create or change no file", _subject_prompt(no_write, "none", ClaudeRuntime()))
-            self.assertNotIn("must include", _subject_prompt(edit, "none", test_codex_runner.CodexRuntime()))
+            self.assertIn("Create or change no file", subject_prompt(no_write, "none", ClaudeRuntime()))
+            self.assertNotIn("must include", subject_prompt(edit, "none", test_codex_runner.CodexRuntime()))
 
     def test_fixture_skill_dependencies_are_never_switched_off(self):
         self.write_subject_schema()
@@ -721,7 +721,7 @@ class ClaudeForcedIntegrityTest(test_codex_runner.RunnerWorkspace):
             "runtime": "claude",
             "target_skills": [TARGET],
             "reported_skills": reported_skill_names(result.final_output),
-            "forced_target_preflight": result.forced_target_preflight,
+            "forced_target_preflight": result.recorded_preflight,
             "subject": {
                 "events": list(result.events),
                 "captured_skill_files": captured_skill_file_evidence(
@@ -777,7 +777,7 @@ class ClaudeForcedIntegrityTest(test_codex_runner.RunnerWorkspace):
         record = self.run_forced(*lines)
         self.assertEqual("invocation_failure", forced_integrity_status(record))
 
-    def test_isolation_failure_is_missing_target_and_excluded_in_every_arm(self):
+    def test_isolation_failure_is_scored_separately_and_excluded_in_every_arm(self):
         for arm in ("forced", "none", "automatic"):
             with self.subTest(arm):
                 shutil.rmtree(self.root / "workspace", ignore_errors=True)
@@ -788,7 +788,8 @@ class ClaudeForcedIntegrityTest(test_codex_runner.RunnerWorkspace):
                 self.assertFalse(record["forced_target_preflight"]["valid"])
                 self.assertFalse(is_behavioral_evidence(record, arm))
                 if arm == "forced":
-                    self.assertEqual("missing_target", forced_integrity_status(record))
+                    self.assertEqual("valid", record["forced_target_preflight"]["targets"][0]["status"])
+                    self.assertEqual("isolation_failure", forced_integrity_status(record))
 
     def test_fixture_skill_dependencies_are_staged_for_claude_and_expected_in_init(self):
         dependency = self.root / "evals/fixtures/compose-jvm/.agents/skills/implement"
@@ -894,7 +895,7 @@ class ClaudeExplicitOnlyTargetTest(unittest.TestCase):
             "runtime": "claude",
             "target_skills": ["deliver-issue"],
             "reported_skills": reported_skill_names(result.final_output),
-            "forced_target_preflight": result.forced_target_preflight,
+            "forced_target_preflight": result.recorded_preflight,
             "subject": {
                 "events": list(result.events),
                 "captured_skill_files": captured_skill_file_evidence(
@@ -947,7 +948,7 @@ class BuiltinCollisionTest(unittest.TestCase):
             with self.subTest(arm):
                 workspace = prepare_workspace(
                     self.case, REPO, self.root / arm,
-                    enabled_skills=_enabled_skills(self.case, arm, REPO),
+                    enabled_skills=enabled_skills(self.case, arm, REPO),
                     skill_dir=ClaudeRuntime.skill_dir,
                 )
                 returncode, stdout, stderr, isolation = self.runtime.execute_subject(
@@ -966,10 +967,11 @@ class BuiltinCollisionTest(unittest.TestCase):
             self.case, "automatic", REPO, self.root / "automatic", self.config,
             runtime=self.runtime, executable=str(self.fake),
         )
-        assert automatic.forced_target_preflight is not None
+        self.assertIsNone(automatic.forced_target_preflight)
+        assert automatic.runtime_isolation is not None
         self.assertEqual(
             ["grounded-writing"],
-            automatic.forced_target_preflight["isolation"]["problems"]["builtin_collision"],
+            automatic.runtime_isolation["problems"]["builtin_collision"],
         )
         forced = run_subject(
             self.case, "forced", REPO, self.root / "forced", self.config,

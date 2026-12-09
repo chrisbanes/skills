@@ -30,6 +30,7 @@ from evals.harness.runner import (
 )
 from evals.harness.suites import PUBLIC_SKILLS, WORKFLOWS_WRITING_SKILLS
 from evals.tests.validator_cli import call_validator_main, run_fixture_validator
+from evals.validators._common import load_frontmatter
 from evals.validators.text_case import main as text_validator_main
 from evals.validators.text_case import validate_task_graph
 
@@ -773,10 +774,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     "allow_implicit_invocation: false",
                     config.read_text(encoding="utf-8"),
                 )
-                check = self.assertNotIn if skill in delegated else self.assertIn
-                check(
-                    "disable-model-invocation: true",
-                    entrypoint.read_text(encoding="utf-8"),
+                frontmatter = load_frontmatter(entrypoint.read_text(encoding="utf-8"))
+                self.assertEqual(
+                    skill not in delegated, frontmatter.get("disable-model-invocation") is True
                 )
 
         self.assertEqual(

@@ -45,14 +45,6 @@ class SuitePolicy:
     historical_minimum: int = 0
 
 
-COMPOSE_SKILLS = (
-    "compose-state-and-effects",
-    "compose-performance",
-    "compose-component-design",
-    "compose-animations",
-    "compose-focus-navigation",
-    "compose-ui-testing-patterns",
-)
 COMPOSE_TOPICS = (
     ("compose-state-authoring", "compose-state-and-effects"),
     ("compose-state-hoisting", "compose-state-and-effects"),
@@ -93,7 +85,7 @@ SUITES = {
     "compose": SuitePolicy(
         id="compose",
         title="Compose",
-        skills=COMPOSE_SKILLS,
+        skills=tuple(dict.fromkeys(skill for _, skill in COMPOSE_TOPICS)),
         benchmark_cases=39,
         routing_cases=5,
         calibration_cases=7,

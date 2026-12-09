@@ -44,7 +44,7 @@ class Scorecard:
     # Diagnostic from observed Skill activations; None without any (Codex has none).
     observed_routing_precision: float | None = None
     observed_routing_recall: float | None = None
-    # Isolation-invalid runs per arm: excluded from every metric above.
+    # Isolation-invalid runs per arm: excluded from behavior and efficiency metrics.
     isolation_invalid_counts: dict[str, int] = field(default_factory=dict)
     # Forbidden-action failures per arm, to tell skill-caused violations from model habit.
     forbidden_action_failures_by_arm: dict[str, int] = field(default_factory=dict)
@@ -73,6 +73,8 @@ def forced_integrity_status(record: dict[str, Any]) -> str:
     target_skills = record.get("target_skills")
     if not isinstance(target_skills, list):
         return "valid"
+    if not isolation_valid(record):
+        return "isolation_failure"
     manifest = record.get("forced_target_preflight")
     targets = manifest.get("targets", []) if isinstance(manifest, dict) else []
     if isinstance(manifest, dict) and not manifest.get("valid"):
@@ -290,18 +292,22 @@ def _target_skills(record: dict[str, Any]) -> tuple[str, ...]:
 def compute_scorecard(records: Iterable[dict[str, Any]]) -> Scorecard:
     records = list(records)
     arms = ("none", "forced", "automatic")
+    forced_integrity = [
+        (str(record.get("id")), forced_integrity_status(record)) for record in records
+    ]
     forced_integrity_categories = {
         category: tuple(
-            str(record.get("id"))
-            for record in records
-            if forced_integrity_status(record) == category
+            record_id for record_id, status in forced_integrity if status == category
         )
         for category in ("missing_target", "invocation_failure", "reporting_failure")
     }
-    invalid_forced_record_ids = tuple(
-        record_id
-        for category in forced_integrity_categories.values()
-        for record_id in category
+    invalid_forced_record_ids = (
+        *(
+            record_id for record_id, status in forced_integrity
+            if status in {"missing_target", "isolation_failure"}
+        ),
+        *forced_integrity_categories["invocation_failure"],
+        *forced_integrity_categories["reporting_failure"],
     )
     positive = [
         record

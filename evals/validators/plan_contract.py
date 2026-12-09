@@ -12,6 +12,12 @@ import json
 import re
 
 
+if __package__:
+    from ._common import unique_object
+else:
+    from _common import unique_object
+
+
 AMENDMENT_FIELDS = frozenset({
     "source", "plan", "sequence", "previous", "old_base", "new_base", "candidate",
     "expected_head", "result_candidate", "owner", "worktree", "branch", "pr",
@@ -26,15 +32,6 @@ def _canonical(value):
 
 def _digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _unique_object(pairs):
-    value = {}
-    for key, item in pairs:
-        if key in value:
-            raise ValueError("duplicate JSON key")
-        value[key] = item
-    return value
 
 
 def _canonical_types(value):
@@ -78,7 +75,7 @@ def validate_effective_contract(packet, trusted):
         closure_lines = re.findall(r"^\*\*Epoch closure:\*\* (.+)$", plan["body"], re.M)
         if len(closure_lines) > 1:
             return ["ambiguous epoch closure"]
-        closure = json.loads(closure_lines[0], object_pairs_hook=_unique_object) if closure_lines else None
+        closure = json.loads(closure_lines[0], object_pairs_hook=unique_object) if closure_lines else None
         if trusted["previous_epoch"] is not None:
             if not isinstance(closure, dict) or set(closure) != {"effective", "retained_work", "evidence"}:
                 return ["missing authenticated epoch closure"]
@@ -102,7 +99,7 @@ def validate_effective_contract(packet, trusted):
             markers = re.findall(r"<!--\s*to-plan:integration-amendment:([^>]*?)\s*-->", record["body"])
             if len(fences) != 1 or markers != ["v1"]:
                 return ["ambiguous or unsupported amendment payload"]
-            payload = json.loads(fences[0], object_pairs_hook=_unique_object)
+            payload = json.loads(fences[0], object_pairs_hook=unique_object)
             if not isinstance(payload, dict) or not _canonical_types(payload):
                 return ["non-canonical amendment payload"]
             if set(payload) != AMENDMENT_FIELDS:

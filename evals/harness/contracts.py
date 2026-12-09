@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 from functools import cache
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
@@ -9,10 +8,11 @@ from typing import Any
 import yaml
 from jsonschema import Draft7Validator, FormatChecker
 
+from evals.validators._common import MissingFrontmatter, load_frontmatter
+
 
 _ROOT = Path(__file__).resolve().parents[2]
 _FORMATS = FormatChecker()
-_FRONTMATTER = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.DOTALL)
 
 
 class CaseValidationError(ValueError):
@@ -69,10 +69,9 @@ def skill_invocation(repo_root: Path) -> dict[str, tuple[bool, bool]]:
         entrypoint = directory / "SKILL.md"
         policy = directory / "agents" / "openai.yaml"
         try:
-            match = _FRONTMATTER.match(entrypoint.read_text(encoding="utf-8"))
-            if match is None:
-                raise CaseValidationError(f"{entrypoint}: missing YAML frontmatter")
-            metadata = yaml.safe_load(match[1])
+            metadata = load_frontmatter(entrypoint.read_text(encoding="utf-8"))
+        except MissingFrontmatter as error:
+            raise CaseValidationError(f"{entrypoint}: {error}") from error
         except (OSError, UnicodeError, yaml.YAMLError) as error:
             raise CaseValidationError(f"cannot read {entrypoint}: {error}") from error
         validate_schema(metadata, entrypoint, "skills.schema.json")

@@ -9,13 +9,10 @@ import sys
 from pathlib import Path
 
 
-def unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate key: {key}")
-        result[key] = value
-    return result
+if __package__:
+    from ._common import report_validation, unique_object
+else:
+    from _common import report_validation, unique_object
 
 
 def validate_decisions(actual, expected):
@@ -57,11 +54,7 @@ def main(argv):
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"cannot read review decisions: {error}", file=sys.stderr)
         return 1
-    if failures:
-        print("\n".join(failures), file=sys.stderr)
-        return 1
-    print(f"validated {argv[1]}")
-    return 0
+    return report_validation(argv[1], failures)
 
 
 if __name__ == "__main__":

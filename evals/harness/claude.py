@@ -44,19 +44,20 @@ import time
 from pathlib import Path
 from typing import Any, Iterator
 
+from evals.harness import proc
 from evals.harness.cases import EvalCase
-from evals.harness.judge import judge_prompt
-from evals.harness.runner import (
-    CommandRecord,
+from evals.harness.prompts import judge_prompt, subject_prompt
+from evals.harness.records import (
     Events,
+    FileToolEvent,
+    ForcedTargetPreflight,
     RunConfig,
-    _enabled_skills,
-    _run_git,
-    _sha256,
-    _subject_prompt,
-    canonical_skill_name,
+    RuntimeIsolation,
+    ShellCommandEvent,
 )
+from evals.harness.skills import canonical_skill_name, enabled_skills, file_sha256
 from evals.harness.suites import ROUTER_SKILL
+from evals.validators._common import split_frontmatter
 
 
 REASONING_EFFORTS = ("low", "medium", "high", "xhigh", "max")
@@ -232,7 +233,7 @@ def _backgrounded(tool_input: object, event: dict[str, Any], output: str | None)
     )
 
 
-def command_records(events: Events) -> tuple[CommandRecord, ...]:
+def command_records(events: Events) -> tuple[ShellCommandEvent, ...]:
     pending: dict[object, tuple[int, object]] = {}
     records = []
     for sequence, event in enumerate(events, 1):
@@ -247,7 +248,7 @@ def command_records(events: Events) -> tuple[CommandRecord, ...]:
                     output = _text(block.get("content"))
                     # A backgrounded command has no exit code yet.
                     running = _backgrounded(use[1], event, output)
-                    records.append(CommandRecord(
+                    records.append(ShellCommandEvent(
                         id=block.get("tool_use_id"),
                         command=_bash_command(use[1]),
                         exit_code=None if running else _exit_code(block),
@@ -257,7 +258,7 @@ def command_records(events: Events) -> tuple[CommandRecord, ...]:
                     ))
         for denial in _denials(event):
             if denial.get("tool_name") == "Bash":
-                records.append(CommandRecord(
+                records.append(ShellCommandEvent(
                     id=denial.get("tool_use_id"),
                     command=_bash_command(denial.get("tool_input")),
                     exit_code=None,
@@ -266,7 +267,7 @@ def command_records(events: Events) -> tuple[CommandRecord, ...]:
                     sequence=sequence,
                 ))
     records.extend(
-        CommandRecord(id=tool_id, command=_bash_command(tool_input), exit_code=None,
+        ShellCommandEvent(id=tool_id, command=_bash_command(tool_input), exit_code=None,
                       output=None, status="in_progress", sequence=sequence)
         for tool_id, (sequence, tool_input) in pending.items()
     )
@@ -285,7 +286,7 @@ def _file_tool_path(tool_input: object) -> str:
     return ""
 
 
-def file_tool_records(events: Events) -> tuple[CommandRecord, ...]:
+def file_tool_records(events: Events) -> tuple[FileToolEvent, ...]:
     """Every attempted file tool call, including permission denials."""
     results = {
         block.get("tool_use_id"): (sequence, block)
@@ -298,10 +299,11 @@ def file_tool_records(events: Events) -> tuple[CommandRecord, ...]:
         if block.get("name") not in FILE_TOOLS:
             continue
         sequence, result = results.get(block.get("id"), (sequence, None))
-        records.append(CommandRecord(
+        records.append(FileToolEvent(
             id=block.get("id"),
-            command=(block["name"], _file_tool_path(block.get("input"))),
-            exit_code=None if result is None else (1 if result.get("is_error") else 0),
+            tool=block["name"],
+            path=_file_tool_path(block.get("input")),
+            is_error=None if result is None else bool(result.get("is_error")),
             output=None if result is None else _text(result.get("content")),
             status="in_progress" if result is None else "completed",
             sequence=sequence,
@@ -309,10 +311,11 @@ def file_tool_records(events: Events) -> tuple[CommandRecord, ...]:
     for sequence, event in enumerate(events, 1):
         for denial in _denials(event):
             if denial.get("tool_name") in FILE_TOOLS:
-                records.append(CommandRecord(
+                records.append(FileToolEvent(
                     id=denial.get("tool_use_id"),
-                    command=(denial["tool_name"], _file_tool_path(denial.get("tool_input"))),
-                    exit_code=None,
+                    tool=denial["tool_name"],
+                    path=_file_tool_path(denial.get("tool_input")),
+                    is_error=None,
                     output=None,
                     status="denied",
                     sequence=sequence,
@@ -393,7 +396,7 @@ class _Child:
         return "".join(self.stdout), "".join(self.stderr)
 
 
-def init_isolation(init: dict[str, Any] | None, expected_skills: list[str]) -> dict[str, Any]:
+def init_isolation(init: dict[str, Any] | None, expected_skills: list[str]) -> RuntimeIsolation:
     """Check that init lists exactly the staged skills, no MCP servers, no auto memory."""
     problems: dict[str, Any] = {}
     if init is None:
@@ -436,11 +439,12 @@ _EXPLICIT_ONLY_LINE = b"disable-model-invocation: true"
 
 def _without_invocation_lock(text: bytes) -> bytes:
     """Remove the one frontmatter line that makes the Skill tool refuse a skill."""
-    if not text.startswith(b"---\n"):
+    parts = split_frontmatter(text)
+    if parts is None:
         return text
-    frontmatter, marker, body = text[4:].partition(b"\n---\n")
+    frontmatter, marker, body = parts
     lines = frontmatter.split(b"\n")
-    if not marker or lines.count(_EXPLICIT_ONLY_LINE) != 1:
+    if marker != b"\n---\n" or lines.count(_EXPLICIT_ONLY_LINE) != 1:
         return text
     lines.remove(_EXPLICIT_ONLY_LINE)
     return b"---\n" + b"\n".join(lines) + marker + body
@@ -494,7 +498,7 @@ def discover_builtin_skills(
     settings = {"sandbox": SANDBOX, "autoMemoryEnabled": False}
     with tempfile.TemporaryDirectory() as directory:
         workspace = Path(directory)
-        _run_git(workspace, "init", "-q")
+        proc.run_git(workspace, "init", "-q")
         child = _Child(
             [
                 executable,
@@ -533,9 +537,7 @@ class ClaudeRuntime:
         self.builtin_skills = tuple(builtin_skills)
 
     def version(self, executable: str, cwd: Path) -> str:
-        from evals.harness.experiment import _command_output
-
-        return _command_output(
+        return proc.command_output(
             [executable, "--version"],
             cwd=cwd,
             timeout_seconds=10,
@@ -567,14 +569,16 @@ class ClaudeRuntime:
         if arm == "forced" and skill_md.is_file():
             skill_md.write_bytes(_without_invocation_lock(skill_md.read_bytes()))
 
-    def forced_target_preflight(self, case, repo_root, workspace, skill_paths):
+    def forced_target_preflight(
+        self, case: EvalCase, repo_root: Path, workspace: Path, skill_paths: tuple[Path, ...] | None
+    ) -> ForcedTargetPreflight:
         """Record whether each forced target is staged, identical and not shadowed."""
         targets = []
         for skill in case.target_skills:
             source = (repo_root / "skills" / skill / "SKILL.md").resolve()
             relative = f"{self.skill_dir}/{skill}/SKILL.md"
             staged = (workspace / relative).resolve()
-            source_sha, staged_sha = _sha256(source), _sha256(staged)
+            source_sha, staged_sha = file_sha256(source), file_sha256(staged)
             source_bytes = source.read_bytes() if source_sha is not None else b""
             expected = _without_invocation_lock(source_bytes)
             if source_sha is None or staged_sha is None:
@@ -624,7 +628,7 @@ class ClaudeRuntime:
         executable: str,
         skill_paths: tuple[Path, ...] | None,
     ) -> list[str]:
-        staged = {*_enabled_skills(case, arm, repo_root), *case.constant_skills}
+        staged = {*enabled_skills(case, arm, repo_root), *case.constant_skills}
         review = case.task_mode == "review"
         # Installed skill copies and the source checkout must stay unreadable, or an
         # unstaged (or stale) copy of a skill could reach the subject.
@@ -647,7 +651,7 @@ class ClaudeRuntime:
         command = [
             executable,
             "-p",
-            _subject_prompt(case, arm, self),
+            subject_prompt(case, arm, self),
             "--json-schema",
             inline_schema(repo_root / "evals" / "schemas" / "subject-output.schema.json"),
             *isolation_flags(config.model, config.reasoning, settings, tools),
@@ -657,7 +661,9 @@ class ClaudeRuntime:
             command.append("--disable-slash-commands")
         return command
 
-    def execute_subject(self, command, workspace, timeout):
+    def execute_subject(
+        self, command: list[str], workspace: Path, timeout: int
+    ) -> tuple[int, str, str, RuntimeIsolation]:
         deadline = time.monotonic() + timeout
         expected = sorted(
             path.parent.name for path in (workspace / self.skill_dir).glob("*/SKILL.md")
@@ -665,13 +671,13 @@ class ClaudeRuntime:
         failure = "claude init isolation check failed: "
         if collision := sorted(set(self.builtin_skills) & set(expected)):
             # A built-in sharing a staged name could run instead of the staged copy.
-            isolation = {
+            collision_isolation: RuntimeIsolation = {
                 "valid": False,
                 "expected_skills": expected,
                 "init_skills": [],
                 "problems": {"builtin_collision": collision},
             }
-            return 1, "", failure + json.dumps(isolation["problems"], sort_keys=True), isolation
+            return 1, "", failure + json.dumps(collision_isolation["problems"], sort_keys=True), collision_isolation
         child = _Child(command, workspace)
         child.init_settled.wait(timeout)
         isolation = init_isolation(child.init, expected)
@@ -692,10 +698,10 @@ class ClaudeRuntime:
     def parse(self, stdout):
         return parse_claude_stream(stdout)
 
-    def commands(self, events):
+    def commands(self, events: Events) -> tuple[ShellCommandEvent, ...]:
         return command_records(events)
 
-    def file_tool_actions(self, events):
+    def file_tool_actions(self, events: Events) -> tuple[FileToolEvent, ...]:
         return file_tool_records(events)
 
     def tool_call_count(self, events):
@@ -767,7 +773,8 @@ class ClaudeRuntime:
         if relative.name != "SKILL.md" or not staged.startswith(b"---\n"):
             return staged
         # Claude shows the SKILL.md body without its frontmatter.
-        return staged.partition(b"\n---\n")[2].lstrip(b"\n")
+        parts = split_frontmatter(staged)
+        return parts[2].lstrip(b"\n") if parts else b""
 
     def external_tool_attempts(self, events):
         return tuple(
