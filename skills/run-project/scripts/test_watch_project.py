@@ -789,6 +789,27 @@ class WatchProjectTests(unittest.TestCase):
         self.assertEqual(wake, {"status": "deadline"})
         self.assertEqual(self.calls["calls"], 2)
 
+    def test_snapshot_preserves_check_validation_order(self):
+        incomplete = pull_request()
+        incomplete["commits"]["nodes"][0]["commit"]["statusCheckRollup"] = {"state": ""}
+        changed = pull_request()
+        changed["commits"]["nodes"][0]["commit"]["statusCheckRollup"] = {"state": "FAILURE"}
+        first = pull_request(checks="PENDING", contexts=[check_run("first")], next_cursor="C1", total=2)
+        unnamed = check_run("first", name="")
+        del unnamed["conclusion"]
+
+        for records, message in (
+            ([incomplete], "incomplete check rollup"),
+            ([first, changed], "check rollup changed during pagination"),
+            ([pull_request(contexts=[unnamed])], "incomplete check context"),
+        ):
+            with self.subTest(message=message):
+                responses = [page([]), *(repository(prs={7: record}) for record in records)]
+                result = self.run_script(["snapshot", *COMMON, "--pr", "7"], responses)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stderr, "")
+                self.assertEqual(json.loads(result.stdout), {"status": "error", "message": f"PR 7: {message}"})
+
     def test_wait_polls_again_after_rate_window_resets_between_check_pages(self):
         current = check_run("build")
         optional = status_context("optional")

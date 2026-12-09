@@ -16,10 +16,16 @@ import subprocess
 import sys
 from enum import Enum
 from functools import partial
+from pathlib import Path
 from typing import Any, Callable, TypedDict
 from urllib.parse import quote
 
-from _common import (
+
+if __name__ == "__main__":
+    # Isolated and safe-path invocations omit the script's directory.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _github import (
     CommandRunner,
     GitHubError,
     gh_api,

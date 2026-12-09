@@ -71,6 +71,17 @@ class PrReadinessTests(unittest.TestCase):
             )
         self.assertEqual(self.output(result)["state"], "MERGED")
 
+    def test_all_run_project_commands_start_in_isolated_python(self):
+        for name in ("pr_readiness.py", "watch_project.py", "rank_tickets.py"):
+            with self.subTest(script=name):
+                result = subprocess.run(
+                    [sys.executable, "-I", str(SCRIPT.with_name(name)), "--help"],
+                    capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("usage:", result.stdout)
+                self.assertEqual(result.stderr, "")
+
     def output(self, result):
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
@@ -174,6 +185,20 @@ class PrReadinessTests(unittest.TestCase):
                 nodes[:2] = order
                 out = self.output(self.run_script("pre", pr, fixture("compare_current")))
                 self.assertEqual(out["checks"]["required"], {"check": "FAILURE"})
+
+    def test_pre_reports_truncated_checks_before_reading_rollup_state(self):
+        pr = fixture("pre_open")
+        commit = pr["data"]["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]
+        commit["statusCheckRollup"] = {"contexts": {"pageInfo": {"hasNextPage": True}}}
+
+        result = self.run_script("pre", pr)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(
+            result.stderr,
+            "pr_readiness: ReadinessError: more than 100 check contexts; read them directly\n",
+        )
 
     def test_pre_rejects_non_object_codex_marker_payload_and_review(self):
         for payload, message in (

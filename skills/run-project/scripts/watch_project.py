@@ -16,10 +16,16 @@ import time
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable, Literal, TypedDict
 from urllib.parse import urlparse
 
-from _common import (
+
+if __name__ == "__main__":
+    # Isolated and safe-path invocations omit the script's directory.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _github import (
     CheckRollup,
     CommandRunner,
     GitHubError,

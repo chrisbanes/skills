@@ -1241,7 +1241,7 @@ post --repository <owner/name> --pr <N> [--status-field <Status field name>]
   `reviewDecision`, closing issues with labels, unresolved review-thread
   count, required check states and other non-passing checks on the head,
   `codexReview` (the latest review-state marker from the `chatgpt-codex-connector` bot, with
-  `currentHead` and `unresolvedFindings`, or null when absent) and `baseDrift`
+  `currentHead` and `unresolvedFindings`, or null when absent or when comment history could not be read fully) and `baseDrift`
   (commits behind and the paths both the PR and the base changed since their
   merge base, which is never newer than the CI base, for the
   [stale CI base](drain-scheduler.md#stale-ci-base) check).
