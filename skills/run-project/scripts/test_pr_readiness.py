@@ -1,33 +1,25 @@
 #!/usr/bin/env python3
 """CLI tests for the PR readiness readback, using recorded `gh api` fixtures."""
 
+import importlib.util
+import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 
 SCRIPT = Path(__file__).with_name("pr_readiness.py")
 FIXTURES = Path(__file__).with_name("fixtures") / "pr_readiness"
 HEAD = "2b3f4316216ddca87989f33b0056ab7057d5c758"
-# Serves queued responses in order and records each call's arguments.
-FAKE_GH = f"""#!{sys.executable}
-import json, os, sys
-path = os.environ["FAKE_GH_STATE"]
-with open(path) as handle:
-    state = json.load(handle)
-response = state["responses"][len(state["argv"])]
-state["argv"].append(sys.argv[1:])
-with open(path, "w") as handle:
-    json.dump(state, handle)
-if "__exit__" in response:
-    sys.stderr.write("HTTP 502")
-    sys.exit(response["__exit__"])
-print(json.dumps(response))
-"""
+SPEC = importlib.util.spec_from_file_location("pr_readiness", SCRIPT)
+assert SPEC and SPEC.loader
+PR_READINESS = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(PR_READINESS)
 
 
 def fixture(name):
@@ -40,34 +32,39 @@ def fixture(name):
 
 
 class PrReadinessTests(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
-        gh = self.root / "bin" / "gh"
-        gh.parent.mkdir()
-        gh.write_text(FAKE_GH)
-        gh.chmod(0o755)
-        self.env = {
-            **os.environ,
-            "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}",
-            "FAKE_GH_STATE": str(self.root / "state.json"),
-        }
-
     def run_script(self, mode, *responses, repository="acme/repo"):
-        state = self.root / "state.json"
-        state.write_text(json.dumps({"responses": list(responses), "argv": []}))
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), mode, "--repository", repository, "--pr", "42"],
-            capture_output=True,
-            text=True,
-            env=self.env,
-            timeout=20,
-        )
-        self.argv = json.loads(state.read_text())["argv"]
-        for call in self.argv:
-            self.assertEqual(call[0], "api")
-        return result
+        self.argv = []
+
+        def run_command(command, *, capture_output, text, timeout):
+            self.assertEqual(["gh", "api"], command[:2])
+            self.assertTrue(capture_output and text)
+            self.assertEqual(timeout, 60)
+            response = responses[len(self.argv)]
+            self.argv.append(command[1:])
+            if "__exit__" in response:
+                return subprocess.CompletedProcess(command, response["__exit__"], "", "HTTP 502")
+            return subprocess.CompletedProcess(command, 0, json.dumps(response), "")
+
+        args = [mode, "--repository", repository, "--pr", "42"]
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            try:
+                code = PR_READINESS.main(args, run_command=run_command)
+            except SystemExit as error:
+                code = error.code
+        return subprocess.CompletedProcess(args, code, stdout.getvalue(), stderr.getvalue())
+
+    def test_cli_uses_gh_and_prints_readiness_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            gh = Path(directory) / "gh"
+            gh.write_text(f"#!/bin/sh\ncat <<'JSON'\n{json.dumps(fixture('post_merged'))}\nJSON\n")
+            gh.chmod(0o755)
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "post", "--repository", "acme/repo", "--pr", "42"],
+                env={**os.environ, "PATH": f"{directory}{os.pathsep}{os.environ['PATH']}"},
+                capture_output=True, text=True, timeout=20,
+            )
+        self.assertEqual(self.output(result)["state"], "MERGED")
 
     def output(self, result):
         self.assertEqual(result.returncode, 0, result.stderr)

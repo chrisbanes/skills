@@ -3,6 +3,7 @@
 node_modules/
 __pycache__/
 *.py[cod]
-.scratch/skill-evals/
+.scratch/*
 evals/fixtures/*/.gradle/
+evals/fixtures/*/.kotlin/
 evals/fixtures/*/build/

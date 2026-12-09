@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """CLI behavior tests for the normalized tracker item ranker."""
 
+import importlib.util
+import io
 import json
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).with_name("rank_tickets.py")
+SPEC = importlib.util.spec_from_file_location("rank_tickets", SCRIPT)
+assert SPEC and SPEC.loader
+RANK_TICKETS = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(RANK_TICKETS)
 DEFAULT_PRIORITY_ARGUMENTS = (
     "--priority",
     "Critical",
@@ -81,25 +89,20 @@ def run_ranker(
     *arguments: str,
     mode: str = "drain",
 ) -> tuple[int, dict]:
-    result = subprocess.run(
-        [
-            sys.executable,
-            str(SCRIPT),
-            "--mode",
-            mode,
-            "--current-user",
-            "chris",
-            *DEFAULT_PROJECT_ARGUMENTS,
-            *DEFAULT_PRIORITY_ARGUMENTS,
-            *DEFAULT_STATUS_ARGUMENTS,
-            *arguments,
-        ],
-        input=json.dumps(items),
-        capture_output=True,
-        check=False,
-        text=True,
-    )
-    return result.returncode, json.loads(result.stdout)
+    argv = [
+        "--mode",
+        mode,
+        "--current-user",
+        "chris",
+        *DEFAULT_PROJECT_ARGUMENTS,
+        *DEFAULT_PRIORITY_ARGUMENTS,
+        *DEFAULT_STATUS_ARGUMENTS,
+        *arguments,
+    ]
+    stdout = io.StringIO()
+    with patch("sys.stdin", io.StringIO(json.dumps(items))), redirect_stdout(stdout):
+        code = RANK_TICKETS.main(argv)
+    return code, json.loads(stdout.getvalue())
 
 
 def ticket(number: int, **overrides: object) -> dict:

@@ -17,6 +17,14 @@ jobs:
           node-version: "22"
           cache: "npm"
 
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.11"
+
       - run: npm ci
 
       - run: npm run references:check
@@ -26,3 +34,14 @@ jobs:
       - run: npm run evals:validate
 
       - run: npm test
+
+  shipped-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.9"
+
+      - run: python -m unittest skills/*/scripts/test_*.py

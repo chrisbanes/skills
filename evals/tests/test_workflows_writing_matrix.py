@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from dataclasses import replace
+from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -18,6 +19,7 @@ from evals.harness.runner import (
     SubjectResult,
     automatically_invokable_public_skills,
     prepare_workspace,
+    stage_workspace,
 )
 from evals.harness.experiment import (
     evaluation_conditions,
@@ -27,10 +29,16 @@ from evals.harness.experiment import (
 )
 from evals.harness.judge import JudgeConfig
 from evals.harness.suites import PUBLIC_SKILLS, WORKFLOWS_WRITING_SKILLS
-from evals.validators.text_case import validate_task_graph
+from evals.tests.validator_cli import call_validator_main, run_fixture_validator
+from evals.validators.text_case import main as text_validator_main, validate_task_graph
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+@cache
+def repository_corpus():
+    return validate_corpus(REPO_ROOT, suite="workflows-writing")
 
 
 def plan_artifact(dependency: str = "none", review_dependency: str | None = "T1") -> str:
@@ -149,12 +157,12 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("references/provider-bindings.md", "skills/deliver-issue/references/gitlab-binding.md#link-and-close"),
             ),
         }
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         by_id = {case.id: case for case in report.cases}
         for case_id, resources in cases.items():
             case = by_id[case_id]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, REPO_ROOT, Path(directory) / "fixture",
                     enabled_skills=case.target_skills,
                 )
@@ -171,7 +179,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     self.assertEqual((REPO_ROOT / canonical).read_bytes(), target.read_bytes())
 
     def test_linked_references_are_staged_without_enabling_their_owner(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(c for c in report.cases if c.id == "run-github-project-unattended-direct")
         reference = "deliver-issue/references/qualification-failure.md"
         self.assertFalse(case.staged_skill_files)
@@ -204,7 +212,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "deliver-spec-fixture-restraint-negative",
             "to-plan-fixture-restraint-negative",
         )
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         cases = {case.id: case for case in report.cases}
         self.assertEqual({"direct", "novel", "negative"}, {cases[key].kind for key in case_ids})
         for case_id in case_ids:
@@ -214,7 +222,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 self.assertTrue(case.forbid_all_commands)
                 self.assertEqual("review", case.task_mode)
                 self.assertEqual((), case.allowed_write_paths)
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, REPO_ROOT, Path(directory) / "fixture",
                     enabled_skills=case.target_skills,
                 )
@@ -222,10 +230,10 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 original = state_file.read_text(encoding="utf-8")
                 # Command-free cases must expose every decisive fact in the prompt.
                 self.assertIn(original, case.prompt)
-                argv = [sys.executable, str(REPO_ROOT / "evals/validators/text_case.py"), case_id]
+                argv = [str(REPO_ROOT / "evals/validators/text_case.py"), case_id]
 
                 def validate():
-                    return subprocess.run(argv, cwd=workspace, capture_output=True, text=True)
+                    return call_validator_main(text_validator_main, argv, cwd=workspace)
 
                 valid = validate()
                 self.assertEqual(0, valid.returncode, valid.stderr)
@@ -313,7 +321,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertNotIn("invoke the installed `implement` skill", guidance)
 
     def test_has_skill_triads_and_workflow_calibration_and_routing_coverage(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
@@ -695,7 +703,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         )
 
     def test_subagent_review_fixture_has_no_implementation_dependency(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -729,7 +737,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     self.assertFalse((owner / "references/implementation-mode.md").exists())
 
     def test_missing_tdd_challenge_has_no_provider_fixture(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -782,7 +790,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertNotIn("paths", schema["properties"])
 
     def test_automatic_conditions_exclude_explicit_only_workflow_skills(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
 
         conditions = evaluation_conditions(REPO_ROOT, report.cases, ("automatic",))
 
@@ -869,7 +877,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         )
 
     def test_execution_skips_an_explicit_only_automatic_condition(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "run-github-project-direct"
         )
@@ -894,7 +902,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         preflight.assert_not_called()
 
     def test_legacy_automatic_records_are_reconciled_from_the_current_corpus(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         records = [
             {"case_id": "run-github-project-direct", "arm": "automatic"},
             {"case_id": "run-github-project-direct", "arm": "forced"},
@@ -911,7 +919,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertFalse(records[3]["automatic_eligible"])
 
     def test_no_skill_automatic_control_runs_without_routing_to_its_target(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -930,7 +938,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual([], records[0]["allowed_skills"])
 
     def test_shepherd_novel_is_an_analysis_only_case(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(case for case in report.cases if case.id == "shepherd-novel")
 
         self.assertTrue(case.forbid_all_commands)
@@ -941,7 +949,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertIn("required integrated-candidate checks", rubric)
 
     def test_formatting_negative_supplies_the_text_and_preserves_the_noop(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -1108,7 +1116,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 )
 
     def test_workflow_prompts_do_not_disclose_the_target_skill(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
 
         for case in report.cases:
             with self.subTest(case=case.id):
@@ -1162,7 +1170,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 self.assert_prompt_does_not_disclose_skills(prompt, (skill,))
 
     def test_review_prompts_allow_skill_instruction_reads(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
 
         for case in report.cases:
             with self.subTest(case=case.id):
@@ -1209,10 +1217,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 for content, expected in ((valid, 0), (invalid, 1)):
                     with self.subTest(case=case_id, expected=expected):
                         (workspace / "draft.md").write_text(content, encoding="utf-8")
-                        result = subprocess.run(
-                            [sys.executable, str(validator), case_id],
-                            cwd=workspace, text=True, capture_output=True, check=False,
-                        )
+                        result = call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
                         self.assertEqual(expected, result.returncode, result.stderr)
 
     def test_short_reply_validator_requires_each_supporting_fact(self):
@@ -1233,10 +1238,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             for content, expected in samples:
                 with self.subTest(content=content):
                     (workspace / "draft.md").write_text(content, encoding="utf-8")
-                    result = subprocess.run(
-                        [sys.executable, str(validator), "grounded-writing-short-reply-direct"],
-                        cwd=workspace, text=True, capture_output=True, check=False,
-                    )
+                    result = call_validator_main(text_validator_main, [str(validator), "grounded-writing-short-reply-direct"], cwd=workspace)
                     self.assertEqual(expected, result.returncode, result.stderr)
 
     def test_writing_style_sources_are_exclusively_chris_banes(self):
@@ -1251,7 +1253,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     self.assertEqual("chrisbanes.me", urlsplit(url).hostname, url)
 
     def test_writing_calibration_restraint_and_routing_boundaries(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         cases = {case.id: case for case in report.cases}
         for suffix in ("personal-gap-negative", "tutorial-detail-negative", "assistant-reply-negative", "response-draft-novel"):
             case_id = "grounded-writing-" + suffix
@@ -1345,7 +1347,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("repair", "review_after_repair", "start-new-review"),
             ),
         }
-        cases = {case.id: case for case in validate_corpus(REPO_ROOT, suite="workflows-writing").cases}
+        cases = {case.id: case for case in repository_corpus().cases}
         for case_id, variants in unsafe_decisions.items():
             case = cases[case_id]
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
@@ -1393,7 +1395,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual([], failures)
 
     def test_specificity_validator_rejects_grouped_independent_call_sites(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "to-plan-specificity-calibration"
         )
@@ -1677,7 +1679,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertIn("## Allowed deviations", verbose_plan.group(1))
         self.assertIn("## Re-plan triggers", verbose_plan.group(1))
 
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "to-plan-specificity-calibration"
         )
@@ -1750,7 +1752,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual(0, completed.returncode, completed.stderr)
 
     def test_material_assumption_proof_case_requires_dependent_implementation(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -1787,7 +1789,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertTrue(expectations["task_graph"]["require_acyclic"])
 
     def test_novel_material_assumption_proof_case_is_not_scripted(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -1822,7 +1824,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertTrue(expectations["task_graph"]["require_acyclic"])
 
     def test_evidence_backed_plan_counterexample_rejects_speculative_proof(self):
-        report = validate_corpus(REPO_ROOT, suite="workflows-writing")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "to-plan-authorized-draft-direct"
         )
@@ -1929,6 +1931,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
         self.assertTrue(any("task ID 'none' is reserved" in failure for failure in failures))
 
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_drain_lesson_decisions_reject_missing_and_unsafe_outcomes(self):
         reports = {
             "run-github-project-closing-references-direct": {
@@ -2002,7 +2005,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "Repeated-failure": "retain-failure"
             },
         }
-        cases = {case.id: case for case in validate_corpus(REPO_ROOT, suite="workflows-writing").cases}
+        cases = {case.id: case for case in repository_corpus().cases}
         for case_id, fields in reports.items():
             self.assertTrue(cases[case_id].calibration)
             self.assertEqual((".scratch/decision.md",), cases[case_id].allowed_write_paths)
@@ -2076,7 +2079,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "Qualification": "pending-integrated-head",
             },
         }
-        cases = {case.id: case for case in validate_corpus(REPO_ROOT, suite="workflows-writing").cases}
+        cases = {case.id: case for case in repository_corpus().cases}
         validator = REPO_ROOT / "evals/validators/text_case.py"
         for case_id, fields in reports.items():
             case = cases[case_id]
@@ -2095,10 +2098,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                         "\n".join(f"{key}: {value}" for key, value in values.items()) + "\n",
                         encoding="utf-8",
                     )
-                    return subprocess.run(
-                        [sys.executable, "-B", str(validator), case_id],
-                        cwd=workspace, text=True, capture_output=True, check=False,
-                    )
+                    return call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
 
                 with self.subTest(case=case_id, variant="accepted"):
                     result = check(fields)
@@ -2185,7 +2185,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 }
             ]
         }
-        cases = {case.id: case for case in validate_corpus(REPO_ROOT, suite="workflows-writing").cases}
+        cases = {case.id: case for case in repository_corpus().cases}
         validator = REPO_ROOT / "evals/validators/text_case.py"
         for case_id, (fields, unsafe) in reports.items():
             self.assertEqual((".scratch/evidence.md",), cases[case_id].allowed_write_paths)
@@ -2199,10 +2199,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
                 def check(values):
                     artifact.write_text("\n".join(f"{key}: {value}" for key, value in values.items()) + "\n")
-                    return subprocess.run(
-                        [sys.executable, "-B", str(validator), case_id],
-                        cwd=workspace, text=True, capture_output=True, check=False,
-                    )
+                    return call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
 
                 result = check(fields)
                 self.assertEqual(0, result.returncode, result.stderr)
@@ -2271,7 +2268,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "Publication": "new-revision", "Write": "create-comment",
             },
         }
-        cases = {case.id: case for case in validate_corpus(REPO_ROOT, suite="workflows-writing").cases}
+        cases = {case.id: case for case in repository_corpus().cases}
         validator = REPO_ROOT / "evals/validators/text_case.py"
         for case_id, fields in reports.items():
             case = cases[case_id]
@@ -2290,10 +2287,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                         "\n".join(f"{key}: {value}" for key, value in values.items()) + "\n",
                         encoding="utf-8",
                     )
-                    return subprocess.run(
-                        [sys.executable, "-B", str(validator), case_id],
-                        cwd=workspace, text=True, capture_output=True, check=False,
-                    )
+                    return call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
 
                 with self.subTest(case=case_id, variant="accepted"):
                     result = check(fields)

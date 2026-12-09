@@ -26,7 +26,7 @@ CANDIDATE_ACTION_RANK = {
 CANDIDATE_OUTPUT_ACTIONS = {"resume-implementation": "claim"}
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Validate claims and rank eligible normalized tracker items.",
     )
@@ -146,7 +146,7 @@ def parse_args() -> argparse.Namespace:
         default=1,
         help="Positive implementation-claim limit established by the controller.",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def configured_wayfinder_labels(args: argparse.Namespace) -> dict[str, str] | None:
@@ -1243,8 +1243,8 @@ def claim_rank(item: dict[str, Any]) -> int:
     return 2
 
 
-def main() -> int:
-    args = parse_args()
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     try:
         payload = json.load(sys.stdin)
         if not isinstance(payload, list):

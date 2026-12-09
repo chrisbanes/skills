@@ -13,7 +13,7 @@ from evals.harness.runner import SubjectResult, subject_output_valid
 from evals.harness.grade import _command_invocations, _shell_source, grade_subject
 
 
-def make_case(root: Path, *, task_mode="edit", validators=None, allowed=None):
+def make_case(root: Path, *, task_mode="edit", validators=(), allowed=None):
     return EvalCase(
         id="case",
         title="Case",
@@ -24,7 +24,7 @@ def make_case(root: Path, *, task_mode="edit", validators=None, allowed=None):
         kind="direct",
         fixture="compose-jvm",
         allowed_write_paths=tuple(allowed or ()),
-        validators=tuple(validators or (Validator(("python3", "-c", "pass"), 5),)),
+        validators=tuple(validators),
         rubric=({"id": "correct", "text": "Correct"},),
         provenance={"kind": "synthetic"},
         prompt="Do it\n",
@@ -64,6 +64,7 @@ class DeterministicGradeTest(unittest.TestCase):
     def test_passes_objective_checks_for_declared_edit(self):
         case = make_case(
             self.workspace,
+            validators=(Validator(("python3", "-c", "pass"), 5),),
             allowed=("src/main/kotlin/example/Subject.kt",),
         )
         result = make_result(
@@ -153,7 +154,7 @@ class DeterministicGradeTest(unittest.TestCase):
         ):
             case = load_case(repo_root / "evals/cases" / case_id / "case.json", repo_root)
             # Isolate action grading from the cases' content validators.
-            case = replace(case, validators=(Validator(("python3", "-c", "pass"), 5),))
+            case = replace(case, validators=())
             for runtime in ("codex", "claude"):
                 skill_dir = ".agents" if runtime == "codex" else ".claude"
                 entry = f"{skill_dir}/skills/gradle-run/SKILL.md"

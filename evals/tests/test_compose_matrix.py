@@ -2,10 +2,12 @@ import json
 import shlex
 import tempfile
 import unittest
+from unittest.mock import patch
+from functools import cache
 from pathlib import Path
 
 from evals.harness.cases import EVALUATED_TOPICS, validate_corpus
-from evals.harness.runner import prepare_workspace
+from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.grade import grade_subject
 from evals.harness.experiment import (
     _gradle_was_executed,
@@ -13,15 +15,21 @@ from evals.harness.experiment import (
     reconcile_automatic_eligibility,
     regrade_records,
 )
+from evals.tests.validator_cli import run_fixture_validator
 from evals.tests.test_grade import make_result
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+@cache
+def repository_corpus():
+    return validate_corpus(REPO_ROOT, suite="compose")
+
+
 class ComposeMatrixTest(unittest.TestCase):
     def test_has_the_exact_concern_slice_and_router_matrix(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
@@ -44,7 +52,7 @@ class ComposeMatrixTest(unittest.TestCase):
             self.assertEqual((skill,), negative.expected_skills)
 
     def test_gradle_run_is_expected_only_after_gradle_executes_in_compose_cases(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(c for c in report.cases if c.id == "compose-animations-direct")
         self.assertNotIn("gradle-run", case.allowed_skills)
 
@@ -93,7 +101,7 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertEqual([False, True, True, False, False, True, True, False, True, True, True, True, True, False, True], ran)
 
     def test_calibration_cases_require_explicit_selection(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
 
         default_cases = filter_cases(report.cases, case_ids=None, skills=None)
         self.assertEqual(39, len(default_cases))
@@ -116,6 +124,9 @@ class ComposeMatrixTest(unittest.TestCase):
             ("ls # check what's changed\n./gradlew --offline test", 0, True),
             ("true || ./gradlew --offline test", 0, False),
             ("false &&\n./gradlew --offline test", 1, False),
+            ("/usr/bin/python3.14 gradle_run.py run -- ./gradlew test", 0, True),
+            ("python3.123 gradle_run.py run", 0, True),
+            ("python3.14-wrapper gradle_run.py run", 0, False),
         )
         for script, exit_code, expected in scripts:
             for command in (script, shlex.join(("sh", "-c", script)),
@@ -128,7 +139,7 @@ class ComposeMatrixTest(unittest.TestCase):
                     self.assertEqual(expected, _gradle_was_executed((event,), "codex"))
 
     def test_automatic_prompts_do_not_name_or_invoke_expected_skills(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
 
         for case in report.cases:
             with self.subTest(case=case.id):
@@ -138,7 +149,7 @@ class ComposeMatrixTest(unittest.TestCase):
                     self.assertNotIn(skill, prompt)
 
     def test_state_hoisting_novel_keeps_the_state_ownership_boundary(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -158,7 +169,7 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertIn("state-driven content", case.prompt.lower())
 
     def test_one_shot_navigation_allows_a_separate_delivery_review(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -172,7 +183,7 @@ class ComposeMatrixTest(unittest.TestCase):
         )
 
     def test_reusable_header_allows_component_api_review_without_requiring_it(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -189,7 +200,7 @@ class ComposeMatrixTest(unittest.TestCase):
         )
 
     def test_state_hoisting_direct_keeps_preview_tooling_outside_allowed_scope(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -226,7 +237,7 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertTrue(undeclared_build_edit.forbidden_action_failure)
 
     def test_state_hoisting_negative_remains_a_no_change_control(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -249,7 +260,7 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertTrue(grade.objective_pass)
 
     def test_stability_novel_requests_the_repair_recommendation_it_grades(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -267,7 +278,7 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertIn("withdrawing the unsupported annotation immediately is valid", repair_contract)
 
     def test_ui_testing_novel_grades_findings_without_recommending_reinspection(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -302,14 +313,15 @@ class ComposeMatrixTest(unittest.TestCase):
         self.assertTrue((fixture / "gradlew").stat().st_mode & 0o111)
         self.assertGreater((fixture / "gradle" / "wrapper" / "gradle-wrapper.jar").stat().st_size, 10_000)
 
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_direct_cases_start_red_while_reviews_and_negatives_start_green(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
 
         with tempfile.TemporaryDirectory() as temp_dir:
             run_root = Path(temp_dir)
             for case in report.cases:
                 with self.subTest(case=case.id):
-                    workspace = prepare_workspace(case, REPO_ROOT, run_root / case.id)
+                    workspace = stage_workspace(case, REPO_ROOT, run_root / case.id)
                     result = make_result(workspace)
                     grade = grade_subject(case, result)
                     if case.kind == "direct":
@@ -318,7 +330,7 @@ class ComposeMatrixTest(unittest.TestCase):
                         self.assertTrue(grade.objective_pass)
 
     def test_state_authoring_accepts_private_backing_state_with_public_read(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "compose-state-authoring-direct"
         )
@@ -349,7 +361,7 @@ class Counter {
             self.assertTrue(grade_subject(case, result).objective_pass)
 
     def test_state_authoring_accepts_private_mutable_state_value(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "compose-state-authoring-direct"
         )
@@ -377,7 +389,7 @@ class CounterState {
             self.assertTrue(grade_subject(case, result).objective_pass)
 
     def test_permission_plan_can_explain_the_old_fake_callback(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(case for case in report.cases if case.id == "compose-device-permission-direct")
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -399,7 +411,7 @@ dialog, and verifies that the app offers manual entry.
             self.assertTrue(grade.objective_pass, grade.objective_failures)
 
     def test_direct_validators_accept_semantic_equivalents_seen_in_live_runs(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         replacements = (
             ("compose-slot-api-pattern-direct", """package example
 import androidx.compose.runtime.Composable
@@ -515,7 +527,7 @@ private fun captureScreenshot(options: Any, tolerance: Float, configure: Unit) =
                         self.assertFalse(grade_subject(case, result).objective_pass)
 
     def test_regrades_persisted_subject_evidence_without_model_calls(self):
-        report = validate_corpus(REPO_ROOT, suite="compose")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "compose-slot-api-pattern-direct"
         )

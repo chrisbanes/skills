@@ -1,0 +1,15 @@
+[project]
+name = "chrisbanes-skills-tooling"
+version = "0.0.0"
+requires-python = ">=3.11"
+
+[tool.uv]
+package = false
+cache-dir = ".scratch/uv"
+
+[dependency-groups]
+dev = ["pytest", "pytest-xdist"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+testpaths = ["scripts", "skills", "evals/tests"]

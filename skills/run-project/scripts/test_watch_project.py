@@ -1,18 +1,28 @@
 #!/usr/bin/env python3
-"""Tests for the read-only GitHub Project watcher, using a fake `gh`."""
+"""Tests for the read-only GitHub Project watcher, using recorded `gh` responses."""
 
+import importlib.util
+import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
 SCRIPT = Path(__file__).with_name("watch_project.py")
+SPEC = importlib.util.spec_from_file_location("watch_project", SCRIPT)
+assert SPEC and SPEC.loader
+WATCH_PROJECT = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = WATCH_PROJECT
+SPEC.loader.exec_module(WATCH_PROJECT)
+START = datetime(2026, 10, 1, tzinfo=timezone.utc)
+
 COMMON = (
     "--project-id",
     "PVT_1",
@@ -21,33 +31,6 @@ COMMON = (
     "--status-field",
     "Status",
 )
-FAKE_GH = f"""#!{sys.executable}
-import json, os, sys, time
-path = os.environ["FAKE_GH_STATE"]
-with open(path) as handle:
-    state = json.load(handle)
-total = len(state["responses"])
-start = state["loop_from"] if state["loop_from"] is not None else total - 1
-calls = state["calls"]
-index = calls if calls < total else start + (calls - total) % (total - start)
-state["calls"] += 1
-state["argv"].append(sys.argv[1:])
-with open(path, "w") as handle:
-    json.dump(state, handle)
-response = state["responses"][index]
-if "__sleep__" in response:
-    time.sleep(response["__sleep__"])
-if wake_at := response.pop("__sleep_until__", None):
-    time.sleep(max(0, wake_at - time.time()))
-if "__exit__" in response:
-    sys.stderr.write(response.get("stderr", ""))
-    sys.exit(response["__exit__"])
-for alias, history in response.pop("__commit_history__", {{}}).items():
-    query = next(arg for arg in sys.argv if arg.startswith("query="))
-    count = int(query.split("commits(last: ", 1)[1].split(")", 1)[0])
-    response["data"]["repository"][alias]["commits"]["nodes"] = history[-count:]
-print(json.dumps(response))
-"""
 DEFAULT_RATE = {"cost": 1, "remaining": 4000, "resetAt": "2999-01-01T00:00:00Z"}
 
 
@@ -183,40 +166,65 @@ def parent_batch(*pages):
 
 
 def iso(delta_seconds):
-    moment = datetime.now(timezone.utc) + timedelta(seconds=delta_seconds)
-    return moment.isoformat()
+    return (START + timedelta(seconds=delta_seconds)).isoformat()
 
 
 class WatchProjectTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        root = Path(self.tmp.name)
-        gh = root / "bin" / "gh"
-        gh.parent.mkdir()
-        gh.write_text(FAKE_GH)
-        gh.chmod(0o755)
-        self.root = root
-        self.env = {
-            **os.environ,
-            "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}",
-            "FAKE_GH_STATE": str(root / "state.json"),
-        }
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
 
-    def run_script(self, args, responses, timeout=20, loop_from=None):
-        state = self.root / "state.json"
-        state.write_text(json.dumps(
-                {"responses": responses, "calls": 0, "argv": [], "loop_from": loop_from}
-            ))
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), *args],
-            capture_output=True,
-            text=True,
-            env=self.env,
-            timeout=timeout,
-        )
-        self.calls = json.loads(state.read_text())
-        return result
+    def run_script(self, args, responses, loop_from=None):
+        now = START
+        self.calls = {"calls": 0, "argv": []}
+        self.timeouts = []
+        self.sleeps = []
+        total = len(responses)
+        loop_start = loop_from if loop_from is not None else total - 1
+
+        def sleep(seconds):
+            nonlocal now
+            now += timedelta(seconds=seconds)
+
+        def wait_for_next_request(seconds):
+            self.sleeps.append(seconds)
+            sleep(seconds)
+
+        def run_command(command, *, capture_output, text, timeout):
+            self.assertEqual(["gh", "api", "graphql"], command[:3])
+            self.assertTrue(capture_output and text)
+            self.assertTrue(responses, "unexpected GitHub request")
+            calls = self.calls["calls"]
+            index = calls if calls < total else loop_start + (calls - total) % (total - loop_start)
+            self.calls["calls"] += 1
+            self.calls["argv"].append(command[1:])
+            self.timeouts.append(timeout)
+            response = deepcopy(responses[index])
+            delay = response.pop("__sleep__", 0)
+            if wake_at := response.pop("__sleep_until__", None):
+                delay = max(0, (wake_at - now).total_seconds())
+            if delay > timeout:
+                sleep(timeout)
+                raise subprocess.TimeoutExpired(command, timeout)
+            sleep(delay)
+            code = response.pop("__exit__", 0)
+            if code:
+                return subprocess.CompletedProcess(command, code, "", response.get("stderr", ""))
+            for alias, history in response.pop("__commit_history__", {}).items():
+                query = next(arg for arg in command if arg.startswith("query="))
+                count = int(query.split("commits(last: ", 1)[1].split(")", 1)[0])
+                response["data"]["repository"][alias]["commits"]["nodes"] = history[-count:]
+            return subprocess.CompletedProcess(command, 0, json.dumps(response), "")
+
+        runtime = WATCH_PROJECT.WatchRuntime(now=lambda: now, sleep=wait_for_next_request, run_command=run_command)
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            try:
+                code = WATCH_PROJECT.main(args, runtime=runtime)
+            except SystemExit as error:
+                code = error.code
+        return subprocess.CompletedProcess(args, code, stdout.getvalue(), stderr.getvalue())
 
     def snapshot(self, responses, *extra):
         result = self.run_script(["snapshot", *COMMON, *extra], responses)
@@ -246,6 +254,18 @@ class WatchProjectTests(unittest.TestCase):
         lines = result.stdout.strip().splitlines()
         self.assertEqual(len(lines), 1, result.stdout + result.stderr)
         return result, json.loads(lines[0])
+
+    def test_cli_uses_gh_and_prints_snapshot_json(self):
+        gh = self.root / "gh"
+        gh.write_text(f"#!/bin/sh\ncat <<'JSON'\n{json.dumps(page([]))}\nJSON\n")
+        gh.chmod(0o755)
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "snapshot", *COMMON],
+            env={**os.environ, "PATH": f"{self.root}{os.pathsep}{os.environ['PATH']}"},
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["item"], {})
 
     def test_snapshot_follows_pagination_and_includes_backlog(self):
         fingerprint, _ = self.snapshot(
@@ -802,10 +822,10 @@ class WatchProjectTests(unittest.TestCase):
         completed = repository(prs={
             7: pull_request(checks="PENDING", contexts=[status_context("build", "SUCCESS")], total=2)
         })
-        deadline = datetime.now(timezone.utc) + timedelta(seconds=2)
+        deadline = START + timedelta(seconds=2)
         # Return the last page after the deadline, within the subprocess timeout floor.
-        first["__sleep_until__"] = deadline.timestamp() - 0.7
-        completed["__sleep_until__"] = deadline.timestamp() + 0.05
+        first["__sleep_until__"] = deadline - timedelta(seconds=0.7)
+        completed["__sleep_until__"] = deadline + timedelta(seconds=0.05)
         result, wake = self.wait(baseline, [page([]), first, completed], "--pr", "7",
                                  deadline=deadline.isoformat())
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -999,13 +1019,10 @@ class WatchProjectTests(unittest.TestCase):
 
     def test_hung_gh_is_bounded_by_the_deadline(self):
         _, baseline = self.snapshot([page([])])
-        started = time.monotonic()
-        result, report = self.wait(
-            baseline, [{"__sleep__": 30}], deadline=iso(3)
-        )
-        self.assertLess(time.monotonic() - started, 15)
-        self.assertIn(report["status"], ("error", "deadline"))
-        self.assertEqual(result.returncode, 1 if report["status"] == "error" else 0)
+        result, report = self.wait(baseline, [{"__sleep__": 30}], deadline=iso(3))
+        self.assertEqual(self.timeouts, [3.0])
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(report, {"status": "error", "message": "gh timed out after 3s"})
 
     def test_unknown_status_becoming_todo_is_reported(self):
         _, baseline = self.snapshot([page([item("I1", "UNKNOWN")])])
@@ -1046,7 +1063,6 @@ class WatchProjectTests(unittest.TestCase):
     def test_expired_budget_mid_cycle_continues_without_error(self):
         _, baseline = self.snapshot([page([item("I1", "Todo")])])
         exhausted = {"cost": 1, "remaining": 0, "resetAt": iso(-60)}
-        started = time.monotonic()
         _, report = self.wait(
             baseline,
             [
@@ -1054,18 +1070,17 @@ class WatchProjectTests(unittest.TestCase):
                 page([item("I2", "Todo")]),
             ],
         )
-        self.assertLess(time.monotonic() - started, 10)
+        self.assertEqual(self.sleeps, [])
         self.assertEqual(report["status"], "changed")
         self.assertEqual(self.calls["calls"], 2)
 
     def test_snapshot_errors_instead_of_sleeping_for_the_budget(self):
         exhausted = {"cost": 1, "remaining": 0, "resetAt": iso(3600)}
-        started = time.monotonic()
         result = self.run_script(
             ["snapshot", *COMMON],
             [page([item("I1", "Todo")], next_cursor="C1", rate=exhausted), page([])],
         )
-        self.assertLess(time.monotonic() - started, 10)
+        self.assertEqual(self.sleeps, [])
         self.assertEqual(result.returncode, 1)
         self.assertEqual(json.loads(result.stdout)["status"], "error")
         self.assertEqual(self.calls["calls"], 1)

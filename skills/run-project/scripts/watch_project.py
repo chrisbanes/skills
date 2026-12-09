@@ -14,9 +14,22 @@ import subprocess
 import sys
 import time
 from collections import deque
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlparse
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+@dataclass(frozen=True)
+class WatchRuntime:
+    now: Callable[[], datetime] = now
+    sleep: Callable[[float], None] = time.sleep
+    run_command: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run
+
 
 ITEMS_QUERY = """
 query($id: ID!, $status: String!, $after: String) {
@@ -107,20 +120,20 @@ def repository_query(prs: list[int], issues: list[int], *, checks_only: bool = F
     )
 
 
-def seconds_left(deadline: datetime | None) -> float:
+def seconds_left(runtime: WatchRuntime, deadline: datetime | None) -> float:
     """Subprocess timeout: at most 60s, never past the deadline."""
     if deadline is None:
         return 60.0
-    return max(1.0, min(60.0, (deadline - now()).total_seconds()))
+    return max(1.0, min(60.0, (deadline - runtime.now()).total_seconds()))
 
 
-def graphql(query: str, deadline: datetime | None, **variables: str) -> dict[str, Any]:
+def graphql(runtime: WatchRuntime, query: str, deadline: datetime | None, **variables: str) -> dict[str, Any]:
     command = ["gh", "api", "graphql", "-f", f"query={query}"]
     for key, value in variables.items():
         command += ["-f", f"{key}={value}"]
     try:
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=seconds_left(deadline)
+        result = runtime.run_command(
+            command, capture_output=True, text=True, timeout=seconds_left(runtime, deadline)
         )
     except subprocess.TimeoutExpired as error:
         raise WatchError(f"gh timed out after {error.timeout:g}s") from error
@@ -138,7 +151,7 @@ def graphql(query: str, deadline: datetime | None, **variables: str) -> dict[str
     return response["data"]
 
 
-def await_budget(rate: dict[str, Any], deadline: datetime | None) -> bool:
+def await_budget(runtime: WatchRuntime, rate: dict[str, Any], deadline: datetime | None) -> bool:
     """Sleep out an exhausted rate budget before the next request.
 
     Returns False when the deadline arrives first. Without a deadline there is
@@ -146,13 +159,13 @@ def await_budget(rate: dict[str, Any], deadline: datetime | None) -> bool:
     """
     if rate["remaining"] >= rate["cost"]:
         return True
-    reset_in = (parse_time(rate["resetAt"]) - now()).total_seconds()
+    reset_in = (parse_time(rate["resetAt"]) - runtime.now()).total_seconds()
     if reset_in <= 0:
         return True
     if deadline is None:
         raise WatchError(f"rate limit exhausted until {rate['resetAt']}")
-    left = max(0.0, (deadline - now()).total_seconds())
-    time.sleep(min(reset_in, left))
+    left = max(0.0, (deadline - runtime.now()).total_seconds())
+    runtime.sleep(min(reset_in, left))
     return reset_in < left
 
 
@@ -182,7 +195,7 @@ def parent_query(node_ids: list[str], cursors: dict[str, str]) -> tuple[str, dic
             + " ".join(aliases) + " }", {**variables, **cursors})
 
 
-def fetch_parent(args: argparse.Namespace, deadline: datetime | None) -> dict[str, Any] | None:
+def fetch_parent(runtime: WatchRuntime, args: argparse.Namespace, deadline: datetime | None) -> dict[str, Any] | None:
     """Read every descendant and transitive blocker, including closed nodes."""
     pending = deque([args.parent_id])
     prefetched = {}
@@ -216,10 +229,10 @@ def fetch_parent(args: argparse.Namespace, deadline: datetime | None) -> dict[st
                             batch.append(candidate)
                             if len(batch) == PARENT_BATCH_SIZE:
                                 break
-                if limits and not await_budget(limits[-1], deadline):
+                if limits and not await_budget(runtime, limits[-1], deadline):
                     return None
                 query, variables = parent_query(batch, cursors)
-                data = graphql(query, deadline, **variables)
+                data = graphql(runtime, query, deadline, **variables)
                 limits.append(data["rateLimit"])
                 for index, identity in enumerate(batch):
                     prefetched[identity] = data.get(f"node{index}")
@@ -301,6 +314,7 @@ def check_rollup(record: Any, number: int, pr_id: Any, head: Any) -> dict[str, A
 
 
 def fetch_checks(
+    runtime: WatchRuntime,
     number: int, record: Any, owner: str, name: str,
     limits: list[dict[str, Any]], deadline: datetime | None,
 ) -> dict[str, Any] | None:
@@ -359,9 +373,9 @@ def fetch_checks(
         if more is not True or not nodes or len(contexts) >= total or cursor is None:
             raise WatchError(f"PR {number}: incomplete check context pagination")
         seen_cursors.add(cursor)
-        if (deadline is not None and now() >= deadline) or not await_budget(limits[-1], deadline):
+        if (deadline is not None and runtime.now() >= deadline) or not await_budget(runtime, limits[-1], deadline):
             return None
-        data = graphql(repository_query([number], [], checks_only=True), deadline,
+        data = graphql(runtime, repository_query([number], [], checks_only=True), deadline,
                        owner=owner, name=name, checkAfter=cursor)
         limits.append(data["rateLimit"])
         records = data.get("repository")
@@ -370,6 +384,7 @@ def fetch_checks(
 
 
 def fetch(
+    runtime: WatchRuntime,
     args: argparse.Namespace, deadline: datetime | None = None, *,
     replacement_prs: list[int] | None = None, replacement_issues: list[int] | None = None,
 ) -> dict[str, Any] | None:
@@ -384,7 +399,7 @@ def fetch(
     prs = replacement_prs if targeted else args.pr
     issues = (replacement_issues or []) if targeted else args.issue
     pages: list[dict[str, Any]] = []
-    parent = fetch_parent(args, deadline) if args.parent_id and not targeted else None
+    parent = fetch_parent(runtime, args, deadline) if args.parent_id and not targeted else None
     if args.parent_id and not targeted and parent is None:
         return None
     after = ""
@@ -394,9 +409,9 @@ def fetch(
         variables = {"id": args.project_id, "status": args.status_field}
         if after:
             variables["after"] = after
-        if pages and not await_budget(pages[-1]["rateLimit"], deadline):
+        if pages and not await_budget(runtime, pages[-1]["rateLimit"], deadline):
             return None
-        data = graphql(ITEMS_QUERY, deadline, **variables)
+        data = graphql(runtime, ITEMS_QUERY, deadline, **variables)
         pages.append(data)
         items = (data.get("node") or {}).get("items")
         if items is None:
@@ -425,9 +440,10 @@ def fetch(
     limits = [*(parent["limits"] if parent else []), *(page["rateLimit"] for page in pages)]
     if prs or issues:
         owner, _, name = args.repository.partition("/")
-        if limits and not await_budget(limits[-1], deadline):
+        if limits and not await_budget(runtime, limits[-1], deadline):
             return None
         repo = graphql(
+            runtime,
             repository_query(prs, issues), deadline, owner=owner, name=name
         )
         records = repo.get("repository")
@@ -438,7 +454,7 @@ def fetch(
                 raise WatchError(f"issue{number} not found")
         limits.append(repo["rateLimit"])
         for number in dict.fromkeys(prs):
-            fields = fetch_checks(number, records.get(f"pr{number}"), owner, name, limits, deadline)
+            fields = fetch_checks(runtime, number, records.get(f"pr{number}"), owner, name, limits, deadline)
             if fields is None:
                 return None
             checks[f"pr{number}"] = fields
@@ -530,15 +546,11 @@ def parse_time(value: str) -> datetime:
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
-def now() -> datetime:
-    return datetime.now(timezone.utc)
-
-
 def report(payload: dict[str, Any]) -> None:
     print(json.dumps(payload, sort_keys=True), flush=True)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     common = argparse.ArgumentParser(add_help=False)
     scope = common.add_mutually_exclusive_group(required=True)
@@ -566,7 +578,7 @@ def parse_args() -> argparse.Namespace:
     wait_command.add_argument("--baseline", required=True, help="file written by snapshot")
     wait_command.add_argument("--deadline", required=True, help="ISO-8601 timestamp")
     wait_command.add_argument("--interval", type=float, default=120.0, help="seconds")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def snapshot_scope(args: argparse.Namespace) -> dict[str, Any]:
@@ -591,16 +603,16 @@ def load_baseline(path: str, args: argparse.Namespace) -> dict[str, Any]:
     return baseline
 
 
-def wait(args: argparse.Namespace) -> int:
+def wait(runtime: WatchRuntime, args: argparse.Namespace) -> int:
     baseline = load_baseline(args.baseline, args)
     deadline = parse_time(args.deadline)
-    while now() < deadline:
-        responses = fetch(args, deadline)
+    while runtime.now() < deadline:
+        responses = fetch(runtime, args, deadline)
         if responses is None:
             break
         current = fingerprint(responses)
         changes = diff(baseline, current)
-        if now() >= deadline:
+        if runtime.now() >= deadline:
             break
         if changes:
             report({"status": "changed", "changes": changes})
@@ -608,14 +620,14 @@ def wait(args: argparse.Namespace) -> int:
         pause = args.interval
         rate = responses["rate"]
         if rate["remaining"] < rate["cost"]:
-            pause = max(pause, (parse_time(rate["resetAt"]) - now()).total_seconds())
-        time.sleep(max(0.0, min(pause, (deadline - now()).total_seconds())))
+            pause = max(pause, (parse_time(rate["resetAt"]) - runtime.now()).total_seconds())
+        runtime.sleep(max(0.0, min(pause, (deadline - runtime.now()).total_seconds())))
     report({"status": "deadline"})
     return 0
 
 
-def main() -> int:
-    args = parse_args()
+def main(argv: list[str] | None = None, *, runtime: WatchRuntime = WatchRuntime()) -> int:
+    args = parse_args(argv)
     try:
         owner, _, name = args.repository.partition("/")
         if not owner.strip() or not name.strip() or "/" in name:
@@ -631,7 +643,7 @@ def main() -> int:
                 old_prs = prior["pullRequest"]
                 selected = sorted({n for n in args.pr if n in refresh or str(n) not in old_prs})
                 new_issues = sorted({n for n in args.issue if str(n) not in prior["issue"]})
-                fresh = fingerprint(fetch(args, replacement_prs=selected, replacement_issues=new_issues))
+                fresh = fingerprint(fetch(runtime, args, replacement_prs=selected, replacement_issues=new_issues))
                 # Keep unrefreshed and removed identities visible as drift on the next wait.
                 current = {
                     **prior,
@@ -639,12 +651,12 @@ def main() -> int:
                     "issue": {**prior["issue"], **fresh["issue"]},
                 }
             else:
-                current = {**fingerprint(fetch(args)), "scope": snapshot_scope(args)}
+                current = {**fingerprint(fetch(runtime, args)), "scope": snapshot_scope(args)}
             report(current)
             return 0
         if not math.isfinite(args.interval) or args.interval <= 0:
             raise WatchError("--interval must be finite and positive")
-        return wait(args)
+        return wait(runtime, args)
     except (WatchError, OSError, ValueError, KeyError, TypeError) as error:
         report({"status": "error", "message": str(error) or type(error).__name__})
         return 1
