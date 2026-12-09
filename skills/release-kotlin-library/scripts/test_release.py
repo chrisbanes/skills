@@ -110,6 +110,39 @@ class ReleaseLogicTest(unittest.TestCase):
             CHANGELOG.replace("## Unreleased\n\n", "## Unreleased\n\n## 1.2.0 (2026-09-06)\n\n"),
         )
 
+    def test_snapshot_discovery_reports_kotlin_coordinates_without_a_property(self):
+        api = self.root / "library/api/api.txt"
+        api.parent.mkdir(parents=True)
+        api.write_text("// API\n")
+        (api.parent.parent / "build.gradle.kts").write_text(
+            'mavenPublishing {\n    coordinates("example", "library")\n}\n'
+        )
+        properties = api.parent.parent / "gradle.properties"
+        properties.write_text("# POM_ARTIFACT_ID=library\nPOM_ARTIFACT_ID = \n")
+        with self.assertRaisesRegex(ValueError, r"API module library.*has no POM_ARTIFACT_ID"):
+            self.release.find_published_api_files(self.root)
+        properties.write_text("  POM_ARTIFACT_ID : library\n")
+        self.assertEqual(self.release.find_published_api_files(self.root), [api])
+
+    def test_subprocess_timeouts_report_the_safe_verb_and_hide_output(self):
+        canary = "synthetic-timeout-secret"
+        with patch.object(self.release, "COMMAND_TIMEOUT", 0.02):
+            with self.assertRaisesRegex(self.release.CommandFailure, "command timed out") as command:
+                self.release.subprocess_command(
+                    [sys.executable, "-c", f"print({canary!r}, flush=True); import time; time.sleep(30)"], cwd=self.root,
+                )
+        progress = self.release.Progress(command="check", completed_stage="preflight")
+        self.assertEqual(progress.failure(command.exception), {
+            "error": "command timed out", "command": "check", "completed_stage": "preflight", "exit_code": None,
+        })
+        timeout = subprocess.TimeoutExpired(["git", "ls-remote", canary], 60, output=canary, stderr=canary)
+        with patch.object(self.release.subprocess, "run", side_effect=timeout) as invoked:
+            with self.assertRaisesRegex(self.release.GitFailure, "git command timed out") as git_error:
+                self.release.run_git(self.root, ["ls-remote", canary])
+        self.assertEqual(invoked.call_args.kwargs["timeout"], 60)
+        self.assertEqual(progress.failure(git_error.exception)["command"], "git ls-remote")
+        self.assertNotIn(canary, json.dumps(progress.failure(git_error.exception)))
+
 
 class ReleaseHelperTest(unittest.TestCase):
     @classmethod
@@ -213,6 +246,9 @@ class ReleaseHelperTest(unittest.TestCase):
             self.release.publish(self.root, config, command_runner=self.fail)
         state = self.release.recover(self.root, config, command_runner=lambda *args, **kw: '{"state":"absent"}')
         self.assertEqual("unknown", state["remote_tag"])
+        self.assertIs(state["config_match"], True)
+        self.assertIs(state["destination_match"], False)
+        self.assert_unprepare_refused(config, "different or unverified Git push destination")
         self.assertEqual("", self.git("ls-remote", str(second), "refs/tags/1.2.0"))
 
     def test_home_relative_push_destination_for_preparation_and_recovery(self):
@@ -429,6 +465,42 @@ class ReleaseHelperTest(unittest.TestCase):
         )
         self.assertNotEqual(published.returncode, 0)
         self.assertNotIn(canary, published.stdout + published.stderr)
+        self.assertEqual(published.stderr, "")
+        self.assertEqual(json.loads(published.stdout), {
+            "command": "publish", "exit_code": 7, "completed_stage": "artifact_absence_verified",
+            "error": "publication command failed; inspect remote and artifact state before retrying (command failed)",
+        })
+
+    def test_cli_prepare_exposes_only_safe_gradle_diagnostics_after_rollback(self):
+        canary = "synthetic-raw-build-secret"
+        gradle_script = SCRIPT.resolve().parents[2] / "gradle-run/scripts/gradle_run.py"
+        wrapper_root = self.root.parent / "managed-gradle"
+        wrapper = [sys.executable, "-S", str(gradle_script), "--root", str(wrapper_root)]
+        created = subprocess.run([*wrapper, "create"], capture_output=True, text=True, check=True)
+        workflow = json.loads(created.stdout)["workflow"]
+        launcher = self.root.parent / "gradlew-synthetic"
+        launcher.write_text(f"#!/bin/sh\nprintf '%s\\n' '> Task :{canary} FAILED' 'e: {canary}'\nexit 7\n")
+        launcher.chmod(0o755)
+        config = self.config(checks=[[
+            *wrapper, "run", "--workflow", workflow, "--scope", "targeted", "--question", "Do tests pass?",
+            "--", str(launcher),
+        ]])
+        before = self.snapshot()
+
+        failed = self.cli(config, "prepare")
+
+        self.assertEqual(failed.returncode, 1)
+        self.assertEqual(failed.stderr, "")
+        self.assertNotIn(canary, failed.stdout)
+        self.assertNotIn(str(wrapper_root), failed.stdout)
+        outcome = json.loads(failed.stdout)
+        self.assertEqual(outcome["command"], "gradle-run run")
+        self.assertEqual(outcome["completed_stage"], "release_files_written")
+        self.assertEqual(outcome["exit_code"], 7)
+        self.assertEqual(outcome["gradle_run"]["exit_status"], 7)
+        self.assertEqual(outcome["gradle_run"]["failed_tasks_count"], 1)
+        self.assertGreater(outcome["gradle_run"]["failure_fingerprints_count"], 0)
+        self.assertEqual(self.snapshot(), before)
 
     def test_tag_ci_publishes_only_by_pushing_prepared_commit_and_tag_then_verifies(self):
         self.git("tag", "-a", "unrelated", "-m", "Keep local")
@@ -577,6 +649,129 @@ class ReleaseHelperTest(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.assertFalse((self.root / "library/api/1.2.0.txt").exists())
 
+    def test_unprepare_restores_the_parent_and_all_release_files_via_cli(self):
+        config = self.config()
+        config["publication"]["artifact_check"] = [sys.executable, "-c", "print('{{\"state\":\"absent\"}}')"]
+        before = self.snapshot()
+        parent = self.git("rev-parse", "HEAD")
+        prepared = self.release.prepare(self.root, config)
+
+        result = self.cli(config, "unprepare")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "head_sha": parent, "removed_release_sha": prepared.release_sha, "removed_tag": prepared.tag,
+        })
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.release.prepare(self.root, config).tag, "1.2.0")
+
+    def test_unprepare_refuses_dirty_workspace_or_diverged_head_and_tag(self):
+        config = self.config()
+        prepared = self.release.prepare(self.root, config)
+        self.git("switch", "--detach")
+        self.assert_unprepare_refused(config, "HEAD is not on the prepared release branch")
+        self.git("switch", "main")
+        self.git("update-index", "--assume-unchanged", "gradle.properties")
+        self.assert_unprepare_refused(config, "Git index flags hide workspace changes")
+        self.git("update-index", "--no-assume-unchanged", "gradle.properties")
+        self.write("untracked", "keep this")
+        self.assert_unprepare_refused(config, "state changed")
+        self.git("add", "untracked")
+        self.assert_unprepare_refused(config, "state changed")
+        self.git("commit", "-m", "Later work")
+        self.assert_unprepare_refused(config, "tag changed")
+        self.git("reset", "--hard", prepared.release_sha)
+        self.git("tag", "-f", prepared.tag, "HEAD^")
+        self.assert_unprepare_refused(config, "tag changed")
+        self.git("tag", "-f", prepared.tag, prepared.release_sha)
+        self.assert_unprepare_refused({**config, "next_version": "1.4.0-SNAPSHOT"}, "different release configuration")
+
+    def test_unprepare_refuses_an_active_lock_shared_by_linked_worktrees(self):
+        config = self.config()
+        self.release.prepare(self.root, config)
+        linked = self.root.parent / "linked"
+        self.git("worktree", "add", "--detach", str(linked))
+        before = self.snapshot()
+        with self.release.repository_lock(linked):
+            refused = self.cli(config, "unprepare")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("lock is held", json.loads(refused.stdout)["error"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_unprepare_refuses_release_tag_and_remote_refs_containing_the_commit(self):
+        config = self.config()
+        prepared = self.release.prepare(self.root, config)
+        self.git("push", str(self.remote), f"HEAD^:refs/tags/{prepared.tag}")
+        self.assert_unprepare_refused(config, "release tag exists remotely")
+        git(self.remote, "update-ref", "-d", f"refs/tags/{prepared.tag}")
+        self.git("switch", "-c", "later")
+        self.git("commit", "--allow-empty", "-m", "Descendant of prepared release")
+        self.git("switch", "main")
+        self.git("tag", "-a", "other-tag", "later", "-m", "Other tag")
+        for source, target in (("later", "refs/heads/other"), ("refs/tags/other-tag", "refs/tags/other-tag")):
+            with self.subTest(ref=target):
+                self.git("push", str(self.remote), f"{source}:{target}")
+                self.assert_unprepare_refused(config, "remote branch or tag contains")
+                git(self.remote, "update-ref", "-d", target)
+
+    def test_unprepare_refuses_missing_or_unresolvable_remote_state(self):
+        config = self.config()
+        self.release.prepare(self.root, config)
+        shallow = self.root / ".git/shallow"
+        shallow.write_text(self.git("rev-parse", "HEAD^") + "\n")
+        self.assert_unprepare_refused(config, "shallow Git history cannot verify")
+        shallow.unlink()
+        writer = self.root.parent / "other-write"
+        git(self.root.parent, "clone", str(self.remote), str(writer))
+        git(writer, "-c", "user.email=test@example.invalid", "-c", "user.name=Release Test",
+            "commit", "--allow-empty", "-m", "Unknown remote commit")
+        git(writer, "push", "origin", "HEAD:refs/heads/remote-only")
+        self.assert_unprepare_refused(config, "history is unverified")
+        git(self.remote, "update-ref", "-d", "refs/heads/main")
+        self.assert_unprepare_refused(config, "remote branch is absent")
+        self.remote.rename(self.remote.with_name("missing.git"))
+        self.assert_unprepare_refused(config, "push destination is unverified")
+
+    def test_unprepare_refuses_push_history_after_the_remote_tip_moves_back(self):
+        config = self.config()
+        self.release.prepare(self.root, config)
+        self.git("push", "origin", "HEAD:refs/heads/main")
+        self.git("push", "--force", str(self.remote), "HEAD^:refs/heads/main")
+        self.assert_unprepare_refused(config, "locally recorded push")
+
+    def test_unprepare_refuses_artifact_uncertainty_and_helper_publication_attempts(self):
+        config = self.config()
+        self.release.prepare(self.root, config)
+        for state in ("unknown", "published"):
+            with self.subTest(state=state):
+                self.assert_unprepare_refused(config, f"artifact state is {state}", self.artifact(state))
+        self.assert_unprepare_refused(config, "artifact state is unknown", self.fail)
+
+        def failed_publisher(argv, **kwargs):
+            if argv[0] == "artifact":
+                return '{"state":"absent"}'
+            raise RuntimeError("simulated interrupted publication")
+
+        with self.assertRaisesRegex(self.release.RecoveryRequired, "publication command failed"):
+            self.release.publish(self.root, config, command_runner=failed_publisher)
+        self.assert_unprepare_refused(config, "recorded a publication attempt", self.fail)
+
+    def test_unprepare_preserves_the_local_tag_if_git_cannot_finish_deletion(self):
+        config = self.config()
+        parent = self.git("rev-parse", "HEAD")
+        prepared = self.release.prepare(self.root, config)
+        (self.root / f".git/refs/tags/{prepared.tag}.lock").touch()
+        progress = self.release.Progress()
+
+        with self.assertRaisesRegex(self.release.RecoveryRequired, "unprepare could not finish"):
+            self.release.unprepare(self.root, config, command_runner=self.artifact("absent"), progress=progress)
+
+        self.assertEqual(self.git("rev-parse", "HEAD"), parent)
+        self.assertEqual(self.git("rev-parse", f"refs/tags/{prepared.tag}"), prepared.release_sha)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(progress.completed_stage, "prepared_commit_removed_from_branch")
+
     def test_prepare_git_add_and_commit_failures_restore_owned_changes(self):
         before = self.snapshot()
         run_git = self.release.run_git
@@ -632,7 +827,8 @@ class ReleaseHelperTest(unittest.TestCase):
         (self.root / "untracked.txt").touch()
         failed = subprocess.run([*cli, "preflight"], capture_output=True, text=True)
         self.assertEqual(failed.returncode, 1)
-        self.assertIn("must be clean", failed.stderr)
+        self.assertEqual(failed.stderr, "")
+        self.assertIn("must be clean", json.loads(failed.stdout)["error"])
         (self.root / "untracked.txt").unlink()
 
         preflight = subprocess.run([*cli, "preflight"], capture_output=True, text=True)
@@ -756,9 +952,44 @@ class ReleaseHelperTest(unittest.TestCase):
         result = self.release.recover(self.root, config, command_runner=command)
         self.assertEqual("published", result["artifact"])
         self.assertEqual("absent", result["remote_tag"])
+        self.assertEqual(result["head_sha"], self.git("rev-parse", "HEAD"))
+        self.assertIsNone(result["local_tag_sha"])
+        self.assertIsNone(result["config_match"])
+        self.assertIsNone(result["destination_match"])
+        self.assertNotIn("ci", result)
         self.assertIn(self.git("rev-parse", "HEAD"), result["remote_branch"])
         self.assertEqual([["artifact", "1.2.0"]], calls)
         self.assertEqual(before, self.snapshot())
+
+    def test_recovery_reports_bindings_and_optional_ci_with_no_tag_after_partial_prepare(self):
+        config = self.config(publication_mode="tag-ci")
+        config["publication"]["required_credentials"] = ["TOKEN"]
+        prepared = self.release.prepare(self.root, config)
+        calls = []
+
+        def readback(argv, *, cwd, env):
+            self.assertNotIn("TOKEN", env)
+            calls.append(argv[0])
+            return '{"state":"absent"}' if argv[0] == "artifact" else '{"state":"pending"}'
+
+        before = self.snapshot()
+        with patch.dict(os.environ, {"TOKEN": "synthetic-recovery-secret"}):
+            state = self.release.recover(self.root, config, command_runner=readback)
+        self.assertEqual(state["head_sha"], prepared.release_sha)
+        self.assertEqual(state["local_tag_sha"], prepared.release_sha)
+        self.assertIs(state["config_match"], True)
+        self.assertIs(state["destination_match"], True)
+        self.assertEqual(state["ci"], "pending")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(self.snapshot(), before)
+
+        self.git("tag", "-d", prepared.tag)
+        state = self.release.recover(self.root, {**config, "next_version": "1.4.0-SNAPSHOT"}, command_runner=readback)
+        self.assertIsNone(state["local_tag_sha"])
+        self.assertEqual(state["local_tag"], "absent")
+        self.assertIs(state["config_match"], False)
+        self.assertIs(state["destination_match"], True)
+        self.assertEqual(state["remote_tag"], "absent")
 
     def test_cli_rejects_malformed_field_types_without_tracebacks_or_writes(self):
         cases = [{"branch": 123}, {"version_key": 123}, {"api_snapshots": []},
@@ -779,8 +1010,9 @@ class ReleaseHelperTest(unittest.TestCase):
                     capture_output=True, text=True,
                 )
                 self.assertEqual(1, result.returncode)
-                self.assertNotIn("Traceback", result.stderr)
-                self.assertIn("must be", result.stderr)
+                self.assertEqual(result.stderr, "")
+                self.assertNotIn("Traceback", result.stdout)
+                self.assertIn("must be", json.loads(result.stdout)["error"])
                 self.assertEqual(before, self.snapshot())
 
     def test_publication_keeps_exported_credentials_while_artifact_checks_do_not(self):
@@ -894,6 +1126,24 @@ class ReleaseHelperTest(unittest.TestCase):
 
     def git(self, *args):
         return git(self.root, *args)
+
+    def cli(self, config, command):
+        path = self.root.parent / "test-release-config.json"
+        path.write_text(json.dumps(config))
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--config", str(path), command],
+            capture_output=True, text=True, timeout=12,
+        )
+
+    @staticmethod
+    def artifact(state):
+        return lambda *args, **kwargs: json.dumps({"state": state})
+
+    def assert_unprepare_refused(self, config, message, verifier=None):
+        before = self.snapshot(), self.git("show-ref")
+        with self.assertRaisesRegex(self.release.RecoveryRequired, message):
+            self.release.unprepare(self.root, config, command_runner=verifier or self.artifact("absent"))
+        self.assertEqual((self.snapshot(), self.git("show-ref")), before)
 
     def write(self, relative, content):
         path = self.root / relative

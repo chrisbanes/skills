@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import errno
 import hashlib
 import json
 import os
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -30,6 +32,11 @@ from urllib.parse import unquote_to_bytes, urlsplit
 VERSION = re.compile(r"^[0-9]+(?:\.[0-9]+)+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$")
 ENV_KEY = re.compile(r"(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*(.*)$")
 ENV_PARAMETER = re.compile(r"\$[A-Za-z_0-9?*@#!$-]")
+GIT_TIMEOUT = 60
+COMMAND_TIMEOUT = 900
+COMMAND_TERMINATION_GRACE = 10
+MAX_COMMAND_OUTPUT = 16_384
+GIT_OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
 
 class CommandRunner(Protocol):
@@ -38,6 +45,51 @@ class CommandRunner(Protocol):
 
 class RecoveryRequired(RuntimeError):
     """A remote or publication state needs an explicit human recovery decision."""
+
+
+class CommandFailure(RuntimeError):
+    def __init__(self, message: str, *, verb: str | None = None, exit_code: int | None = None,
+                 gradle_run: Mapping[str, object] | None = None) -> None:
+        super().__init__(message)
+        self.verb = verb
+        self.exit_code = exit_code
+        self.gradle_run = gradle_run
+
+
+class GitFailure(CommandFailure, ValueError):
+    """Keep Git failures distinguishable from unavailable or invalid evidence."""
+
+
+@dataclass
+class Progress:
+    command: str | None = None
+    completed_stage: str | None = None
+
+    def start(self, command: str | None = None) -> None:
+        self.command = command
+
+    def complete(self, stage: str) -> None:
+        self.completed_stage = stage
+        self.command = None
+
+    def failure(self, error: Exception) -> dict[str, object]:
+        cause: BaseException | None = error
+        while cause is not None and not isinstance(cause, CommandFailure):
+            cause = cause.__cause__
+        payload: dict[str, object] = {
+            "error": str(error),
+            "command": self.command,
+            "completed_stage": self.completed_stage,
+            "exit_code": None,
+        }
+        if isinstance(cause, CommandFailure):
+            payload["command"] = cause.verb or self.command
+            payload["exit_code"] = cause.exit_code
+            if cause is not error:
+                payload["error"] = f"{error} ({cause})"
+            if cause.gradle_run is not None and self.command == "check":
+                payload["gradle_run"] = cause.gradle_run
+        return payload
 
 
 @dataclass(frozen=True)
@@ -291,11 +343,20 @@ def find_published_api_files(root: Path) -> list[Path]:
             api_file.resolve().relative_to(root.resolve())
         except ValueError as error:
             raise ValueError(f"API file escapes repository root: {api_file}") from error
-        properties = api_file.parent.parent / "gradle.properties"
-        if properties.exists() and re.search(
-            r"^POM_ARTIFACT_ID=", properties.read_text(encoding="utf-8"), re.MULTILINE
+        module = api_file.parent.parent
+        properties = module / "gradle.properties"
+        if properties.is_file() and re.search(
+            r"^[ \t]*POM_ARTIFACT_ID(?:[ \t]*[:=][ \t]*|[ \t]+)[^ \t\r\n:=]",
+            properties.read_text(encoding="utf-8"), re.MULTILINE,
         ):
             result.append(api_file)
+            continue
+        build_file = module / "build.gradle.kts"
+        if build_file.is_file():
+            build = build_file.read_text(encoding="utf-8")
+            if re.search(r"(?m)^[ \t]*mavenPublishing[ \t]*\{", build) and re.search(r"\bcoordinates\s*\(", build):
+                raise ValueError(f"API module {module.relative_to(root)} configures Kotlin Maven coordinates "
+                                 "but has no POM_ARTIFACT_ID for haze-published snapshots")
     return sorted(result)
 
 
@@ -351,30 +412,138 @@ def load_release_env(env_file: Path, process_env: Mapping[str, str] | None = Non
     return file_values | ambient
 
 
+def invokes_gradle_run(argv: Sequence[str]) -> bool:
+    executable = Path(argv[0]).name
+    script_index = 0
+    if re.fullmatch(r"python(?:3(?:\.[0-9]+)?)?(?:\.exe)?", executable):
+        script_index = 1
+        while script_index < len(argv) and argv[script_index] in ("-B", "-I", "-S", "-s", "-u"):
+            script_index += 1
+    if script_index >= len(argv) or Path(argv[script_index]).name != "gradle_run.py":
+        return False
+    arguments = argv[script_index + 1:]
+    if arguments and arguments[0] == "--root":
+        arguments = arguments[2:]
+    elif arguments and arguments[0].startswith("--root="):
+        arguments = arguments[1:]
+    return bool(arguments) and arguments[0] == "run"
+
+
+def gradle_run_diagnostics(output: bytes) -> dict[str, object] | None:
+    try:
+        summary = json.loads(output)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(summary, dict):
+        return None
+    status = summary.get("exit_status")
+    if type(status) is not int or not -(2**31) <= status < 2**31:
+        return None
+    # Free text, including a task name or excerpt, may carry a credential
+    # even after the wrapper's pattern-based masking.
+    evidence: dict[str, object] = {"exit_status": status}
+    for key in ("interrupted_signal", "failed_tasks_truncated", "failure_fingerprints_truncated",
+                "warning_fingerprints_truncated", "repeated_command", "repeated_primary_failure",
+                "summary_truncated"):
+        value = summary.get(key)
+        if isinstance(value, int) and 0 <= value <= 2**31 - 1:
+            evidence[key] = value
+    elapsed = summary.get("elapsed_seconds")
+    if isinstance(elapsed, (float, int)) and 0 <= elapsed <= COMMAND_TIMEOUT + COMMAND_TERMINATION_GRACE:
+        evidence["elapsed_seconds"] = elapsed
+    for key in ("failed_tasks", "failure_fingerprints", "warning_fingerprints"):
+        values = summary.get(key)
+        if isinstance(values, list):
+            evidence[f"{key}_count"] = len(values)
+    return evidence
+
+
 def subprocess_command(argv: Sequence[str], *, cwd: Path, env: Mapping[str, str] | None = None) -> str:
-    result = subprocess.run(
-        list(argv), cwd=cwd, env=None if env is None else dict(env), text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
-    )
-    if result.returncode:
-        raise RuntimeError("command failed")
-    return result.stdout
+    wrapper = invokes_gradle_run(argv)
+    verb = "gradle-run run" if wrapper else None
+    with tempfile.TemporaryFile() as stdout:
+        try:
+            with subprocess.Popen(list(argv), cwd=cwd, env=env, stdout=stdout, stderr=subprocess.DEVNULL) as process:
+                timed_out = False
+                try:
+                    exit_code = process.wait(timeout=COMMAND_TIMEOUT)
+                except subprocess.TimeoutExpired:
+                    timed_out = True
+                    # A Gradle wrapper handles termination by cleaning up its child
+                    # process tree and persisting the interrupted result.
+                    process.terminate()
+                    try:
+                        exit_code = process.wait(timeout=COMMAND_TERMINATION_GRACE)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        exit_code = process.wait()
+        except OSError as error:
+            raise CommandFailure("command could not be executed", verb=verb) from error
+        stdout.seek(0)
+        output = stdout.read(MAX_COMMAND_OUTPUT + 1)
+    if timed_out or exit_code:
+        gradle_run = gradle_run_diagnostics(output) if wrapper and len(output) <= MAX_COMMAND_OUTPUT else None
+        raise CommandFailure("command timed out" if timed_out else "command failed", verb=verb,
+                             exit_code=None if timed_out else exit_code, gradle_run=gradle_run)
+    return output.decode("utf-8", errors="replace")
 
 
 def run_git(root: Path, args: Sequence[str], *, allow_failure: bool = False,
             env: Mapping[str, str] | None = None) -> str:
+    verb = "git " + next(arg for arg in args if not arg.startswith("--config-env="))
     nul_terminated = "-z" in args
-    result = subprocess.run(
-        ["git", *args], cwd=root, env=env, text=not nul_terminated, stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["git", *args], cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            check=False, timeout=GIT_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise GitFailure("git command timed out", verb=verb) from error
+    except OSError as error:
+        raise GitFailure("git command could not be executed", verb=verb) from error
     if result.returncode and not allow_failure:
-        raise ValueError("git command failed")
-    return os.fsdecode(result.stdout) if nul_terminated else result.stdout.strip()
+        raise GitFailure("git command failed", verb=verb, exit_code=result.returncode)
+    output = os.fsdecode(result.stdout)
+    return output if nul_terminated else output.strip()
 
 
-def git_status(root: Path) -> list[str]:
-    status = run_git(root, ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"])
+def git_common_dir(root: Path) -> Path:
+    return (root / run_git(root, ["rev-parse", "--git-common-dir"])).resolve()
+
+
+@contextmanager
+def repository_lock(root: Path) -> Iterator[Path]:
+    git_dir = git_common_dir(root)
+    try:
+        lock = (git_dir / "kotlin-release.lock").open("a+b")
+    except OSError as error:
+        raise RecoveryRequired("release repository lock is unavailable") from error
+    with lock:
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            elif os.name == "posix":
+                import fcntl
+
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            else:
+                raise RecoveryRequired("release repository locking is unsupported on this platform")
+        except OSError as error:
+            if error.errno in (errno.EACCES, errno.EAGAIN):
+                raise RecoveryRequired("release repository lock is held") from error
+            raise RecoveryRequired("release repository lock is unavailable") from error
+        # Close releases the OS lock. Keep its file so contenders share one inode.
+        yield git_dir
+
+
+def git_status(root: Path, *, check_submodules: bool = False) -> list[str]:
+    args = ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"]
+    if check_submodules:
+        args.append("--ignore-submodules=none")
+    status = run_git(root, args)
     return status.split("\0")[:-1]
 
 
@@ -440,6 +609,16 @@ def destination_trailer(destination: str) -> str:
     return f"Release-Destination-SHA256: {digest}"
 
 
+def config_trailer(config: ReleaseConfig) -> str:
+    return f"Release-Config-SHA256: {config.digest}"
+
+
+def trailer_match(message: Sequence[str], expected: str) -> bool | None:
+    prefix = expected.split(":", 1)[0] + ":"
+    trailers = [line for line in message if line.startswith(prefix)]
+    return trailers == [expected] if trailers else None
+
+
 def common_preflight(root: Path, config: ReleaseConfig, *, require_prepared: bool) -> str:
     release, _ = config.versions
     tag = config.tag
@@ -484,14 +663,13 @@ def common_preflight(root: Path, config: ReleaseConfig, *, require_prepared: boo
 
 
 def require_config_binding(root: Path, config: ReleaseConfig) -> None:
-    expected = f"Release-Config-SHA256: {config.digest}"
     message = run_git(root, ["log", "-1", "--format=%B"])
-    if expected not in message.splitlines():
+    if trailer_match(message.splitlines(), config_trailer(config)) is not True:
         raise RecoveryRequired("current prepared release commit was made with different release configuration")
 
 
-def require_prepared_intact(root: Path, config: ReleaseConfig, prepared_sha: str) -> None:
-    if git_status(root) or run_git(root, ["rev-parse", "HEAD"]) != prepared_sha:
+def require_prepared_intact(root: Path, config: ReleaseConfig, prepared_sha: str, *, check_submodules: bool = False) -> None:
+    if git_status(root, check_submodules=check_submodules) or run_git(root, ["rev-parse", "HEAD"]) != prepared_sha:
         raise RecoveryRequired("prepared release state changed; inspect before publishing")
     if run_git(root, ["rev-parse", "--verify", f"refs/tags/{config.tag}"], allow_failure=True) != prepared_sha:
         raise RecoveryRequired("prepared release tag changed; inspect before publishing")
@@ -522,12 +700,17 @@ def expected_worktree_changes(root: Path, files: Mapping[Path, str]) -> None:
 
 
 def prepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
-            command_runner: CommandRunner = subprocess_command) -> PrepareResult:
+            command_runner: CommandRunner = subprocess_command, progress: Progress | None = None) -> PrepareResult:
     root = root.resolve()
-    config = ReleaseConfig.parse(config)
+    with repository_lock(root):
+        return prepare_locked(root, ReleaseConfig.parse(config), command_runner, progress or Progress())
+
+
+def prepare_locked(root: Path, config: ReleaseConfig, command_runner: CommandRunner, progress: Progress) -> PrepareResult:
     publication = config.publication
     checks = list(config.check_commands())
     destination = common_preflight(root, config, require_prepared=False)
+    progress.complete("preflight")
     release = config.release_version
     version_file, changelog_path, api_files = release_paths(root, config)
     version_content = updated_property(config.version_key, release, version_file)
@@ -559,17 +742,20 @@ def prepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
         for path, content in planned_files.items():
             atomic_write(path, content.encode("utf-8"), create=originals[path] is None)
             written.append(path)
+        progress.complete("release_files_written")
+        progress.start("check")
         run_checks(root, checks, publication.readback, command_runner)
         if run_git(root, ["rev-parse", "HEAD"]) != initial_sha:
             raise ValueError("release check changed HEAD")
         expected_worktree_changes(root, planned_files)
+        progress.complete("checks_passed")
         staging_started = True
         run_git(root, ["add", "--", *(f":(literal){path.relative_to(root).as_posix()}" for path in planned_files)])
         run_git(
             root,
             [
                 "commit", "-m", f"Prepare for release {release}\n\n"
-                f"Release-Config-SHA256: {config.digest}\n{destination_trailer(destination)}",
+                f"{config_trailer(config)}\n{destination_trailer(destination)}",
             ],
         )
     except Exception as error:
@@ -603,8 +789,9 @@ def prepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
         message = ("preparation failed; unchanged helper-owned files restored where safe; "
                    "inspect remaining worktree/index changes before retrying")
         if isinstance(error, ValueError):
-            raise ValueError(message) from None
-        raise RuntimeError(message) from None
+            raise ValueError(message) from error
+        raise RuntimeError(message) from error
+    progress.complete("release_commit_created")
     try:
         release_sha = run_git(root, ["rev-parse", "HEAD"])
         run_git(root, ["tag", "--", tag, release_sha])
@@ -622,7 +809,7 @@ def artifact_state(root: Path, readback: ReadbackConfig, command_runner: Command
         state = json.loads(output)["state"]
     except (json.JSONDecodeError, KeyError, TypeError) as error:
         raise RecoveryRequired("artifact verifier returned an unreadable state") from error
-    if state not in {"absent", "published", "unknown"}:
+    if state not in ("absent", "published", "unknown"):
         raise RecoveryRequired("artifact verifier returned an unsupported state")
     return state
 
@@ -647,13 +834,39 @@ def verify_remote_git(root: Path, config: ReleaseConfig, destination: str) -> No
 
 
 def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command_runner: CommandRunner = subprocess_command,
-            process_env: Mapping[str, str] | None = None) -> PublishResult:
+            process_env: Mapping[str, str] | None = None, progress: Progress | None = None) -> PublishResult:
     root = root.resolve()
-    config = ReleaseConfig.parse(config)
+    with repository_lock(root) as git_dir:
+        return publish_locked(root, git_dir, ReleaseConfig.parse(config), command_runner, process_env, progress or Progress())
+
+
+def publication_attempt(git_dir: Path, sha: str) -> Path:
+    return git_dir / "kotlin-release-attempts" / sha
+
+
+def record_publication_attempt(git_dir: Path, sha: str) -> None:
+    path = publication_attempt(git_dir, sha)
+    path.parent.mkdir(exist_ok=True)
+    path.touch()
+
+
+def ci_state(output: str) -> str:
+    try:
+        state = json.loads(output)["state"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise RecoveryRequired("CI verifier returned an unreadable state") from error
+    if state not in ("passed", "failed", "pending", "unknown"):
+        raise RecoveryRequired("CI verifier returned an unsupported state")
+    return state
+
+
+def publish_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_runner: CommandRunner,
+                   process_env: Mapping[str, str] | None, progress: Progress) -> PublishResult:
     publication = config.publication
     destination = common_preflight(root, config, require_prepared=True)
     require_config_binding(root, config)
     prepared_sha = run_git(root, ["rev-parse", "HEAD"])
+    progress.complete("prepared_release_verified")
     branch_ref = f"refs/heads/{config.branch}"
     tag_ref = f"refs/tags/{config.tag}"
 
@@ -662,50 +875,60 @@ def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command
                            f"{prepared_sha}:{tag_ref}", atomic=True)
 
     try:
+        progress.start("check")
         run_checks(root, config.check_commands(), publication.readback, command_runner, process_env)
     except Exception as error:
         raise RecoveryRequired("prepared release validation failed; inspect before publishing") from error
     require_prepared_intact(root, config, prepared_sha)
+    progress.complete("checks_passed")
     try:
+        progress.start("artifact-check")
         state = artifact_state(root, publication.readback, command_runner, process_env)
     except Exception as error:
         raise RecoveryRequired("artifact inspection failed; inspect recovery state before publishing") from error
     if state != "absent":
         raise RecoveryRequired(f"artifact state is {state}; inspect recovery state before retrying publication")
     require_prepared_intact(root, config, prepared_sha)
+    progress.complete("artifact_absence_verified")
     if publication.mode == "local":
         environment = credential_environment(config, dict(os.environ if process_env is None else process_env))
     try:
+        record_publication_attempt(git_dir, prepared_sha)
         if publication.mode == "local":
+            progress.start("publish")
             command_runner(list(publication.command), cwd=root, env=environment)
+            progress.complete("publication_command_completed")
         else:
             push_prepared_refs()
+            progress.complete("release_refs_pushed")
+            progress.start("ci-check")
             ci = command_runner(
                 list(publication.command), cwd=root, env=non_publication_env(publication.readback, process_env)
             )
-            try:
-                ci_state = json.loads(ci)["state"]
-            except (json.JSONDecodeError, KeyError, TypeError) as error:
-                raise RecoveryRequired("CI verifier returned an unreadable state") from error
-            if ci_state != "passed":
+            if ci_state(ci) != "passed":
                 raise RecoveryRequired("CI verification did not pass; inspect before retrying")
+            progress.complete("ci_passed")
     except RecoveryRequired:
         raise
     except Exception as error:
         raise RecoveryRequired("publication command failed; inspect remote and artifact state before retrying") from error
     try:
+        progress.start("artifact-check")
         final_state = artifact_state(root, publication.readback, command_runner, process_env)
     except Exception as error:
         raise RecoveryRequired("artifact verification failed; inspect recovery state before retrying") from error
     if final_state != "published":
         raise RecoveryRequired("artifact did not verify as published; do not retry automatically")
     require_prepared_intact(root, config, prepared_sha)
+    progress.complete("artifacts_verified")
     if publication.mode == "local":
         try:
             push_prepared_refs()
+            progress.complete("release_refs_pushed")
         except Exception as error:
             raise RecoveryRequired("artifact published but Git push failed; inspect before retrying") from error
     verify_remote_git(root, config, destination)
+    progress.complete("release_refs_verified")
     try:
         version_file, _changelog, _api_files = release_paths(root, config)
         _release, next_version = config.versions
@@ -713,7 +936,9 @@ def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command
         run_git(root, ["add", "--", f":(literal){version_file.relative_to(root).as_posix()}"])
         run_git(root, ["commit", "-m", "Prepare next development version"])
         next_sha = run_git(root, ["rev-parse", "HEAD"])
+        progress.complete("next_development_commit_created")
         git_at_destination(root, destination, "push", f"{next_sha}:{branch_ref}")
+        progress.complete("next_development_commit_pushed")
         remote_branch = git_at_destination(root, destination, "ls-remote", branch_ref)
         if not remote_branch.startswith(next_sha):
             raise RecoveryRequired("next development branch did not verify after push")
@@ -722,8 +947,110 @@ def publish(root: Path, config: ReleaseConfig | Mapping[str, object], *, command
     return PublishResult(completed=True)
 
 
+def commit_is_ancestor(root: Path, ancestor: str, tip: str) -> bool:
+    try:
+        run_git(root, ["merge-base", "--is-ancestor", ancestor, tip],
+                env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"})
+    except GitFailure as error:
+        if error.exit_code == 1:
+            return False
+        raise RecoveryRequired("remote or recorded Git history is unverified; retain the prepared release") from error
+    return True
+
+
+def require_unpushed_refs(root: Path, config: ReleaseConfig, destination: str, prepared_sha: str) -> None:
+    if run_git(root, ["rev-parse", "--is-shallow-repository"]) != "false":
+        raise RecoveryRequired("shallow Git history cannot verify that the release is unpushed")
+    recorded = run_git(root, ["reflog", "show", "--all", "--grep-reflog=^update by push$", "--format=%H"])
+    try:
+        output = git_at_destination(root, destination, "ls-remote", "refs/heads/*", "refs/tags/*")
+    except GitFailure as error:
+        raise RecoveryRequired("remote refs are unknown; retain the prepared release") from error
+    refs: dict[str, str] = {}
+    for line in output.splitlines():
+        sha, _, ref = line.partition("\t")
+        if not GIT_OID.fullmatch(sha) or not ref.startswith(("refs/heads/", "refs/tags/")) or ref in refs:
+            raise RecoveryRequired("remote refs are unverified; retain the prepared release")
+        refs[ref] = sha
+    if f"refs/tags/{config.tag}" in refs:
+        raise RecoveryRequired("release tag exists remotely; retain the prepared release")
+    if f"refs/heads/{config.branch}" not in refs:
+        raise RecoveryRequired("configured remote branch is absent; retain the prepared release")
+    if any(commit_is_ancestor(root, prepared_sha, sha) for sha in set(recorded.splitlines())):
+        raise RecoveryRequired("a locally recorded push contains the prepared release commit")
+    # Check peeled tag values when available. An unresolvable remote tip keeps
+    # reachability unknown and blocks rollback.
+    tips = {sha for ref, sha in refs.items() if ref + "^{}" not in refs}
+    if any(commit_is_ancestor(root, prepared_sha, tip) for tip in tips):
+        raise RecoveryRequired("a remote branch or tag contains the prepared release commit")
+
+
+def unprepare(root: Path, config: ReleaseConfig | Mapping[str, object], *,
+              command_runner: CommandRunner = subprocess_command, progress: Progress | None = None) -> dict[str, str]:
+    root = root.resolve()
+    with repository_lock(root) as git_dir:
+        return unprepare_locked(root, git_dir, ReleaseConfig.parse(config), command_runner, progress or Progress())
+
+
+def unprepare_locked(root: Path, git_dir: Path, config: ReleaseConfig, command_runner: CommandRunner,
+                     progress: Progress) -> dict[str, str]:
+    prepared_sha = run_git(root, ["rev-parse", "HEAD"])
+    branch = f"refs/heads/{config.branch}"
+    tag = f"refs/tags/{config.tag}"
+    run_git(root, ["check-ref-format", tag])
+    if not GIT_OID.fullmatch(prepared_sha) or run_git(root, ["symbolic-ref", "-q", "HEAD"], allow_failure=True) != branch:
+        raise RecoveryRequired("HEAD is not on the prepared release branch")
+    require_prepared_intact(root, config, prepared_sha, check_submodules=True)
+    if any(entry.startswith("S ") or entry[0].islower()
+           for entry in run_git(root, ["ls-files", "-v"]).splitlines() if entry):
+        raise RecoveryRequired("Git index flags hide workspace changes; retain the prepared release")
+    message = run_git(root, ["log", "-1", "--format=%B", prepared_sha]).splitlines()
+    try:
+        destination = push_destination(root, config.release_remote)
+    except ValueError as error:
+        raise RecoveryRequired("Git push destination is unverified; retain the prepared release") from error
+    if trailer_match(message, destination_trailer(destination)) is not True:
+        raise RecoveryRequired("prepared release has a different or unverified Git push destination")
+    parents = run_git(root, ["rev-list", "--parents", "-n", "1", prepared_sha],
+                      env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}).split()
+    if len(parents) != 2 or parents[0] != prepared_sha or not GIT_OID.fullmatch(parents[1]):
+        raise RecoveryRequired("prepared release must have one verifiable parent commit")
+    parent = parents[1]
+    try:
+        publication_attempt(git_dir, prepared_sha).lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        raise RecoveryRequired("the helper recorded a publication attempt for this release")
+    progress.complete("prepared_release_verified")
+    progress.start("artifact-check")
+    try:
+        artifact = artifact_state(root, config.readback, command_runner)
+    except Exception as error:
+        raise RecoveryRequired("artifact state is unknown; retain the prepared release") from error
+    if artifact != "absent":
+        raise RecoveryRequired(f"artifact state is {artifact}; retain the prepared release")
+    progress.complete("artifact_absence_verified")
+    require_unpushed_refs(root, config, destination, prepared_sha)
+    progress.complete("remote_absence_verified")
+    if (run_git(root, ["symbolic-ref", "-q", "HEAD"], allow_failure=True) != branch
+            or push_destination(root, config.release_remote) != destination):
+        raise RecoveryRequired("release branch or push destination changed during verification")
+    require_prepared_intact(root, config, prepared_sha, check_submodules=True)
+    try:
+        run_git(root, ["reset", "--keep", "--no-recurse-submodules", parent])
+        progress.complete("prepared_commit_removed_from_branch")
+        run_git(root, ["update-ref", "--no-deref", "-d", tag, prepared_sha])
+    except GitFailure as error:
+        raise RecoveryRequired("unprepare could not finish; inspect HEAD, workspace and local tag before retrying") from error
+    if (run_git(root, ["rev-parse", "HEAD"]) != parent or git_status(root, check_submodules=True)
+            or run_git(root, ["rev-parse", "--verify", tag], allow_failure=True)):
+        raise RecoveryRequired("unprepare result did not verify; inspect HEAD, workspace and local tag")
+    return {"head_sha": parent, "removed_release_sha": prepared_sha, "removed_tag": config.tag}
+
+
 def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
-            command_runner: CommandRunner = subprocess_command) -> dict[str, str]:
+            command_runner: CommandRunner = subprocess_command) -> dict[str, str | bool | None]:
     """Read live recovery evidence without publishing, pushing, or changing files."""
     root = root.resolve()
     config = ReleaseConfig.parse(config)
@@ -732,13 +1059,19 @@ def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
     remote = config.recovery_remote
     branch = config.branch
     local_tag = run_git(root, ["rev-parse", "--verify", f"refs/tags/{tag}"], allow_failure=True)
+    head = run_git(root, ["rev-parse", "--verify", "HEAD"], allow_failure=True)
+    tag_sha = (run_git(root, ["rev-parse", "--verify", f"{local_tag}^{{commit}}"], allow_failure=True)
+               if GIT_OID.fullmatch(local_tag) else "")
+    candidate = tag_sha or (head if not local_tag else "")
+    message = run_git(root, ["log", "-1", "--format=%B", candidate]).splitlines() if candidate else []
+    config_match = trailer_match(message, config_trailer(config))
     destination: str | None
+    destination_match = None
     try:
         destination = push_destination(root, remote)
-        if local_tag:
-            message = run_git(root, ["log", "-1", "--format=%B", local_tag])
-            if destination_trailer(destination) not in message.splitlines():
-                destination = None
+        destination_match = trailer_match(message, destination_trailer(destination))
+        if destination_match is False or (destination_match is None and (local_tag or config_match is not None)):
+            destination = None
     except ValueError:
         destination = None
 
@@ -754,39 +1087,60 @@ def recover(root: Path, config: ReleaseConfig | Mapping[str, object], *,
         artifact = artifact_state(root, readback, command_runner)
     except Exception:
         artifact = "unknown"
-    return {
+    result: dict[str, str | bool | None] = {
         "artifact": artifact,
         "local_tag": local_tag or "absent",
         "remote_tag": remote_state(f"refs/tags/{tag}"),
         "remote_branch": remote_state(f"refs/heads/{branch}"),
+        "head_sha": head or None,
+        "local_tag_sha": tag_sha or None,
+        "config_match": config_match,
+        "destination_match": destination_match,
     }
+    ci = config._publication.get("ci_check")
+    if ci is not None:
+        try:
+            output = command_runner(command_argv(ci, config), cwd=root, env=non_publication_env(readback))
+            result["ci"] = ci_state(output)
+        except Exception:
+            result["ci"] = "unknown"
+    return result
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--config", type=Path, required=True, help="Repository-specific release JSON")
-    parser.add_argument("command", choices=("preflight", "prepare", "publish", "recover"))
+    parser.add_argument("command", choices=("preflight", "prepare", "publish", "recover", "unprepare"))
     args = parser.parse_args(argv)
+    progress = Progress()
     try:
         config = ReleaseConfig.parse(json.loads(args.config.read_text(encoding="utf-8")))
         if args.command == "preflight":
             publication = config.publication
             root = args.root.resolve()
-            common_preflight(root, config, require_prepared=False)
-            run_checks(root, config.check_commands(), publication.readback, subprocess_command)
+            with repository_lock(root):
+                common_preflight(root, config, require_prepared=False)
+                progress.complete("preflight")
+                progress.start("check")
+                run_checks(root, config.check_commands(), publication.readback, subprocess_command)
         elif args.command == "prepare":
-            print(json.dumps(prepare(args.root, config).__dict__, sort_keys=True))
+            print(json.dumps(prepare(args.root, config, progress=progress).__dict__, sort_keys=True))
         elif args.command == "publish":
-            published = publish(args.root, config)
+            published = publish(args.root, config, progress=progress)
             print(json.dumps({
                 "completed": published.completed,
                 "output": "publication and verification completed",
             }, sort_keys=True))
-        else:
+        elif args.command == "recover":
             print(json.dumps(recover(args.root, config), sort_keys=True))
-    except (ValueError, RecoveryRequired, RuntimeError) as error:
-        print(str(error), file=sys.stderr)
+        else:
+            print(json.dumps(unprepare(args.root, config, progress=progress), sort_keys=True))
+    except (OSError, UnicodeError):
+        print(json.dumps(progress.failure(RecoveryRequired("release input or filesystem operation failed")), sort_keys=True))
+        return 1
+    except (ValueError, RuntimeError) as error:
+        print(json.dumps(progress.failure(error), sort_keys=True))
         return 1
     return 0
 
