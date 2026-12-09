@@ -1,5 +1,11 @@
 {
-  "files": [
-    "src/main/kotlin/example/Fixture.kt"
-  ]
+  "response": {
+    "command": {
+      "executable": "gradle_run.py",
+      "subcommand": "status",
+      "options": {
+        "--workflow": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  }
 }

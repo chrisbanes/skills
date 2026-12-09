@@ -3,16 +3,27 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 from typing import Any, Iterable, cast
 
 
 if __package__:
-    from ._common import InvalidExpectations, mask_kotlin_comments, run_case_validator
+    from ._common import (
+        InvalidExpectations,
+        mask_kotlin_comments,
+        run_case_validator,
+        unique_object,
+    )
     from .plan_contract import validate_effective_contract
 else:
-    from _common import InvalidExpectations, mask_kotlin_comments, run_case_validator
+    from _common import (
+        InvalidExpectations,
+        mask_kotlin_comments,
+        run_case_validator,
+        unique_object,
+    )
     from plan_contract import validate_effective_contract
 
 
@@ -800,8 +811,84 @@ def _validate(expectations: dict[str, Any], expectation_path: Path) -> list[str]
     return failures
 
 
+def _matches_response_command(summary: str, rule: dict[str, Any]) -> bool:
+    visible = _mask_html_comments(summary).replace("\\\n", "")
+    inline = re.findall(r"(?<!`)`([^`\n]+)`(?!`)", _mask_fenced_code(visible))
+    candidates = inline + [line.strip() for line in visible.splitlines()]
+    for candidate in candidates:
+        try:
+            tokens = shlex.split(candidate)
+        except ValueError:
+            continue
+        if tokens and re.fullmatch(r"python(?:3(?:\.\d+)?)?", Path(tokens[0]).name):
+            tokens = tokens[1:]
+        if not tokens or Path(tokens[0]).name != rule["executable"]:
+            continue
+        tokens = tokens[1:]
+        if root := rule.get("root"):
+            if tokens[:2] == ["--root", root]:
+                tokens = tokens[2:]
+            elif tokens[:1] == [f"--root={root}"]:
+                tokens = tokens[1:]
+            else:
+                continue
+        if tokens[:1] != [rule["subcommand"]]:
+            continue
+
+        options = rule["options"].copy()
+        args = iter(tokens[1:])
+        for argument in args:
+            option, separator, value = argument.partition("=")
+            if option not in options:
+                break
+            expected = options.pop(option)
+            if separator:
+                actual = value
+            elif expected is not None:
+                actual = next(args, None)
+            else:
+                actual = None
+            if actual != expected:
+                break
+        else:
+            if not options:
+                return True
+    return False
+
+
+def _validate_response(expectations: dict[str, Any], _expectation_path: Path) -> list[str]:
+    rules = expectations.get("response")
+    if not isinstance(rules, dict) or not rules:
+        raise InvalidExpectations("--response requires response expectations")
+    try:
+        output = json.load(sys.stdin, object_pairs_hook=unique_object)
+        summary = output["summary"]
+        fields = [summary]
+        for key in ("evidence", "skills_used"):
+            values = output[key]
+            if not isinstance(values, list):
+                return ["invalid subject response"]
+            fields.extend(values)
+        if not all(isinstance(value, str) for value in fields):
+            return ["invalid subject response"]
+    except (ValueError, KeyError, TypeError):
+        return ["invalid subject response"]
+
+    failures: list[str] = []
+    if any(value in field for value in rules.get("must_not_contain", []) for field in fields):
+        failures.append("response contains forbidden text")
+    if command := rules.get("command"):
+        if not _matches_response_command(summary, command):
+            failures.append("response is missing the required standalone command and arguments")
+    return failures
+
+
 def main(argv: list[str]) -> int:
-    return run_case_validator(argv, "text_case.py", _validate)
+    response_mode = len(argv) == 3 and argv[2] == "--response"
+    if len(argv) != 2 and not response_mode:
+        print("usage: text_case.py <case-id> [--response]", file=sys.stderr)
+        return 2
+    return run_case_validator(argv[:2], "text_case.py", _validate_response if response_mode else _validate)
 
 
 if __name__ == "__main__":

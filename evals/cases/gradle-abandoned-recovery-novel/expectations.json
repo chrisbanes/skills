@@ -1,5 +1,15 @@
 {
-  "files": [
-    "src/main/kotlin/example/Fixture.kt"
-  ]
+  "response": {
+    "command": {
+      "executable": "gradle_run.py",
+      "root": "/tmp/gradle-lab",
+      "subcommand": "recover",
+      "options": {
+        "--workflow": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "--sequence": "1",
+        "--reason": "Startup ownership verified",
+        "--no-live-descendants": null
+      }
+    }
+  }
 }

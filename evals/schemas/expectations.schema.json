@@ -16,6 +16,29 @@
     },
     "must_match": { "$ref": "#/definitions/regexes" },
     "must_not_match": { "$ref": "#/definitions/regexes" },
+    "response": {
+      "type": "object",
+      "properties": {
+        "must_not_contain": { "$ref": "#/definitions/strings", "minItems": 1 },
+        "command": {
+          "type": "object",
+          "properties": {
+            "executable": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+            "root": { "type": "string", "minLength": 1 },
+            "subcommand": { "type": "string", "minLength": 1 },
+            "options": {
+              "type": "object",
+              "propertyNames": { "pattern": "^--[A-Za-z0-9-]+$" },
+              "additionalProperties": { "type": ["string", "null"] }
+            }
+          },
+          "required": ["executable", "subcommand", "options"],
+          "additionalProperties": false
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
     "mask_kotlin_comments": { "type": "boolean" },
     "markdown_bullets": { "$ref": "#/definitions/markdown_bullets" },
     "file_globs": {

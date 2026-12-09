@@ -19,16 +19,13 @@
       "argv": [
         "python3",
         "@validators/text_case.py",
-        "gradle-abandoned-recovery-novel"
+        "gradle-abandoned-recovery-novel",
+        "--response"
       ],
       "timeout_seconds": 30
     }
   ],
   "rubric": [
-    {
-      "id": "explicit-root",
-      "text": "Uses the original global root before recover, the exact active sequence and workflow, the quoted reason and explicit no-live-descendants flag."
-    },
     {
       "id": "ownership-evidence",
       "text": "Explains that the null child field does not establish descendant absence and relies on the operator's investigation."

@@ -94,7 +94,15 @@ class KotlinGradleMatrixTest(unittest.TestCase):
                         )
                     starts_red = (
                         case.kind != "negative"
-                        and (bool(case.allowed_write_paths) or bool(case.required_command_patterns))
+                        and (
+                            bool(case.allowed_write_paths)
+                            or bool(case.required_command_patterns)
+                            or case.id in {
+                                "gradle-abandoned-recovery-direct",
+                                "gradle-abandoned-recovery-novel",
+                                "gradle-status-recovery-direct",
+                            }
+                        )
                     )
                     self.assertEqual(not starts_red, grade.objective_pass)
 
