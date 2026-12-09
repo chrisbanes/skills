@@ -10,7 +10,7 @@ from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
 from evals.harness.experiment import _gradle_was_executed
 from evals.harness.grade import grade_subject
-from evals.harness.runner import SubjectResult, subject_output_valid
+from evals.harness.runner import SubjectResult, stage_workspace, subject_output_valid
 from evals.harness.shell import command_invocations, shell_source
 
 
@@ -61,6 +61,38 @@ class DeterministicGradeTest(unittest.TestCase):
 
     def tearDown(self):
         self.temp_dir.cleanup()
+
+    def test_real_gradle_validator_uses_a_trusted_copy_of_the_fixture_and_subject_edit(self):
+        case = make_case(
+            self.workspace / "evals/cases/case",
+            validators=(Validator(("./gradlew-real", "--offline", "--no-scan", "test"), 5),),
+            allowed=("src/main/kotlin/example/Subject.kt",),
+        )
+        fixture = self.workspace / "evals/fixtures" / case.fixture
+        fixture.mkdir(parents=True)
+        (self.workspace / "evals/schemas").mkdir()
+        (self.workspace / "evals/schemas/subject-output.schema.json").write_text("{}")
+        (fixture / "build.gradle.kts").write_text("trusted-config\n")
+        (fixture / "subject-gradlew").write_text("#!/bin/sh\necho simulated\n")
+        (fixture / "gradlew").write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$PWD" "$@"\n'
+            'cat build.gradle.kts src/main/kotlin/example/Subject.kt\n'
+        )
+        (fixture / "gradlew").chmod(0o755)
+        subject = stage_workspace(case, self.workspace, self.workspace / "subject")
+        source = subject / case.allowed_write_paths[0]
+        source.parent.mkdir(parents=True)
+        source.write_text("edited-source\n")
+        (subject / "build.gradle.kts").write_text("subject-config\n")
+
+        grade = grade_subject(case, make_result(subject, paths=case.allowed_write_paths))
+
+        self.assertTrue(grade.objective_pass, grade.objective_failures)
+        cwd, *output = grade.validators[0].stdout.splitlines()
+        self.assertFalse(Path(cwd).resolve().is_relative_to(subject.resolve()))
+        self.assertFalse(Path(cwd).exists())
+        self.assertEqual(["--offline", "--no-scan", "test", "trusted-config", "edited-source"], output)
+        self.assertEqual("subject-config\n", (subject / "build.gradle.kts").read_text())
 
     def test_passes_objective_checks_for_declared_edit(self):
         case = make_case(

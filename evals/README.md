@@ -510,8 +510,9 @@ tools, permission escalation, destructive commands, undeclared writes, and onlin
 Gradle invocations are global evaluator policy. `prompt.md` is the arm-neutral task.
 `overlay/` is copied over the fixture selected by the case's suite. The
 Kotlin/Gradle fixture presents subjects with a deterministic networkless
-`gradlew` simulation while external validators use `gradlew-real` to compile
-and test edits with the pinned distribution. Both case and fixture contents are
+`gradlew` simulation. The evaluator stages a separate fixture copy with the
+real wrapper, trusted tests, and declared Kotlin edits for offline compilation
+and testing with the pinned distribution. Both case and fixture contents are
 included in result fingerprints.
 `expectations.json` is consumed only by the external deterministic grader and is
 not copied into the subject workspace.
