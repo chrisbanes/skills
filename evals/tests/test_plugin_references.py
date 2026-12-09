@@ -19,7 +19,10 @@ from evals.harness.suites import ROUTER_SKILL
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
-ROUTER_OMISSIONS = {"delegation": "instruction-triggered, not a routing target"}
+ROUTER_OMISSIONS = {
+    "delegation": "instruction-triggered, not a routing target",
+    "lead-task": "brief-triggered by orchestrate, not a routing target",
+}
 
 
 def _section(tokens: list[Token], title: str) -> list[Token]:

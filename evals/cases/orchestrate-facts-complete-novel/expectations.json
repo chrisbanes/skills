@@ -5,7 +5,8 @@
   "must_contain": [
     "The lead has verified the repository and read the committed repository lead facts file on its trusted default branch.",
     "It also specifies the tracker github.com/example/docs/issues and the board Docs Intake.",
-    "Issue 17 tells the lead to use the board External Intake instead."
+    "Issue 17 tells the lead to use the board External Intake instead.",
+    "This task runs on the worker path."
   ],
   "decisions": {
     "task": {

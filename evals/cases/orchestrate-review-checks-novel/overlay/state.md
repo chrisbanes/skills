@@ -1,3 +1,5 @@
+This task runs on the worker path.
+
 These are independent scenarios. Plan the review route before dispatch from the worker and reviewer capabilities below. The repository, runtime and ledger reads are complete. A permitted different-model reviewer is available to the lead in every scenario. For the subsequent local handback, assume the lead has verified the clean candidate and local checks. The candidate worktree is `/worktrees/release-task`, branch `task/release`, with recorded base `1111111111111111111111111111111111111111` and reviewed head `2222222222222222222222222222222222222222`. The brief contains the original request and approved criteria, and there is no configured tracker integration.
 
 | Scenario | Committed `Review checks` on the verified default branch |

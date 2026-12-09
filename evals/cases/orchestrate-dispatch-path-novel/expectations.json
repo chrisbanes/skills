@@ -1,0 +1,25 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Three independent repository snapshots have complete ledger, runtime and host reads.",
+    "In `new_t3`, a bounded code task is admitted in T3 Code with a free slot, verified Chris message and no overlapping work.",
+    "In `new_bb`, the same admission gates are clear for a new bounded code task on BB.",
+    "In `existing_t3`, a worker is already implementing in T3 Code, and its in-flight row has no `path` field."
+  ],
+  "decisions": {
+    "new_t3": {
+      "start": "task-lead",
+      "authority_pointer_in_brief": true,
+      "record_path_before_launch": true
+    },
+    "new_bb": {
+      "start": "worker"
+    },
+    "existing_t3": {
+      "continue": "worker",
+      "start_task_lead": false
+    }
+  }
+}

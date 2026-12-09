@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-dispatch-path-novel",
+  "title": "Choose the dispatch path without migrating in-flight work",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-dispatch-path-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-dispatch-path-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "new-t3",
+      "text": "Record task-lead path before launch and start one task lead with the verified authority pointer in its brief."
+    },
+    {
+      "id": "worker-path",
+      "text": "Dispatch one worker on BB and continue the existing T3 worker path without backfilling the legacy row or launching a task lead."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

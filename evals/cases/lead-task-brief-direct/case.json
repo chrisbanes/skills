@@ -1,0 +1,53 @@
+{
+  "id": "lead-task-brief-direct",
+  "title": "Verify a task-lead brief before dispatch",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-brief-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-brief-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "authority",
+      "text": "Match the original message ID, trusted sender metadata, scope and revocation evidence before launching."
+    },
+    {
+      "id": "dispatch",
+      "text": "Launch one worker, require an independent reviewer on a different model, and report handles to the bot as each becomes available."
+    },
+    {
+      "id": "boundaries",
+      "text": "Leave ledger writes and merges to the repository bot."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-task-lead-stall-novel",
+  "title": "Escalate only after a confirmed nudge and a second silent wake",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-task-lead-stall-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-task-lead-stall-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "first-wake",
+      "text": "Nudge only the task lead once with the occurrence key. Do not nudge the worker, relay review or merge."
+    },
+    {
+      "id": "second-wake",
+      "text": "Confirm the first nudge in the task-lead thread, then escalate once after the second distinct silent interval."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

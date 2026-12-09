@@ -1,0 +1,6 @@
+interface:
+  display_name: "Lead Task"
+  short_description: "Lead one admitted orchestration task"
+  default_prompt: "Use $lead-task to lead the admitted code task in this orchestrate brief."
+policy:
+  allow_implicit_invocation: false

@@ -30,8 +30,15 @@ in the runtime.
 4. **Persist open questions.** When asking the user, record a `needs you`
    entry at task or repository scope with the question, blocked action and
    question message ID once available. Recover pending questions on every wake
-   and check the thread for replies. Keep each action held until its answer is
-   verified per step 3, then record the source and close the entry.
+   and check the thread for replies. Keep the question's action blocked until
+   its answer is verified. For a task lead's `needs you` entry,
+   read Chris's exact answer to that question in the row's bound task-lead
+   thread. Require an original item with `createdBy: "user"` and no
+   `senderThreadId`, and apply step 3's checks for text, scope and later
+   revocation or limits. Verify other answers per step 3. Record the verified
+   source and outcome and close the entry. Starting authority, merge grants
+   and release of ledger `holds`
+   still require verification in the current bot thread.
 
 Proceed only after the rebuild, applicable holds and questions are cleared,
 any required authority is verified, and the action's own gates pass.

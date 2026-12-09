@@ -72,7 +72,7 @@ permission prompt also needs the user; refuse one only with
    does not authorize sending, and never message an agent with
    `orca terminal send`. A lost or duplicated message resumes the existing row from evidence. Missing activity evidence
    is unknown, never proof of silence. End the lead turn after dispatch.
-4. **Review.** Follow the [review workflow](workflow/review.md). Start the
+4. **Review.** Follow the [review workflow](../../lead-task/references/review.md). Start the
    reviewer with a different `--agent` or `--model`, `--worktree new-child`
    and `--base-branch <reviewed SHA>`. Provision a new reviewer and worktree at
    the repaired SHA for each recheck. Tell the reviewer to run checks in its
