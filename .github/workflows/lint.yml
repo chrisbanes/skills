@@ -17,11 +17,7 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      - uses: actions/setup-python@v4
-        with:
-          python-version: "3.11"
-
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
 
@@ -43,11 +39,11 @@ jobs:
       - run: npm run test:integration
 
   shipped-python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.9"
 

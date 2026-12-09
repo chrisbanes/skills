@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import shlex
 import shutil
 import subprocess
@@ -18,6 +17,7 @@ from evals.harness.claude import ClaudeRuntime, discover_builtin_skills
 from evals.harness.codex import discover_skill_paths
 from evals.harness.grade import (
     ObjectiveGrade,
+    _PYTHON_EXECUTABLE,
     _command_text,
     _SHELL_CONTROL_WORDS,
     _segment_invocations,
@@ -213,10 +213,7 @@ def _gradle_was_executed(events: object, runtime: str) -> bool:
             if Path(word).name == "gradle_run.py"
         ]
         if any(
-            (
-                index == 0
-                or re.fullmatch(r"python(?:3(?:\.\d+)?)?", executable)
-            )
+            (index == 0 or _PYTHON_EXECUTABLE.fullmatch(executable))
             and "run" in words[index + 1 :]
             for index in gradle_runner_indexes
         ):

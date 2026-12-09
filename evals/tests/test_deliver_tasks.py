@@ -203,6 +203,7 @@ class DeliverTasksTest(unittest.TestCase):
                 argv = [str(DECISIONS_SCRIPT), case_id]
 
                 def invoke_validator():
+                    # Use the first case as the single real CLI smoke test.
                     if case_id == CASES[0]:
                         return subprocess.run(
                             [sys.executable, *argv], cwd=workspace, capture_output=True, text=True,
