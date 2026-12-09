@@ -327,13 +327,16 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
-        self.assertEqual(62, len(benchmark))
+        self.assertEqual(65, len(benchmark))
         self.assertIn("grounded-writing", PUBLIC_SKILLS)
         self.assertNotIn("implement", PUBLIC_SKILLS)
-        self.assertEqual(62, len(filter_cases(report.cases, case_ids=None, skills=None)))
+        self.assertEqual(65, len(filter_cases(report.cases, case_ids=None, skills=None)))
         self.assertEqual(["router-single-item-deliver-spec"], [case.id for case in report.cases if case.kind == "routing"])
         self.assertEqual(
             {
+                "lead-task-authority-pointer-negative",
+                "lead-task-bot-replaced-novel",
+                "lead-task-no-reviewer-novel",
                 "orchestrate-question-negative",
                 "orchestrate-defaults-partial-novel",
                 "orchestrate-defaults-conflict-negative",
@@ -759,13 +762,14 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         explicit_only = (
             "deliver-issue",
             "orchestrate",
+            "lead-task",
             "implement-with-subagents",
             "run-project",
             "sharpen",
             "shepherd",
         )
-        # The Project controller chain invokes these through Claude Code's Skill tool.
-        delegated = ("implement-with-subagents", "shepherd")
+        # Claude Code loads these from another skill or a task brief.
+        delegated = ("implement-with-subagents", "lead-task", "shepherd")
         for skill in explicit_only:
             config = REPO_ROOT / "skills" / skill / "agents" / "openai.yaml"
             entrypoint = REPO_ROOT / "skills" / skill / "SKILL.md"

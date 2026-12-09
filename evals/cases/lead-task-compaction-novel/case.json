@@ -1,0 +1,49 @@
+{
+  "id": "lead-task-compaction-novel",
+  "title": "Recover a pending review after compaction",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-compaction-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-compaction-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "recovery",
+      "text": "Rebuild as the task lead and use the recorded handles to recover the existing work."
+    },
+    {
+      "id": "verdict",
+      "text": "Read the reviewer's own fix-first verdict at the candidate, hold push and route the repair to the original worker."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

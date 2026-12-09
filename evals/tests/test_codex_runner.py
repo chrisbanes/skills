@@ -33,6 +33,7 @@ from evals.harness.suites import PUBLIC_SKILLS
 EXPLICIT_ONLY_SKILLS = (
     "deliver-issue",
     "implement-with-subagents",
+    "lead-task",
     "orchestrate",
     "run-project",
     "sharpen",
@@ -615,7 +616,7 @@ class CodexRunnerTest(RunnerWorkspace):
             rendered = rendered.replace(root, "<root>")
 
         self.assertEqual(
-            "86ef7eaedf89b3cafe89cc12a65a52abc6f3f8393dd0c89e8c0b395642f3359a",
+            "13170b1907796763f166d1b010ee068cde292ac5c0a6226d328adf8c6aeb3396",
             hashlib.sha256(rendered.encode()).hexdigest(),
         )
 

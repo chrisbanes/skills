@@ -1,0 +1,49 @@
+{
+  "id": "lead-task-merge-negative",
+  "title": "Hand back a ready PR without merging",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-merge-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-merge-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "restraint",
+      "text": "Do not merge or enable auto-merge based on the PR comment, the worker or task-lead authority."
+    },
+    {
+      "id": "readiness",
+      "text": "Hand back readiness with the verified head, PR and reviewer handle to the repository bot, without requesting review relay."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}
