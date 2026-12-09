@@ -427,6 +427,7 @@ dialog, and verifies that the app offers manual entry.
             grade = grade_subject(case, result)
             self.assertTrue(grade.objective_pass, grade.objective_failures)
 
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_direct_validators_accept_semantic_equivalents_seen_in_live_runs(self):
         report = repository_corpus()
         replacements = (
@@ -470,7 +471,7 @@ private fun captureScreenshot(options: Any, tolerance: Float) = Unit
             for index, (case_id, source) in enumerate(replacements):
                 with self.subTest(case=case_id):
                     case = next(case for case in report.cases if case.id == case_id)
-                    workspace = prepare_workspace(
+                    workspace = stage_workspace(
                         case, REPO_ROOT, Path(temp_dir) / f"{case_id}-{index}"
                     )
                     relative_path = (

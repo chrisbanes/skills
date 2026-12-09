@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from evals.harness.cases import load_case
 from evals.harness.runner import skill_references
+from evals.harness.skills import automatically_invokable_public_skills
 
 
 def load_fixture_case(repo_root: Path, case_id: str):
@@ -19,6 +20,14 @@ def load_fixture_case(repo_root: Path, case_id: str):
 def reuse_skill_references():
     """Resolve each skill's references once while staging read-only repository fixtures."""
     return patch("evals.harness.runner.skill_references", new=cache(skill_references))
+
+
+def reuse_automatic_skill_inventory():
+    """Reuse invocation metadata across cases from a read-only checkout."""
+    return patch(
+        "evals.harness.experiment.automatically_invokable_public_skills",
+        new=cache(automatically_invokable_public_skills),
+    )
 
 
 @cache

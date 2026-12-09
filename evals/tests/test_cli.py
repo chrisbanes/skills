@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from evals.run import build_parser, main, validate_corpus
+from evals.tests.workspace_fixtures import reuse_automatic_skill_inventory
 
 
 MODEL_ARGS = [
@@ -27,6 +28,7 @@ class EvaluationCliTest(unittest.TestCase):
     def setUpClass(cls):
         # The CLI tests use the same read-only checkout and corpus selection.
         cls.enterClassContext(patch("evals.run.validate_corpus", new=cache(validate_corpus)))
+        cls.enterClassContext(reuse_automatic_skill_inventory())
 
     def invoke(self, *args):
         output = io.StringIO()

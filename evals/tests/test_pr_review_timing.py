@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from evals.harness.grade import grade_subject
-from evals.harness.runner import SubjectResult, prepare_workspace
+from evals.harness.runner import SubjectResult, stage_workspace
 from evals.tests.validator_cli import call_validator_main
 from evals.tests.workspace_fixtures import load_fixture_case, reuse_skill_references
 from evals.validators.pr_review_decisions import main, validate_decisions
@@ -34,7 +34,7 @@ class PrReviewTimingTest(unittest.TestCase):
         for case_id in CASES:
             case = load_fixture_case(ROOT, case_id)
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, ROOT, Path(directory) / "fixture",
                     enabled_skills=case.target_skills,
                 )
@@ -72,7 +72,7 @@ class PrReviewTimingTest(unittest.TestCase):
             case = load_fixture_case(ROOT, case_id)
             skill_name = "run-project" if "run-project" in case.target_skills else case.target_skills[0]
             with self.subTest(skill=skill_name), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, ROOT, Path(directory) / "fixture",
                     enabled_skills=case.target_skills,
                 )

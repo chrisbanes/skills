@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from evals.harness.grade import grade_subject
-from evals.harness.runner import SubjectResult, prepare_workspace, stage_workspace
+from evals.harness.runner import SubjectResult, stage_workspace
 from evals.tests.validator_cli import call_validator_main, run_fixture_validator
 from evals.tests.workspace_fixtures import load_fixture_case, reuse_skill_references
 from evals.validators.pr_review_decisions import main as decisions_main
@@ -133,7 +133,7 @@ class DeliverTasksTest(unittest.TestCase):
             case = load_fixture_case(ROOT, case_id)
             self.assertEqual(case.target_skills, (skill,))
             with self.subTest(skill=skill), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=(skill,))
+                workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=(skill,))
                 entry = workspace / ".agents/skills" / skill
                 self.assertTrue((entry / "SKILL.md").is_file())
                 if skill == "deliver-issue":
@@ -156,7 +156,7 @@ class DeliverTasksTest(unittest.TestCase):
     def test_github_controller_resolves_shared_binding_and_core_links(self):
         case = load_fixture_case(ROOT, "run-github-project-direct")
         with tempfile.TemporaryDirectory() as directory:
-            workspace = prepare_workspace(
+            workspace = stage_workspace(
                 case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills,
             )
             installed = workspace / ".agents/skills"
@@ -179,7 +179,7 @@ class DeliverTasksTest(unittest.TestCase):
     def test_declined_migration_leaves_immutable_fixture_unchanged(self):
         case = load_fixture_case(ROOT, "deliver-tasks-migration-decline-negative")
         with tempfile.TemporaryDirectory() as directory:
-            workspace = prepare_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
+            workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
             subject = SubjectResult(
                 case_id=case.id, arm="forced", command=("codex",), workspace=workspace,
                 returncode=0, events=(), usage={}, changed_paths=(), diff="", stdout="", stderr="", elapsed_seconds=0.1,
