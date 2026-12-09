@@ -26,14 +26,14 @@ snapshots when the repository does not maintain them.
    version properties, publishing configuration and checks. For supplied-state
    review, run no commands and mark missing facts unknown. Verify that published
    modules apply `com.vanniktech.maven.publish` directly or via a convention
-   plugin. Declaration alone is insufficient. If unverified, stop before
-   mutation. Do not install or migrate publishing plugins. Select the finish
+   plugin. Declaration alone is insufficient. If unverified, report the gate
+   and stop before mutation. Do not install or migrate publishing plugins. Select the finish
    path for readiness review, preparation or publication.
    For recovery or recovery review, select and read the
    [recovery answer form](references/recovery-output.md) before analysis. For
    changelog-related review, also load
    [changelog](../changelog/SKILL.md) in read-only mode.
-   For release preparation, including its changelog portion, read the
+   For release preparation, read the
    [preparation answer form](references/preparation-output.md) completely, in
    its own call, before analysis.
    Keep reviews read-only. Follow the publishing mechanism. Do not migrate it. Read the
@@ -66,8 +66,8 @@ snapshots when the repository does not maintain them.
 4. Configure and preflight the helper with explicit versions, paths, heading
    style, API snapshot applicability, branch, remote, tag and command arguments.
    Keep configuration and evidence outside tracked release files. Check the
-   index, snapshot collisions and Git destinations. Parse `~/.env` as data,
-   never by shell sourcing or printing it. Preserve explicit environment
+   index, snapshot collisions and Git destinations. For local publication,
+   parse `~/.env` as data, never by shell sourcing or printing it. Preserve explicit environment
    values. Missing required credentials block local publication. Do not
    request or log their values. For tag-triggered CI, use existing Git auth
    and CI-managed secrets without loading or requiring local dotenv values.

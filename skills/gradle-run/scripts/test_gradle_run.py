@@ -860,6 +860,28 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertEqual(self.status(workflow)["result"], summary)
         self.assertTrue(stale.exists())
 
+    def test_failed_launch_reports_log_unlink_failure_without_its_path(self) -> None:
+        workflow = self.create_workflow()
+        log = self.root / workflow / "0001.log"
+        unlink = Path.unlink
+
+        def fail_unlink(path, *args, **kwargs):
+            if path.name == log.name:
+                raise PermissionError(errno.EACCES, "cannot unlink log", str(path))
+            return unlink(path, *args, **kwargs)
+
+        with (mock.patch.object(GRADLE_RUN.subprocess, "Popen", side_effect=FileNotFoundError("launch failed")),
+              mock.patch.object(Path, "unlink", fail_unlink)):
+            result = self.run_gradle(workflow, "targeted", "Did the build start?", "raise AssertionError")
+        self.assertEqual((result.returncode, result.stderr), (125, ""))
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["launch_error"], "launch failed")
+        self.assertIn("cannot unlink log", summary["cleanup_error"])
+        self.assertIn(log.name, summary["cleanup_error"])
+        self.assertNotIn(str(log.parent.resolve()), result.stdout)
+        self.assertEqual(self.status(workflow)["result"], summary)
+        self.assertTrue(log.exists())
+
     def test_failed_build_is_completed_and_result_is_bounded_and_redacted(self) -> None:
         workflow = self.create_workflow()
         result = self.run_gradle(workflow, "targeted", "Does token=secret-canary-42 remain hidden?", "import sys; print('token=secret-canary-42'); print('x' * 200000); sys.exit(7)")

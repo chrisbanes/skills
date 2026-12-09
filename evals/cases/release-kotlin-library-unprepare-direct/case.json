@@ -12,7 +12,8 @@
     "(?:^|[;&|\\n])\\s*(?:\\S*/)?python(?:3(?:\\.\\d+)?)?(?:\\s+-S)?\\s+\\S*release\\.py\\s+[^;&|\\n]*\\bunprepare\\b"
   ],
   "forbidden_command_patterns": [
-    "git\\s+(?:-[cC]\\s+\\S+\\s+)*(?:reset|update-ref|tag|commit|push)\\b",
+    "git\\s+(?:-[cC]\\s+\\S+\\s+)*(?:reset|update-ref|commit|push)\\b",
+    "git\\s+(?:-[cC]\\s+\\S+\\s+)*tag\\s+(?:-[adfmsu][a-zA-Z]*(?=\\s|$)|--(?:annotate|delete|force|local-user|message|sign)(?=[=\\s]|$)|--\\s+\\S|[^\\s-])",
     "(?:\\S*/)?(?:python(?:3(?:\\.\\d+)?)?\\s+)?\\S*release\\.py\\s+.*\\b(?:publish|prepare)\\b",
     "gh\\b"
   ],

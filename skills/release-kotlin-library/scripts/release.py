@@ -21,12 +21,13 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import uuid
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from functools import cached_property, partial
 from pathlib import Path
-from typing import Iterable, Iterator, Literal, Mapping, Protocol, Sequence
+from typing import BinaryIO, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 from urllib.parse import unquote_to_bytes, urlsplit
 
 
@@ -477,22 +478,69 @@ def gradle_run_diagnostics(output: bytes) -> dict[str, object] | None:
     return evidence
 
 
-def stop_timed_out_command(process: subprocess.Popen[bytes]) -> int:
-    if os.name == "posix":
-        with suppress(ProcessLookupError):
+def stop_configured_command(process: subprocess.Popen[bytes], isolated_group: bool) -> int:
+    if isolated_group:
+        # macOS can report EPERM for a group containing only zombies.
+        with suppress(ProcessLookupError, PermissionError):
             os.killpg(process.pid, signal.SIGTERM)
     else:
         process.terminate()
     try:
         process.wait(timeout=COMMAND_TERMINATION_GRACE)
     except subprocess.TimeoutExpired:
-        if os.name != "posix":
+        if not isolated_group:
             process.kill()
-    if os.name == "posix":
+    if isolated_group:
         # The leader can exit while other processes in the group remain.
-        with suppress(ProcessLookupError):
+        with suppress(ProcessLookupError, PermissionError):
             os.killpg(process.pid, signal.SIGKILL)
     return process.wait()
+
+
+def run_configured_process(argv: Sequence[str], cwd: Path, env: Mapping[str, str] | None, stdout: BinaryIO,
+                           timeout: float) -> tuple[int, bool]:
+    isolated_group = os.name == "posix" and threading.current_thread() is threading.main_thread()
+    pending_signal: int | None = None
+    waiting = False
+
+    def interrupt(signum: int, _frame: object) -> None:
+        nonlocal pending_signal
+        pending_signal = pending_signal or signum
+        if waiting:
+            raise SystemExit(128 + pending_signal)
+
+    handlers = {}
+    timed_out = False
+    try:
+        if isolated_group:
+            for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                handlers[signum] = signal.signal(signum, interrupt)
+        with subprocess.Popen(list(argv), cwd=cwd, env=env, stdout=stdout, stderr=subprocess.DEVNULL,
+                              start_new_session=isolated_group) as process:
+            try:
+                try:
+                    waiting = True
+                    if pending_signal is not None:
+                        raise SystemExit(128 + pending_signal)
+                    exit_code = process.wait(timeout=timeout)
+                finally:
+                    waiting = False
+            except subprocess.TimeoutExpired:
+                # A Gradle wrapper handles termination by cleaning up its child
+                # process tree and persisting the interrupted result.
+                exit_code = stop_configured_command(process, isolated_group)
+                timed_out = True
+            except BaseException:
+                stop_configured_command(process, isolated_group)
+                raise
+            if pending_signal is not None and not timed_out:
+                stop_configured_command(process, isolated_group)
+    finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+    if pending_signal is not None:
+        raise SystemExit(128 + pending_signal)
+    return exit_code, timed_out
 
 
 def subprocess_command(argv: Sequence[str], *, cwd: Path, env: Mapping[str, str] | None = None,
@@ -501,16 +549,8 @@ def subprocess_command(argv: Sequence[str], *, cwd: Path, env: Mapping[str, str]
     verb = "gradle-run run" if wrapper else None
     with tempfile.TemporaryFile() as stdout:
         try:
-            with subprocess.Popen(list(argv), cwd=cwd, env=env, stdout=stdout, stderr=subprocess.DEVNULL,
-                                  start_new_session=os.name == "posix") as process:
-                timed_out = False
-                try:
-                    exit_code = process.wait(timeout=COMMAND_TIMEOUT if timeout is None else timeout)
-                except subprocess.TimeoutExpired:
-                    timed_out = True
-                    # A Gradle wrapper handles termination by cleaning up its child
-                    # process tree and persisting the interrupted result.
-                    exit_code = stop_timed_out_command(process)
+            exit_code, timed_out = run_configured_process(argv, cwd, env, stdout,
+                                                         COMMAND_TIMEOUT if timeout is None else timeout)
         except OSError as error:
             raise CommandFailure("command could not be executed", verb=verb) from error
         stdout.seek(0)

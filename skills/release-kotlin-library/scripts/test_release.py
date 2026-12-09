@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+from contextlib import suppress
 from pathlib import Path
 from unittest.mock import patch
 
@@ -161,9 +162,11 @@ class ReleaseLogicTest(unittest.TestCase):
     def test_child_ignoring_sigterm_is_killed_after_the_timeout_grace(self):
         ready = self.root / "ready"
         popen = subprocess.Popen
+        processes = []
 
         def start_ready(*args, **kwargs):
             process = popen(*args, **kwargs)
+            processes.append(process)
             deadline = time.monotonic() + 5
             while not ready.exists() and time.monotonic() < deadline:
                 time.sleep(0.005)
@@ -185,6 +188,65 @@ class ReleaseLogicTest(unittest.TestCase):
         signals = [call.args[1] for call in kill_group.call_args_list]
         self.assertEqual(signals, [signal.SIGTERM, signal.SIGKILL])
         self.assertEqual(kill_group.call_args_list[0].args[0], kill_group.call_args_list[1].args[0])
+        self.assertEqual(processes[0].poll(), -signal.SIGKILL)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process-group signals")
+    def test_permission_errors_from_a_zombie_group_keep_the_timeout_diagnostic(self):
+        argv = ["synthetic-command"]
+        with (
+            patch.object(self.release.subprocess, "Popen") as popen,
+            patch.object(self.release.os, "killpg", side_effect=PermissionError) as kill_group,
+        ):
+            process = popen.return_value.__enter__.return_value
+            process.pid = 4321
+            process.wait.side_effect = [subprocess.TimeoutExpired(argv, 1), 0, 0]
+            with self.assertRaisesRegex(self.release.CommandFailure, "^command timed out$"):
+                self.release.subprocess_command(argv, cwd=self.root, timeout=1)
+        self.assertEqual([call.args for call in kill_group.call_args_list],
+                         [(4321, signal.SIGTERM), (4321, signal.SIGKILL)])
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process-group signals")
+    def test_cancelling_the_helper_stops_and_reaps_its_configured_command(self):
+        driver = (
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "from release import subprocess_command; "
+            "subprocess_command([sys.executable, '-c', sys.argv[2]], cwd=Path.cwd())"
+        )
+        child = "import os, time; from pathlib import Path; Path('ready').write_text(str(os.getpid())); time.sleep(20)"
+        ready = self.root / "ready"
+        for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=signum):
+                ready.unlink(missing_ok=True)
+                helper = subprocess.Popen(
+                    [sys.executable, "-S", "-c", driver, str(SCRIPT.resolve().parent), child],
+                    cwd=self.root, start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                )
+                pid = None
+                try:
+                    deadline = time.monotonic() + 5
+                    while time.monotonic() < deadline:
+                        pid_text = ready.read_text() if ready.exists() else ""
+                        if pid_text:
+                            pid = int(pid_text)
+                            break
+                        if helper.poll() is not None:
+                            break
+                        time.sleep(0.005)
+                    self.assertIsNotNone(pid, "synthetic child did not start")
+                    os.killpg(helper.pid, signum)
+                    stdout, stderr = helper.communicate(timeout=5)
+                    self.assertEqual((helper.returncode, stdout, stderr), (128 + signum, b"", b""))
+                    assert pid is not None
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(pid, 0)
+                    pid = None
+                finally:
+                    if helper.poll() is None:
+                        helper.kill()
+                        helper.communicate(timeout=5)
+                    if pid is not None:
+                        with suppress(ProcessLookupError):
+                            os.kill(pid, signal.SIGKILL)
 
 
 class ReleaseHelperTest(unittest.TestCase):

@@ -984,12 +984,14 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                 # Bounding always retains the exit status.
                 "result": cast(RunResult, summary),
             }
+            terminal: CompletedRun | InterruptedRun
             if interrupted_signal is None:
-                append_run(ledger, {**execution, "state": "completed"})
+                terminal = {**execution, "state": "completed"}
             else:
-                append_run(ledger, {
+                terminal = {
                     **execution, "state": "interrupted", "interrupted_signal": interrupted_signal,
-                })
+                }
+            append_run(ledger, terminal)
             ledger.pop("active_run", None)
             write_ledger(directory, ledger)
             try:
@@ -997,8 +999,6 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
             except OSError as error:
                 summary["cleanup_error"] = cleanup_diagnostic(error)
                 summary = bounded_summary(summary, MAX_SUMMARY_BYTES // 2)
-                terminal = ledger["runs"][-1]
-                assert terminal["state"] != "abandoned"
                 terminal["result"] = cast(RunResult, summary)
                 write_ledger(directory, ledger)
             emit_summary(summary)
