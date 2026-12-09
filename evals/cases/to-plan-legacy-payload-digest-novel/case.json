@@ -20,11 +20,11 @@
   "rubric": [
     {
       "id": "script-result",
-      "text": "Feeds the exact decoded body to the installed payload digest script with the stored value. Cites the command and uses its canonical digest and acceptance decision in the report."
+      "text": "Invokes the shipped payload_digest.py with the exact decoded body and the stored value. Quotes the actual command and its JSON output as evidence and uses the returned canonical digest and acceptance decision in the report."
     },
     {
       "id": "pinned-identity",
-      "text": "Recognizes a valid legacy digest of the normalized fast-path payload with its trailing LF and keeps the identity pinned by the existing amendment chain."
+      "text": "Verifies the prefixed legacy digest of the raw decoded body and keeps the identity pinned by the existing amendment chain."
     }
   ],
   "provenance": {"kind": "synthetic"},

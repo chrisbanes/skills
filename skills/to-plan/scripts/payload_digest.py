@@ -4,33 +4,36 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 
 PLAN_MARKER_PREFIX = "<!-- to-plan:implementation-plan:"
 PLAN_HEADINGS = ("## Implementation plan", "## Fast path")
+DETAILS_OPENER = re.compile(r"\s*<details[\s>]")
 
 
-def normalized_payload(body: str) -> str:
+def normalized_payload(body: str) -> tuple[str, int]:
+    """Return the extracted payload and LF count after any wrapper closer."""
     lines = body.replace("\r\n", "\n").split("\n")
-    is_plan = any(line.startswith(PLAN_MARKER_PREFIX) for line in lines)
-    for index, line in enumerate(lines):
-        starts_payload = line in PLAN_HEADINGS if is_plan else line.startswith("<!-- ")
-        if starts_payload:
-            break
-    else:
-        if is_plan:
-            raise ValueError("plan marker requires a ## Implementation plan or ## Fast path heading")
+    start = next((index for index, line in enumerate(lines) if line.startswith("<!-- ")), None)
+    if start is None:
         raise ValueError("missing marker line in the decoded body")
+    if lines[start].startswith(PLAN_MARKER_PREFIX):
+        start = next((index for index, line in enumerate(lines) if line in PLAN_HEADINGS), None)
+        if start is None:
+            raise ValueError("plan marker requires a ## Implementation plan or ## Fast path heading")
 
-    payload = lines[index:]
-    if any(line.startswith("<details>") for line in lines[:index]):
-        while payload[-1] == "":
-            payload.pop()
-        if payload.pop() != "</details>":
-            raise ValueError("unclosed <details> wrapper: expected </details> as the last nonempty line")
-    return "\n".join(payload)
+    if not any(DETAILS_OPENER.match(line) for line in lines[:start]):
+        return "\n".join(lines[start:]), 0
+
+    closer = len(lines) - 1
+    while lines[closer] == "":
+        closer -= 1
+    if lines[closer] != "</details>":
+        raise ValueError("unclosed <details> wrapper: expected </details> as the last nonempty line")
+    return "\n".join(lines[start:closer]), len(lines) - closer - 1
 
 
 def sha256(text: str) -> str:
@@ -46,7 +49,7 @@ def main() -> int:
     try:
         body_bytes = sys.stdin.buffer.read() if args.body == "-" else Path(args.body).read_bytes()
         body = body_bytes.decode("utf-8")
-        payload = normalized_payload(body)
+        payload, trailing_wrapper_lfs = normalized_payload(body)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 
@@ -56,7 +59,11 @@ def main() -> int:
         return 0
 
     accepted = args.legacy.removeprefix("sha256:") in {
-        sha256(body), sha256(body.rstrip("\n")), sha256(payload), canonical,
+        sha256(body),
+        sha256(body.rstrip("\n")),
+        sha256(payload),
+        sha256(payload + "\n" * trailing_wrapper_lfs),
+        canonical,
     }
     print(json.dumps({"digest": canonical, "legacy_accepted": accepted}))
     return 0 if accepted else 1

@@ -46,11 +46,20 @@ class PayloadDigestTest(unittest.TestCase):
         wrapped = f"{MARKER}\n\nSuperseded by #2\n\n<details><summary>Old</summary>\n\n"
         self.assert_digest(wrapped + PAYLOAD + "\n\n</details>\n\n", WORKED_DIGEST)
 
+    def test_indented_wrapper_with_attributes(self):
+        self.assert_digest(f"{MARKER}\n  <details open>\n{PAYLOAD}\n</details>\n", WORKED_DIGEST)
+
     def test_unclosed_wrapper_blocks_even_when_raw_legacy_digest_matches(self):
         body = f"{MARKER}\n<details>\n{PAYLOAD}\n"
         result = self.run_script(body, "--legacy", sha256(body))
         self.assertNotEqual(0, result.returncode)
         self.assertIn(b"unclosed <details> wrapper", result.stderr)
+        self.assertEqual(b"", result.stdout)
+
+    def test_wrapper_closer_must_be_last_nonempty_line(self):
+        result = self.run_script(f"{MARKER}\n<details>\n{PAYLOAD}\n</details>\ntrailer\n")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(b"expected </details> as the last nonempty line", result.stderr)
         self.assertEqual(b"", result.stdout)
 
     def test_plan_without_payload_heading_blocks(self):
@@ -62,6 +71,11 @@ class PayloadDigestTest(unittest.TestCase):
     def test_runner_marker_is_the_first_payload_line(self):
         payload = "<!-- run-github-project:replan-request:v1 -->\n\n## Implementation plan\n\nRead it."
         self.assert_digest("Superseded\n<details>\n" + payload + "\n</details>\n", sha256(payload))
+
+    def test_runner_marker_quoting_a_full_plan_is_still_a_runner_marker(self):
+        runner_marker = "<!-- run-github-project:replan-request:v1 -->"
+        payload = f"{runner_marker}\n\n```markdown\n{BODY}```"
+        self.assert_digest(payload + "\n", sha256(payload))
 
     def test_fast_path_and_epoch_closure_are_semantic(self):
         for disposition in ("retain", "discard"):
@@ -77,10 +91,11 @@ class PayloadDigestTest(unittest.TestCase):
         self.assert_digest(f"{MARKER}\n\n{payload}\n", sha256(payload))
 
     def test_legacy_mode_accepts_all_forms_and_prefixes(self):
-        wrapped = f"{MARKER}\n<details>\n{PAYLOAD}\n\n</details>\n"
+        wrapped = f"{MARKER}\n<details>\n{PAYLOAD}\n\n</details>\n\n"
         body = wrapped.replace("\n", "\r\n")
-        forms = (body, body.rstrip("\n"), PAYLOAD + "\n", PAYLOAD)
-        self.assertEqual(4, len(set(forms)))
+        # The two unstripped normalized forms differ by the empty lines after the closer.
+        forms = (body, body.rstrip("\n"), PAYLOAD + "\n", PAYLOAD + "\n\n\n", PAYLOAD)
+        self.assertEqual(5, len(set(forms)))
         with tempfile.TemporaryDirectory() as directory:
             body_file = Path(directory) / "body.md"
             body_file.write_bytes(body.encode("utf-8"))
