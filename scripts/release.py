@@ -5,6 +5,7 @@ import json
 import pathlib
 import re
 import sys
+from collections.abc import Iterable
 
 
 VERSION_PATTERN = re.compile(
@@ -52,17 +53,27 @@ def default_version():
     return f"{today.year}.{today.month}.{today.day}"
 
 
-def resolve_version(input_version, existing_versions=()):
+def canonical_existing_versions(tags: Iterable[str]) -> Iterable[str]:
+    for tag in tags:
+        if not EXISTING_VERSION_PATTERN.fullmatch(tag):
+            continue
+        parts = tag.split(".")
+        parts[1:3] = [str(int(part)) for part in parts[1:3]]
+        try:
+            yield validate_version(".".join(parts))
+        except ValueError:
+            print(f"Warning: ignoring historical tag with invalid CalVer date: {tag}", file=sys.stderr)
+
+
+def resolve_version(input_version: str, existing_versions: Iterable[str] = ()) -> str:
     if input_version:
-        return validate_version(input_version)
+        version = validate_version(input_version)
+        if version in canonical_existing_versions(existing_versions):
+            raise ValueError(f"Release version already exists: {version}")
+        return version
     today = default_version()
     numbers = []
-    for version in existing_versions:
-        if not EXISTING_VERSION_PATTERN.fullmatch(version):
-            continue
-        parts = version.split(".")
-        parts[1:3] = [str(int(part)) for part in parts[1:3]]
-        version = validate_version(".".join(parts))
+    for version in canonical_existing_versions(existing_versions):
         if version == today:
             numbers.append(0)
         elif version.startswith(today + "."):

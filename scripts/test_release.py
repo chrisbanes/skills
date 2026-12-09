@@ -4,6 +4,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import subprocess
 import tempfile
 import textwrap
@@ -13,6 +14,7 @@ from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RELEASE_SCRIPT = ROOT / "scripts" / "release.py"
+RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 
 def load_release_module():
@@ -21,6 +23,14 @@ def load_release_module():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def release_step_script(name: str) -> str:
+    workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+    step = workflow.split(f"      - name: {name}\n", 1)[1].split("\n      - name:", 1)[0]
+    block = re.search(r"^        run: \|\n((?:^ {10}.*\n|^\n)+)", step + "\n", re.MULTILINE)
+    assert block is not None
+    return textwrap.dedent(block[1])
 
 
 class ReleaseScriptTest(unittest.TestCase):
@@ -92,27 +102,22 @@ class ReleaseScriptTest(unittest.TestCase):
                     f"zero-padded month/day: {version}",
                 )
 
-    def test_automatic_version_rejects_invalid_historical_calendar_dates(self):
+    def test_automatic_version_warns_and_skips_invalid_historical_calendar_dates(self):
         cases = (
-            ("2026.2.31", "2026.2.31"),
-            ("2026.02.31", "2026.2.31"),
-            ("2026.2.29", "2026.2.29"),
-            ("2026.02.29.1", "2026.2.29.1"),
-            ("2026.4.31", "2026.4.31"),
-            ("2026.04.31.99", "2026.4.31.99"),
-            ("0000.1.1", "0000.1.1"),
-            ("0000.01.01.01", "0000.1.1.01"),
-            ("1900.2.29", "1900.2.29"),
-            ("1900.02.29", "1900.2.29"),
+            "2026.2.31", "2026.02.31", "2026.2.29", "2026.02.29.1",
+            "2026.4.31", "2026.04.31.99", "0000.1.1", "0000.01.01.01",
+            "1900.2.29", "1900.02.29",
         )
         with patch.object(self.release, "default_version", return_value="2026.10.14"):
-            for version, normalized in cases:
+            for version in cases:
+                errors = io.StringIO()
                 with self.subTest(version=version):
-                    with self.assertRaises(ValueError) as error:
-                        self.release.resolve_version("", ["2026.10.14", version])
+                    with contextlib.redirect_stderr(errors):
+                        selected = self.release.resolve_version("", ["2026.10.14", version])
+                    self.assertEqual(selected, "2026.10.14.01")
                     self.assertEqual(
-                        str(error.exception),
-                        f"Version must use a valid Gregorian calendar date: {normalized}",
+                        errors.getvalue(),
+                        f"Warning: ignoring historical tag with invalid CalVer date: {version}\n",
                     )
 
     def test_automatic_version_accepts_historical_leap_dates(self):
@@ -125,13 +130,14 @@ class ReleaseScriptTest(unittest.TestCase):
             )
 
     def test_explicit_version_overrides_invalid_calendar_inventory(self):
-        self.assertEqual(
-            self.release.resolve_version(
-                "2028.2.29.1",
-                ["2026.02.31", "0000.01.01", "1900.02.29", "2026.10.14.99"],
-            ),
-            "2028.2.29.01",
-        )
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(
+                self.release.resolve_version(
+                    "2028.2.29.1",
+                    ["2026.02.31", "0000.01.01", "1900.02.29", "2026.10.14.99"],
+                ),
+                "2028.2.29.01",
+            )
 
     def test_cli_calendar_error_is_exact(self):
         output = io.StringIO()
@@ -234,13 +240,14 @@ class ReleaseScriptTest(unittest.TestCase):
     def test_cli_reads_existing_versions_inventory(self):
         with tempfile.TemporaryDirectory() as tmp:
             inventory = pathlib.Path(tmp) / "release-versions.txt"
-            inventory.write_text("2026.06.17\n2026.6.17.01\n2026.6.17.09\n", encoding="utf-8")
-            output = io.StringIO()
+            inventory.write_text("2026.06.17\n2026.6.17.01\n2026.6.17.09\n2026.02.31\n", encoding="utf-8")
+            output, errors = io.StringIO(), io.StringIO()
             with patch.object(self.release, "default_version", return_value="2026.6.17"):
-                with contextlib.redirect_stdout(output):
+                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
                     result = self.release.main(["resolve-version", "--existing-versions", str(inventory)])
             self.assertEqual(result, 0)
             self.assertEqual(output.getvalue(), "2026.6.17.10\n")
+            self.assertIn("invalid CalVer date: 2026.02.31", errors.getvalue())
 
     def test_explicit_version_remains_an_override(self):
         self.assertEqual(
@@ -248,34 +255,93 @@ class ReleaseScriptTest(unittest.TestCase):
             "2026.6.17.01",
         )
 
-    def test_workflow_hands_inventory_to_cli_and_skips_listing_for_override(self):
-        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-        step = workflow.split("      - name: Resolve version\n", 1)[1].split("\n      - name:", 1)[0]
-        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+    def test_explicit_version_rejects_canonical_collisions(self):
+        for version, tag, canonical in (
+            ("2026.6.17", "2026.06.17", "2026.6.17"),
+            ("2026.6.7", "2026.06.07", "2026.6.7"),
+            ("2026.6.17.1", "2026.6.17.01", "2026.6.17.01"),
+            ("2026.6.17.01", "2026.06.17.1", "2026.6.17.01"),
+            ("2026.6.17.99", "2026.6.17.99", "2026.6.17.99"),
+        ):
+            with self.subTest(version=version, tag=tag):
+                with self.assertRaises(ValueError) as error:
+                    self.release.resolve_version(version, [tag])
+                self.assertEqual(str(error.exception), f"Release version already exists: {canonical}")
+
+    def test_workflow_checks_git_tags_and_github_releases_for_both_modes(self):
+        script = release_step_script("Resolve version")
         today = self.release.default_version()
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             bin_dir = root / "bin"
             bin_dir.mkdir()
             git = bin_dir / "git"
-            git.write_text('#!/bin/sh\nif [ "$1" = tag ]; then echo "$TEST_TODAY"; fi\n', encoding="utf-8")
+            git.write_text('#!/bin/sh\nif [ "$1" = tag ]; then printf "%s\\n" "$TEST_TAGS"; fi\n', encoding="utf-8")
             gh = bin_dir / "gh"
-            gh.write_text('#!/bin/sh\nif [ -n "$INPUT_VERSION" ]; then exit 1; fi\necho "$TEST_TODAY.09"\n', encoding="utf-8")
+            gh.write_text('#!/bin/sh\nprintf "%s\\n" "$TEST_RELEASES"\n', encoding="utf-8")
             git.chmod(0o755)
             gh.chmod(0o755)
-            for input_version, expected in (("", f"{today}.10"), ("2026.6.17.1", "2026.6.17.01")):
+            for input_version, expected, collision in (
+                ("", f"{today}.10", ""),
+                ("2026.6.17.1", "2026.6.17.01", ""),
+                ("2025.6.17", "", "2025.6.17"),
+                ("2025.6.17.01", "", "2025.6.17.01"),
+            ):
                 with self.subTest(input_version=input_version):
                     output = root / "output"
                     output.write_text("", encoding="utf-8")
                     result = subprocess.run(
                         ["bash", "-c", script], cwd=ROOT, capture_output=True, text=True,
                         env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
-                             "TEST_TODAY": today, "INPUT_VERSION": input_version,
+                             "TEST_TAGS": f"{today}\n2025.06.17",
+                             "TEST_RELEASES": f"{today}.09\n2025.06.17.1", "INPUT_VERSION": input_version,
                              "RUNNER_TEMP": tmp, "GITHUB_OUTPUT": str(output),
                              "GITHUB_REPOSITORY": "chrisbanes/skills"},
                     )
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertEqual(output.read_text(encoding="utf-8"), f"version={expected}\n")
+                    if collision:
+                        self.assertEqual(result.returncode, 1)
+                        self.assertIn(f"Release version already exists: {collision}", result.stderr)
+                        self.assertEqual(output.read_text(encoding="utf-8"), "")
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(output.read_text(encoding="utf-8"), f"version={expected}\n")
+
+    def test_nightly_workflow_ignores_opencode_tests_but_releases_plugin_changes(self):
+        script = (
+            'git() { if [ "$1" = describe ]; then echo "$baseline"; else command git "$@"; fi; }\n'
+            + release_step_script("Check for installable changes")
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+
+            def git(*args: str) -> str:
+                return subprocess.run(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=test@localhost", *args],
+                    cwd=root, check=True, capture_output=True, text=True,
+                ).stdout.strip()
+
+            git("init", "-q")
+            git("commit", "--allow-empty", "-qm", "baseline")
+            baseline = git("rev-parse", "HEAD")
+            output = root / "output"
+            for path, skip in ((".opencode/tests/example.test.js", "true"), (".opencode/plugins/example.js", "false")):
+                changed = root / path
+                changed.parent.mkdir(parents=True)
+                changed.write_text("// changed\n", encoding="utf-8")
+                git("add", path)
+                git("commit", "-qm", path)
+                output.write_text("", encoding="utf-8")
+                result = subprocess.run(
+                    ["bash", "-c", script], cwd=root, check=True, capture_output=True, text=True,
+                    env={**os.environ, "baseline": baseline, "GITHUB_EVENT_NAME": "schedule", "GITHUB_OUTPUT": str(output)},
+                )
+                self.assertEqual(output.read_text(encoding="utf-8"), f"skip={skip}\n", result.stdout)
+
+    def test_release_workflow_runs_evaluation_validation_and_tests_before_publish(self):
+        workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+        before_publish = workflow.split("      - name: Stop before publishing\n", 1)[0]
+        self.assertIn("        run: npm run evals:validate\n", before_publish)
+        self.assertIn("        run: npm test\n", before_publish)
 
     def test_validate_version_rejects_out_of_range_daily_release_number(self):
         for version in ("2026.6.17.0", "2026.6.17.00", "2026.6.17.001", "2026.6.17.100"):

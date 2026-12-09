@@ -45,7 +45,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             LATEST_TAG="$(git describe --tags --abbrev=0 2>/dev/null || true)"
             if [ -n "$LATEST_TAG" ] && git diff --quiet "$LATEST_TAG" HEAD -- \
-              skills hooks .claude-plugin .codex-plugin .agents .opencode plugin.json package.json; then
+              skills hooks .claude-plugin .codex-plugin .agents .opencode plugin.json package.json \
+              ':(exclude).opencode/tests/'; then
               SKIP=true
               echo "No installable changes since $LATEST_TAG; skipping nightly release."
             fi
@@ -67,6 +68,10 @@ jobs:
           node-version: "22"
           cache: "npm"
 
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.11"
+
       - name: Install dependencies
         run: npm ci
 
@@ -79,13 +84,9 @@ jobs:
           set -euo pipefail
 
           git fetch --tags origin
-          if [ -n "$INPUT_VERSION" ]; then
-            VERSION="$(python3 scripts/release.py resolve-version "$INPUT_VERSION")"
-          else
-            git tag --list > "$RUNNER_TEMP/release-versions.txt"
-            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' >> "$RUNNER_TEMP/release-versions.txt"
-            VERSION="$(python3 scripts/release.py resolve-version --existing-versions "$RUNNER_TEMP/release-versions.txt")"
-          fi
+          git tag --list > "$RUNNER_TEMP/release-versions.txt"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' >> "$RUNNER_TEMP/release-versions.txt"
+          VERSION="$(python3 scripts/release.py resolve-version --existing-versions "$RUNNER_TEMP/release-versions.txt" -- "$INPUT_VERSION")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Resolved release version: $VERSION"
 
@@ -132,6 +133,12 @@ jobs:
 
       - name: Lint skills
         run: npm run lint
+
+      - name: Validate evaluation corpus
+        run: npm run evals:validate
+
+      - name: Run tests
+        run: npm test
 
       - name: Check release diff
         id: diff
