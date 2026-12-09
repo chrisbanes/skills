@@ -5,7 +5,7 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Fact | Value |
 | --- | --- |
 | Ledger | `~/.local/state/orchestrate/github.com/chrisbanes/skills/tasks.json`, outside project checkouts |
-| Routing | Use subagent-delegation's cross-provider model choice for the worker and, separately, for an independent reviewer on a different model. Hold if no such route is available. |
+| Routing | Use the `delegation` skill's cross-provider model choice for the worker and, separately, for an independent reviewer on a different model. Hold if no such route is available. |
 | Worker limit | Three active or unresolved launches across this repository |
 | Scheduled checks | 09:00 and 16:00 Europe/London, Monday through Friday |
 | Always ask Chris | Material scope or design, an unresolved review dispute, two rounds without ship, and each task's merge at its reviewed head |

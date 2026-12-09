@@ -157,7 +157,7 @@ class DeterministicGradeTest(unittest.TestCase):
             for runtime in ("codex", "claude"):
                 skill_dir = ".agents" if runtime == "codex" else ".claude"
                 entry = f"{skill_dir}/skills/gradle-run/SKILL.md"
-                reference = f"{skill_dir}/skills/subagent-delegation/references/subagent-selection.md"
+                reference = f"{skill_dir}/skills/delegation/references/subagent-selection.md"
                 read = ("Bash", {"command": f"cat {entry}"})
                 status = ("Bash", {"command": "python3 gradle_run.py status --workflow aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
                 permitted = ((), (read,), (read, ("Bash", {"command": f"cat {reference}"})))

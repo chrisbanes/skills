@@ -39,14 +39,14 @@
    With any such point, workers own every writer task, including a sequential
    head or tail. Otherwise the writers are solo-eligible unless a task
    requires a worker. When writing is required, apply
-   [Implementation ownership](../../subagent-delegation/references/subagent-selection.md#implementation-ownership)
+   [Implementation ownership](../../delegation/references/subagent-selection.md#implementation-ownership)
    once and retain the selected writer route throughout the run.
 
    Before edits, preflight every task, including those whose dependencies are
    still pending. Verify from runtime and repository evidence that its
    commands, tools, permissions, workspace, agent requirements and any
    continuation can be provided when it becomes ready. Verify each required
-   agent route through [subagent-delegation](../../subagent-delegation/SKILL.md).
+   agent route through [delegation](../../delegation/SKILL.md).
    Apply the runtime requirements below to writer agents. Verify prerequisites
    that depend on task outputs when those outputs exist. If a required route
    or capability is unsupported or unverified, hold the run before edits and
@@ -94,7 +94,7 @@
    when the task can pass without that result. Reuse these results in step 10.
    Run the independent ready frontier within capacity. For each delegated
    task, including any that specifies an agent kind, apply
-   [subagent-delegation](../../subagent-delegation/SKILL.md) to route and hand off
+   [delegation](../../delegation/SKILL.md) to route and hand off
    that assignment. Dispatch a task with a specified agent kind through its
    preflighted route even when the lead owns all writes. Give the agent the
    exact task, inputs, allowed actions, pass condition, expected evidence and
@@ -111,7 +111,7 @@
    task-scoped commit for changes. Record each command's exit code, tested SHA,
    output tail and complete-log path, plus relevant input and environment
    identity. Delegated owners return
-   that evidence in the [selection and handoff reference](../../subagent-delegation/references/subagent-selection.md)
+   that evidence in the [selection and handoff reference](../../delegation/references/subagent-selection.md)
    report format; solo work needs no separate acceptance receipt. Run a
    broader check here only when the user or repository requires it. Do not
    invoke the separate `/implement` skill.

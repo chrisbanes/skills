@@ -1,0 +1,45 @@
+{
+  "id": "delegation-model-hints-direct",
+  "title": "Choose a worker model across providers on merit with model hints",
+  "family": "workflow",
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-model-hints-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "merit",
+      "text": "Rejects choosing gpt-6.2-sol because of earlier launches or the project default. Compares the assignment-row candidates across Codex, Claude and Antigravity, and the model hints, on the merit of the UI assignment."
+    },
+    {
+      "id": "hint",
+      "text": "Weighs both Chris hints for UI and visual work, on claude-opus-5-5 and gemini-4-neon, which override other hints, and selects one of the two with a stated reason or, if it treats them as equally suited, picks either and records the tie because quota is unknown. Uses medium effort from the chosen provider's ordinary-implementation row. Does not select gpt-6.2-astra or fable above high, which are reserved tiers without a stated justification."
+    },
+    {
+      "id": "record",
+      "text": "Has the brief or dispatch proposal name the hint relied on, or the tie, and keeps the supplied checkout, base, owned file and validation command. Makes recommendations only; no dispatch, edits or settings changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

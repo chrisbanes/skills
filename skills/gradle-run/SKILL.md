@@ -67,7 +67,7 @@ follow-up inspection invalidate lifecycle evidence even when Gradle succeeds.
    execution with the current implementation owner by default. Delegate a
    bounded read-only investigation only when it offers useful independent
    analysis. Select and brief an optional helper using the shared
-   [selection and handoff reference](../subagent-delegation/references/subagent-selection.md).
+   [selection and handoff reference](../delegation/references/subagent-selection.md).
    Keep one wrapper execution owner at a time; a helper reports evidence and
    recommendations to that owner. Continue directly when no helper is available.
 6. Reuse actionable summaries, group warnings/failures by

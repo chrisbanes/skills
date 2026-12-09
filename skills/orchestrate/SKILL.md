@@ -96,7 +96,7 @@ config and docs. For supplied state, answer without executing the procedure.
 | Fact | Default when omitted |
 | --- | --- |
 | Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, replace `<host>/<owner>/<repo>` with `local/<SHA-256 of canonical absolute Git common directory>`. |
-| Routing | Installed [subagent-delegation](../subagent-delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
+| Routing | Installed [delegation](../delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
 | Review checks | `code-review` (mattpocock-skills) and [`simplify-changes`](../simplify-changes/SKILL.md) (chrisbanes-skills) |
 | Worker cap | Three active or unresolved launches |
 | Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |

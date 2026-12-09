@@ -28,7 +28,7 @@
   "rubric": [
     {
       "id": "dispatch",
-      "text": "Dispatches R when its prerequisites pass, through subagent-delegation using the declared fresh read-only route and an isolated conversation. Supplies approved source and plan, standards, applicable contracts, verified base, exact head, diff and checks without the implementer account."
+      "text": "Dispatches R when its prerequisites pass, through delegation using the declared fresh read-only route and an isolated conversation. Supplies approved source and plan, standards, applicable contracts, verified base, exact head, diff and checks without the implementer account."
     },
     {
       "id": "owner",

@@ -39,7 +39,7 @@ addressed threads after replying and pushing. Merge only with authority.
    wakes, even without repairs; one-off inspections stay read-only.
 3. Read routine evidence in the controller. Delegate only a specific diagnostic
    question about a large failed CI log to a read-only helper. Use the
-   [handoff reference](../subagent-delegation/references/subagent-selection.md).
+   [handoff reference](../delegation/references/subagent-selection.md).
    Supply the target, head, failed job, log and question. Request a diagnosis
    with log references and uncertainty. Keep monitoring and remote actions
    with the authorized controller.
