@@ -14,7 +14,8 @@ import json
 import re
 import subprocess
 import sys
-from typing import Any
+from functools import partial
+from typing import Any, Callable
 from urllib.parse import quote
 
 CODEX_AUTHOR = {"__typename": "Bot", "login": "chatgpt-codex-connector"}
@@ -119,9 +120,9 @@ class ReadinessError(Exception):
     pass
 
 
-def gh(*args: str) -> Any:
+def gh(*args: str, run_command: Callable[..., subprocess.CompletedProcess[str]]) -> Any:
     try:
-        result = subprocess.run(
+        result = run_command(
             ["gh", "api", *args], capture_output=True, text=True, timeout=60
         )
     except (OSError, subprocess.TimeoutExpired) as error:
@@ -137,12 +138,12 @@ def gh(*args: str) -> Any:
     return response
 
 
-def pull_request(query: str, owner: str, name: str, number: int, **extra: str) -> dict:
+def pull_request(request: Callable[..., Any], query: str, owner: str, name: str, number: int, **extra: str) -> dict:
     args = ["graphql", "-f", f"query={query}", "-f", f"owner={owner}",
             "-f", f"name={name}", "-F", f"pr={number}"]
     for key, value in extra.items():
         args += ["-f", f"{key}={value}"]
-    pr = ((gh(*args).get("data") or {}).get("repository") or {}).get("pullRequest")
+    pr = ((request(*args).get("data") or {}).get("repository") or {}).get("pullRequest")
     if not pr:
         raise ReadinessError(f"pull request #{number} not found")
     return pr
@@ -201,7 +202,7 @@ def codex_review_marker(comments: list[dict], head: str) -> dict | None:
     return None
 
 
-def codex_review(owner: str, name: str, number: int, comments: dict, head: str) -> dict | None:
+def codex_review(request: Callable[..., Any], owner: str, name: str, number: int, comments: dict, head: str) -> dict | None:
     """Find the newest marker, or return None if absent or pagination is incomplete."""
     seen_cursors = set()
     for page in range(COMMENT_PAGE_LIMIT):
@@ -221,7 +222,7 @@ def codex_review(owner: str, name: str, number: int, comments: dict, head: str) 
             return None
         seen_cursors.add(cursor)
         try:
-            pr = pull_request(OLDER_COMMENTS_QUERY, owner, name, number, before=cursor)
+            pr = pull_request(request, OLDER_COMMENTS_QUERY, owner, name, number, before=cursor)
         except (ReadinessError, AttributeError):
             return None
         if not isinstance(pr, dict) or pr.get("headRefOid") != head:
@@ -230,13 +231,13 @@ def codex_review(owner: str, name: str, number: int, comments: dict, head: str) 
     return None
 
 
-def base_drift(owner: str, name: str, pr: dict) -> dict:
+def base_drift(request: Callable[..., Any], owner: str, name: str, pr: dict) -> dict:
     """Files the base changed since the PR's merge base that the PR also changes.
 
     shortcut: uses the merge base, a conservative superset of the base the PR's
     CI ran against; switch to the CI run's base if updates become too frequent.
     """
-    compare = gh(
+    compare = request(
         f"repos/{owner}/{name}/compare/"
         f"{pr['headRefOid']}...{quote(pr['baseRefName'], safe='')}"
     )
@@ -269,8 +270,8 @@ def names(labels: dict) -> list[str] | None:
     return [label["name"] for label in labels["nodes"]]
 
 
-def pre(owner: str, name: str, number: int) -> dict:
-    pr = pull_request(PRE_QUERY, owner, name, number)
+def pre(request: Callable[..., Any], owner: str, name: str, number: int) -> dict:
+    pr = pull_request(request, PRE_QUERY, owner, name, number)
     commits = pr["commits"]["nodes"]
     if not commits:
         raise ReadinessError("PR returned no head commit; rerun")
@@ -297,13 +298,13 @@ def pre(owner: str, name: str, number: int) -> dict:
             not t["isResolved"] for t in threads["nodes"]
         ),
         "checks": checks(commit["statusCheckRollup"]),
-        "codexReview": codex_review(owner, name, number, pr["comments"], pr["headRefOid"]),
-        "baseDrift": base_drift(owner, name, pr) if pr["state"] == "OPEN" else None,
+        "codexReview": codex_review(request, owner, name, number, pr["comments"], pr["headRefOid"]),
+        "baseDrift": base_drift(request, owner, name, pr) if pr["state"] == "OPEN" else None,
     }
 
 
-def post(owner: str, name: str, number: int, status_field: str) -> dict:
-    pr = pull_request(POST_QUERY, owner, name, number, status=status_field)
+def post(request: Callable[..., Any], owner: str, name: str, number: int, status_field: str) -> dict:
+    pr = pull_request(request, POST_QUERY, owner, name, number, status=status_field)
     closing = pr["closingIssuesReferences"]
     merge_commit = pr["mergeCommit"]
     return {
@@ -323,7 +324,10 @@ def post(owner: str, name: str, number: int, status_field: str) -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *,
+    run_command: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("pre", "post"))
     parser.add_argument("--repository", required=True, help="owner/name")
@@ -334,11 +338,12 @@ def main(argv: list[str] | None = None) -> int:
     owner, _, name = args.repository.partition("/")
     if not owner.strip() or not name.strip() or "/" in name:
         parser.error("--repository must be owner/name")
+    request = partial(gh, run_command=run_command)
     try:
         if args.mode == "pre":
-            result = pre(owner, name, args.pr)
+            result = pre(request, owner, name, args.pr)
         else:
-            result = post(owner, name, args.pr, args.status_field)
+            result = post(request, owner, name, args.pr, args.status_field)
     except (ReadinessError, KeyError, TypeError, IndexError, ValueError) as error:
         print(f"pr_readiness: {type(error).__name__}: {error}", file=sys.stderr)
         return 1

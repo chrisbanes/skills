@@ -14,6 +14,7 @@ from evals.harness.experiment import (
     JUDGE_PROTOCOL_SOURCES,
     _attempt_payload,
     _case_digest,
+    _command_output,
     _judge_packet_path,
     _judge_prompt_digest,
     _judge_protocol_digest,
@@ -54,12 +55,28 @@ class ResultLifecycleTest(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
+    def test_skill_catalog_digest_is_stable_across_worktrees(self):
+        external = self.root / "installed" / "SKILL.md"
+        external.parent.mkdir()
+        external.write_text("installed")
+        first = self.root / "a-worktree"
+        second = self.root / "worktrees" / "b-worktree"
+        paths = [first / "skills/demo/SKILL.md", second / "skills/demo/SKILL.md"]
+        for path in paths:
+            path.parent.mkdir(parents=True)
+            path.write_text("demo")
+
+        fingerprint = _skill_catalog_digest(first, (paths[0], external))
+        self.assertEqual(fingerprint, _skill_catalog_digest(second, (external, paths[1])))
+        paths[1].write_text("changed")
+        self.assertNotEqual(fingerprint, _skill_catalog_digest(second, (external, paths[1])))
+
     def write_matching_rejudgment(self, packet_path: Path, payload: dict) -> None:
         config = JudgeConfig("gpt-5.6-sol", "high")
         fingerprint = _rejudgment_fingerprint(
             packet_path,
             config,
-            skill_catalog_digest=_skill_catalog_digest(()),
+            skill_catalog_digest=_skill_catalog_digest(self.root, ()),
             codex_version="codex-cli 1",
             judge_prompt_digest=hashlib.sha256(
                 build_judge_command(packet_path, self.root, config, skill_paths=())[-1].encode()
@@ -402,7 +419,7 @@ class ResultLifecycleTest(unittest.TestCase):
         rejudgment_fingerprint = _rejudgment_fingerprint(
             packet_path,
             config,
-            skill_catalog_digest=_skill_catalog_digest(()),
+            skill_catalog_digest=_skill_catalog_digest(self.root, ()),
             codex_version=version if is_codex else None,
             judge_prompt_digest=_judge_prompt_digest(packet_path),
             judge_runtime=judge_runtime,
@@ -1108,6 +1125,26 @@ class ClaudeExperimentTest(unittest.TestCase):
         self.assertEqual("codex", records[0]["judge_runtime"])
         # Rejudging only checks the version and judges once; it never rediscovers.
         self.assertEqual(["version", "judge"], self.calls()[len(before):])
+
+    def test_gradle_preflight_runs_in_a_clean_temporary_copy(self):
+        case = sample_case(self.root)
+        fixture = self.root / "evals" / "fixtures" / case.fixture
+        wrapper = fixture / "gradlew"
+        wrapper.write_text(
+            '#!/bin/sh\n'
+            'test "$*" = "--offline --no-scan test" && test ! -e .kotlin && mkdir build\n'
+        )
+        wrapper.chmod(0o755)
+        (fixture / ".kotlin").mkdir()
+
+        with patch("evals.harness.experiment._command_output", wraps=_command_output) as output:
+            preflight(self.root, "unused", (case,), runtimes=())
+
+        copy = output.call_args.kwargs["cwd"]
+        self.assertNotEqual(fixture, copy)
+        self.assertFalse(copy.exists())
+        self.assertFalse((fixture / "build").exists())
+        self.assertTrue((fixture / ".kotlin").is_dir())
 
     def test_preflight_reports_each_selected_runtime_version(self):
         with patch("evals.harness.experiment._command_output") as output:

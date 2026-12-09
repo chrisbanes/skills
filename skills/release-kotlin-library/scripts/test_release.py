@@ -5,12 +5,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-from unittest.mock import patch
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).with_name("release.py")
@@ -25,33 +26,129 @@ def load_release_module():
     return module
 
 
-class ReleaseHelperTest(unittest.TestCase):
+CHANGELOG = (
+    "# Changelog\n\n## Unreleased\n\n- Fixed consumer behavior\n\n"
+    "## 1.1.0 <small>2026-01-01</small> { id=\"1.1.0\" }\n\n- Earlier\n"
+)
+
+
+def git_environment(home):
+    return patch.dict(os.environ, {
+        "HOME": str(home),
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+    })
+
+
+def git(root, *args):
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, text=True, capture_output=True
+    ).stdout.strip()
+
+
+class ReleaseLogicTest(unittest.TestCase):
     def setUp(self):
         self.release = load_release_module()
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary_directory.name) / "library"
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name) / "library"
         self.root.mkdir()
-        self.remote = Path(self.temporary_directory.name) / "remote.git"
-        subprocess.run(["git", "init", "--bare", self.remote], check=True, capture_output=True)
-        self.git("init", "-b", "main")
-        self.git("config", "user.email", "release-test@example.invalid")
-        self.git("config", "user.name", "Release Test")
-        self.write("gradle.properties", "VERSION_NAME=1.2.0-SNAPSHOT\n")
-        self.write(
-            "CHANGELOG.md",
-            "# Changelog\n\n## Unreleased\n\n- Fixed consumer behavior\n\n"
-            "## 1.1.0 <small>2026-01-01</small> { id=\"1.1.0\" }\n\n- Earlier\n",
-        )
-        self.write("library/api/api.txt", "// API\n")
-        self.write("library/gradle.properties", "POM_ARTIFACT_ID=library\n")
-        self.write("sample/api/api.txt", "// not published\n")
-        self.git("add", ".")
-        self.git("commit", "-m", "Initial snapshot")
-        self.git("remote", "add", "origin", str(self.remote))
-        self.git("push", "-u", "origin", "main")
 
-    def tearDown(self):
-        self.temporary_directory.cleanup()
+    def test_command_argv_rejects_an_explicit_null_or_empty_tag(self):
+        config = {"release_version": "1.2.0"}
+        for tag in (None, ""):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "tag must be"):
+                self.release.command_argv(["artifact", "{tag}"], {**config, "tag": tag})
+        self.assertEqual(self.release.command_argv(["artifact", "{tag}"], config), ["artifact", "1.2.0"])
+
+    def test_updated_property_preserves_line_endings_and_literal_replacement(self):
+        path = self.root / "gradle.properties"
+        path.write_bytes(b"OTHER=x\rVERSION_NAME=old\rNEXT=y\r\n")
+        self.assertEqual(self.release.get_property("VERSION_NAME", path), "old")
+        self.assertEqual(
+            self.release.updated_property("VERSION_NAME", r"literal\1", path),
+            "OTHER=x\rVERSION_NAME=literal\\1\rNEXT=y\r\n",
+        )
+
+    def test_dotenv_is_literal_and_process_environment_wins(self):
+        env_file = self.root.parent / "release.env"
+        canary = "do-not-leak-credential"
+        env_file.write_text(
+            "export USERNAME=from-file\nTOKEN='" + canary + "'\nEVIL=$(touch pwned)\n",
+            encoding="utf-8",
+        )
+
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            self.release.load_release_env(env_file, {"USERNAME": "ambient"})
+        self.assertFalse((self.root / "pwned").exists())
+
+        env_file.write_text("export USERNAME=from-file\nTOKEN='" + canary + "'\n", encoding="utf-8")
+        values = self.release.load_release_env(env_file, {"USERNAME": "ambient"})
+        self.assertEqual(values, {"USERNAME": "ambient", "TOKEN": canary})
+
+    def test_dotenv_rejects_variable_expansion_and_concatenated_quotes(self):
+        for line in ("TOKEN=$OTHER", 'TOKEN="$OTHER"', 'TOKEN="abc" "def"', "TOKEN='abc' 'def'"):
+            with self.subTest(line=line), self.assertRaisesRegex(ValueError, "unsupported"):
+                self.release.parse_dotenv(line)
+
+    def test_dotenv_accepts_literal_dollars_in_single_quotes(self):
+        self.assertEqual(self.release.parse_dotenv("TOKEN='pa$word'"), {"TOKEN": "pa$word"})
+        for value in ("${OTHER}", "$(whoami)", "`whoami`"):
+            for quote in ("", "'", '"'):
+                with self.subTest(value=value, quote=quote), self.assertRaisesRegex(ValueError, "unsupported"):
+                    self.release.parse_dotenv(f"TOKEN={quote}{value}{quote}")
+
+    def test_updated_changelog_inserts_the_release_under_unreleased(self):
+        changelog = {"unreleased_heading": "## Unreleased", "release_heading": "## {version} ({date})"}
+        self.assertEqual(
+            self.release.updated_changelog(CHANGELOG, changelog, "1.2.0", "2026-09-06"),
+            CHANGELOG.replace("## Unreleased\n\n", "## Unreleased\n\n## 1.2.0 (2026-09-06)\n\n"),
+        )
+
+
+class ReleaseHelperTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.template = Path(directory.name) / "template"
+        root = cls.template / "library"
+        root.mkdir(parents=True)
+        home = Path(directory.name) / "home"
+        home.mkdir()
+        with git_environment(home):
+            git(cls.template, "init", "--bare", "--initial-branch=main", "remote.git")
+            git(root, "init", "-b", "main")
+            git(root, "config", "user.email", "release-test@example.invalid")
+            git(root, "config", "user.name", "Release Test")
+            for relative, content in {
+                "gradle.properties": "VERSION_NAME=1.2.0-SNAPSHOT\n",
+                "CHANGELOG.md": CHANGELOG,
+                "library/api/api.txt": "// API\n",
+                "library/gradle.properties": "POM_ARTIFACT_ID=library\n",
+                "sample/api/api.txt": "// not published\n",
+            }.items():
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            git(root, "add", ".")
+            git(root, "commit", "-m", "Initial snapshot")
+            git(root, "remote", "add", "origin", "../remote.git")
+            git(root, "push", "-u", "origin", "main")
+
+    def setUp(self):
+        self.release = load_release_module()
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        home = root / "home"
+        home.mkdir()
+        environment = git_environment(home)
+        environment.start()
+        self.addCleanup(environment.stop)
+        shutil.copytree(self.template, root, dirs_exist_ok=True)
+        self.root = root / "library"
+        self.remote = root / "remote.git"
 
     def test_prepare_creates_release_commit_changelog_and_published_api_snapshot(self):
         result = self.release.prepare(self.root, self.config())
@@ -147,14 +244,6 @@ class ReleaseHelperTest(unittest.TestCase):
             self.release.prepare(self.root, config)
         self.assertEqual(self.snapshot(), before)
 
-    def test_command_argv_rejects_an_explicit_null_or_empty_tag(self):
-        for tag in (None, ""):
-            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "tag must be"):
-                self.release.command_argv(["artifact", "{tag}"], self.config(tag=tag))
-        config = self.config()
-        del config["tag"]
-        self.assertEqual(self.release.command_argv(["artifact", "{tag}"], config), ["artifact", "1.2.0"])
-
     def test_prepare_accepts_non_ascii_and_newline_paths(self):
         path = " notes\nprès.md"
         self.git("mv", "CHANGELOG.md", path)
@@ -164,15 +253,6 @@ class ReleaseHelperTest(unittest.TestCase):
         result = self.release.prepare(self.root, config)
         self.assertIn(result.release_version, self.read(path))
         self.assertEqual(self.git("status", "--porcelain"), "")
-
-    def test_updated_property_preserves_line_endings_and_literal_replacement(self):
-        path = self.root / "gradle.properties"
-        path.write_bytes(b"OTHER=x\rVERSION_NAME=old\rNEXT=y\r\n")
-        self.assertEqual(self.release.get_property("VERSION_NAME", path), "old")
-        self.assertEqual(
-            self.release.updated_property("VERSION_NAME", r"literal\1", path),
-            "OTHER=x\rVERSION_NAME=literal\\1\rNEXT=y\r\n",
-        )
 
     def test_prepare_rejects_invalid_or_incomplete_inputs_without_writing(self):
         before = self.snapshot()
@@ -228,34 +308,6 @@ class ReleaseHelperTest(unittest.TestCase):
         self.git("tag", "1.2.0")
         with self.assertRaisesRegex(ValueError, "already exists"):
             self.release.prepare(self.root, self.config())
-
-    def test_dotenv_is_literal_and_process_environment_wins(self):
-        env_file = self.root.parent / "release.env"
-        canary = "do-not-leak-credential"
-        env_file.write_text(
-            "export USERNAME=from-file\nTOKEN='" + canary + "'\nEVIL=$(touch pwned)\n",
-            encoding="utf-8",
-        )
-
-        with self.assertRaisesRegex(ValueError, "unsupported"):
-            self.release.load_release_env(env_file, {"USERNAME": "ambient"})
-        self.assertFalse((self.root / "pwned").exists())
-
-        env_file.write_text("export USERNAME=from-file\nTOKEN='" + canary + "'\n", encoding="utf-8")
-        values = self.release.load_release_env(env_file, {"USERNAME": "ambient"})
-        self.assertEqual(values, {"USERNAME": "ambient", "TOKEN": canary})
-
-    def test_dotenv_rejects_variable_expansion_and_concatenated_quotes(self):
-        for line in ("TOKEN=$OTHER", 'TOKEN="$OTHER"', 'TOKEN="abc" "def"', "TOKEN='abc' 'def'"):
-            with self.subTest(line=line), self.assertRaisesRegex(ValueError, "unsupported"):
-                self.release.parse_dotenv(line)
-
-    def test_dotenv_accepts_literal_dollars_in_single_quotes(self):
-        self.assertEqual(self.release.parse_dotenv("TOKEN='pa$word'"), {"TOKEN": "pa$word"})
-        for value in ("${OTHER}", "$(whoami)", "`whoami`"):
-            for quote in ("", "'", '"'):
-                with self.subTest(value=value, quote=quote), self.assertRaisesRegex(ValueError, "unsupported"):
-                    self.release.parse_dotenv(f"TOKEN={quote}{value}{quote}")
 
     def test_publish_requires_absent_then_published_artifact_and_redacts_credentials(self):
         canary = "do-not-leak-credential"
@@ -810,10 +862,7 @@ class ReleaseHelperTest(unittest.TestCase):
         return config
 
     def git(self, *args):
-        result = subprocess.run(
-            ["git", *args], cwd=self.root, check=True, text=True, capture_output=True
-        )
-        return result.stdout.strip()
+        return git(self.root, *args)
 
     def write(self, relative, content):
         path = self.root / relative

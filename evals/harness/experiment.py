@@ -3,7 +3,9 @@ from __future__ import annotations
 import hashlib
 import json
 import shlex
+import shutil
 import subprocess
+import tempfile
 from copy import deepcopy
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -15,6 +17,7 @@ from evals.harness.claude import ClaudeRuntime, discover_builtin_skills
 from evals.harness.codex import discover_skill_paths
 from evals.harness.grade import (
     ObjectiveGrade,
+    _PYTHON_EXECUTABLE,
     _command_text,
     _SHELL_CONTROL_WORDS,
     _segment_invocations,
@@ -210,10 +213,7 @@ def _gradle_was_executed(events: object, runtime: str) -> bool:
             if Path(word).name == "gradle_run.py"
         ]
         if any(
-            (
-                index == 0
-                or Path(words[0]).name in {"python", "python3", "python3.13"}
-            )
+            (index == 0 or _PYTHON_EXECUTABLE.fullmatch(executable))
             and "run" in words[index + 1 :]
             for index in gradle_runner_indexes
         ):
@@ -373,10 +373,15 @@ def _case_digest(case: EvalCase) -> str:
     return digest.hexdigest()
 
 
-def _skill_catalog_digest(skill_paths: tuple[Path, ...]) -> str:
+def _skill_catalog_digest(repo_root: Path, skill_paths: tuple[Path, ...]) -> str:
     digest = hashlib.sha256()
-    for path in skill_paths:
-        digest.update(str(path).encode())
+    repo_root = repo_root.resolve()
+    by_name = {
+        (path.relative_to(repo_root) if path.is_relative_to(repo_root) else path).as_posix(): path
+        for path in {path.resolve() for path in skill_paths}
+    }
+    for name, path in sorted(by_name.items()):
+        digest.update(name.encode())
         digest.update(b"\0")
         digest.update(path.read_bytes())
         digest.update(b"\0")
@@ -456,16 +461,18 @@ def preflight(
     skill_sha = _command_output(["git", "rev-parse", "HEAD"], cwd=repo_root)
     for fixture_name in sorted({case.fixture for case in cases}):
         fixture = repo_root / "evals" / "fixtures" / fixture_name
-        wrapper = fixture / "gradlew"
-        if wrapper.is_file():
-            _command_output(
-                [str(wrapper), "--offline", "--no-scan", "test"],
-                cwd=fixture,
-                timeout_seconds=GRADLE_PREFLIGHT_TIMEOUT_SECONDS,
-                timeout_hint=(
-                    "Check the offline Gradle dependencies and inspect the fixture build output."
-                ),
-            )
+        if (fixture / "gradlew").is_file():
+            with tempfile.TemporaryDirectory(prefix="eval-gradle-preflight-") as directory:
+                workspace = Path(directory) / fixture_name
+                shutil.copytree(
+                    fixture, workspace, ignore=shutil.ignore_patterns(*_GRADLE_OUTPUT_DIRECTORIES)
+                )
+                _command_output(
+                    [str(workspace / "gradlew"), "--offline", "--no-scan", "test"],
+                    cwd=workspace,
+                    timeout_seconds=GRADLE_PREFLIGHT_TIMEOUT_SECONDS,
+                    timeout_hint="Check the fixture's offline Gradle dependencies.",
+                )
     return versions, skill_sha
 
 
@@ -660,7 +667,7 @@ def execute_experiment(
     skill_paths = discover_skill_paths(repo_root)
     skill_sources = _skill_source_paths(repo_root)
     skill_catalog_digest = _skill_catalog_digest(
-        tuple(sorted({*skill_paths, *skill_sources}, key=str))
+        repo_root, (*skill_paths, *skill_sources)
     )
     judge_protocol_digest = _judge_protocol_digest(Path(__file__).parent)
     records: list[dict[str, Any]] = []
@@ -965,7 +972,7 @@ def write_rejudged_reports(
     repo_root: Path,
 ) -> dict[str, Path]:
     skill_paths = discover_skill_paths(repo_root)
-    skill_catalog_digest = _skill_catalog_digest(skill_paths)
+    skill_catalog_digest = _skill_catalog_digest(repo_root, skill_paths)
     packets: dict[tuple[str, int], tuple[str, dict[str, Any]]] = {}
     packet_paths: dict[str, Path] = {}
     for packet_path in sorted((output_dir / "judge-packets").glob("*.json")):
@@ -1134,7 +1141,7 @@ def rejudge_packets(
     executable = {"codex": codex_executable, "claude": claude_executable}[judge_runtime]
     version = get_runtime(judge_runtime).version(executable, repo_root)
     skill_paths = discover_skill_paths(repo_root)
-    skill_catalog_digest = _skill_catalog_digest(skill_paths)
+    skill_catalog_digest = _skill_catalog_digest(repo_root, skill_paths)
     completed = 0
     for packet_path in packets:
         packet = json.loads(packet_path.read_text(encoding="utf-8"))

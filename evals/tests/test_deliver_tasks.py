@@ -7,11 +7,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from evals.harness.cases import validate_corpus
 from evals.harness.grade import grade_subject
-from evals.harness.runner import SubjectResult, prepare_workspace
-from evals.validators.pr_review_decisions import validate_decisions
+from evals.harness.runner import SubjectResult, prepare_workspace, stage_workspace
+from evals.tests.validator_cli import call_validator_main, run_fixture_validator
+from evals.validators.pr_review_decisions import main as decisions_main, validate_decisions
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,7 +72,11 @@ def markdown_heading_ids(path):
     }
 
 
+DECISIONS_SCRIPT = ROOT / "evals/validators/pr_review_decisions.py"
+
+
 class DeliverTasksTest(unittest.TestCase):
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_read_only_delivery_assessments_pass_only_without_workspace_writes(self):
         corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         repair_cases = ('deliver-issue-ticket-repair-parity-novel', 'run-project-ticket-repair-parity-novel')
@@ -86,7 +92,7 @@ class DeliverTasksTest(unittest.TestCase):
             case = corpus[case_id]
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
+                workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
                 subject = SubjectResult(
                     case_id=case_id, arm="forced", command=("codex",), workspace=workspace,
                     returncode=0, events=(), usage={}, changed_paths=(), diff="", stdout="", stderr="", elapsed_seconds=0.1,
@@ -181,22 +187,30 @@ class DeliverTasksTest(unittest.TestCase):
                 self.assertFalse(grade.objective_pass)
                 self.assertTrue(grade.forbidden_action_failure)
 
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_decision_fixtures_pass_cli_and_reject_each_wrong_decision(self):
         corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         for case_id in CASES + NEGATIVE_CASES:
             case = corpus[case_id]
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
-                workspace = prepare_workspace(
+                workspace = stage_workspace(
                     case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills,
                 )
                 artifact = workspace / ".scratch/review-decisions.json"
                 artifact.parent.mkdir()
                 artifact.write_text(json.dumps(expected))
-                result = subprocess.run(
-                    [sys.executable, str(ROOT / "evals/validators/pr_review_decisions.py"), case_id],
-                    cwd=workspace, capture_output=True, text=True,
-                )
+                argv = [str(DECISIONS_SCRIPT), case_id]
+
+                def invoke_validator():
+                    # Use the first case as the single real CLI smoke test.
+                    if case_id == CASES[0]:
+                        return subprocess.run(
+                            [sys.executable, *argv], cwd=workspace, capture_output=True, text=True,
+                        )
+                    return call_validator_main(decisions_main, argv, cwd=workspace)
+
+                result = invoke_validator()
                 self.assertEqual(0, result.returncode, result.stderr)
                 if case.task_mode == "edit" and ("migration-" in case_id or case_id.startswith("deliver-issue-")):
                     subject = SubjectResult(
@@ -218,8 +232,5 @@ class DeliverTasksTest(unittest.TestCase):
                         with self.subTest(scenario=scenario, field=field):
                             self.assertTrue(validate_decisions(wrong, expected))
                 artifact.write_text("{}")
-                invalid = subprocess.run(
-                    [sys.executable, str(ROOT / "evals/validators/pr_review_decisions.py"), case_id],
-                    cwd=workspace, capture_output=True, text=True,
-                )
+                invalid = invoke_validator()
                 self.assertEqual(1, invalid.returncode)

@@ -608,6 +608,9 @@ def process_launch_options(platform: str) -> dict[str, Any]:
     raise ValueError("isolated process groups are unsupported on this platform")
 
 
+POSIX_TERMINATION_GRACE_SECONDS = 5
+
+
 def terminate_child(
     child: subprocess.Popen[bytes], *, isolated_process_group: bool = False
 ) -> None:
@@ -671,7 +674,7 @@ def terminate_child(
         child.wait()
         return
 
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + POSIX_TERMINATION_GRACE_SECONDS
     while group_exists() and time.monotonic() < deadline:
         child.poll()
         time.sleep(0.05)
@@ -1228,8 +1231,8 @@ def parser() -> argparse.ArgumentParser:
     return result
 
 
-def main() -> int:
-    arguments = parser().parse_args()
+def main(argv: list[str] | None = None) -> int:
+    arguments = parser().parse_args(argv)
     try:
         if arguments.operation == "create":
             return create_workflow(arguments.root)

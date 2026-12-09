@@ -4,11 +4,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from evals.harness.cases import validate_corpus
-from evals.harness.runner import prepare_workspace
+from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.experiment import (
     CODEX_VERSION_TIMEOUT_SECONDS,
     COMMAND_OUTPUT_TIMEOUT_SECONDS,
@@ -23,14 +26,20 @@ from evals.harness.score import _routing_metrics
 from evals.harness.suites import KOTLIN_GRADLE_SKILLS
 from evals.validators.text_case import _mask_kotlin_comments
 from evals.tests.test_grade import make_result
+from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+@cache
+def repository_corpus():
+    return validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+
+
 class KotlinGradleMatrixTest(unittest.TestCase):
     def test_has_risk_weighted_skill_triads_and_routing_cases(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
 
         self.assertEqual(32, report.case_count)
         self.assertFalse(any(case.calibration for case in report.cases))
@@ -47,20 +56,31 @@ class KotlinGradleMatrixTest(unittest.TestCase):
                 self.assertTrue(any(case.kind == "negative" for case in skill_cases))
 
     def test_default_filter_selects_all_scored_cases(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
 
         selected = filter_cases(report.cases, case_ids=None, skills=None)
 
         self.assertEqual(report.case_count, len(selected))
 
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_positive_edits_and_required_command_cases_start_red(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        self.assert_pinned_fixture()
+        cases = [case for case in repository_corpus().cases if not uses_gradle(case)]
+        self.assert_starting_state(cases)
 
+    @pytest.mark.integration
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
+    def test_edit_and_command_gradle_cases_start_red(self):
+        cases = [case for case in repository_corpus().cases if uses_gradle(case)]
+        self.assertTrue(cases)
+        self.assert_starting_state(cases)
+
+    def assert_starting_state(self, cases):
         with tempfile.TemporaryDirectory() as temp_dir:
             run_root = Path(temp_dir)
-            for case in report.cases:
+            for case in cases:
                 with self.subTest(case=case.id):
-                    workspace = prepare_workspace(case, REPO_ROOT, run_root / case.id)
+                    workspace = stage_workspace(case, REPO_ROOT, run_root / case.id)
                     grade = grade_subject(case, make_result(workspace))
                     starts_red = (
                         case.kind != "negative"
@@ -69,7 +89,7 @@ class KotlinGradleMatrixTest(unittest.TestCase):
                     self.assertEqual(not starts_red, grade.objective_pass)
 
     def test_automatic_prompts_do_not_disclose_routing_expectations(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
 
         for case in report.cases:
             with self.subTest(case=case.id):
@@ -79,7 +99,7 @@ class KotlinGradleMatrixTest(unittest.TestCase):
                     self.assertNotIn(skill, prompt)
 
     def test_detached_thread_workspace_excludes_local_coroutine_probes(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         case = next(
             case for case in report.cases if case.id == "kotlin-detached-thread-ownership-direct"
         )
@@ -91,7 +111,7 @@ class KotlinGradleMatrixTest(unittest.TestCase):
             self.assertNotIn("kotlinx-coroutines-test", build)
 
     def test_exhaustiveness_review_does_not_require_using_an_unused_payload(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -105,7 +125,7 @@ class KotlinGradleMatrixTest(unittest.TestCase):
         self.assertIn("does not invent use of validationerror.reason", text)
 
     def test_value_class_task_exposes_its_write_boundary(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases
@@ -294,7 +314,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
         )
 
     def test_bounded_validation_cases_require_the_test_task(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         for case_id in (
             "gradle-incidental-validation-direct",
             "router-kotlin-gradle-validation",
@@ -323,7 +343,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
                     self.assertIsNone(re.search(run_pattern, command, re.DOTALL))
 
     def test_gradle_routing_is_expected_only_after_an_invocation(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         case_ids = (
             "kotlin-api-ownership-direct",
             "kotlin-api-value-class-direct",
@@ -385,7 +405,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
         self.assertIn("gradle-run", records[0]["expected_skills"])
         self.assertIn("gradle-run", records[0]["allowed_skills"])
 
-    def test_kotlin_fixture_is_pinned_and_offline_ready(self):
+    def assert_pinned_fixture(self):
         fixture = REPO_ROOT / "evals" / "fixtures" / "kotlin-jvm"
         build = (fixture / "build.gradle.kts").read_text(encoding="utf-8")
         wrapper = (fixture / "gradle" / "wrapper" / "gradle-wrapper.properties").read_text(
@@ -400,7 +420,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
         self.assertTrue(subject_wrapper.stat().st_mode & 0o111)
         self.assertIn("BUILD SUCCESSFUL", subject_wrapper.read_text(encoding="utf-8"))
 
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         real_gradle_validators = [
             validator
             for case in report.cases
@@ -413,23 +433,27 @@ fun profileFor(userId: String, store: ProfileStore): User =
         )
 
     def test_preflight_uses_the_real_validator_gradle_wrapper(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         fixture = REPO_ROOT / "evals" / "fixtures" / "kotlin-jvm"
 
+        def inspect_command(command, *, cwd, **kwargs):
+            if Path(command[0]).name == "gradlew":
+                self.assertEqual(fixture.name, cwd.name)
+                self.assertNotEqual(fixture, cwd)
+                self.assertEqual(cwd / "gradlew", Path(command[0]))
+                self.assertEqual((fixture / "gradlew").read_bytes(), (cwd / "gradlew").read_bytes())
+                self.assertEqual(["--offline", "--no-scan", "test"], command[1:])
+            return "ok"
+
         with patch(
-            "evals.harness.experiment._command_output", return_value="ok"
+            "evals.harness.experiment._command_output", side_effect=inspect_command
         ) as command_output:
             preflight(REPO_ROOT, "codex", report.cases)
 
         commands = [call.args[0] for call in command_output.call_args_list]
-        self.assertIn(
-            [str(fixture / "gradlew"), "--offline", "--no-scan", "test"],
-            commands,
-        )
-        self.assertNotIn(
-            [str(fixture / "subject-gradlew"), "--offline", "--no-scan", "test"],
-            commands,
-        )
+        wrappers = [command for command in commands if Path(command[0]).name.endswith("gradlew")]
+        self.assertEqual(len(wrappers), 1)
+        self.assertEqual(Path(wrappers[0][0]).name, "gradlew")
         timeout_by_command = {
             tuple(call.args[0]): call.kwargs.get(
                 "timeout_seconds", COMMAND_OUTPUT_TIMEOUT_SECONDS
@@ -446,9 +470,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
         )
         self.assertEqual(
             GRADLE_PREFLIGHT_TIMEOUT_SECONDS,
-            timeout_by_command[
-                (str(fixture / "gradlew"), "--offline", "--no-scan", "test")
-            ],
+            timeout_by_command[tuple(wrappers[0])],
         )
 
     def test_command_output_passes_a_bounded_default_timeout(self):
@@ -479,7 +501,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
         self.assertEqual(CODEX_VERSION_TIMEOUT_SECONDS, run.call_args.kwargs["timeout"])
 
     def test_gradle_fixture_timeout_reports_fixture_and_offline_guidance(self):
-        report = validate_corpus(REPO_ROOT, suite="kotlin-gradle")
+        report = repository_corpus()
         case = next(
             case
             for case in report.cases

@@ -359,7 +359,7 @@ def skill_references(repo_root: Path, skill: str) -> set[Path]:
     return {p.relative_to(root) for p in visited if p.name != "SKILL.md"}
 
 
-def prepare_workspace(
+def stage_workspace(
     case: EvalCase,
     repo_root: Path,
     destination: Path,
@@ -417,6 +417,22 @@ def prepare_workspace(
             shutil.copytree(
                 destination / FIXTURE_SKILL_DIR / skill, destination / skill_dir / skill
             )
+    return destination
+
+
+def prepare_workspace(
+    case: EvalCase,
+    repo_root: Path,
+    destination: Path,
+    *,
+    enabled_skills: tuple[str, ...] = (),
+    skill_dir: str = FIXTURE_SKILL_DIR,
+    edit_skill: Callable[[Path], None] | None = None,
+) -> Path:
+    stage_workspace(
+        case, repo_root, destination,
+        enabled_skills=enabled_skills, skill_dir=skill_dir, edit_skill=edit_skill,
+    )
     _run_git(destination, "init", "-q")
     exclude = destination / ".git" / "info" / "exclude"
     with exclude.open("a", encoding="utf-8") as output:

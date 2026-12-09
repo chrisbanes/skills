@@ -7,6 +7,7 @@ import json
 import importlib.util
 import io
 import os
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import signal
 import shutil
@@ -85,12 +86,14 @@ class GradleRunTestCase(unittest.TestCase):
         self.temporary_directory.cleanup()
 
     def invoke(self, *arguments: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(self.root), *arguments],
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        argv = ["--root", str(self.root), *arguments]
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            try:
+                code = GRADLE_RUN.main(argv)
+            except SystemExit as error:
+                code = error.code
+        return subprocess.CompletedProcess(argv, code, stdout.getvalue(), stderr.getvalue())
 
     def create_workflow(self) -> str:
         result = self.invoke("create")
@@ -528,10 +531,31 @@ class GradleRunProcessTest(GradleRunTestCase):
             f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
             "time.sleep(60)"
         )
+        cleaning = self.root.parent / "cleaning"
+        second_interrupt_sent = self.root.parent / "second-interrupt-sent"
+        driver = (
+            "import os, signal, sys, time\n"
+            "from pathlib import Path\n"
+            f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            "import gradle_run as wrapper\n"
+            "wrapper.POSIX_TERMINATION_GRACE_SECONDS = 0\n"
+            "real_killpg = os.killpg\n"
+            "def gated_killpg(pid, signum):\n"
+            "    if signum == signal.SIGTERM:\n"
+            f"        Path({str(cleaning)!r}).touch()\n"
+            "        deadline = time.monotonic() + 10\n"
+            f"        while not Path({str(second_interrupt_sent)!r}).exists():\n"
+            "            if time.monotonic() >= deadline: raise RuntimeError('missing second interrupt')\n"
+            "            time.sleep(0.01)\n"
+            "    real_killpg(pid, signum)\n"
+            "wrapper.os.killpg = gated_killpg\n"
+            "raise SystemExit(wrapper.main())\n"
+        )
         wrapper = subprocess.Popen(
             [
                 sys.executable,
-                str(SCRIPT),
+                "-c",
+                driver,
                 "--root",
                 str(self.root),
                 "run",
@@ -563,8 +587,12 @@ class GradleRunProcessTest(GradleRunTestCase):
             child_pid = int(pid_file.read_text())
 
             wrapper.send_signal(signal.SIGINT)
-            time.sleep(0.1)
+            deadline = time.monotonic() + 5
+            while not cleaning.exists() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(cleaning.exists(), "wrapper did not begin cleanup")
             wrapper.send_signal(signal.SIGINT)
+            second_interrupt_sent.touch()
             stdout, stderr = wrapper.communicate(timeout=10)
         finally:
             if wrapper.poll() is None:
