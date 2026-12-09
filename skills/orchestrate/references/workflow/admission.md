@@ -9,7 +9,7 @@
    non-trivial code questions. Verify the intended source ref and its SHA, using
    the verified default branch when no revision is requested. Hold dispatch if
    either the ref or SHA cannot be verified. Apply capacity and record the task,
-   source ref, SHA and dispatch intent in the ledger before launch. Give the
+   `path: worker`, source ref, SHA and dispatch intent in the ledger before launch. Give the
    worker the recorded ref and SHA, bounded question, relevant context, read-only
    authority and evidence needed. In the brief, require the investigator to
    check checkout HEAD against the recorded SHA and start analysis on a match
@@ -27,13 +27,16 @@
    work only with user authorization.
 3. **Admit code work.** Use the issue named in the request or create one on
    request. Maintain its status and link it from the PR. Without an issue, put
-   the request in the PR body. Identify a bounded outcome and checks. Use
-   [to-plan](../../../to-plan/SKILL.md) and wait for user approval if requirements,
-   design or scope need a material decision. Compare anticipated paths and
-   interfaces with every in-flight task. Hold on overlap or unknown overlap.
-   For any dispatch, count unresolved starts as occupied and hold at the lower
-   of three and the effective worker cap. Persist the row and launch intent
-   before creating an optional issue or launching the worker. Reconcile
+   the request in the PR body. Identify a bounded outcome and checks. On the
+   worker path, use [to-plan](../../../to-plan/SKILL.md) and wait for user
+   approval if requirements, design or scope need a material decision. On the
+   task-lead path, admit on coarse paths and have the task lead plan material
+   choices, then recheck its refined paths before giving the go-ahead. Compare
+   paths and interfaces with every in-flight task. Hold on overlap or unknown
+   overlap. Each task lead or worker-path task takes one slot. Count unresolved
+   starts as occupied and hold at the lower of three and the effective worker
+   cap. Persist the row and launch intent before creating an optional issue or
+   provisioning a task lead or launching a worker. Reconcile
    ambiguous writes before retrying. Apply this procedure to edits of the
    lead's own repository config and docs, including `docs/agents/orchestrate.md`.
 
@@ -45,11 +48,19 @@ fetch or verification fails.
 
 ## Dispatch
 
+On the task-lead path, route the task lead with
+[delegation](../../../delegation/SKILL.md). Verify and record the authority
+pointer and use the [lead-task brief](../../../lead-task/SKILL.md#brief-and-hand-backs).
+Use the T3 Code Launch step to provision the task lead and start its brief.
+
+On the worker path, use the following brief.
+
 Launch the code worker from the verified default branch. Use
 [routing and worker briefs](../../../delegation/references/subagent-selection.md#handoff-brief).
 Include the request, acceptance, approved plan or bounded steps, reviewed base,
 local checks, [review route and step](../../../lead-task/references/review.md#plan-the-review), allowed checkout
 and PR, prohibited writes and handbacks. For the worker-started route, include
-the reviewed handback format from [step 5](../../SKILL.md). On redispatch,
+the reviewed handback format from the [worker path](worker-path.md#gate-each-push).
+On redispatch,
 carry rejected approaches in the existing next action and the brief. Workers
 ask in their own thread. The lead waits on the user only for its own questions.

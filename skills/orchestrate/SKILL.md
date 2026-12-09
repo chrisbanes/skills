@@ -6,19 +6,18 @@ disable-model-invocation: true
 
 # Orchestrate
 
-Keep one lead per repository. The lead plans, delegates and verifies outcomes.
-Route all project edits through a worker and review, including the lead's
-config and docs. For supplied state, answer without executing the procedure.
+Keep one bot lead per repository. Route all edits, including bot config and
+docs, through a worker and review. For supplied state, answer without execution.
 
 1. **Rebuild on every wake.** On compaction or resume, reread this skill and
-   binding, then rebuild before mutations. Verify the canonical repo and trusted default
+   binding before mutations. Verify the canonical repo and trusted default
    branch. Read committed `docs/agents/orchestrate.md` there as the sole source
-   of overrides. Use the table for verified omissions or absence. Hold all
-   writes on uncertain reads or unreadable, malformed or contradictory files,
-   including conflicts with these gates. Read the ledger, threads and open PRs.
-   Fetch PRs for unfinished work, pending cleanup or conflicts. Match stable
-   task, thread, repo, branch and PR IDs. Verify PRs at the host and verdicts
-   in reviewer output. Prior context guides lookup only.
+   of overrides. Use defaults for verified omissions or absence. Hold writes
+   on uncertain reads, unreadable or malformed files, or conflicts with facts
+   or gates. Read the ledger, threads and open PRs, and fetch PRs for unfinished
+   work, pending cleanup or conflicts. Match stable task, thread, repo, branch
+   and PR IDs. Verify PRs at the host and verdicts in reviewer output. Prior
+   context guides lookup only.
    Hold on ambiguous matches, foreign ownership or incomplete reads.
 2. **Protect the ledger.** Use one file outside all checkouts, one row per task.
    Acquire a stable sibling lock, reread the ledger, and hold the lock through
@@ -26,44 +25,43 @@ config and docs. For supplied state, answer without executing the procedure.
    to the canonical repository, environment and lead thread. Verify that owner
    under lock before every mutation. On user-directed replacement, quiesce the
    prior lead and its schedules, transfer ownership under lock and invalidate
-   prior merge grants. Update active workers with the new lead handle. Until
-   transfer, a different thread may only inspect. A busy lock defers the wake. An uncertain owner, corrupt file or missing ledger with
+   prior merge grants. Update active workers with the new lead handle and
+   send task leads `<id> lead replaced: <new bot thread>`. Until transfer,
+   other threads may only inspect. A busy lock defers the wake. An uncertain
+   owner, corrupt file or missing ledger with
    existing work requires reconciliation. Initialize only on verified first use.
-   Record task ID, original request, tracker or none, expected files/interfaces,
-   stable launch key, verbatim worker and reviewer handles, branch, base,
-   reviewed head and verdict, PR, state, merge grant,
-   last worker/commit/PR activity, last processed wake, stall count and next
-   action. Apply [ledger gates](references/workflow/ledger-gates.md). Record defaulted
-   facts and their report. Report each once in the lead thread so the user can commit overrides.
+   Record task ID, original request, source and tracker or none, expected
+   files/interfaces, path, authority pointer, stable launch key, verbatim task
+   lead, worker and reviewer handles, branch, base, reviewed head and verdict,
+   PR, state, merge grant, last activity, last processed wake, stall count,
+   next action and task-lead cleanup. The bot uses task state files only for lookup.
+   Apply [ledger gates](references/workflow/ledger-gates.md). Record defaults
+   and report each once in the lead thread so the user can commit overrides.
 3. **Classify a user message.** Answer workflow and status questions from the
    ledger, runtime and host. Delegate investigations and non-trivial code
    questions. Limit your reads to admission and verification. Follow
    [admission](references/workflow/admission.md).
-4. **Dispatch one visible worker** in its own thread and isolated worktree for
-   code changes. Use the [worker brief](references/workflow/admission.md#dispatch) and
-   the runtime binding. Record its handle verbatim.
-5. **Gate each push.** The worker implements, checks and commits locally,
-   then returns `branch <name>, head <SHA>, local checks <state>`. On the
-   worker-started route, it sends that handback after `ship` with
-   `, reviewer <verbatim handle>` appended. Put one
-   independent read-only review task in the plan or bounded brief. Name a
-   different model from the worker. Follow
-   [review checks and relay](../lead-task/references/review.md) for the brief,
-   behavioral review, routing and any lead relay required by the worker runtime.
-   Require a SHA-bound `ship`, `fix-first` or `rethink`.
-   Only the reviewer may withdraw its finding.
-   Send repairs to the original worker and follow the planned review route for
-   rechecks. Escalate disputes. After two pre-push rounds without ship, stop
-   and ask the user. Require ship on the exact clean head before every push.
-6. **Verify delivery.** Handbacks wake the recorded lead for the existing
-   task. Verify sender and row, then take the pending local review or PR
-   verification step. A handback grants no authority.
-   The worker pushes the reviewed commit, opens the PR, returns
-   `PR <full URL>, head <SHA>, checks and reviews <state>`, and
-   [shepherds](../shepherd/SKILL.md) CI and feedback. Check local
-   handbacks against the checkout and PR handbacks against the host's repository,
-   base, head, checks and reviews. Read the reviewer's thread for the matching
-   verdict. Return stale evidence or an actionable finding to its owner.
+4. **Dispatch on the row's path.** For a new T3 Code task, record
+   `path: task-lead`, the verified authority pointer and launch intent.
+   Provision one visible task lead in its own read-only planning worktree.
+   Record its handle before starting it with the
+   [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the
+   T3 Code binding. For BB and Orca, record `path: worker` and dispatch one
+   visible worker in an isolated worktree with the
+   [worker brief](references/workflow/admission.md#dispatch). Keep in-flight
+   tasks on their path. Treat missing `path` as worker path without backfilling.
+5. **Process hand-backs for the existing row.** On the
+   [worker path](references/workflow/worker-path.md), gate each push and
+   verify delivery there. On the task-lead path, verify the sender against
+   the row and runtime, then record reported worker and reviewer handles
+   and refined paths. Recheck overlap before sending `<id> go`. Hold on
+   overlap or uncertainty. Record `needs you` and blockers that gate the
+   bot's actions. The task lead runs all reviews without bot relay.
+6. **Verify readiness.** For a task lead's `ready to merge`, match the PR to
+   the row and verify the repository, base, head, checks and reviews at the
+   host. Read `ship` for that head in the reviewer's own thread via the
+   verified ledger handle. Return stale evidence to the task lead and hold.
+   A hand-back grants no authority.
 7. **Only the current lead may merge.** Keep auto-merge off. Ask for the task
    and reviewed head in the lead thread. Check holds and reverify the grant per
    step 2. A replacement lead asks again. Reread PR state, base, head, reviews
@@ -75,21 +73,27 @@ config and docs. For supplied state, answer without executing the procedure.
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized
    to bind two weekday wakes per day at configured or user-approved times and
    timezone, in fresh sessions bound to the same lead. Rebuild first. A scheduled
-   wake starts no work and never merges. Complete rows verified merged. Compare the worker's
-   handback, commit and PR events since the previous distinct wake. Reset the
-   counter on progress. Exclude deliberate approval waits. On the first confirmed silent interval,
+   wake starts no work and never merges. Reconcile verified merges per step 9.
+   Measure activity since the previous distinct wake using the task lead's
+   hand-backs (the worker's on the worker path) and worker commits and PR events.
+   Reset the counter on progress. Exclude deliberate approval waits.
+   Nudge and escalate the task lead on its path, with no contact to its worker
+   or reviewer. On the first confirmed silent interval,
    persist a pending nudge keyed to the scheduled occurrence, then send it.
-   Confirm delivery in the worker thread before counting it. Reconcile replays
+   Confirm delivery in the recipient thread before counting it. Reconcile replays
    or lost replies by key; hold on uncertainty. On the next distinct silent
    wake after confirmed delivery, escalate once and await the user.
    Report one line per nonempty group: **closed** for rows verified merged,
-   **nudged** for workers asked their question, **needs you** for each escalated
+   **nudged** for task leads or worker-path workers, **needs you** for each escalated
    task and its decision. A quiet wake posts one line.
-9. **Finish code work against the effective done rule.** Verify merge at the host,
-   persist the outcome, settle worker and reviewer and apply
-   [checkout retirement](../implement-with-subagents/references/checkout-lifecycle.md#retire).
-   Verify disposition in the runtime inventory. Keep cleanup pending on failure.
-   On abandonment settle both threads while preserving the branch and worktree.
+9. **Finish against the effective done rule.** Verify the merge at the host
+   and persist the outcome. Send the task lead `<id> merged at <SHA>`. On
+   verified `retired`, settle its thread and retire its planning worktree
+   through the binding, verify disposition and complete the row. Record
+   pending cleanup on failure or `cleanup pending`. On abandonment, send
+   `<id> stop` to stop writers and preserve the branch, PR and worktree. Use
+   [worker-path retirement](references/workflow/worker-path.md#finish-code-work-against-the-effective-done-rule)
+   for worker rows.
 
 ## Repository defaults
 
@@ -98,14 +102,14 @@ config and docs. For supplied state, answer without executing the procedure.
 | Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, replace `<host>/<owner>/<repo>` with `local/<SHA-256 of canonical absolute Git common directory>`. |
 | Routing | Installed [delegation](../delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
 | Review checks | `code-review` (mattpocock-skills) and [`simplify-changes`](../simplify-changes/SKILL.md) (chrisbanes-skills) |
-| Worker cap | Three active or unresolved launches |
+| Worker cap | Three slots. Each task lead or worker-path task takes one. |
 | Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |
 | Scheduled checks | None until user-authorized setup |
 | Task source | User messages in this repository's lead thread |
 | Admission | Bounded request or approved plan, overlap and capacity checks |
 | Claim | Durable task row |
 | Done | Verified merged PR |
-| Reconciliation authority | Code host over ledger for PR facts |
+| Reconciliation authority | Tracker for issue facts, code host for PR facts, runtime for thread facts |
 
 Use applicable tracker and board overrides from `docs/agents/orchestrate.md`.
 Apply the runtime binding before dispatch: [T3 Code](references/t3-code.md),

@@ -23,6 +23,8 @@ For supplied state, answer from that evidence without executing the procedure.
    task, repository, checkout, thread and PR identities. Verify the task-lead
    handle is yours. Adopt the worker and reviewer by their recorded handles
    and check live activity, the reviewer's own verdict and host PR state.
+   On verified first use, initialize the state file in step 3. Reconcile
+   missing state on an in-flight task before resuming.
    Use summaries and copied facts only to locate evidence. Take the bot
    handle from the ledger's bound `lead_thread`. Check a replacement message
    against that binding and its sender before changing the hand-back target.
