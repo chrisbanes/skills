@@ -113,6 +113,7 @@ suite-wide aggregate.
 | `changelog` | — | — | — |
 | `deliver-issue` | — | — | — |
 | `orchestrate` | — | — | — |
+| `lead-task` | — | — | — |
 | `run-project` | — | — | — |
 | `grounded-writing` | 0.0% | 100.0% | 100.0% |
 | `implement-with-subagents` | — | — | 100.0% |
@@ -184,6 +185,7 @@ recorded result. Run provenance and scorecards are in the
 | `changelog` | — | — | — |
 | `deliver-issue` | — | — | — |
 | `orchestrate` | — | — | — |
+| `lead-task` | — | — | — |
 | `run-project` | — | — | — |
 | `grounded-writing` | 0.0% | 100.0% | 100.0% |
 | `implement-with-subagents` | — | — | 100.0% |

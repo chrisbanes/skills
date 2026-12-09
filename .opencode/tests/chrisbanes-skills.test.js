@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const marker = "CHRISBANES_SKILLS_OPENCODE_GUIDANCE";
 const crossClientExceptions = new Map([
   ["implement-with-subagents", "Claude Code needs model invocation for deliver-issue chaining (#118); Codex and OpenCode stay explicit-only"],
+  ["lead-task", "Claude Code task leads load it from an orchestrate brief; Codex and OpenCode stay explicit-only"],
   ["shepherd", "Claude Code needs model invocation for deliver-issue chaining (#118); Codex and OpenCode stay explicit-only"],
 ]);
 
