@@ -8,10 +8,11 @@ and the repository bot on the worker path.
 
 1. Use [review routing](../../delegation/SKILL.md) to select an
    independent reviewer on a different model. On the task-lead path the owner
-   starts the reviewer: use the [owner-started steps below](#start-through-the-owner).
-   On the worker path, plan for the worker to start the reviewer. If the worker runtime would block sending the diff to that
-   reviewer (for example, cross-provider delegation rejected by Codex
-   auto-approval), plan a [owner relay](#start-through-the-owner). Record the route
+   starts the reviewer. Follow the [owner-started steps](#start-through-the-owner).
+   On the worker path, plan for the worker to start the reviewer. If the worker
+   runtime would block sending the diff to that reviewer (for example,
+   cross-provider delegation rejected by Codex auto-approval), plan an
+   [owner relay](#start-through-the-owner). Record the route
    in the plan or bounded brief. In a relay worker's brief, require a review
    request and forbid starting a reviewer. Hold if no permitted independent
    route is available.

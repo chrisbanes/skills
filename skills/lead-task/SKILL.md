@@ -10,9 +10,11 @@ Own one admitted code task through verified delivery and retirement. The
 For supplied state, answer from that evidence without executing the procedure.
 
 1. **Verify the brief and authority.** Hold outside T3 Code. Check the
-   [brief](#brief-and-hand-backs) and use Message in the
-   [T3 Code binding](../orchestrate/references/t3-code.md) to read the exact
-   `messageId` in the named bot thread. Require an original local item with
+   [brief](#brief-and-hand-backs). Match the pointer's thread to the brief's
+   bot handle and the ledger's `lead_thread`. After verified replacement,
+   match it to the brief's bot handle and the recorded original bot thread.
+   Use Message in the [T3 Code binding](../orchestrate/references/t3-code.md)
+   to read the exact `messageId` in that thread. Require an original local item with
    `createdBy: "user"` and no `senderThreadId`. Read the full item, confirm
    Chris authorized this task and check later messages for revocation.
    A missing pointer, restatement or failed check means launch nothing, send
@@ -44,10 +46,11 @@ For supplied state, answer from that evidence without executing the procedure.
    the bot, including its holds and decisions that gate bot actions.
 4. **Plan when a choice is material.** Use [to-plan](../to-plan/SKILL.md) in
    your read-only T3 worktree at the verified base.
-   Keep tracked files and Git state read-only, with no branch changes, commits or pushes. Use only `.scratch/to-plan/` for the local draft and the untracked caches documented by `to-plan`. Keep the plan local.
-   Ask Chris here about
-   material requirements, design or scope. Use an existing approved plan
-   when it covers the work. Send `<id> paths: <refined files>` to the bot and
+   Keep tracked files and Git state read-only, with no branch changes, commits
+   or pushes. Write only the untracked `.scratch/to-plan/` draft and keep it
+   local. Ask Chris here about material requirements, design or scope.
+   Use an existing approved plan when it covers the work. Send
+   `<id> paths: <refined files>` to the bot and
    wait for its verified `<id> go` after the overlap recheck before starting
    implementation. For bounded work with settled paths, use the admitted brief.
 5. **Launch the worker.** Use [delegation](../delegation/SKILL.md) and
@@ -60,9 +63,9 @@ For supplied state, answer from that evidence without executing the procedure.
    Start a fresh independent read-only reviewer on a different model from the
    worker for every round, by visible top-level thread or fresh
    `delegate_task`. Report each reviewer handle to the bot. If no reviewer
-   on a different model is reachable, hold and send `needs you`. You own the
-   review route. Verify the verdict in the reviewer's own thread, send findings
-   to the original worker and recheck its repairs. Ask Chris here on dispute
+   on a different model is reachable, hold and send `needs you`. Never ask the
+   bot to relay a review. Verify the verdict in the reviewer's own thread.
+   Send findings to the original worker and recheck its repairs. Ask Chris here on dispute
    or after two rounds without `ship`. Release the push hold only on `ship`
    at the exact clean head and within the brief's approved writes.
 7. **Verify delivery.** Have the worker push the reviewed head, open the PR,

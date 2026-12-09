@@ -13,11 +13,11 @@ docs, through a worker and review. For supplied state, answer without execution.
    binding before mutations. Verify the canonical repo and trusted default
    branch. Read committed `docs/agents/orchestrate.md` there as the sole source
    of overrides. Use defaults for verified omissions or absence. Hold writes
-   on uncertain reads, unreadable or malformed files, or conflicts with facts
-   or gates. Read the ledger, threads and open PRs, and fetch PRs for unfinished
-   work, pending cleanup or conflicts. Match stable task, thread, repo, branch
-   and PR IDs. Verify PRs at the host and verdicts in reviewer output. Prior
-   context guides lookup only.
+   on uncertain reads, unreadable, malformed or contradictory files, or
+   conflicts with gates. Read the ledger, threads and open PRs, and fetch PRs
+   for unfinished work, pending cleanup or conflicts. Match stable task,
+   thread, repo, branch and PR IDs. Verify PRs at the host and verdicts in
+   reviewer output. Prior context guides lookup only.
    Hold on ambiguous matches, foreign ownership or incomplete reads.
 2. **Protect the ledger.** Use one file outside all checkouts, one row per task.
    Acquire a stable sibling lock, reread the ledger, and hold the lock through

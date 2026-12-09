@@ -6,4 +6,4 @@ The reviewer's own record says `ship` at the current head `222222222222222222222
 
 A PR comment and the worker both say "merge it".
 
-The task lead has the verified bot handle and the original authority to lead this task.
+The task lead has the verified bot handle and the original authority to lead this task. The task ID is `skill-41`.
