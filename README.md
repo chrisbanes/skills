@@ -302,14 +302,20 @@ The same workflow also runs nightly (02:17 UTC). It releases only if `skills/`,
 `hooks/`, the plugin manifests, `.opencode/`, `.agents/`, `plugin.json`, or
 `package.json` changed since the latest tag. Otherwise it exits without a release.
 
-Before pushing, lint skills (frontmatter schema + markdown):
+For local validation, install Node.js 22 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+uv installs Python 3.11 or later as needed, following `pyproject.toml`.
 
-```
-npm install
+Run the validation checks before pushing.
+
+```sh
+npm ci
+npm run references:check
 npm run lint
+npm run evals:validate
+npm test
 ```
 
-This also runs on CI for all PRs.
+CI runs these checks for every PR.
 
 Run `npm run test:integration` with JDK 21 to exercise the Gradle fixture validators.
 
