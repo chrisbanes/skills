@@ -674,6 +674,10 @@ rejudgment, or has multiple rejudgments for one packet. Its results, scorecard,
 and audit queue are written under `<run-id>/rejudged/`; the original run remains
 unchanged.
 
+Add `--regrade` to combine the persisted rejudgments with current deterministic
+validators applied to the recorded subject workspaces. The combined report
+uses the rubric in each persisted judge packet.
+
 ## Scoring and gates
 
 The outcome judge receives an opaque candidate ID, task, rubric, initial source,
@@ -705,7 +709,11 @@ inconsistency, and a deterministic 10% sample of remaining results. Human audit
 decisions supplement raw judgments; they must not overwrite the original
 subject output, validator evidence, or judge response.
 
-Append a decision to the run's JSONL audit ledger:
+Append a decision to the selected report directory's JSONL audit ledger. Use an
+ID from that directory's `results.json` and one of `accept`, `reject`, `fail`,
+`judge_false_negative`, or `skill_miss_confirmed`. The audit queue displays the
+latest decision, rationale, and time for each audited record, including records
+outside the original audit sample.
 
 ```shell
 uv run --locked python evals/run.py audit --output-dir .scratch/skill-evals/<run-id> \

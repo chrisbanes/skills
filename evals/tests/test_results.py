@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -1033,6 +1034,26 @@ class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
         (path,) = (self.output / "raw").glob("*/*/*.json")
         return json.loads(path.read_text(encoding="utf-8"))["payload"]
 
+    def test_judge_packet_is_published_atomically_before_judging(self):
+        replacements = []
+        replace_file = os.replace
+
+        def record_replace(source, destination):
+            if destination.parent.name == "judge-packets":
+                self.assertEqual(destination.parent, source.parent)
+                self.assertTrue(source.is_file())
+                packet = json.loads(source.read_text(encoding="utf-8"))
+                self.assertTrue(destination.name.startswith(packet["candidate_id"]))
+                self.assertFalse(destination.exists())
+                replacements.append(destination)
+            return replace_file(source, destination)
+
+        with patch("evals.harness.results.os.replace", side_effect=record_replace):
+            self.run_experiment("codex", "gpt-6-sol")
+        self.assertEqual(replacements, list((self.output / "judge-packets").glob("*.json")))
+        self.assertEqual(1, len(replacements))
+        self.assertFalse(list((self.output / "judge-packets").glob("*.tmp")))
+
     def assert_skipped_judge(self, record):
         self.assertFalse(record["forced_target_preflight"]["valid"])
         self.assertEqual(1, len(record["subject"]["attempts"]))
@@ -1141,6 +1162,12 @@ class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
             rejudged = write_rejudged_reports(
                 self.output, records, audit_seed=1, repo_root=self.root
             )
+            (final,) = json.loads(rejudged["results"].read_text())
+            self.assertTrue(final["outcome_pass"])
+            changed_case = replace(self.case, validators=(Validator(("python3", "-c", "raise SystemExit(1)"), 30),))
+            combined = write_rejudged_reports(
+                self.output, records, audit_seed=1, repo_root=self.root, regrade_cases=[changed_case],
+            )
 
         self.assertEqual("claude", record_runtime(records[0]))
         self.assertEqual("codex", record_judge_runtime(records[0]))
@@ -1148,10 +1175,14 @@ class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
             [TARGET], json.loads(regraded["results"].read_text())[0]["observed_skills"]
         )
         self.assertEqual(1, plan["completed"])
-        (final,) = json.loads(rejudged["results"].read_text())
-        self.assertTrue(final["judge_pass"])
-        self.assertEqual("claude", final["judge_runtime"])
-        self.assertEqual("2.1.296 (Claude Code)", final["judge_runtime_version"])
+        (merged,) = json.loads(combined["results"].read_text())
+        self.assertTrue(merged["judge_pass"])
+        self.assertFalse(merged["objective_pass"])
+        self.assertFalse(merged["outcome_pass"])
+        self.assertEqual(final["rejudgment"], merged["rejudgment"])
+        self.assertIn("regraded_case_digest", merged)
+        self.assertEqual("claude", merged["judge_runtime"])
+        self.assertEqual("2.1.296 (Claude Code)", merged["judge_runtime_version"])
         self.assertEqual("codex", records[0]["judge_runtime"])
         # Rejudging only checks the version and judges once; it never rediscovers.
         self.assertEqual(["version", "judge"], self.calls()[len(before):])

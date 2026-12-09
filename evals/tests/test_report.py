@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from evals.harness.report import (
     append_audit_decision,
@@ -9,11 +10,36 @@ from evals.harness.report import (
     render_scorecard,
     write_reports,
 )
+from evals.harness.results import write_text_atomically
 from evals.harness.score import compute_scorecard
 from evals.tests.test_score import complete_read_evidence, record
 
 
 class ReportTest(unittest.TestCase):
+    def test_explicit_only_run_uses_the_same_denominator_in_both_tables(self):
+        records = [
+            record("explicit:none:1", "none", False, expected=("to-plan",)),
+            record("explicit:forced:1", "forced", True, expected=("to-plan",)),
+        ]
+        for item in records:
+            item["automatic_eligible"] = False
+        markdown = render_scorecard(compute_scorecard(records), records)
+        self.assertIn("| forced | not met | not met |", markdown)
+        self.assertIn("| `to-plan` | 0 | not met | not met | not met | not met | not met | not met |", markdown)
+
+    def test_report_failure_before_replace_preserves_the_previous_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            directory = Path(temp_dir)
+            records = [record("case:none:1", "none", True)]
+            score = compute_scorecard(records)
+            paths = write_reports(directory, records, score, seed=3)
+            before = {path: path.read_bytes() for path in paths.values()}
+            with patch("evals.harness.results.os.replace", side_effect=OSError("replace failed")):
+                with self.assertRaisesRegex(OSError, "replace failed"):
+                    write_reports(directory, records, score, seed=3)
+            self.assertEqual(before, {path: path.read_bytes() for path in before})
+            self.assertFalse(list(directory.glob("*.tmp")))
+
     def test_reports_invalid_forced_evidence_separately_from_process_failures(self):
         item = record(
             "to-plan:forced",
@@ -418,13 +444,53 @@ class ReportTest(unittest.TestCase):
 
     def test_audit_decisions_append_without_overwriting_raw_judgments(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            path = Path(temp_dir) / "audit-decisions.jsonl"
+            directory = Path(temp_dir)
+            records = [record("case:none:1", "none", True), record("case:none:2", "none", True)]
+            score = compute_scorecard(records)
+            paths = write_reports(directory, records, score, seed=3)
+            results = paths["results"].read_bytes()
+            queued = json.loads(paths["audit_queue"].read_text())[0]["id"]
+            other = next(item["id"] for item in records if item["id"] != queued)
+            path = directory / "audit-decisions.jsonl"
             append_audit_decision(path, "case:none:1", "accept", "checks agree")
             append_audit_decision(path, "case:none:1", "reject", "manual review")
 
             decisions = [json.loads(line) for line in path.read_text().splitlines()]
             self.assertEqual(["accept", "reject"], [item["decision"] for item in decisions])
             self.assertEqual("case:none:1", decisions[0]["id"])
+            for record_id, decision in (("case:none:3", "accept"), ("case:none:1", "maybe")):
+                with self.assertRaises(ValueError):
+                    append_audit_decision(path, record_id, decision, "invalid entry")
+            self.assertEqual(decisions, [json.loads(line) for line in path.read_text().splitlines()])
+
+            append_audit_decision(path, other, "accept", "audited outside sample")
+            current = {item["id"]: item for item in json.loads(paths["audit_queue"].read_text())}
+            self.assertEqual(["manual-audit"], current[other]["reasons"])
+            self.assertEqual("accept", current[other]["decision"])
+            self.assertEqual("audited outside sample", current[other]["rationale"])
+            self.assertEqual(results, paths["results"].read_bytes())
+            write_reports(directory, records, score, seed=3)
+            self.assertEqual(current, {item["id"]: item for item in json.loads(paths["audit_queue"].read_text())})
+
+    def test_audit_retry_repairs_queue_from_the_ledger_without_duplicating_the_decision(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            directory = Path(temp_dir)
+            records = [record("case:none:1", "none", True)]
+            paths = write_reports(directory, records, compute_scorecard(records), seed=3)
+            ledger = directory / "audit-decisions.jsonl"
+
+            def fail_queue_write(path, text):
+                if path == paths["audit_queue"]:
+                    raise OSError("queue replace failed")
+                write_text_atomically(path, text)
+
+            with patch("evals.harness.report.write_text_atomically", side_effect=fail_queue_write):
+                with self.assertRaisesRegex(OSError, "queue replace failed"):
+                    append_audit_decision(ledger, "case:none:1", "accept", "checked")
+            self.assertIsNone(json.loads(paths["audit_queue"].read_text())[0]["decision"])
+            append_audit_decision(ledger, "case:none:1", "accept", "checked")
+            self.assertEqual(1, len(ledger.read_text().splitlines()))
+            self.assertEqual("accept", json.loads(paths["audit_queue"].read_text())[0]["decision"])
 
 
 if __name__ == "__main__":
