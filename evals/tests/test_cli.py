@@ -3,10 +3,11 @@ import io
 import json
 import tempfile
 import unittest
+from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 
-from evals.run import build_parser, main
+from evals.run import build_parser, main, validate_corpus
 
 
 MODEL_ARGS = [
@@ -22,6 +23,11 @@ MODEL_ARGS = [
 
 
 class EvaluationCliTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # The CLI tests use the same read-only checkout and corpus selection.
+        cls.enterClassContext(patch("evals.run.validate_corpus", new=cache(validate_corpus)))
+
     def invoke(self, *args):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):

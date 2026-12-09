@@ -7,10 +7,10 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from evals.harness.cases import validate_corpus
 from evals.harness.grade import grade_subject
 from evals.harness.runner import SubjectResult, stage_workspace
 from evals.tests.validator_cli import run_fixture_validator
+from evals.tests.workspace_fixtures import load_fixture_case, reuse_skill_references
 from evals.validators.pr_review_decisions import validate_decisions
 
 
@@ -58,10 +58,10 @@ class DeliveryBindingsTest(unittest.TestCase):
         self.assertNotEqual(approved["payloadSha256"], hashlib.sha256(payload.rstrip().encode()).hexdigest())
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
+    @reuse_skill_references()
     def test_closure_decisions_use_the_existing_offline_grader(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         for case_id in (*CASES, *RESPONSE_CASES):
-            case = corpus[case_id]
+            case = load_fixture_case(ROOT, case_id)
             expected = json.loads((case.directory / "expectations.json").read_text()).get("decisions")
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
                 workspace = stage_workspace(

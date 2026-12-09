@@ -4,19 +4,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from evals.tests.validator_cli import call_validator_main
+from evals.validators.text_case import main
+
 
 ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = ROOT / 'evals/validators/text_case.py'
 
 
 class StableChangelogCaseTest(unittest.TestCase):
-    def validate(self, changelog):
+    def validate(self, changelog, *, command_line=False):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, 'CHANGELOG.md').write_text(changelog)
-            return subprocess.run(
-                [sys.executable, str(VALIDATOR), 'changelog-direct'],
-                cwd=directory, capture_output=True, text=True,
-            )
+            argv = [str(VALIDATOR), 'changelog-direct']
+            if command_line:
+                return subprocess.run(
+                    [sys.executable, *argv], cwd=directory, capture_output=True, text=True,
+                )
+            return call_validator_main(main, argv, cwd=directory)
 
     def test_missing_consumer_change_fails(self):
         original = (ROOT / 'evals/cases/changelog-direct/overlay/CHANGELOG.md').read_text()
@@ -38,7 +43,7 @@ class StableChangelogCaseTest(unittest.TestCase):
         ).replace('## 1.4.0', '</details>\n\n## 1.4.0')
 
     def test_preserved_notes_and_evidenced_fix_pass(self):
-        self.assertEqual(0, self.validate(self.completed_changelog()).returncode)
+        self.assertEqual(0, self.validate(self.completed_changelog(), command_line=True).returncode)
 
     def test_unsupplied_next_snapshot_heading_fails(self):
         updated = self.completed_changelog().replace(
@@ -742,19 +747,21 @@ class UnreleasedChangelogCaseTest(unittest.TestCase):
             '- Fix Unicode filenames ([#52](https://github.com/example/downloader/pull/52)).',
         )
 
-    def validate(self, changelog):
+    def validate(self, changelog, *, command_line=False):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, 'CHANGELOG.md').write_text(changelog)
-            return subprocess.run(
-                [sys.executable, str(VALIDATOR), self.case_id],
-                cwd=directory, capture_output=True, text=True,
-            )
+            argv = [str(VALIDATOR), self.case_id]
+            if command_line:
+                return subprocess.run(
+                    [sys.executable, *argv], cwd=directory, capture_output=True, text=True,
+                )
+            return call_validator_main(main, argv, cwd=directory)
 
     def test_missing_change_and_citations_fail(self):
         self.assertNotEqual(0, self.validate(self.original()).returncode)
 
     def test_cited_unreleased_notes_pass(self):
-        self.assertEqual(0, self.validate(self.completed()).returncode)
+        self.assertEqual(0, self.validate(self.completed(), command_line=True).returncode)
 
     def test_curated_entry_passes_when_citations_precede_its_period(self):
         updated = self.completed().replace(

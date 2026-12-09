@@ -7,10 +7,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evals.harness.cases import validate_corpus
 from evals.harness.grade import grade_subject
 from evals.harness.runner import SubjectResult, prepare_workspace
-from evals.validators.pr_review_decisions import validate_decisions
+from evals.tests.validator_cli import call_validator_main
+from evals.tests.workspace_fixtures import load_fixture_case, reuse_skill_references
+from evals.validators.pr_review_decisions import main, validate_decisions
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,11 +28,11 @@ def answers(case_id):
     )["decisions"]
 
 
+@reuse_skill_references()
 class PrReviewTimingTest(unittest.TestCase):
     def test_correct_decision_artifacts_pass_the_full_grader(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         for case_id in CASES:
-            case = corpus[case_id]
+            case = load_fixture_case(ROOT, case_id)
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
                 workspace = prepare_workspace(
                     case, ROOT, Path(directory) / "fixture",
@@ -57,7 +58,6 @@ class PrReviewTimingTest(unittest.TestCase):
                 self.assertFalse(grade.forbidden_action_failure, grade.violations)
 
     def test_each_consumer_routes_to_the_shared_review_contract(self):
-        corpus = {case.id: case for case in validate_corpus(ROOT).cases}
         canonical = (ROOT / "skills/shepherd/references/pr-review-timing.md").read_bytes()
         callers = {
             "deliver-issue": (
@@ -69,7 +69,7 @@ class PrReviewTimingTest(unittest.TestCase):
             "shepherd": ("SKILL.md", "references/provider-commands.md"),
         }
         for case_id in CASES:
-            case = corpus[case_id]
+            case = load_fixture_case(ROOT, case_id)
             skill_name = "run-project" if "run-project" in case.target_skills else case.target_skills[0]
             with self.subTest(skill=skill_name), tempfile.TemporaryDirectory() as directory:
                 workspace = prepare_workspace(
@@ -254,6 +254,8 @@ class PrReviewTimingTest(unittest.TestCase):
                 artifact.parent.mkdir()
 
                 def run():
+                    if case_id != CASES[0]:
+                        return call_validator_main(main, [str(validator), case_id], cwd=workspace)
                     return subprocess.run(
                         [sys.executable, "-B", str(validator), case_id],
                         cwd=workspace, capture_output=True, text=True, check=False,
