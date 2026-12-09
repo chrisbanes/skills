@@ -330,7 +330,7 @@ changes, include every suite affected by that change. Preview each suite with
 the intended filters and current subject and judge cost assumptions:
 
 ```sh
-python3 evals/run.py plan \
+uv run --locked python evals/run.py plan \
   --suite <suite> \
   --skill <changed-skill> \
   --model <model> \

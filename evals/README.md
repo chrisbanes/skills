@@ -558,7 +558,7 @@ for the bounded matrix, evidence status, and execution limitations.
 Preview the complete matrix and call count:
 
 ```shell
-python3 evals/run.py plan \
+uv run --locked python evals/run.py plan \
   --suite kotlin-gradle \
   --model gpt-6-luna --reasoning high \
   --judge-model gpt-6-sol --judge-reasoning high \
@@ -569,7 +569,7 @@ Pass current, user-verified per-call cost assumptions to include a USD estimate;
 the harness deliberately does not bake in a price table that can go stale:
 
 ```shell
-python3 evals/run.py plan \
+uv run --locked python evals/run.py plan \
   --model gpt-6-luna --reasoning high \
   --judge-model gpt-6-sol --judge-reasoning high \
   --subject-cost-per-call-usd <amount> \
@@ -580,7 +580,7 @@ python3 evals/run.py plan \
 smoke run after authenticating Codex and warming the pinned Gradle distribution:
 
 ```shell
-python3 evals/run.py run \
+uv run --locked python evals/run.py run \
   --suite kotlin-gradle \
   --case kotlin-api-ownership-direct \
   --arm none --arm forced --arm automatic \
@@ -607,7 +607,7 @@ need an `--output-dir` outside the repository (see Claude Code runs); the judge
 stays on Codex unless `--judge-runtime claude` is passed:
 
 ```shell
-python3 evals/run.py run \
+uv run --locked python evals/run.py run \
   --runtime claude \
   --suite kotlin-gradle \
   --case kotlin-api-ownership-direct \
@@ -626,14 +626,14 @@ output directory. Pass `--judge-runtime claude` to rejudge with Claude Code.
 Rebuild reports from completed raw records without model calls:
 
 ```shell
-python3 evals/run.py report --output-dir .scratch/skill-evals/<run-id>
+uv run --locked python evals/run.py report --output-dir .scratch/skill-evals/<run-id>
 ```
 
 If deterministic validators or safety matchers change after a run, reapply only
 those local checks without overwriting raw evidence or repeating model calls:
 
 ```shell
-python3 evals/run.py regrade --output-dir .scratch/skill-evals/<run-id>
+uv run --locked python evals/run.py regrade --output-dir .scratch/skill-evals/<run-id>
 ```
 
 Regraded results and reports are written under `<run-id>/regraded/`.
@@ -643,7 +643,7 @@ command previews by default and writes separate fingerprinted rejudgments when
 `--execute` is supplied, preserving the original judgment:
 
 ```shell
-python3 evals/run.py judge \
+uv run --locked python evals/run.py judge \
   --output-dir .scratch/skill-evals/<run-id> \
   --judge-model gpt-6-sol --judge-reasoning high
 ```
@@ -656,7 +656,7 @@ After all rejudgments complete, build a separate scorecard that combines those
 verdicts with the immutable subject and deterministic-grading evidence:
 
 ```shell
-python3 evals/run.py rejudged-report \
+uv run --locked python evals/run.py rejudged-report \
   --output-dir .scratch/skill-evals/<run-id>
 ```
 
@@ -699,7 +699,7 @@ subject output, validator evidence, or judge response.
 Append a decision to the run's JSONL audit ledger:
 
 ```shell
-python3 evals/run.py audit --output-dir .scratch/skill-evals/<run-id> \
+uv run --locked python evals/run.py audit --output-dir .scratch/skill-evals/<run-id> \
   --id <case:arm:repetition> --decision accept --rationale "Evidence checked"
 ```
 
