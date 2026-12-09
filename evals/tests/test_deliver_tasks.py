@@ -1,11 +1,11 @@
 import copy
-from dataclasses import replace
 import json
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,7 +13,8 @@ from evals.harness.cases import validate_corpus
 from evals.harness.grade import grade_subject
 from evals.harness.runner import SubjectResult, prepare_workspace, stage_workspace
 from evals.tests.validator_cli import call_validator_main, run_fixture_validator
-from evals.validators.pr_review_decisions import main as decisions_main, validate_decisions
+from evals.validators.pr_review_decisions import main as decisions_main
+from evals.validators.pr_review_decisions import validate_decisions
 
 
 ROOT = Path(__file__).resolve().parents[2]

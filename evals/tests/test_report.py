@@ -217,6 +217,15 @@ class ReportTest(unittest.TestCase):
         self.assertIn("Process failures: unavailable", markdown)
         self.assertIn("Retries: 1", markdown)
 
+    def test_token_totals_allow_attempts_without_usage_objects(self):
+        item = record("one:automatic", "automatic", True)
+        item["subject"] = {"attempts": [{"usage": None}, {"usage": [1, 2]}, {"usage": {"input_tokens": 5}}]}
+
+        markdown = render_scorecard(compute_scorecard([item]), [item])
+
+        self.assertIn("Input tokens: 5", markdown)
+        self.assertIn("Output tokens: 0", markdown)
+
     def test_per_skill_restraint_groups_negative_controls_by_target(self):
         records = [
             record(

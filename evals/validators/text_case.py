@@ -5,6 +5,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any, Iterable, cast
 
 
 def _mask_kotlin_comments(subject: str) -> str:
@@ -322,8 +323,8 @@ def markdown_bullets_under_heading(subject: str, heading: str) -> list[str]:
             if re.fullmatch(rf"##[ \t]+{re.escape(heading)}[ \t]*", visible):
                 in_section = True
             continue
-        heading = re.match(r"( {0,3})##[ \t]", visible)
-        if (heading and (not current or len(heading.group(1)) < content_indent)) or re.match(
+        next_heading = re.match(r"( {0,3})##[ \t]", visible)
+        if (next_heading and (not current or len(next_heading.group(1)) < content_indent)) or re.match(
             r"<details>", visible
         ):
             finish()
@@ -508,7 +509,7 @@ def validate_task_graph(
         tasks[task_id] = set(dependency_ids)
         task_bodies[task_id] = body
 
-    exact_task_ids = rules.get("exact_task_ids")
+    exact_task_ids = cast(Iterable[str] | None, rules.get("exact_task_ids"))
     if exact_task_ids is not None and set(tasks) != set(exact_task_ids):
         failures.append(
             f"{label}: expected task IDs {sorted(exact_task_ids)}, found {sorted(tasks)}"
@@ -781,7 +782,7 @@ def main(argv: list[str]) -> int:
 
     failures: list[str] = []
 
-    def validate_subject(subject: str, rules: dict[str, object], label: str) -> None:
+    def validate_subject(subject: str, rules: dict[str, Any], label: str) -> None:
         regex_subject = (
             _mask_kotlin_comments(subject)
             if rules.get("mask_kotlin_comments")

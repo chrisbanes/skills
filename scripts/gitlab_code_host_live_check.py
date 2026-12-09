@@ -18,6 +18,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from typing import Any, cast
 from urllib.parse import quote
 
 
@@ -352,7 +353,8 @@ class Run:
         def finished(value):
             return value[1] is not None and value[1]["status"] in ("success", "failed", "canceled", "skipped")
 
-        return self.wait_for(read, finished, "pipeline")
+        # Only a poll with a terminal pipeline can satisfy finished().
+        return cast(tuple[str, dict[str, Any]], self.wait_for(read, finished, "pipeline"))
 
     def journey_a(self):
         mr = self.task("a", fail=True)
@@ -496,7 +498,7 @@ def preconditions(arguments, environ):
 
 
 def main(argv=None, environ=None, transport=None, sleep=time.sleep):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=cast(str, __doc__).splitlines()[0])
     parser.add_argument("--live", action="store_true", help="Perform the authorized live writes")
     parser.add_argument("--result", required=True, help="Absolute path for the result JSON")
     arguments = parser.parse_args(argv)

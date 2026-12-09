@@ -18,6 +18,7 @@ from functools import partial
 from typing import Any, Callable
 from urllib.parse import quote
 
+
 CODEX_AUTHOR = {"__typename": "Bot", "login": "chatgpt-codex-connector"}
 PASSING = ("SUCCESS", "NEUTRAL", "SKIPPED")
 PENDING = ("EXPECTED", "IN_PROGRESS", "PENDING", "QUEUED", "REQUESTED", "WAITING")
@@ -202,11 +203,13 @@ def codex_review_marker(comments: list[dict], head: str) -> dict | None:
     return None
 
 
-def codex_review(request: Callable[..., Any], owner: str, name: str, number: int, comments: dict, head: str) -> dict | None:
+def codex_review(request: Callable[..., Any], owner: str, name: str, number: int, comments: dict | None, head: str) -> dict | None:
     """Find the newest marker, or return None if absent or pagination is incomplete."""
     seen_cursors = set()
     for page in range(COMMENT_PAGE_LIMIT):
-        nodes = comments.get("nodes") if isinstance(comments, dict) else None
+        if not isinstance(comments, dict):
+            return None
+        nodes = comments.get("nodes")
         if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
             return None
         review = codex_review_marker(nodes, head)
@@ -222,12 +225,12 @@ def codex_review(request: Callable[..., Any], owner: str, name: str, number: int
             return None
         seen_cursors.add(cursor)
         try:
-            pr = pull_request(request, OLDER_COMMENTS_QUERY, owner, name, number, before=cursor)
+            older_pr = pull_request(request, OLDER_COMMENTS_QUERY, owner, name, number, before=cursor)
         except (ReadinessError, AttributeError):
             return None
-        if not isinstance(pr, dict) or pr.get("headRefOid") != head:
+        if not isinstance(older_pr, dict) or older_pr.get("headRefOid") != head:
             return None
-        comments = pr.get("comments")
+        comments = older_pr.get("comments")
     return None
 
 

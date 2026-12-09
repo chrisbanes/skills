@@ -58,6 +58,7 @@ from evals.harness.runner import (
 )
 from evals.harness.suites import ROUTER_SKILL
 
+
 REASONING_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 REVIEW_TOOLS = ("Read", "Grep", "Glob", "Bash", "Skill")
 EDIT_TOOLS = (*REVIEW_TOOLS, "Edit", "Write")
@@ -340,6 +341,9 @@ class _Child:
             text=True,
             env=_claude_env(),
         )
+        assert self.process.stdout is not None and self.process.stderr is not None
+        self._stdout_pipe = self.process.stdout
+        self._stderr_pipe = self.process.stderr
         self.stdout: list[str] = []
         self.stderr: list[str] = []
         self.init: dict[str, Any] | None = None
@@ -348,7 +352,7 @@ class _Child:
         self._threads = [
             threading.Thread(target=self._read_stdout, daemon=True),
             threading.Thread(
-                target=lambda: self.stderr.append(self.process.stderr.read()),
+                target=lambda: self.stderr.append(self._stderr_pipe.read()),
                 daemon=True,
             ),
         ]
@@ -356,7 +360,7 @@ class _Child:
             thread.start()
 
     def _read_stdout(self) -> None:
-        for line in self.process.stdout:
+        for line in self._stdout_pipe:
             self.stdout.append(line)
             if self.init_settled.is_set():
                 continue
@@ -384,8 +388,8 @@ class _Child:
             # ponytail: a grandchild holding the pipes open truncates output after 5 s.
             thread.join(5)
         if not any(thread.is_alive() for thread in self._threads):
-            self.process.stdout.close()
-            self.process.stderr.close()
+            self._stdout_pipe.close()
+            self._stderr_pipe.close()
         return "".join(self.stdout), "".join(self.stderr)
 
 
@@ -811,7 +815,7 @@ class ClaudeRuntime:
                     tool_input = block.get("input")
                     skill = tool_input.get("skill") if isinstance(tool_input, dict) else None
                     name = canonical_skill_name(skill) if isinstance(skill, str) else None
-                    if name not in remaining:
+                    if name is None or name not in remaining:
                         # Any other skill before the targets load breaks the forced order.
                         return False
                     skill_calls[block.get("id")] = name

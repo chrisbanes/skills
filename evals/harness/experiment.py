@@ -10,16 +10,16 @@ from copy import deepcopy
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Sequence
 
 from evals.harness.cases import EvalCase
 from evals.harness.claude import ClaudeRuntime, discover_builtin_skills
 from evals.harness.codex import discover_skill_paths
 from evals.harness.grade import (
-    ObjectiveGrade,
     _PYTHON_EXECUTABLE,
-    _command_text,
     _SHELL_CONTROL_WORDS,
+    ObjectiveGrade,
+    _command_text,
     _segment_invocations,
     _shell_parts,
     _successful_command_invocations,
@@ -36,11 +36,16 @@ from evals.harness.judge import (
     run_judge,
 )
 from evals.harness.report import write_reports
+from evals.harness.results import (
+    load_result,
+    result_fingerprint,
+    run_with_one_retry,
+    write_result,
+)
 from evals.harness.runner import (
-    ARMS,
+    _GRADLE_OUTPUT_DIRECTORIES,
     RunConfig,
     SubjectResult,
-    _GRADLE_OUTPUT_DIRECTORIES,
     automatically_invokable_public_skills,
     captured_skill_file_evidence,
     get_runtime,
@@ -50,12 +55,6 @@ from evals.harness.runner import (
     reported_skill_names,
     run_subject,
     subject_output_valid,
-)
-from evals.harness.results import (
-    load_result,
-    result_fingerprint,
-    run_with_one_retry,
-    write_result,
 )
 from evals.harness.score import compute_scorecard, is_measured_in_arm
 from evals.harness.suites import PUBLIC_SKILLS, ROUTER_SKILL, suite_for_skills
@@ -284,7 +283,7 @@ def experiment_plan(
     repo_root: Path,
     cases: list[EvalCase],
     *,
-    arms: list[str],
+    arms: Sequence[str],
     repetitions: int,
     model: str,
     reasoning: str,
@@ -633,7 +632,7 @@ def execute_experiment(
     repo_root: Path,
     cases: list[EvalCase],
     *,
-    arms: list[str],
+    arms: Sequence[str],
     repetitions: int,
     run_config: RunConfig,
     judge_config: JudgeConfig,
@@ -662,7 +661,7 @@ def execute_experiment(
         else None
     )
     subject_runtime = (
-        ClaudeRuntime(builtin_skills=builtin_skills) if runtime == "claude" else runtime
+        ClaudeRuntime(builtin_skills=builtin_skills) if builtin_skills is not None else runtime
     )
     skill_paths = discover_skill_paths(repo_root)
     skill_sources = _skill_source_paths(repo_root)
@@ -927,7 +926,7 @@ def _subject_result_from_record(
 
 def regrade_records(
     repo_root: Path,
-    cases: list[EvalCase],
+    cases: Iterable[EvalCase],
     output_dir: Path,
     records: list[dict[str, Any]],
     *,

@@ -5,12 +5,12 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 
@@ -323,6 +323,7 @@ class ReleaseHelperTest(unittest.TestCase):
             if argv == ["artifact", "1.2.0"]:
                 return '{"state":"absent"}' if len(events) == 1 else '{"state":"published"}'
             if argv == ["publish"]:
+                assert env is not None
                 self.assertEqual(env["TOKEN"], canary)
                 return "published " + canary
             raise AssertionError(argv)
@@ -812,6 +813,7 @@ class ReleaseHelperTest(unittest.TestCase):
         self.release.prepare(self.root, config)
         calls = []
         def command(argv, *, cwd, env=None):
+            assert env is not None
             self.assertNotIn("CI_ONLY_TOKEN", env)
             calls.append(argv[0])
             if argv[0] == "ci":

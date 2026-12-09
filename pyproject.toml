@@ -8,7 +8,29 @@ package = false
 cache-dir = ".scratch/uv"
 
 [dependency-groups]
-dev = ["pytest", "pytest-xdist"]
+dev = ["pyright", "pytest", "pytest-xdist", "ruff"]
+
+[tool.ruff]
+target-version = "py311"
+# Cases, fixtures and artifacts are evaluation inputs or snapshots.
+extend-exclude = ["evals/artifacts", "evals/cases", "evals/fixtures"]
+
+[tool.ruff.per-file-target-version]
+"skills/*/scripts/**/*.py" = "py39"
+
+[tool.ruff.lint]
+select = ["E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+lines-after-imports = 2
+
+[tool.pyright]
+include = ["evals", "scripts", "skills/*/scripts/**/*.py"]
+exclude = ["evals/artifacts", "evals/cases", "evals/fixtures", "**/__pycache__"]
+typeCheckingMode = "basic"
+pythonVersion = "3.11"
+pythonPlatform = "All"
+executionEnvironments = [{ root = "skills", pythonVersion = "3.9" }]
 
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib"]

@@ -41,7 +41,7 @@ class OrchestrateBindingsTest(unittest.TestCase):
         for name, text in BINDINGS.items():
             merge = re.search(r"\*\*Merge\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
             with self.subTest(binding=name):
-                self.assertIsNotNone(merge)
+                assert merge is not None
                 self.assertRegex(merge.group(1), r"expectedHeadSha|--match-head-commit")
 
 

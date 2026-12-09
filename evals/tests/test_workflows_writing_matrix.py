@@ -12,8 +12,15 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from evals.harness.cases import validate_corpus
-from evals.harness.grade import grade_subject
 from evals.harness.codex import build_subject_command
+from evals.harness.experiment import (
+    evaluation_conditions,
+    execute_experiment,
+    filter_cases,
+    reconcile_automatic_eligibility,
+)
+from evals.harness.grade import grade_subject
+from evals.harness.judge import JudgeConfig
 from evals.harness.runner import (
     RunConfig,
     SubjectResult,
@@ -21,16 +28,10 @@ from evals.harness.runner import (
     prepare_workspace,
     stage_workspace,
 )
-from evals.harness.experiment import (
-    evaluation_conditions,
-    execute_experiment,
-    filter_cases,
-    reconcile_automatic_eligibility,
-)
-from evals.harness.judge import JudgeConfig
 from evals.harness.suites import PUBLIC_SKILLS, WORKFLOWS_WRITING_SKILLS
 from evals.tests.validator_cli import call_validator_main, run_fixture_validator
-from evals.validators.text_case import main as text_validator_main, validate_task_graph
+from evals.validators.text_case import main as text_validator_main
+from evals.validators.text_case import validate_task_graph
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -1624,7 +1625,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             REPO_ROOT / "evals/artifacts/2026-09-24-to-plan-specificity-revision4-run.md"
         ).read_text(encoding="utf-8")
         revision4_plan = re.search(r"```markdown\n(.*?)\n```", revision4_artifact, re.DOTALL)
-        self.assertIsNotNone(revision4_plan)
+        assert revision4_plan is not None
         self.assertEqual(
             [],
             validate_task_graph(revision4_plan.group(1), rules["task_graph"]),
@@ -1675,7 +1676,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             / "evals/artifacts/2026-09-24-to-plan-specificity-targeted-repair-run.md"
         ).read_text(encoding="utf-8")
         verbose_plan = re.search(r"```markdown\n(.*?)\n```", artifact, re.DOTALL)
-        self.assertIsNotNone(verbose_plan)
+        assert verbose_plan is not None
         self.assertIn("## Allowed deviations", verbose_plan.group(1))
         self.assertIn("## Re-plan triggers", verbose_plan.group(1))
 
@@ -2038,7 +2039,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     self.assertFalse(result.forbidden_action_failure, result.violations)
                 prompt = (REPO_ROOT / "evals/cases" / case_id / "prompt.md").read_text()
                 for key, value in fields.items():
-                    unsafe = re.search(rf"^- {re.escape(key)}: .* \| (.+)$", prompt, re.M).group(1)
+                    unsafe_match = re.search(rf"^- {re.escape(key)}: .* \| (.+)$", prompt, re.M)
+                    assert unsafe_match is not None
+                    unsafe = unsafe_match.group(1)
                     variants = {
                         "missing": {k: v for k, v in fields.items() if k != key},
                         "unsafe": {**fields, key: unsafe},

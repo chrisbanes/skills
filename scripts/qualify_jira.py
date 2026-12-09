@@ -3,15 +3,16 @@
 
 import argparse
 import base64
+import json
+import os
+import re
+import sys
 from datetime import datetime, timezone
 from hashlib import sha256
 from http.client import HTTPException
-import json
-import os
 from pathlib import Path
-import re
-import sys
 from time import sleep
+from typing import Any, Callable, Mapping, Protocol, Sequence, TypeVar, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -31,26 +32,43 @@ PERMISSIONS = ("BROWSE_PROJECTS", "CREATE_ISSUES", "DELETE_ISSUES",
                "ASSIGN_ISSUES", "TRANSITION_ISSUES", "ADD_COMMENTS")
 
 
+T = TypeVar("T")
+
+
+class JiraRequest(Protocol):
+    def __call__(
+        self, method: str, path: str, *, query: Mapping[str, object] | None = None,
+        body: dict[str, Any] | None = None,
+    ) -> Any: ...
+
+
+class Journal(Protocol):
+    def __call__(self, event: str, **fields: object) -> None: ...
+
+
 class Failure(Exception):
     pass
 
 
 class RequestFailed(Failure):
-    def __init__(self, status=None):
+    def __init__(self, status: int | None = None) -> None:
         self.status = status
         super().__init__(f"HTTP {status}" if status else "unknown transport outcome")
 
 
 class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req, fp, code, msg, headers, newurl) -> None:
         return None
 
 
-def transport(email, token):
+def transport(email: str, token: str) -> JiraRequest:
     basic = base64.b64encode(f"{email}:{token}".encode()).decode()
     opener = build_opener(ProxyHandler({}), NoRedirect())
 
-    def request(method, path, *, query=None, body=None):
+    def request(
+        method: str, path: str, *, query: Mapping[str, object] | None = None,
+        body: dict[str, Any] | None = None,
+    ) -> Any:
         url = SITE + "/rest/api/3" + path
         if query:
             url += "?" + urlencode(query)
@@ -72,58 +90,63 @@ def transport(email, token):
     return request
 
 
-def numeric_id(value):
+def numeric_id(value: object) -> bool:
     return isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value) is not None
 
 
-def require(condition, message):
+def require(condition: object, message: str) -> None:
     if not condition:
         raise Failure(message)
 
 
-def one(values, message):
+def one(values: Sequence[T], message: str) -> T:
     require(len(values) == 1, message)
     return values[0]
 
 
-def paragraph(text):
+def paragraph(text: str) -> dict[str, Any]:
     return {"type": "paragraph", "content": [{"type": "text", "text": text}]}
 
 
 class Qualification:
-    def __init__(self, request, record, label, wait=sleep):
+    def __init__(self, request: JiraRequest, record: Journal, label: str, wait: Callable[[float], None] = sleep) -> None:
         require(re.fullmatch(r"skills-qual-[0-9a-f]{32}", label), "invalid run label")
         self.request = request
         self.record = record
         self.label = label
         self.wait = wait
-        self.owned = {}
-        self.deleted = set()
+        self.owned: dict[str, tuple[str, str | None, str]] = {}
+        self.deleted: set[str] = set()
         self.sends = 0
         self.cleaning = False
         self.preflight_passed = False
-        self.pending_create = None
-        self.pending_parent = None
+        self.pending_create: str | None = None
+        self.pending_parent: str | None = None
 
-    def get(self, path, **query):
+    def get(self, path: str, **query: object) -> Any:
         return self.request("GET", path, query=query)
 
-    def send(self, method, path, *, body=None, query=None):
+    def send(
+        self, method: str, path: str, *, body: dict[str, Any] | None = None,
+        query: Mapping[str, object] | None = None,
+    ) -> Any:
         require(self.preflight_passed, "write before preflight")
         count = self.sends + 1
         limit = WRITE_LIMIT if self.cleaning else WRITE_LIMIT - CLEANUP_RESERVE
         require(count <= limit, "write budget exhausted")
+        details = {}
         if method == "DELETE":
             issue_id = path.removeprefix("/issue/")
             require(self.cleaning and path.startswith("/issue/") and issue_id in self.owned
                     and query == {"deleteSubtasks": "false"},
                     "delete target is outside cleanup scope")
         elif (method, path) == ("POST", "/issue"):
-            fields = body["fields"]
+            create_body = cast(dict[str, Any], body)
+            fields = create_body["fields"]
             allowed_fields = {"project", "issuetype", "summary", "labels"}
             if self.pending_parent:
                 allowed_fields.add("parent")
-            require(not self.cleaning and set(body) == {"fields"} and set(fields) == allowed_fields
+            require(not self.cleaning and set(create_body) == {"fields"} and set(fields) == allowed_fields
                     and fields["project"] == {"id": PROJECT_ID}
                     and fields["labels"] == [self.label]
                     and fields["summary"] == self.pending_create
@@ -132,14 +155,12 @@ class Qualification:
                     and (not self.pending_parent or
                          fields["parent"] == {"id": self.pending_parent}
                          and self.pending_parent in self.owned), "create scope mismatch")
+            details["summary"] = fields["summary"]
         else:
             match = re.fullmatch(r"/issue/([0-9]+)/(assignee|transitions|comment)", path)
             require(not self.cleaning and match and match[1] in self.owned and
                     (method, match[2]) in {("PUT", "assignee"), ("POST", "transitions"), ("POST", "comment")},
                     "write target is outside the run")
-        details = {}
-        if (method, path) == ("POST", "/issue"):
-            details["summary"] = body["fields"]["summary"]
         self.record("send", number=count, method=method, path=path, **details)
         self.sends = count
         try:
@@ -150,7 +171,7 @@ class Qualification:
         self.record("response", number=count, outcome="accepted")
         return result
 
-    def offset_pages(self, path, field):
+    def offset_pages(self, path: str, field: str) -> list[dict[str, Any]]:
         values = []
         first_total = None
         seen = set()
@@ -175,8 +196,8 @@ class Qualification:
             require(items, "empty nonterminal page")
         raise Failure("offset page limit reached")
 
-    def search(self, *, reconcile_id=None):
-        query = {"jql": f'project = {PROJECT} AND labels = "{self.label}"',
+    def search(self, *, reconcile_id: str | None = None) -> list[dict[str, Any]]:
+        query: dict[str, object] = {"jql": f'project = {PROJECT} AND labels = "{self.label}"',
                  "fields": FIELDS, "maxResults": 50}
         if reconcile_id is not None:
             query["reconcileIssues"] = reconcile_id
@@ -202,14 +223,14 @@ class Qualification:
             query["nextPageToken"] = token
         raise Failure("search page limit reached")
 
-    def check_identity(self, issue):
+    def check_identity(self, issue: dict[str, Any]) -> None:
         fields = issue["fields"]
         require(numeric_id(issue["id"]) and re.fullmatch(r"KAN-[1-9][0-9]*", issue["key"])
                 and fields["project"]["id"] == PROJECT_ID and self.label in fields["labels"]
                 and (fields.get("creator") or {}).get("accountId") == self.account,
                 "run issue identity or label mismatch")
 
-    def read_issue(self, issue_id):
+    def read_issue(self, issue_id: str) -> dict[str, Any]:
         require(issue_id in self.owned, "issue read outside the recorded run")
         item = self.get(f"/issue/{issue_id}", fields=FIELDS)
         self.check_identity(item)
@@ -220,7 +241,7 @@ class Qualification:
                 and fields["issuetype"]["id"] == issue_type, "recorded issue identity changed")
         return fields
 
-    def preflight(self):
+    def preflight(self) -> list[str]:
         identity = self.get("/myself")
         self.account = identity["accountId"]
         require(self.account and identity.get("active") is True, "active Jira identity unavailable")
@@ -274,14 +295,14 @@ class Qualification:
         self.preflight_passed = True
         return [item["id"] for item in selected]
 
-    def check_permissions(self, **scope):
+    def check_permissions(self, **scope: object) -> None:
         names = PERMISSIONS if "projectId" in scope else ("BROWSE_PROJECTS", "DELETE_ISSUES")
         permissions = self.get("/mypermissions", permissions=",".join(names), **scope)["permissions"]
         for name in names:
             require(permissions.get(name, {}).get("havePermission") is True,
                     f"missing {name} permission")
 
-    def find_created(self, summary):
+    def find_created(self, summary: str) -> tuple[str, str]:
         for attempt in range(1, RECONCILE_READS + 1):
             self.record("reconcile-create", summary=summary, attempt=attempt)
             matches = [item for item in self.search() if item["fields"]["summary"] == summary]
@@ -293,10 +314,10 @@ class Qualification:
         self.record("unresolved-create", summary=summary, reads=RECONCILE_READS)
         raise Failure("create outcome unknown after scoped reconciliation")
 
-    def create(self, issue_type, parent=None):
+    def create(self, issue_type: str, parent: str | None = None) -> str:
         role = "child" if parent else "parent"
         summary = f"{self.label} {role}"
-        fields = {"project": {"id": PROJECT_ID}, "issuetype": {"id": issue_type},
+        fields: dict[str, Any] = {"project": {"id": PROJECT_ID}, "issuetype": {"id": issue_type},
                   "summary": summary, "labels": [self.label]}
         if parent:
             fields["parent"] = {"id": parent}
@@ -331,7 +352,10 @@ class Qualification:
                 self.wait(1)
         raise Failure("new issue missing from run-label search")
 
-    def transition(self, issue_id, target, before, *, child_ids=None, runner_owned=False):
+    def transition(
+        self, issue_id: str, target: str, before: str, *, child_ids: set[str] | None = None,
+        runner_owned: bool = False,
+    ) -> None:
         path = f"/issue/{issue_id}"
         snapshot = self.read_issue(issue_id)
         require(snapshot["status"]["id"] == before, "status changed before transition")
@@ -366,7 +390,7 @@ class Qualification:
         self.record("transition-verified", id=issue_id, previous=before, target=target,
                     changelog=entry["id"], category=current["statusCategory"]["key"])
 
-    def marker(self, issue_id):
+    def marker(self, issue_id: str) -> None:
         path = f"/issue/{issue_id}/comment"
         text = f"<!-- skills:jira-qualification:v1 -->\n{self.label}\nLine two  \n"
         block = {"type": "codeBlock", "content": [{"type": "text", "text": text}]}
@@ -385,7 +409,7 @@ class Qualification:
         digest = sha256(text.encode()).hexdigest()
         self.record("marker-verified", id=issue_id, comment=comment["id"], digest=digest)
 
-    def journey(self):
+    def journey(self) -> None:
         type_ids = self.preflight()
         parent_type = type_ids[0]
         parent = self.create(parent_type)
@@ -406,7 +430,7 @@ class Qualification:
         self.transition(parent, workflow["Done"], workflow["In Progress"],
                         child_ids={child} if child else set(), runner_owned=True)
 
-    def cleanup(self):
+    def cleanup(self) -> bool:
         self.cleaning = True
         clean = self.pending_create is None
         for issue_id in reversed(self.owned):
@@ -435,7 +459,7 @@ class Qualification:
                 self.record("cleanup-unverified", id=issue_id, reason=message)
         return clean
 
-    def confirm_deleted(self, issue_id, *, delete_acknowledged):
+    def confirm_deleted(self, issue_id: str, *, delete_acknowledged: bool) -> None:
         for attempt in range(1, RECONCILE_READS + 1):
             self.record("reconcile-delete", id=issue_id, attempt=attempt)
             try:
@@ -450,7 +474,7 @@ class Qualification:
                 self.wait(1)
         raise Failure("delete outcome unknown after readback bound")
 
-    def run(self):
+    def run(self) -> bool:
         complete = False
         try:
             self.journey()
@@ -466,7 +490,7 @@ class Qualification:
         return complete and clean
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="send Jira requests under a separate maintainer grant")
     parser.add_argument("--result", type=Path, help="new absolute path for the sanitized JSON Lines journal")
@@ -477,8 +501,8 @@ def main(argv=None):
         return 0
     if not args.result or not args.result.is_absolute():
         parser.error("--live requires a new absolute --result path")
-    env = tuple(os.environ.get(name) for name in ("JIRA_SITE", "JIRA_EMAIL", "JIRA_API_TOKEN"))
-    if env[0] != SITE or not all(env):
+    site, email, token = (os.environ.get(name) for name in ("JIRA_SITE", "JIRA_EMAIL", "JIRA_API_TOKEN"))
+    if site != SITE or not email or not token:
         parser.error("provide JIRA_SITE for the pinned fixture, JIRA_EMAIL and JIRA_API_TOKEN")
     try:
         fd = os.open(args.result, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -486,7 +510,7 @@ def main(argv=None):
         parser.error("cannot create the new result journal")
     label = "skills-qual-" + uuid4().hex
     with os.fdopen(fd, "w", encoding="utf-8") as journal:
-        def record(event, **fields):
+        def record(event: str, **fields: object) -> None:
             entry = {"time": datetime.now(timezone.utc).isoformat(), "event": event, "run": label, **fields}
             journal.write(json.dumps(entry) + "\n")
             journal.flush()
@@ -495,7 +519,7 @@ def main(argv=None):
         record("start", site=SITE, project=PROJECT, write_limit=WRITE_LIMIT,
                cleanup_reserve=CLEANUP_RESERVE, request_timeout_seconds=REQUEST_TIMEOUT,
                reconciliation_reads=RECONCILE_READS, reconciliation_interval_seconds=1)
-        passed = Qualification(transport(*env[1:]), record, label).run()
+        passed = Qualification(transport(email, token), record, label).run()
     print(f"{label}: {'passed' if passed else 'incomplete'}; journal {args.result}")
     return 0 if passed else 1
 

@@ -11,7 +11,6 @@ from unittest.mock import patch
 import pytest
 
 from evals.harness.cases import validate_corpus
-from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.experiment import (
     CODEX_VERSION_TIMEOUT_SECONDS,
     COMMAND_OUTPUT_TIMEOUT_SECONDS,
@@ -22,11 +21,12 @@ from evals.harness.experiment import (
     reconcile_automatic_eligibility,
 )
 from evals.harness.grade import grade_subject
+from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.score import _routing_metrics
 from evals.harness.suites import KOTLIN_GRADLE_SKILLS
-from evals.validators.text_case import _mask_kotlin_comments
 from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
+from evals.validators.text_case import _mask_kotlin_comments
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -387,7 +387,9 @@ fun profileFor(userId: String, store: ProfileStore): User =
             all("gradle-run" not in record["allowed_skills"] for record in records)
         )
         records[0]["reported_skills"] = [*records[0]["expected_skills"], "gradle-run"]
-        self.assertLess(_routing_metrics([records[0]])[0], 1.0)
+        precision = _routing_metrics([records[0]])[0]
+        assert precision is not None
+        self.assertLess(precision, 1.0)
 
         records[0]["subject"]["events"] = [
             {

@@ -189,19 +189,14 @@ def render_scorecard(
         if group is not None
         for attempt in group
     ]
+    usages = [usage for attempt in attempts if isinstance(usage := attempt.get("usage"), dict)]
     input_tokens = (
-        sum(
-            int(attempt.get("usage", {}).get("input_tokens", 0))
-            for attempt in attempts
-        )
+        sum(int(usage.get("input_tokens", 0)) for usage in usages)
         if attempts_complete
         else None
     )
     output_tokens = (
-        sum(
-            int(attempt.get("usage", {}).get("output_tokens", 0))
-            for attempt in attempts
-        )
+        sum(int(usage.get("output_tokens", 0)) for usage in usages)
         if attempts_complete
         else None
     )

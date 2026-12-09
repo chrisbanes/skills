@@ -3,19 +3,20 @@
 from __future__ import annotations
 
 import errno
-import json
 import importlib.util
 import io
+import json
 import os
-from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from typing import Any, cast
 from unittest import mock
 
 
@@ -92,7 +93,7 @@ class GradleRunTestCase(unittest.TestCase):
             try:
                 code = GRADLE_RUN.main(argv)
             except SystemExit as error:
-                code = error.code
+                code = cast(int, error.code)
         return subprocess.CompletedProcess(argv, code, stdout.getvalue(), stderr.getvalue())
 
     def create_workflow(self) -> str:
@@ -385,9 +386,9 @@ class GradleRunProcessTest(GradleRunTestCase):
         started: list[subprocess.Popen[bytes]] = []
 
         def interrupt_before_returning_child(
-            *popen_arguments: object, **popen_options: object
+            *popen_arguments: Any, **popen_options: Any
         ) -> subprocess.Popen[bytes]:
-            child = real_popen(*popen_arguments, **popen_options)
+            child = cast("subprocess.Popen[bytes]", real_popen(*popen_arguments, **popen_options))
             started.append(child)
             signal.raise_signal(signal.SIGINT)
             return child
@@ -634,7 +635,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         ]
         extract_diagnostics = GRADLE_RUN.extract_diagnostics
 
-        def interrupt_during_finalization(log: Path) -> GRADLE_RUN.Diagnostics:
+        def interrupt_during_finalization(log: Path):
             signal.raise_signal(signal.SIGINT)
             return extract_diagnostics(log)
 
@@ -1707,7 +1708,7 @@ class GradleRunProcessPresenceTest(unittest.TestCase):
             kernel.GetExitCodeProcess.side_effect = get_exit_code
             with (
                 self.subTest(handle=handle, error=error, exit_code=exit_code),
-                mock.patch.object(os, "name", "nt"),
+                mock.patch.object(sys, "platform", "win32"),
                 mock.patch.object(os, "kill") as kill,
                 mock.patch.object(GRADLE_RUN.ctypes, "WinDLL", create=True, return_value=kernel) as load,
                 mock.patch.object(GRADLE_RUN.ctypes, "get_last_error", create=True, return_value=error),
@@ -1731,7 +1732,7 @@ class GradleRunWindowsProcessTest(unittest.TestCase):
         for read_only, flags, mode in ((True, 1, "rb"), (False, 3, "a+b")):
             with (
                 self.subTest(read_only=read_only),
-                mock.patch.object(GRADLE_RUN.os, "name", "nt"),
+                mock.patch.object(sys, "platform", "win32"),
                 mock.patch.object(GRADLE_RUN.ctypes, "WinDLL", return_value=kernel, create=True),
                 mock.patch.dict(sys.modules, {"msvcrt": mock.Mock(get_osfhandle=lambda fd: 42)}),
             ):
@@ -1745,7 +1746,7 @@ class GradleRunWindowsProcessTest(unittest.TestCase):
         kernel = mock.Mock()
         kernel.LockFileEx.return_value = 0
         with (
-            mock.patch.object(GRADLE_RUN.os, "name", "nt"),
+            mock.patch.object(sys, "platform", "win32"),
             mock.patch.object(GRADLE_RUN.ctypes, "WinDLL", return_value=kernel, create=True),
             mock.patch.object(GRADLE_RUN.ctypes, "get_last_error", return_value=33, create=True),
             mock.patch.dict(sys.modules, {"msvcrt": mock.Mock(get_osfhandle=lambda fd: 42)}),
@@ -1777,7 +1778,7 @@ class GradleRunWindowsProcessTest(unittest.TestCase):
         ]
 
         with (
-            mock.patch.object(GRADLE_RUN.os, "name", "nt"),
+            mock.patch.object(sys, "platform", "win32"),
             mock.patch.object(
                 GRADLE_RUN.signal,
                 "CTRL_BREAK_EVENT",
@@ -1805,7 +1806,7 @@ class GradleRunWindowsProcessTest(unittest.TestCase):
         child.wait.return_value = 0
 
         with (
-            mock.patch.object(GRADLE_RUN.os, "name", "nt"),
+            mock.patch.object(sys, "platform", "win32"),
             mock.patch.object(
                 GRADLE_RUN.signal,
                 "CTRL_BREAK_EVENT",

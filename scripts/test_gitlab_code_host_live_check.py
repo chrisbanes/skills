@@ -56,9 +56,11 @@ class FakeGitLab:
             if method == "DELETE":
                 return (204, {}, None) if self.branches.pop(name, None) else (404, {}, {"message": "404 Branch Not Found"})
         if method == "POST" and rest == "repository/branches":
+            assert body is not None
             self.branches[body["branch"]] = self.branches[body["ref"]]
             return 201, {}, {"name": body["branch"]}
         if method == "POST" and rest == "repository/commits":
+            assert body is not None
             sha = f"C{len(self.files) + 1}"
             self.files[sha] = [action["file_path"] for action in body["actions"]]
             self.branches[body["branch"]] = sha
@@ -68,6 +70,7 @@ class FakeGitLab:
             name = unquote(source.group(1)) if source else None
             return 200, {}, [mr for mr in self.mrs.values() if mr["source_branch"] == name]
         if rest == "merge_requests" and method == "POST":
+            assert body is not None
             iid = len(self.mrs) + 1
             self.mrs[iid] = {
                 "iid": iid, "title": body["title"], "source_branch": body["source_branch"],
@@ -267,6 +270,7 @@ class TrackerProtocolTest(unittest.TestCase):
             self.send(row)
             self.confirm(row)
         method, path, body = self.render(self.forward[2])
+        assert body is not None
         for request in [
             (method, path.replace(str(check.PROJECT_ID), "1"), body),
             (method, path.replace("/42/", "/99/"), body),
@@ -282,6 +286,7 @@ class TrackerProtocolTest(unittest.TestCase):
         for row in self.forward:
             if row[0] in ("open-mr", "merge-at-head"):
                 method, path, body = self.render(row)
+                assert body is not None
                 if row[0] == "open-mr":
                     extra = ({"target_branch": check.PROTECTED_BASE}, {"source_branch": "existing"})
                 else:
@@ -349,6 +354,8 @@ class TrackerProtocolTest(unittest.TestCase):
 class RunTest(unittest.TestCase):
     def test_direct_merge_refuses_a_push_after_final_read(self):
         class ConcurrentPush(FakeGitLab):
+            candidate_pipelines: list[dict[str, int | str]]
+
             def merge_request(self, method, iid, tail, body):
                 mr = self.mrs[iid]
                 if method == "PUT" and tail == "/merge" and mr["sha"] == "C1":

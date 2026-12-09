@@ -96,7 +96,7 @@ def validate_effective_contract(packet, trusted):
         previous = {"url": plan["url"], "digest": plan["digest"]}
         base = trusted["initial_base"]
         payload = None
-        prior_payload = None
+        prior_payload = {}
         for sequence, record in enumerate(packet["amendments"], 1):
             fences = re.findall(r"```json\n(.*?)\n```", record["body"], re.S)
             markers = re.findall(r"<!--\s*to-plan:integration-amendment:([^>]*?)\s*-->", record["body"])

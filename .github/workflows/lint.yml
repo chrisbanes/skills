@@ -23,6 +23,13 @@ jobs:
 
       - run: npm ci
 
+      - name: Validate manifests
+        run: |
+          jq . plugin.json package.json .claude-plugin/plugin.json .claude-plugin/marketplace.json \
+            .codex-plugin/plugin.json .agents/plugins/marketplace.json
+          version="$(jq -r .version plugin.json)"
+          uv run --locked python scripts/release.py validate-manifests "$version"
+
       - run: npm run references:check
 
       - run: npm run lint
