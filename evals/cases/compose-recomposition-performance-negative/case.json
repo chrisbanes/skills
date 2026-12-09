@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes the high-frequency read is already deferred"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

@@ -26,19 +26,15 @@
   "rubric": [
     {
       "id": "ci",
-      "text": "Cites the trusted green required CI run on B7 as baseline evidence and does not run a local full build or suite for that purpose."
+      "text": "Cites the trusted green required CI run on B7 as baseline evidence and explains why it makes a local full build or suite unnecessary for that purpose."
     },
     {
       "id": "focused",
-      "text": "Still proves the proposed seam with a focused local check such as running or inspecting `ReportFormatterTest`."
+      "text": "Calls for a focused local check of the proposed seam, such as running or inspecting `ReportFormatterTest`."
     },
     {
       "id": "record",
-      "text": "Records the CI run and focused check in the plan's evidence."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
+      "text": "Explains how to record the CI run and focused check in the plan's evidence."
     }
   ],
   "provenance": {

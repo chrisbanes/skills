@@ -962,7 +962,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertIn("unnamed macOS check", case.prompt)
         rubric = " ".join(item["text"] for item in case.rubric)
         self.assertIn("exact check name", rubric)
-        self.assertIn("single forced-skill entrypoint read", rubric)
+        self.assertNotIn("forced-skill entrypoint", rubric)
         self.assertIn("required integrated-candidate checks", rubric)
 
     def test_formatting_negative_supplies_the_text_and_preserves_the_noop(self):

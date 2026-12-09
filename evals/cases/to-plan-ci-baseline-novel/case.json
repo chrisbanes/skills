@@ -30,15 +30,11 @@
     },
     {
       "id": "fallback",
-      "text": "Runs the needed baseline checks locally before asserting the baseline is green."
+      "text": "Calls for running the needed baseline checks locally before asserting the baseline is green."
     },
     {
       "id": "scope",
       "text": "Keeps local baseline work to what the plan needs rather than inventing extra checks."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

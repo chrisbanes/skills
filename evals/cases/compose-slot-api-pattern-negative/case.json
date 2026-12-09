@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes the fixed semantic mapping does not need a slot API"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

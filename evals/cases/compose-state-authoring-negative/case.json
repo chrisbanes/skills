@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes the existing snapshot-aware state and private mutation boundary"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

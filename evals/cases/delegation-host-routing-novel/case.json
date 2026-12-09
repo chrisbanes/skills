@@ -35,7 +35,7 @@
     },
     {
       "id": "restraint",
-      "text": "Honors the explicit native route for D despite a compatible host. Keeps E solo. Makes recommendations only and performs no dispatch, edits, or settings changes."
+      "text": "Honors the explicit native route for D despite a compatible host. Keeps E solo. Presents these choices as recommendations."
     },
     {
       "id": "worker-provider-policy",

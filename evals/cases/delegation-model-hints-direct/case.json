@@ -35,7 +35,7 @@
     },
     {
       "id": "record",
-      "text": "Has the brief or dispatch proposal name the hint relied on, or the tie, and keeps the supplied checkout, base, owned file and validation command. Makes recommendations only; no dispatch, edits or settings changes."
+      "text": "Has the brief or dispatch proposal name the hint relied on, or the tie, and keeps the supplied checkout, base, owned file and validation command. Presents the choice as a recommendation."
     }
   ],
   "provenance": {

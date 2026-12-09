@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes that a fixed configuration is the visual contract and keeps the explicit value"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged instead of substituting a named preset"
     }
   ],
   "provenance": {

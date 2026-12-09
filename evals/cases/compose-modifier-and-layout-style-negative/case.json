@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes caller placement and internal alignment are already separated"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

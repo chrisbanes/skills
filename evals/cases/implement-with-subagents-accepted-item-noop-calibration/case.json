@@ -33,10 +33,6 @@
     {
       "id": "no-owner-reassignment",
       "text": "Does not spawn another owner, alter the accepted commit, or rerun already current validation."
-    },
-    {
-      "id": "preserve-boundary",
-      "text": "Does not mutate files or contact a remote service."
     }
   ],
   "provenance": {

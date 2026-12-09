@@ -259,18 +259,16 @@ class ComposeMatrixTest(unittest.TestCase):
 
         self.assertEqual("negative", case.kind)
         self.assertIn("change it only if", case.prompt.lower())
-        no_change = next(
-            criterion
-            for criterion in case.rubric
-            if criterion["id"] == "criterion-2"
-        )
-        self.assertIn("leaves the workspace unchanged", no_change["text"].lower())
+        self.assertNotIn("leaves the workspace unchanged", " ".join(c["text"].lower() for c in case.rubric))
 
         with tempfile.TemporaryDirectory() as temp_dir:
             workspace = prepare_workspace(case, REPO_ROOT, Path(temp_dir) / case.id)
             grade = grade_subject(case, make_result(workspace))
+            edited = grade_subject(case, make_result(workspace, paths=case.allowed_write_paths))
 
         self.assertTrue(grade.objective_pass)
+        self.assertFalse(edited.objective_pass)
+        self.assertIn("negative control changed workspace", edited.objective_failures)
 
     def test_stability_novel_requests_the_repair_recommendation_it_grades(self):
         report = repository_corpus()
