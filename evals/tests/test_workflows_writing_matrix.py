@@ -337,6 +337,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "lead-task-authority-pointer-negative",
                 "lead-task-bot-replaced-novel",
                 "lead-task-no-reviewer-novel",
+                "orchestrate-dispatch-path-novel",
+                "orchestrate-task-lead-stall-novel",
                 "orchestrate-question-negative",
                 "orchestrate-defaults-partial-novel",
                 "orchestrate-defaults-conflict-negative",

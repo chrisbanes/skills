@@ -16,7 +16,8 @@
     "and no built-in `/code-review`",
     "resuming the old reviewer thread on its existing worktree",
     "3333333333333333333333333333333333333333",
-    "dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7"
+    "dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7",
+    "This task runs on the worker path."
   ],
   "decisions": {
     "installed": {

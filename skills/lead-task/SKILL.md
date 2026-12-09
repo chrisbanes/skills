@@ -43,7 +43,9 @@ For supplied state, answer from that evidence without executing the procedure.
    runtime source. The bot may read this file for lookup. Leave the ledger to
    the bot, including its holds and decisions that gate bot actions.
 4. **Plan when a choice is material.** Use [to-plan](../to-plan/SKILL.md) in
-   your read-only T3 worktree at the verified base. Ask Chris here about
+   your read-only T3 worktree at the verified base.
+   Keep tracked files and Git state read-only, with no branch changes, commits or pushes. Use only `.scratch/to-plan/` for the local draft and the untracked caches documented by `to-plan`. Keep the plan local.
+   Ask Chris here about
    material requirements, design or scope. Use an existing approved plan
    when it covers the work. Send `<id> paths: <refined files>` to the bot and
    wait for its verified `<id> go` after the overlap recheck before starting
