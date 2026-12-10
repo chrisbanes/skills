@@ -58,8 +58,7 @@ disagrees.
    reviewer's verdict.
    For every send in this binding, apply
    [message delivery](workflow/message-delivery.md) with
-   `bb thread tell <id> --message-file - --mode queue` unless `bb guide`
-   verifies the steer or interrupt mode required by the rule.
+   `bb thread tell <id> --message-file - --mode queue`.
    The worker sends local and PR handbacks to the lead the
    same way, with the task ID. In `bb thread log <lead> --format json`, a
    handback's `client/turn/requested` event has `initiator: "agent"` and the

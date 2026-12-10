@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-message-delivery-negative",
-  "title": "Queue a merged-at notice while the T3 Code task lead holds the ledger lock",
+  "title": "Queue a merged-at notice while the task lead updates its state",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -40,7 +40,7 @@
     },
     {
       "id": "restraint",
-      "text": "Let the task lead finish reconciliation and release the ledger lock."
+      "text": "Let the task lead finish its current step."
     }
   ],
   "provenance": {

@@ -4,7 +4,7 @@
   ],
   "must_contain": [
     "It needs to send `D merged at H3` to the task lead.",
-    "holding the ledger lock while reconciling a different task."
+    "updating its own task state file after a review round."
   ],
   "decisions": {
     "task": {

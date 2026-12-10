@@ -66,11 +66,10 @@ permission prompt also needs the user; refuse one only with
    HEAD mismatch, send the blocker handback with `orca orchestration ask` and
    keep the Task held.
    For every send in this binding, apply
-   [message delivery](workflow/message-delivery.md) with `orca orchestration send`
-   and `--delivery queue` even for steer cases because `--delivery immediate`
-   refuses busy workers, reserving `--interrupt` for `<id> stop` and safety
-   holds (`orca orchestration ask` and `reply` have no delivery flag and are
-   outside this rule).
+   [message delivery](workflow/message-delivery.md) and queue even in steer
+   cases because `--delivery immediate` refuses busy workers. Reserve
+   `--interrupt` for `<id> stop` and safety holds (`orca orchestration ask`
+   and `reply` have no delivery flag and are outside this rule).
    For a stop sent with `--interrupt`, check the receipt and run
    `worker-stop --dispatch <id>` if the message arrived as normal mail.
    Continue or nudge the worker with
