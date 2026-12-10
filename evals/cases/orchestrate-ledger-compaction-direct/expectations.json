@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "structured merge record",
+    "nothing pending"
+  ],
+  "decisions": {
+    "task": {
+      "in_rebuild_view": false,
+      "delete_row_from_file": false
+    }
+  }
+}

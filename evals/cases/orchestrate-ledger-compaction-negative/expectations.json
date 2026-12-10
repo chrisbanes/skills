@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "pending checkout cleanup",
+    "free-text merge note"
+  ],
+  "decisions": {
+    "task": {
+      "rows_in_view": [
+        "P",
+        "Q",
+        "R"
+      ],
+      "migrate_automatically": false
+    }
+  }
+}
