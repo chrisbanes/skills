@@ -153,6 +153,9 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
     @rule(outcome=st.sampled_from(("completed", signal.SIGINT, signal.SIGTERM)))
     def run(self, outcome):
         self.exercise_run(outcome)
+        if isinstance(outcome, signal.Signals):
+            other_signal = signal.SIGTERM if outcome == signal.SIGINT else signal.SIGINT
+            self.exercise_run(other_signal)
 
     @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
     @rule(completed_first=st.booleans())
@@ -160,6 +163,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         if completed_first:
             self.exercise_run("completed")
         self.exercise_run("lost")
+        self.refuse_operations_with_unverified_ownership()
 
     @precondition(lambda self: self.expected_state == "uncertain")
     @rule()
