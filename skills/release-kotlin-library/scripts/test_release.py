@@ -248,6 +248,44 @@ class ReleaseLogicTest(unittest.TestCase):
                         with suppress(ProcessLookupError):
                             os.kill(pid, signal.SIGKILL)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX process-group signals")
+    def test_inherited_sighup_ignore_allows_the_command_to_finish(self):
+        driver = (
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "from release import subprocess_command; "
+            "print(subprocess_command([sys.executable, '-c', sys.argv[2]], cwd=Path.cwd()), end='')"
+        )
+        child = (
+            "import time\nfrom pathlib import Path\n"
+            "Path('ready').touch()\n"
+            "deadline = time.monotonic() + 10\n"
+            "while not Path('finish').exists():\n"
+            "    if time.monotonic() >= deadline: raise SystemExit(1)\n"
+            "    time.sleep(0.005)\n"
+            "print('completed')\n"
+        )
+        ready = self.root / "ready"
+        finish = self.root / "finish"
+        helper = subprocess.Popen(
+            [sys.executable, "-S", "-c", driver, str(SCRIPT.resolve().parent), child],
+            cwd=self.root, start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            preexec_fn=lambda: signal.signal(signal.SIGHUP, signal.SIG_IGN),
+        )
+        try:
+            deadline = time.monotonic() + 5
+            while not ready.exists() and helper.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.005)
+            self.assertTrue(ready.exists(), "synthetic child did not start")
+            helper.send_signal(signal.SIGHUP)
+            finish.touch()
+            stdout, stderr = helper.communicate(timeout=5)
+            self.assertEqual((helper.returncode, stdout, stderr), (0, b"completed\n", b""))
+        finally:
+            finish.touch()
+            if helper.poll() is None:
+                helper.kill()
+                helper.communicate(timeout=5)
+
 
 class ReleaseHelperTest(unittest.TestCase):
     @classmethod

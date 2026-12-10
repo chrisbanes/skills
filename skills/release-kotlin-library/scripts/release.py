@@ -514,7 +514,8 @@ def run_configured_process(argv: Sequence[str], cwd: Path, env: Mapping[str, str
     try:
         if isolated_group:
             for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-                handlers[signum] = signal.signal(signum, interrupt)
+                if signal.getsignal(signum) is not signal.SIG_IGN:
+                    handlers[signum] = signal.signal(signum, interrupt)
         with subprocess.Popen(list(argv), cwd=cwd, env=env, stdout=stdout, stderr=subprocess.DEVNULL,
                               start_new_session=isolated_group) as process:
             try:

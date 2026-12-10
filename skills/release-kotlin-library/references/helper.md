@@ -85,7 +85,8 @@ checks and verifiers default to 900 seconds. Local publication defaults to
 in the original config to override them. Each accepts an integer from 1 to
 14400. After a configured-command timeout, the helper allows up to 10 seconds
 for termination before killing the process. On POSIX it signals the command's
-process group on timeout or cancellation.
+process group. If interrupted, the helper stops the configured command and
+exits `128+signal` without JSON, so run `recover` and inspect before retrying.
 Inspect the latest state before retrying a timed-out or partial mutation.
 
 ## Configuration

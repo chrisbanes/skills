@@ -36,7 +36,7 @@ snapshots when the repository does not maintain them.
    For release preparation, read the
    [preparation answer form](references/preparation-output.md) completely, in
    its own call, before analysis.
-   Keep reviews read-only. Follow the publishing mechanism. Do not migrate it. Read the
+   Keep reviews read-only, including credentials. Use the existing publishing mechanism. Read the
    [helper contract](references/helper.md) before configuring the bundled script.
    Stop before mutation on unsupported layouts or ambiguous destinations.
 2. Before preparation, use [changelog](../changelog/SKILL.md)

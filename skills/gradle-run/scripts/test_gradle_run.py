@@ -109,6 +109,19 @@ class GradleRunTestCase(unittest.TestCase):
             time.sleep(0.01)
         self.fail(f"process {pid} is still running")
 
+    def wait_for_pid(self, path: Path) -> int:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            try:
+                pid = path.read_text()
+            except FileNotFoundError:
+                pass
+            else:
+                if pid:
+                    return int(pid)
+            time.sleep(0.01)
+        self.fail("child did not write its PID")
+
     def run_gradle(
         self, workflow: str, scope: str, question: str, command: str
     ) -> subprocess.CompletedProcess[str]:
@@ -346,10 +359,7 @@ class GradleRunProcessTest(GradleRunTestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        deadline = time.monotonic() + 5
-        while not pid_file.exists() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        self.assertTrue(pid_file.exists(), "child did not start")
+        child_pid = self.wait_for_pid(pid_file)
 
         wrapper.send_signal(signal.SIGTERM)
         stdout, stderr = wrapper.communicate(timeout=10)
@@ -361,7 +371,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertTrue((self.root / workflow / summary["log"]).is_file())
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGTERM)
-        self.assert_process_gone(int(pid_file.read_text()))
+        self.assert_process_gone(child_pid)
 
     def test_signal_during_launch_reaps_the_created_process_group(self) -> None:
         workflow = self.create_workflow()
@@ -451,10 +461,7 @@ class GradleRunProcessTest(GradleRunTestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        deadline = time.monotonic() + 5
-        while not pid_file.exists() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        self.assertTrue(pid_file.exists(), "child did not start")
+        child_pid = self.wait_for_pid(pid_file)
 
         wrapper.send_signal(signal.SIGINT)
         stdout, stderr = wrapper.communicate(timeout=10)
@@ -464,7 +471,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
-        self.assert_process_gone(int(pid_file.read_text()))
+        self.assert_process_gone(child_pid)
 
     def test_interrupted_run_preserves_partial_diagnostics(self) -> None:
         workflow = self.create_workflow()
@@ -500,10 +507,7 @@ class GradleRunProcessTest(GradleRunTestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        deadline = time.monotonic() + 5
-        while not pid_file.exists() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        self.assertTrue(pid_file.exists(), "child did not start")
+        self.wait_for_pid(pid_file)
 
         wrapper.send_signal(signal.SIGINT)
         stdout, stderr = wrapper.communicate(timeout=10)
@@ -583,11 +587,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         stdout = ""
         stderr = ""
         try:
-            deadline = time.monotonic() + 5
-            while not pid_file.exists() and time.monotonic() < deadline:
-                time.sleep(0.01)
-            self.assertTrue(pid_file.exists(), "child did not start")
-            child_pid = int(pid_file.read_text())
+            child_pid = self.wait_for_pid(pid_file)
 
             wrapper.send_signal(signal.SIGINT)
             deadline = time.monotonic() + 5
