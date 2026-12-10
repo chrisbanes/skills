@@ -106,10 +106,17 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
                 raise LostResult
             return status
 
+        def reap_fake_wrapper(process: subprocess.Popen, *, isolated_process_group: bool):
+            # The fake wrapper uses shell builtins only, so its PID is the entire build.
+            assert isolated_process_group and process is child
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+
         with (
             patch.object(GRADLE_RUN.subprocess, "Popen", launch_with_gate),
             patch.object(GRADLE_RUN, "wait_for_child", wait),
-            patch.object(GRADLE_RUN, "POSIX_TERMINATION_GRACE_SECONDS", 0),
+            patch.object(GRADLE_RUN, "terminate_child", reap_fake_wrapper),
         ):
             try:
                 if outcome == "lost":
@@ -118,6 +125,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
                     self.expected_state = "uncertain"
                     return
                 code, result, error = self.run_build()
+                assert child is not None and child.poll() is not None
             finally:
                 if child is not None:
                     assert child.stdin is not None
