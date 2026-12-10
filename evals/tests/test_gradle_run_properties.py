@@ -145,6 +145,8 @@ def test_redaction_masks_cross_line_assignments():
     assert GRADLE_RUN.redact('secret"=x api-key=\rCANARY') == 'secret"=x api-key=\r[REDACTED]'
     assert GRADLE_RUN.redact("secret=x api-key=\rCANARY") == "secret=\r[REDACTED]"
     assert GRADLE_RUN.redact('"tokenType": "Basic", password=\nCANARY') == '"tokenType": \n[REDACTED]'
+    assert GRADLE_RUN.redact('"tokenType": "Basic", password=\n \nCANARY') == '"tokenType": \n\n[REDACTED]'
+    assert GRADLE_RUN.redact('"tokenType": "Basic", password=\u00a0\nCANARY') == '"tokenType": \n[REDACTED]'
 
 
 def test_redaction_requires_balanced_quotes_on_keys():

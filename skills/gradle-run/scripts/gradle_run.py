@@ -60,7 +60,7 @@ AUTHORIZATION_VALUE = re.compile(
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_ASSIGNMENT = re.compile(
     r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
-    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][ \t]*[\r\n]+)*[^\r\n]+)",
+    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
     re.IGNORECASE,
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
