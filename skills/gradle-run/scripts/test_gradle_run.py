@@ -891,6 +891,45 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertEqual(status["result"], json.loads(result.stdout))
         self.assertNotIn("secret-canary-42", json.dumps(status))
 
+    def test_real_gradle_failure_fixtures(self) -> None:
+        fixtures = Path(__file__).with_name("fixtures")
+        cases = (
+            ("compile-error.txt", [":compileJava"], "error: cannot find symbol"),
+            ("junit-failure.txt", [":test"], "ArithmeticTest > addsTwoNumbers FAILED"),
+            ("metalava-api-check.txt", [":checkApi"], "Removed method example.Library.removedMethod()"),
+            ("cache-permission.txt", [], "fileHashes.lock (Operation not permitted)"),
+        )
+        secret = "secret-canary-274"
+        for filename, failed_tasks, diagnostic in cases:
+            with self.subTest(fixture=filename):
+                fixture = fixtures / filename
+                self.assertLess(fixture.stat().st_size, 20_000)
+                workflow = self.create_workflow()
+                result = self.run_gradle(
+                    workflow, "targeted", "What failed?",
+                    "import sys; from pathlib import Path; "
+                    f"sys.stdout.buffer.write(Path({str(fixture)!r}).read_bytes()); "
+                    f"sys.stdout.buffer.write(b'warning: token={secret}\\n'); sys.exit(1)",
+                )
+
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertLessEqual(len(result.stdout.encode()), GRADLE_RUN.MAX_SUMMARY_BYTES)
+                summary = json.loads(result.stdout)
+                self.assertEqual(summary["exit_status"], 1)
+                self.assertEqual(summary["failed_tasks"], failed_tasks)
+                self.assertIn(diagnostic, "\n".join(summary["excerpt"]))
+                self.assertTrue(summary["failure_fingerprints"])
+                self.assertIn("warning: token=[REDACTED]", summary["excerpt"])
+                self.assertEqual(summary["log"], "0001.log")
+                log = self.root / workflow / summary["log"]
+                self.assertTrue(log.is_file())
+                status = self.status(workflow)
+                self.assertEqual(status["state"], "completed")
+                self.assertEqual(status["result"], summary)
+                for output in (result.stdout, json.dumps(status)):
+                    self.assertNotIn(str(log), output)
+                    self.assertNotIn(secret, output)
+
     def test_identity_is_persisted_before_launch_and_before_wait(self) -> None:
         workflow = self.create_workflow()
         ledger = self.root / workflow / "ledger.json"

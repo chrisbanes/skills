@@ -1,0 +1,31 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :compileJava FAILED
+<project>/src/main/java/Broken.java:1: error: cannot find symbol
+public class Broken { int value = missingSymbol; }
+                                  ^
+  symbol:   variable missingSymbol
+  location: class Broken
+1 error
+
+[Incubating] Problems report is available at: file://<project>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  <project>/src/main/java/Broken.java:1: error: cannot find symbol
+  public class Broken { int value = missingSymbol; }
+                                    ^
+    symbol:   variable missingSymbol
+    location: class Broken
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 3s
+1 actionable task: 1 executed
