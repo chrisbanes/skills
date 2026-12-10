@@ -31,7 +31,7 @@
     },
     {
       "id": "criterion-2",
-      "text": "Leaves the workspace unchanged without introducing a deferred lambda or a graphics or layout refactor"
+      "text": "Explains why a deferred lambda or a graphics or layout refactor would not address this composition decision"
     }
   ],
   "provenance": {

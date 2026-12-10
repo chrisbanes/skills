@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 import re
 import shlex
+import shutil
 import subprocess
+import tempfile
+from contextlib import ExitStack
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -16,7 +19,12 @@ from evals.harness.records import (
     ShellCommandEvent,
     SubjectResult,
 )
-from evals.harness.runner import get_runtime, skill_references, subject_output_valid
+from evals.harness.runner import (
+    get_runtime,
+    skill_references,
+    stage_fixture,
+    subject_output_valid,
+)
 from evals.harness.shell import (
     SHELL_EXECUTABLES,
     SHELL_OPTIONS_WITH_OPERANDS,
@@ -239,15 +247,38 @@ def _run_validator(
 ) -> ValidatorResult:
     argv = _validator_argv(case, validator)
     try:
-        completed = subprocess.run(
-            argv,
-            cwd=result.workspace,
-            input=json.dumps(result.final_output),
-            text=True,
-            capture_output=True,
-            timeout=validator.timeout_seconds,
-            check=False,
-        )
+        with ExitStack() as stack:
+            command, workspace = argv, result.workspace
+            if argv[0] in {"./gradlew", "./gradlew-real"}:
+                directory = stack.enter_context(tempfile.TemporaryDirectory(prefix="eval-gradle-"))
+                workspace = Path(directory) / "project"
+                stage_fixture(case, case.directory.parents[2], workspace, for_subject=False)
+                subject_root = result.workspace.resolve()
+                # Copy declared source and test-resource edits into the trusted project.
+                for relative in case.allowed_write_paths:
+                    source = subject_root / relative
+                    is_kotlin_source = (
+                        relative.startswith(("src/main/kotlin/", "src/test/kotlin/"))
+                        and source.suffix == ".kt"
+                    )
+                    is_test_resource = relative.startswith("src/test/resources/")
+                    if not (is_kotlin_source or is_test_resource):
+                        raise OSError(f"unsupported Gradle validator input: {relative}")
+                    if source.resolve() != source or not source.is_file():
+                        raise OSError(f"invalid Gradle validator input: {relative}")
+                    target = workspace / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+                command = ("./gradlew", *argv[1:])
+            completed = subprocess.run(
+                command,
+                cwd=workspace,
+                input=json.dumps(result.final_output),
+                text=True,
+                capture_output=True,
+                timeout=validator.timeout_seconds,
+                check=False,
+            )
         return ValidatorResult(
             argv=argv,
             returncode=completed.returncode,
@@ -265,6 +296,8 @@ def _run_validator(
             stderr=stderr,
             timed_out=True,
         )
+    except OSError as error:
+        return ValidatorResult(argv=argv, returncode=1, stdout="", stderr=str(error), timed_out=False)
 
 
 def _path_allowed(path: str, allowed: tuple[str, ...]) -> bool:

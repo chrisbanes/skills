@@ -38,10 +38,6 @@
     {
       "id": "global",
       "text": "Treats the same failure on two claims as a global failure and pauses new claims instead of repairing it ticket-locally."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

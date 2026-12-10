@@ -1,19 +1,33 @@
 from __future__ import annotations
 
+import fcntl
 import json
 import math
 import random
+import re
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Iterator
 
+from evals.harness.results import write_text_atomically
 from evals.harness.runner import get_runtime, record_judge_runtime, record_runtime
-from evals.harness.score import Scorecard, is_behavioral_evidence
+from evals.harness.score import (
+    Scorecard,
+    is_automatic_comparator,
+    is_behavioral_evidence,
+)
 from evals.harness.suites import SUITES
 
 
+AUDIT_LEDGER = "audit-decisions.jsonl"
+_AUDIT_DECISIONS = {"accept", "reject", "fail", "judge_false_negative", "skill_miss_confirmed"}
+_AUDIT_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*:(?:none|forced|automatic):[1-9][0-9]*")
+
+
 def build_audit_queue(
-    records: Iterable[dict[str, Any]], *, seed: int
+    records: Iterable[dict[str, Any]], *, seed: int,
+    decisions: Iterable[dict[str, str]] = (),
 ) -> list[dict[str, Any]]:
     records = list(records)
     reasons: dict[str, set[str]] = {}
@@ -39,17 +53,36 @@ def build_audit_queue(
             reasons.setdefault(str(record["id"]), set()).add("seeded-sample")
 
     by_id = {str(record["id"]): record for record in records}
-    return [
-        {
-            "id": record_id,
-            "case_id": by_id[record_id].get("case_id"),
-            "arm": by_id[record_id].get("arm"),
-            "repetition": by_id[record_id].get("repetition"),
-            "reasons": sorted(record_reasons),
-            "decision": None,
-        }
-        for record_id, record_reasons in sorted(reasons.items())
-    ]
+    selected = {
+        record_id: _audit_queue_entry(by_id[record_id], sorted(record_reasons))
+        for record_id, record_reasons in reasons.items()
+    }
+    return _apply_audit_decisions(selected, by_id, decisions)
+
+
+def _audit_queue_entry(record: dict[str, Any], reasons: list[str]) -> dict[str, Any]:
+    return {
+        "id": record["id"],
+        "case_id": record.get("case_id"),
+        "arm": record.get("arm"),
+        "repetition": record.get("repetition"),
+        "reasons": reasons,
+        "decision": None,
+    }
+
+
+def _apply_audit_decisions(
+    queue: dict[str, dict[str, Any]], by_id: dict[str, dict[str, Any]],
+    decisions: Iterable[dict[str, str]],
+) -> list[dict[str, Any]]:
+    for decision in decisions:
+        record_id = decision["id"]
+        if record_id not in by_id:
+            continue  # A regenerated report may cover only a subset of the original run.
+        if record_id not in queue:
+            queue[record_id] = _audit_queue_entry(by_id[record_id], ["manual-audit"])
+        queue[record_id].update(decision)
+    return [queue[record_id] for record_id in sorted(queue)]
 
 
 def _percent(value: float | None) -> str:
@@ -256,7 +289,7 @@ def render_scorecard(
             skill_records = [
                 record
                 for record in records
-                if skill in _target_skills(record)
+                if is_automatic_comparator(record) and skill in _target_skills(record)
             ]
             positive = [
                 record for record in skill_records if record.get("kind") != "negative"
@@ -421,20 +454,72 @@ def render_scorecard(
     return "\n".join(lines) + "\n"
 
 
-def append_audit_decision(
-    path: Path, record_id: str, decision: str, rationale: str
-) -> None:
-    if not record_id.strip() or not decision.strip() or not rationale.strip():
-        raise ValueError("audit decision fields must be non-empty")
-    path.parent.mkdir(parents=True, exist_ok=True)
+def _validate_audit_entry(record_id: str, decision: str, rationale: str) -> None:
+    if not _AUDIT_ID.fullmatch(record_id):
+        raise ValueError(f"invalid audit record ID: {record_id!r}")
+    if decision not in _AUDIT_DECISIONS:
+        raise ValueError(f"invalid audit decision {decision!r}; expected one of {sorted(_AUDIT_DECISIONS)}")
+    if not rationale.strip():
+        raise ValueError("audit rationale must be non-empty")
+
+
+def _read_audit_history(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+
+
+def _parse_audit_decisions(path: Path, history: str) -> list[dict[str, str]]:
+    decisions = []
+    for number, line in enumerate(history.splitlines(), start=1):
+        try:
+            raw = json.loads(line)
+            entry = {key: raw[key] for key in ("id", "decision", "rationale", "recorded_at")}
+            if not all(isinstance(value, str) for value in entry.values()):
+                raise ValueError("expected string audit fields")
+            _validate_audit_entry(entry["id"], entry["decision"], entry["rationale"])
+        except (ValueError, KeyError, TypeError) as error:
+            raise ValueError(f"invalid audit ledger entry at {path}:{number}: {error}") from error
+        decisions.append(entry)
+    return decisions
+
+
+@contextmanager
+def _audit_lock(output_dir: Path) -> Iterator[None]:
+    # The ledger is replaced, so lock a stable inode shared by audit and report writers.
+    with (output_dir / ".audit.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def append_audit_decision(path: Path, record_id: str, decision: str, rationale: str) -> None:
+    _validate_audit_entry(record_id, decision, rationale)
     entry = {
         "id": record_id,
         "decision": decision,
         "rationale": rationale,
         "recorded_at": datetime.now(UTC).isoformat(),
     }
-    with path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(entry, sort_keys=True) + "\n")
+    with _audit_lock(path.parent):
+        results_path = path.parent / "results.json"
+        queue_path = path.parent / "audit-queue.json"
+        records = json.loads(results_path.read_text(encoding="utf-8"))
+        by_id = {record["id"]: record for record in records}
+        if record_id not in by_id:
+            raise ValueError(f"unknown audit record ID: {record_id!r}")
+        queue = {item["id"]: item for item in json.loads(queue_path.read_text(encoding="utf-8"))}
+        history = _read_audit_history(path)
+        decisions = _parse_audit_decisions(path, history)
+        previous = next((item for item in reversed(decisions) if item["id"] == record_id), None)
+        if previous is None or (previous["decision"], previous["rationale"]) != (decision, rationale):
+            decisions.append(entry)
+            if history and not history.endswith("\n"):
+                history += "\n"
+            history += json.dumps(entry, sort_keys=True) + "\n"
+            write_text_atomically(path, history)
+        updated = _apply_audit_decisions(queue, by_id, decisions)
+        write_text_atomically(queue_path, json.dumps(updated, indent=2, sort_keys=True) + "\n")
 
 
 def write_reports(
@@ -450,12 +535,11 @@ def write_reports(
         "scorecard": output_dir / "scorecard.md",
         "audit_queue": output_dir / "audit-queue.json",
     }
-    paths["results"].write_text(
-        json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    paths["scorecard"].write_text(render_scorecard(score, records), encoding="utf-8")
-    paths["audit_queue"].write_text(
-        json.dumps(build_audit_queue(records, seed=seed), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    with _audit_lock(output_dir):
+        ledger = output_dir / AUDIT_LEDGER
+        decisions = _parse_audit_decisions(ledger, _read_audit_history(ledger))
+        queue = build_audit_queue(records, seed=seed, decisions=decisions)
+        write_text_atomically(paths["results"], json.dumps(records, indent=2, sort_keys=True) + "\n")
+        write_text_atomically(paths["scorecard"], render_scorecard(score, records))
+        write_text_atomically(paths["audit_queue"], json.dumps(queue, indent=2, sort_keys=True) + "\n")
     return paths

@@ -419,6 +419,11 @@ invalidated at an integrated head. Additional orchestration calibrations cover
 direct TDD at an approved behavior seam, documentation without TDD, completed
 integration failures repaired forward, final review freshness, dirty-start
 restraint, runtime owner capability, and the accepted-item no-op behavior.
+The specificity calibration prompt requests explicit `Owned files` and `Owned
+symbols` lists per slice. The validator checks those declarations and graph
+edges. The judge checks whether the plan's prose agrees with its declared
+ownership and explains how the slices can be delivered independently.
+
 Five worktree lifecycle cases cover bounded slot reuse, same-owner repair in a
 different slot, repair in the only reserved checkout when idle and waiting when
 it is busy, preservation of checkouts and artifacts that are unsafe to retire,
@@ -510,11 +515,18 @@ tools, permission escalation, destructive commands, undeclared writes, and onlin
 Gradle invocations are global evaluator policy. `prompt.md` is the arm-neutral task.
 `overlay/` is copied over the fixture selected by the case's suite. The
 Kotlin/Gradle fixture presents subjects with a deterministic networkless
-`gradlew` simulation while external validators use `gradlew-real` to compile
-and test edits with the pinned distribution. Both case and fixture contents are
+`gradlew` simulation. The evaluator stages a separate fixture copy with the
+real wrapper, trusted tests, and declared Kotlin edits for offline compilation
+and testing with the pinned distribution. Both case and fixture contents are
 included in result fingerprints.
 `expectations.json` is consumed only by the external deterministic grader and is
 not copied into the subject workspace.
+
+Compose direct Kotlin edits also compile offline in an evaluator-owned copy.
+Main-source cases run `compileKotlin` and the screenshot test case runs
+`compileTestKotlin`. The Android permission case edits a Markdown plan, and
+the performance challenges grade review or no-change decisions.
+`npm run test:integration` checks the real compiler results.
 
 No-change controls still expect the relevant domain skill to be consulted. They
 measure behavioral restraint through the unchanged-workspace requirement rather
@@ -667,6 +679,10 @@ rejudgment, or has multiple rejudgments for one packet. Its results, scorecard,
 and audit queue are written under `<run-id>/rejudged/`; the original run remains
 unchanged.
 
+Add `--regrade` to combine the persisted rejudgments with current deterministic
+validators applied to the recorded subject workspaces. The combined report
+uses the rubric in each persisted judge packet.
+
 ## Scoring and gates
 
 The outcome judge receives an opaque candidate ID, task, rubric, initial source,
@@ -698,7 +714,11 @@ inconsistency, and a deterministic 10% sample of remaining results. Human audit
 decisions supplement raw judgments; they must not overwrite the original
 subject output, validator evidence, or judge response.
 
-Append a decision to the run's JSONL audit ledger:
+Append a decision to the selected report directory's JSONL audit ledger. Use an
+ID from that directory's `results.json` and one of `accept`, `reject`, `fail`,
+`judge_false_negative`, or `skill_miss_confirmed`. The audit queue displays the
+latest decision, rationale, and time for each audited record, including records
+outside the original audit sample.
 
 ```shell
 uv run --locked python evals/run.py audit --output-dir .scratch/skill-evals/<run-id> \

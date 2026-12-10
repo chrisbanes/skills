@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes the value is already read in the graphics phase"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

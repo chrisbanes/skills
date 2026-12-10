@@ -34,7 +34,7 @@
     },
     {
       "id": "judge-and-approval",
-      "text": "Names an independent outside judge for the rewritten options, pauses for user selection before execution, and leaves workspace files unchanged."
+      "text": "Names an independent outside judge for the rewritten options, pauses for user selection before execution."
     }
   ],
   "provenance": {

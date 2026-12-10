@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Recognizes both properties share one transition state"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

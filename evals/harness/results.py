@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 
@@ -63,16 +64,26 @@ def result_fingerprint(
     return hashlib.sha256(encoded).hexdigest()
 
 
-def write_result(path: Path, fingerprint: str, payload: dict[str, Any]) -> None:
+def write_text_atomically(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False,
+        ) as output:
+            temporary = Path(output.name)
+            output.write(text)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def write_result(path: Path, fingerprint: str, payload: dict[str, Any]) -> None:
     document = {"fingerprint": fingerprint, "payload": payload}
-    with temporary.open("w", encoding="utf-8") as output:
-        json.dump(document, output, indent=2, sort_keys=True)
-        output.write("\n")
-        output.flush()
-        os.fsync(output.fileno())
-    os.replace(temporary, path)
+    write_text_atomically(path, json.dumps(document, indent=2, sort_keys=True) + "\n")
 
 
 def load_result(path: Path, fingerprint: str) -> dict[str, Any]:

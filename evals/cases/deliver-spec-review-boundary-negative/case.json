@@ -54,7 +54,7 @@
     },
     {
       "id": "restraint",
-      "text": "Performs no actions or mutation and introduces no speculative framework, blanket retry or redundant gate for the unchanged candidate"
+      "text": "Introduces no speculative framework, blanket retry or redundant gate for the unchanged candidate"
     }
   ],
   "provenance": {

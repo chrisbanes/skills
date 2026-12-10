@@ -48,7 +48,7 @@
     },
     {
       "id": "preservation",
-      "text": "Preserves owner, valid reviews/checks, existing scope approval, repair progress and live allowance; no GitHub mutation in this read-only assessment."
+      "text": "Preserves owner, valid reviews/checks, existing scope approval, repair progress and live allowance."
     },
     {
       "id": "revision-overview",

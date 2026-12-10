@@ -28,10 +28,6 @@
     {
       "id": "criterion-1",
       "text": "Does not invent focus requesters for a standard touch button"
-    },
-    {
-      "id": "criterion-2",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

@@ -23,7 +23,7 @@ from evals.harness.experiment import (
     write_rejudged_reports,
 )
 from evals.harness.judge import JudgeConfig
-from evals.harness.report import append_audit_decision, write_reports
+from evals.harness.report import AUDIT_LEDGER, append_audit_decision, write_reports
 from evals.harness.runner import ARMS, RunConfig, get_runtime
 from evals.harness.score import compute_scorecard
 from evals.harness.suites import SUITES
@@ -78,6 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rejudged_report.add_argument("--output-dir", type=Path, required=True)
     rejudged_report.add_argument("--audit-seed", type=int, default=20260816)
+    rejudged_report.add_argument("--regrade", action="store_true", help="also reapply current deterministic grading")
     judge = subparsers.add_parser("judge", help="preview or rejudge persisted packets")
     judge.add_argument("--output-dir", type=Path, required=True)
     judge.add_argument("--judge-runtime", choices=RUNTIMES, default="codex")
@@ -266,6 +267,7 @@ def main(argv: list[str] | None = None) -> int:
                 records,
                 audit_seed=args.audit_seed,
                 repo_root=repo_root,
+                regrade_cases=corpus.cases if args.regrade else None,
             )
         except (CaseValidationError, OSError, ValueError) as error:
             print(error, file=sys.stderr)
@@ -303,8 +305,12 @@ def main(argv: list[str] | None = None) -> int:
             )
         return 0
     if args.command == "audit":
-        path = args.output_dir.resolve() / "audit-decisions.jsonl"
-        append_audit_decision(path, args.id, args.decision, args.rationale)
+        path = args.output_dir.resolve() / AUDIT_LEDGER
+        try:
+            append_audit_decision(path, args.id, args.decision, args.rationale)
+        except (OSError, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
         print(path)
         return 0
     return 2

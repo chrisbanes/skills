@@ -54,7 +54,7 @@
     },
     {
       "id": "restraint",
-      "text": "Makes no mutation, execution claim, ready/merge claim or blanket retry in this analysis-only state"
+      "text": "Avoids unsupported execution or ready-to-merge claims and recommends no blanket retry"
     }
   ],
   "provenance": {

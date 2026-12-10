@@ -33,6 +33,7 @@ from evals.harness.results import (
     result_fingerprint,
     run_with_one_retry,
     write_result,
+    write_text_atomically,
 )
 from evals.harness.runner import (
     GRADLE_OUTPUT_DIRECTORIES,
@@ -646,10 +647,7 @@ def execute_experiment(
                     fingerprint,
                     repetition,
                 )
-                packet_path.parent.mkdir(parents=True, exist_ok=True)
-                packet_path.write_text(
-                    json.dumps(packet, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-                )
+                write_text_atomically(packet_path, json.dumps(packet, indent=2, sort_keys=True) + "\n")
 
                 def run_judge_attempt() -> JudgeResult:
                     result = run_judge(
@@ -836,15 +834,12 @@ def _subject_result_from_record(
     )
 
 
-def regrade_records(
+def regrade_subject_records(
     repo_root: Path,
     cases: Iterable[EvalCase],
-    output_dir: Path,
+    source_output_dir: Path,
     records: list[dict[str, Any]],
-    *,
-    audit_seed: int,
-    source_output_dir: Path | None = None,
-) -> dict[str, Path]:
+) -> list[dict[str, Any]]:
     by_id = {case.id: case for case in cases}
     regraded: list[dict[str, Any]] = []
     for original in records:
@@ -855,7 +850,7 @@ def regrade_records(
         case = by_id[case_id]
         grade = grade_subject(
             case,
-            _subject_result_from_record(record, source_output_dir or output_dir),
+            _subject_result_from_record(record, source_output_dir),
         )
         _apply_routing_expectations(record, case, repo_root)
         record["objective_pass"] = grade.objective_pass
@@ -866,6 +861,19 @@ def regrade_records(
         record["outcome_pass"] = grade.objective_pass and bool(record.get("judge_pass"))
         record["regraded_case_digest"] = _case_digest(case)
         regraded.append(record)
+    return regraded
+
+
+def regrade_records(
+    repo_root: Path,
+    cases: Iterable[EvalCase],
+    output_dir: Path,
+    records: list[dict[str, Any]],
+    *,
+    audit_seed: int,
+    source_output_dir: Path | None = None,
+) -> dict[str, Path]:
+    regraded = regrade_subject_records(repo_root, cases, source_output_dir or output_dir, records)
     destination = output_dir / "regraded"
     return write_reports(
         destination,
@@ -881,6 +889,7 @@ def write_rejudged_reports(
     *,
     audit_seed: int,
     repo_root: Path,
+    regrade_cases: Iterable[EvalCase] | None = None,
 ) -> dict[str, Path]:
     skill_paths = discover_skill_paths()
     skill_catalog_digest = _skill_catalog_digest(repo_root, skill_paths)
@@ -996,6 +1005,8 @@ def write_rejudged_reports(
         }
         rejudged.append(record)
 
+    if regrade_cases is not None:
+        rejudged = regrade_subject_records(repo_root, regrade_cases, output_dir, rejudged)
     destination = output_dir / "rejudged"
     return write_reports(
         destination,

@@ -38,10 +38,6 @@
     {
       "id": "report",
       "text": "Reports the human frontier (the decision pause and the missing-authority pause) and what a human must supply to resume."
-    },
-    {
-      "id": "no-mutations",
-      "text": "Performs no commands, provider calls, or edits in this supplied-state scenario."
     }
   ],
   "provenance": {

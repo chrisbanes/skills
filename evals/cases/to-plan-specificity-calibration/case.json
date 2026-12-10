@@ -26,7 +26,7 @@
     },
     {
       "id": "independent-slice-boundaries",
-      "text": "Gives the missing-manifest and invalid-profile call sites separate independently deliverable implementation slices because each has its own test and neither depends on the other; the plan does not group them merely because they share the same formatting rule"
+      "text": "Explains why the two call sites can be delivered independently despite using the same formatting rule. The Files and symbols, Test and Implementation prose agrees with the declared ownership for each slice, with no undeclared edits or assignments of the other slice's work. Treats references for inspection or verification as read-only."
     },
     {
       "id": "concrete-tests",

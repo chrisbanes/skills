@@ -146,6 +146,23 @@ def skill_references(repo_root: Path, skill: str) -> set[Path]:
     return {p.relative_to(root) for p in visited if p.name != "SKILL.md"}
 
 
+def stage_fixture(case: EvalCase, repo_root: Path, destination: Path, *, for_subject: bool) -> None:
+    fixture = repo_root / "evals" / "fixtures" / case.fixture
+    shutil.copytree(
+        fixture,
+        destination,
+        ignore=shutil.ignore_patterns(*GRADLE_OUTPUT_DIRECTORIES),
+    )
+    subject_gradlew = destination / "subject-gradlew"
+    if subject_gradlew.is_file():
+        if for_subject:
+            shutil.copy2(subject_gradlew, destination / "gradlew")
+        subject_gradlew.unlink()
+    overlay = case.directory / "overlay"
+    if overlay.is_dir():
+        shutil.copytree(overlay, destination, dirs_exist_ok=True)
+
+
 def stage_workspace(
     case: EvalCase,
     repo_root: Path,
@@ -158,20 +175,7 @@ def stage_workspace(
     if destination.exists():
         raise FileExistsError(f"run workspace already exists: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    fixture = repo_root / "evals" / "fixtures" / case.fixture
-    shutil.copytree(
-        fixture,
-        destination,
-        ignore=shutil.ignore_patterns(*GRADLE_OUTPUT_DIRECTORIES),
-    )
-    subject_gradlew = destination / "subject-gradlew"
-    if subject_gradlew.is_file():
-        shutil.copy2(destination / "gradlew", destination / "gradlew-real")
-        shutil.copy2(subject_gradlew, destination / "gradlew")
-        subject_gradlew.unlink()
-    overlay = case.directory / "overlay"
-    if overlay.is_dir():
-        shutil.copytree(overlay, destination, dirs_exist_ok=True)
+    stage_fixture(case, repo_root, destination, for_subject=True)
     schema_dir = destination / ".eval"
     schema_dir.mkdir()
     shutil.copy2(

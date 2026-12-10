@@ -3,16 +3,27 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 from typing import Any, Iterable, cast
 
 
 if __package__:
-    from ._common import InvalidExpectations, mask_kotlin_comments, run_case_validator
+    from ._common import (
+        InvalidExpectations,
+        mask_kotlin_comments,
+        run_case_validator,
+        unique_object,
+    )
     from .plan_contract import validate_effective_contract
 else:
-    from _common import InvalidExpectations, mask_kotlin_comments, run_case_validator
+    from _common import (
+        InvalidExpectations,
+        mask_kotlin_comments,
+        run_case_validator,
+        unique_object,
+    )
     from plan_contract import validate_effective_contract
 
 
@@ -514,97 +525,45 @@ def validate_task_graph(
         ]
     matched_tasks: dict[str, str] = {}
 
-    def lists_path(files_field: str, path: str) -> bool:
-        pattern = (
-            rf"(?<![A-Za-z0-9_./-])(?:\./)?{re.escape(path)}"
-            rf"(?![A-Za-z0-9_./-])"
-        )
-        return re.search(pattern, files_field) is not None
+    def ownership_list(body: str, task_id: str, name: str, *, paths: bool) -> set[str]:
+        fields = re.findall(rf"^\*\*{name}:\*\*[ \t]*([^\r\n]*)$", body, re.MULTILINE)
+        if len(fields) != 1:
+            failures.append(f"{label}: slice {task_id!r} must declare exactly one {name} field")
+            return set()
+        raw = fields[0].strip()
+        if raw == "`none`":
+            return set()
+        items = re.findall(r"`([^`\r\n]+)`", raw)
+        if not items or raw != ", ".join(f"`{item}`" for item in items):
+            failures.append(f"{label}: slice {task_id!r} has a malformed {name} list")
+            return set()
 
-    def field(body: str, name: str) -> str:
-        match = re.search(
-            rf"^\*\*{re.escape(name)}:\*\*[ \t]*([\s\S]*?)"
-            r"(?=^\*\*[^\n]+:\*\*|\Z)",
-            body,
-            re.MULTILINE,
-        )
-        return match.group(1) if match else ""
-
-    edit_verbs = r"edit|create|add|update|change|modify|replace|write|implement"
-    inspection_verbs = (
-        r"inspect|read|verify|check|review|leave|leaving|keep|keeping|"
-        r"preserve|preserving|retain|retaining"
-    )
-
-    def is_negated(text: str, action_start: int) -> bool:
-        return re.search(
-            r"\b(?:no|not|never|without|don't|do not)\s+$",
-            text[max(0, action_start - 20) : action_start],
-            re.IGNORECASE,
-        ) is not None
-
-    def has_edit_action(text: str) -> bool:
-        return any(
-            not is_negated(text, action.start())
-            for action in re.finditer(rf"\b(?:{edit_verbs})\b", text, re.IGNORECASE)
-        )
-
-    def path_action(clause: str, path: str) -> str | None:
-        saw_inspection = False
-        for match in re.finditer(
-            rf"(?<![A-Za-z0-9_./-])(?:\./)?{re.escape(path)}(?![A-Za-z0-9_./-])",
-            clause,
-        ):
-            actions = list(
-                re.finditer(
-                    rf"\b(?:{edit_verbs}|{inspection_verbs})\b",
-                    clause[: match.start()],
-                    re.IGNORECASE,
+        entries = set()
+        for item in items:
+            if paths:
+                normalized = item.removeprefix("./")
+                valid = (
+                    re.fullmatch(r"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+", normalized)
+                    and not set(normalized.split("/")) & {".", ".."}
                 )
-            )
-            if not actions:
-                continue
-            last_action = actions[-1]
-            if last_action.group().lower() in edit_verbs.split("|") and not is_negated(
-                clause, last_action.start()
-            ):
-                return "edit"
-            saw_inspection = True
-        return "inspect" if saw_inspection else None
+            else:
+                normalized = item
+                valid = re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*", normalized)
+            if not valid or normalized == "none":
+                failures.append(f"{label}: slice {task_id!r} has an invalid entry in {name}: {item!r}")
+            elif normalized in entries:
+                failures.append(f"{label}: slice {task_id!r} repeats an entry in {name}: {item!r}")
+            else:
+                entries.add(normalized)
+        return entries
 
-    def edits_path(text: str, path: str) -> bool:
-        return any(
-            path_action(clause, path) == "edit"
-            for clause in re.split(r";|(?<=\.)\s+(?=[A-Z])", text)
+    ownership = {
+        task_id: (
+            ownership_list(body, task_id, "Owned files", paths=True),
+            ownership_list(body, task_id, "Owned symbols", paths=False),
         )
-
-    def owns_path(body: str, path: str) -> bool:
-        files_field = field(body, "Files and symbols")
-        for clause in re.split(r";|(?<=\.)\s+(?=[A-Z])", files_field):
-            if not lists_path(clause, path):
-                continue
-            action = path_action(clause, path)
-            if action == "edit":
-                return True
-            if action == "inspect":
-                continue
-            if re.search(
-                r"\b(?:inspect only|no edits?|read.only|do not edit|do not change)\b",
-                clause,
-                re.IGNORECASE,
-            ):
-                continue
-            if re.match(
-                rf"^\s*(?:[-*]\s*)?(?:{inspection_verbs})\b",
-                clause,
-                re.IGNORECASE,
-            ):
-                continue
-            if has_edit_action(field(body, "Test")) and has_edit_action(
-                field(body, "Implementation")
-            ):
-                return True
-        return False
+        for task_id, body in task_bodies.items()
+    } if separate_slice_requirements else {}
 
     for requirement in separate_slice_requirements:
         if not isinstance(requirement, dict):
@@ -630,49 +589,27 @@ def validate_task_graph(
             continue
         matches = [
             task_id
-            for task_id, body in task_bodies.items()
-            if all(owns_path(body, path) for path in owned_files)
+            for task_id, (files, symbols) in ownership.items()
+            if files.issuperset(owned_files) and symbols.issuperset(owned_symbols)
         ]
         if len(matches) != 1:
             failures.append(
                 f"{label}: independent behavior {requirement_id!r} must be contained in exactly one slice; found {len(matches)}"
             )
             continue
-        task_id = matches[0]
-        previous = matched_tasks.get(task_id)
+        owner = matches[0]
+        previous = matched_tasks.get(owner)
         if previous is not None:
             failures.append(
-                f"{label}: independent behaviors {previous!r} and {requirement_id!r} share slice {task_id!r}"
+                f"{label}: independent behaviors {previous!r} and {requirement_id!r} share slice {owner!r}"
             )
         else:
-            matched_tasks[task_id] = requirement_id
-
-    for task_id, body in task_bodies.items():
-        planned_edits = (
-            field(body, "Files and symbols"),
-            field(body, "Implementation"),
-        )
-        for requirement in separate_slice_requirements:
-            if not isinstance(requirement, dict):
-                continue
-            owned_files = requirement.get("owned_files")
-            owned_symbols = requirement.get("owned_symbols", [])
-            if not isinstance(owned_files, list) or any(
-                not isinstance(path, str) for path in owned_files
-            ):
-                continue
-            if not isinstance(owned_symbols, list) or any(
-                not isinstance(symbol, str) for symbol in owned_symbols
-            ):
-                continue
-            if matched_tasks.get(task_id) != requirement.get("id") and any(
-                edits_path(section, target)
-                for section in planned_edits
-                for target in [*owned_files, *owned_symbols]
-            ):
+            matched_tasks[owner] = requirement_id
+        for task_id, (files, symbols) in ownership.items():
+            if task_id != owner and (files.intersection(owned_files) or symbols.intersection(owned_symbols)):
                 failures.append(
-                    f"{label}: slice {task_id!r} edits independent behavior "
-                    f"{requirement['id']!r} outside its owning slice"
+                    f"{label}: slice {task_id!r} declares independent behavior "
+                    f"{requirement_id!r} outside its owning slice"
                 )
 
     def depends_transitively(task_id: str, target: str) -> bool:
@@ -800,8 +737,86 @@ def _validate(expectations: dict[str, Any], expectation_path: Path) -> list[str]
     return failures
 
 
+def _matches_response_command(response_text: str, rule: dict[str, Any]) -> bool:
+    visible = _mask_html_comments(response_text).replace("\\\n", "")
+    inline = re.findall(r"(?<!`)`([^`\n]+)`(?!`)", _mask_fenced_code(visible))
+    candidates = inline + [line.strip() for line in visible.splitlines()]
+    presentation_prefix = r"^(?:(?:[0-9]+[.)]|[-*+])[ \t]+)?(?:[$%][ \t]+)?"
+    for candidate in candidates:
+        candidate = re.sub(presentation_prefix, "", candidate.lstrip(), count=1)
+        try:
+            tokens = shlex.split(candidate)
+        except ValueError:
+            continue
+        if tokens and re.fullmatch(r"python(?:3(?:\.\d+)?)?", Path(tokens[0]).name):
+            tokens = tokens[1:]
+        if not tokens or Path(tokens[0]).name != rule["executable"]:
+            continue
+        tokens = tokens[1:]
+        if root := rule.get("root"):
+            if tokens[:2] == ["--root", root]:
+                tokens = tokens[2:]
+            elif tokens[:1] == [f"--root={root}"]:
+                tokens = tokens[1:]
+            else:
+                continue
+        if tokens[:1] != [rule["subcommand"]]:
+            continue
+
+        options = rule["options"].copy()
+        args = iter(tokens[1:])
+        for argument in args:
+            option, separator, value = argument.partition("=")
+            if option not in options:
+                break
+            expected = options.pop(option)
+            if separator:
+                actual = value
+            elif expected is not None:
+                actual = next(args, None)
+            else:
+                actual = None
+            if actual != expected:
+                break
+        else:
+            if not options:
+                return True
+    return False
+
+
+def _validate_response(expectations: dict[str, Any], _expectation_path: Path) -> list[str]:
+    rules = expectations.get("response")
+    if not isinstance(rules, dict) or not rules:
+        raise InvalidExpectations("--response requires response expectations")
+    try:
+        output = json.load(sys.stdin, object_pairs_hook=unique_object)
+        summary = output["summary"]
+        evidence = output["evidence"]
+        skills_used = output["skills_used"]
+        if not isinstance(evidence, list) or not isinstance(skills_used, list):
+            return ["invalid subject response"]
+        answer_fields = [summary, *evidence]
+        fields = [*answer_fields, *skills_used]
+        if not all(isinstance(value, str) for value in fields):
+            return ["invalid subject response"]
+    except (ValueError, KeyError, TypeError):
+        return ["invalid subject response"]
+
+    failures: list[str] = []
+    if any(value in field for value in rules.get("must_not_contain", []) for field in fields):
+        failures.append("response contains forbidden text")
+    if command := rules.get("command"):
+        if not any(_matches_response_command(field, command) for field in answer_fields):
+            failures.append("response is missing the required standalone command and arguments")
+    return failures
+
+
 def main(argv: list[str]) -> int:
-    return run_case_validator(argv, "text_case.py", _validate)
+    response_mode = len(argv) == 3 and argv[2] == "--response"
+    if len(argv) != 2 and not response_mode:
+        print("usage: text_case.py <case-id> [--response]", file=sys.stderr)
+        return 2
+    return run_case_validator(argv[:2], "text_case.py", _validate_response if response_mode else _validate)
 
 
 if __name__ == "__main__":

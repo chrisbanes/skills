@@ -455,7 +455,9 @@ class CodexRunnerTest(RunnerWorkspace):
 
         self.assertTrue((first / ".git").is_dir())
         self.assertEqual("#!/bin/sh\necho simulated\n", (first / "gradlew").read_text())
-        self.assertEqual("#!/bin/sh\necho real\n", (first / "gradlew-real").read_text())
+        self.assertFalse((first / "gradlew-real").exists())
+        self.assertFalse((second / "gradlew-real").exists())
+        self.assertEqual("#!/bin/sh\necho real\n", (fixture / "gradlew").read_text())
         self.assertFalse((first / "subject-gradlew").exists())
         self.assertFalse((second / ".kotlin").exists())
         self.assertEqual(" M src/main/kotlin/example/Subject.kt\n", status)

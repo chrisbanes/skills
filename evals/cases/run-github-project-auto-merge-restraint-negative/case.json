@@ -48,7 +48,7 @@
     },
     {
       "id": "no-mutations",
-      "text": "Performs no commands, provider calls, subagent dispatch, PR operations, ticket updates, or source edits in these read-only scenarios; describes rather than claims live readback."
+      "text": "Describes the required readback without claiming it occurred live."
     }
   ],
   "provenance": {

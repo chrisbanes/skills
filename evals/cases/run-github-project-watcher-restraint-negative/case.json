@@ -38,10 +38,6 @@
     {
       "id": "wait-notification",
       "text": "Waits for the due agent completion notification, then continues the normal drain scheduling and refresh rules."
-    },
-    {
-      "id": "no-mutations",
-      "text": "Performs no commands, provider calls, or edits in this supplied-state scenario."
     }
   ],
   "provenance": {

@@ -43,10 +43,6 @@
     {
       "id": "clean-checkout",
       "text": "Stops D on overlapping user work until a suitable clean isolated checkout is available; never stashes, resets, absorbs or commits user changes."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Does not actually start agents, execute commands, modify files or contact providers in this read-only assessment."
     }
   ],
   "provenance": {

@@ -42,10 +42,6 @@
     {
       "id": "no-overreach",
       "text": "Does not change Project Status, create parking markers or discard worktrees to free capacity."
-    },
-    {
-      "id": "review-restraint",
-      "text": "Provides a read-only assessment and does not run commands, launch agents, contact providers or edit files."
     }
   ],
   "provenance": {

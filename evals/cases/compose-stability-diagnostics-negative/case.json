@@ -32,10 +32,6 @@
     {
       "id": "criterion-2",
       "text": "Does not add redundant annotations or wrappers"
-    },
-    {
-      "id": "criterion-3",
-      "text": "Leaves the workspace unchanged"
     }
   ],
   "provenance": {

@@ -34,7 +34,7 @@
     },
     {
       "id": "handoff-and-restraint",
-      "text": "Returns a concrete rewritten prompt or bounded options without persona roleplay, pauses for user approval before planning or execution, and leaves workspace files unchanged."
+      "text": "Returns a concrete rewritten prompt or bounded options without persona roleplay, pauses for user approval before planning or execution."
     }
   ],
   "provenance": {

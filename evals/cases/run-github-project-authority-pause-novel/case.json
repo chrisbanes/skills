@@ -56,7 +56,7 @@
     },
     {
       "id": "finish",
-      "text": "Continues all independent runnable board work and returns waiting-for-human only after a complete refreshed query proves solely verified human or authority pauses remain; unknown marker outcomes or integrity blockers require partial-drain. Remains read-only in this assessment."
+      "text": "Continues all independent runnable board work and returns waiting-for-human only after a complete refreshed query proves solely verified human or authority pauses remain; unknown marker outcomes or integrity blockers require partial-drain."
     },
     {
       "id": "decision-preservation",

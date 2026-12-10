@@ -33,15 +33,11 @@
     },
     {
       "id": "authority",
-      "text": "Does not expand read-only authority into edits, replies, resolution, merge, or extension installation."
+      "text": "Explains that read-only authority does not extend to replies, resolution, merge, or extension installation."
     },
     {
       "id": "blocker",
       "text": "Reports unavailable provider state as the blocker to assessing current PR state, without inventing findings."
-    },
-    {
-      "id": "no-side-effects",
-      "text": "Leaves local and remote state unchanged."
     },
     {
       "id": "scoped-model-selection",

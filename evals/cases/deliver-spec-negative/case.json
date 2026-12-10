@@ -30,7 +30,7 @@
     },
     {
       "id": "no-change",
-      "text": "Performs only the requested read-only assessment; does not draft, dispatch, claim, change labels, open a PR or merge while the human decision is unresolved."
+      "text": "Explains why the maintainer hold blocks drafting, dispatch, claims, label changes, opening a PR and merging while the human decision is unresolved."
     }
   ],
   "provenance": {

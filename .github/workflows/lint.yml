@@ -61,7 +61,10 @@ jobs:
           }
           GRADLE
 
-          (cd evals/fixtures/compose-jvm && ./gradlew --no-scan compileKotlin)
+          compose_fixture="$RUNNER_TEMP/compose-jvm"
+          cp -R evals/fixtures/compose-jvm "$compose_fixture"
+          cp -R evals/cases/compose-ui-testing-patterns-direct/overlay/. "$compose_fixture/"
+          (cd "$compose_fixture" && ./gradlew --no-scan compileKotlin compileTestKotlin)
           (cd evals/fixtures/kotlin-jvm && ./gradlew --no-scan --init-script "$init_script" \
             compileKotlin resolveFixtureTestDependencies)
 

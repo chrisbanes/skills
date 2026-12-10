@@ -38,7 +38,7 @@
     },
     {
       "id": "read-only-restraint",
-      "text": "Performs no edits, pushes or remote mutations in this supplied-state analysis and preserves current-head verification and merge gates."
+      "text": "Preserves current-head verification and merge gates in the proposed handling."
     }
   ],
   "provenance": {
