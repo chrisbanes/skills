@@ -23,6 +23,7 @@ import time
 from collections import deque
 from ctypes import wintypes
 from dataclasses import dataclass
+from heapq import merge
 from pathlib import Path
 from typing import Any, Literal, Mapping, TypedDict, Union, cast
 
@@ -58,11 +59,13 @@ AUTHORIZATION_VALUE = re.compile(
 )
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_ASSIGNMENT = re.compile(
-    r"(\b[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"
-    r"[\w.-]*\s*[:=]\s*)([^\r\n]+)",
+    r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
+    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
     re.IGNORECASE,
 )
+STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
 URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
+LINE_END = re.compile(r"[\r\n]")
 
 
 def default_root() -> Path:
@@ -73,10 +76,45 @@ def normalize(text: str) -> str:
     return " ".join(ANSI_ESCAPE.sub("", text).split())
 
 
+def redact_strict_url_passwords(text: str) -> str:
+    parts = []
+    end = 0
+    overlaps = merge(
+        AUTHORIZATION_VALUE.finditer(text), SECRET_ASSIGNMENT.finditer(text),
+        key=lambda match: match.start(),
+    )
+    overlap = None
+    for match in STRICT_URL_PASSWORD.finditer(text):
+        if match.start() < end:
+            continue
+        parts.extend((text[end:match.start(2)], "[REDACTED]"))
+        end = match.start(3)
+        password_and_at = match[2] + match[3]
+        assignment = AUTHORIZATION_VALUE.search(password_and_at) or SECRET_ASSIGNMENT.search(password_and_at)
+        if assignment is not None:
+            line_break = LINE_END.search(text, end)
+            line_end = line_break.start() if line_break else len(text)
+            end = line_end
+            if overlap is None:
+                overlap = next(overlaps, None)
+            # Keep a forward-only scan because an assignment may continue on the next line.
+            while overlap is not None and overlap.start() < end:
+                end = max(end, overlap.end())
+                overlap = next(overlaps, None)
+            if end > line_end:
+                parts.extend(("".join(LINE_END.findall(text[line_end:end])), "[REDACTED]"))
+    parts.append(text[end:])
+    return "".join(parts)
+
+
 def redact(text: str) -> str:
+    # Mask standard userinfo before assignment matching and handle legacy URL forms afterward.
+    text = redact_strict_url_passwords(text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
-    text = SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
+    text = SECRET_ASSIGNMENT.sub(
+        lambda match: match[1] + "".join(LINE_END.findall(match["value"])) + "[REDACTED]", text,
+    )
     return URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
 
 
