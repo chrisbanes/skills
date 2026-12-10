@@ -47,9 +47,6 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
     def next_sequence(self):
         return len(self.history) + 1
 
-    def workflow_is_settled(self):
-        return self.expected_state not in ("uncertain", "finished")
-
     def cli(self, *args):
         stdout, stderr = io.StringIO(), io.StringIO()
         with (
@@ -165,7 +162,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         assert result["exit_status"] == code
         self.history.append((self.expected_state, result))
 
-    @precondition(workflow_is_settled)
+    @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
     @rule(outcome=st.sampled_from(("completed", signal.SIGINT, signal.SIGTERM)))
     def run(self, outcome):
         self.exercise_run(outcome)
@@ -173,7 +170,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             other_signal = signal.SIGTERM if outcome == signal.SIGINT else signal.SIGINT
             self.exercise_run(other_signal)
 
-    @precondition(workflow_is_settled)
+    @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
     @rule(completed_first=st.booleans())
     def lose_result(self, completed_first):
         if completed_first:
@@ -215,7 +212,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             assert code == 2
             assert f"is {presence}" in error
 
-    @precondition(workflow_is_settled)
+    @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
     @rule()
     def finish_workflow(self):
         code, output, error = self.finish()
@@ -269,3 +266,20 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
 TestGradleWorkflow = pytest.mark.skipif(
     os.name != "posix", reason="requires a POSIX fake wrapper and process signals",
 )(GradleWorkflowMachine.TestCase)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX process signals")
+@patch(f"{__name__}.event")
+def test_interrupted_result_survives_workflow_recovery(_event):
+    machine = GradleWorkflowMachine()
+    try:
+        machine.exercise_run(signal.SIGINT)
+        machine.status_and_saved_results_match_the_model()
+        machine.lose_result(completed_first=False)
+        machine.status_and_saved_results_match_the_model()
+        machine.recover_lost_result()
+        machine.status_and_saved_results_match_the_model()
+        machine.finish_workflow()
+        machine.status_and_saved_results_match_the_model()
+    finally:
+        machine.teardown()

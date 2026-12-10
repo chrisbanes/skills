@@ -23,6 +23,7 @@ import time
 from collections import deque
 from ctypes import wintypes
 from dataclasses import dataclass
+from heapq import merge
 from pathlib import Path
 from typing import Any, Literal, Mapping, TypedDict, Union, cast
 
@@ -64,8 +65,6 @@ SECRET_ASSIGNMENT = re.compile(
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
 URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
-URL_SCHEME_END = re.compile(r"\b[a-zA-Z][a-zA-Z0-9+.-]*\Z")
-URL_HOST = re.compile(r"@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.?(?::[0-9]+)?\Z")
 LINE_END = re.compile(r"[\r\n]")
 
 
@@ -80,6 +79,11 @@ def normalize(text: str) -> str:
 def redact_strict_url_passwords(text: str) -> str:
     parts = []
     end = 0
+    overlaps = merge(
+        AUTHORIZATION_VALUE.finditer(text), SECRET_ASSIGNMENT.finditer(text),
+        key=lambda match: match.start(),
+    )
+    overlap = None
     for match in STRICT_URL_PASSWORD.finditer(text):
         if match.start() < end:
             continue
@@ -90,23 +94,15 @@ def redact_strict_url_passwords(text: str) -> str:
         if assignment is not None:
             line_break = LINE_END.search(text, end)
             line_end = line_break.start() if line_break else len(text)
-            # Preserve the old masking range if the overlapping assignment leaves an ambiguous tail.
-            if (
-                assignment.start() == 0
-                or assignment.end(1) == len(match[2])
-                or URL_SCHEME_END.search(text[:match.start()]) is None
-                or URL_HOST.fullmatch(text[end:line_end]) is None
-            ):
-                # An assignment ending in whitespace may have a value on the following line.
-                extended_end = line_end
-                for pattern in (AUTHORIZATION_VALUE, SECRET_ASSIGNMENT):
-                    for overlap in pattern.finditer(text, match.start(2)):
-                        if overlap.start() >= extended_end:
-                            break
-                        extended_end = max(extended_end, overlap.end())
-                if extended_end > line_end:
-                    parts.extend(("".join(LINE_END.findall(text[line_end:extended_end])), "[REDACTED]"))
-                end = extended_end
+            end = line_end
+            if overlap is None:
+                overlap = next(overlaps, None)
+            # Keep a forward-only scan because an assignment may continue on the next line.
+            while overlap is not None and overlap.start() < end:
+                end = max(end, overlap.end())
+                overlap = next(overlaps, None)
+            if end > line_end:
+                parts.extend(("".join(LINE_END.findall(text[line_end:end])), "[REDACTED]"))
     parts.append(text[end:])
     return "".join(parts)
 

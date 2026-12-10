@@ -31,12 +31,13 @@ def credentials(draw):
         # Standalone bearer values use the ASCII token alphabet with optional trailing padding.
         token = draw(st.text("abcABC012._~+/-", min_size=1, max_size=20))
         secret = f"CANARY-{token}" + "=" * draw(st.integers(0, 2))
-        prefix, suffix = "é Bearer ", " 🙂"
-    elif kind == "url":
+        return f"é Bearer {secret} 🙂", "é Bearer [REDACTED] 🙂"
+    if kind == "url":
         # The original URL password match accepts literal query and fragment delimiters.
         chars = st.characters(exclude_characters="@").filter(lambda char: not char.isspace())
         separator = draw(st.sampled_from(("", ":authorization:", ":token=", "://")))
-        if separator in (":authorization:", ":token="):
+        nested_assignment = separator in (":authorization:", ":token=")
+        if nested_assignment:
             # Unescaped delimiters combined with nested assignments are ambiguous.
             chars = chars.filter(lambda char: char not in "/?#")
             user = "user"
@@ -44,8 +45,9 @@ def credentials(draw):
             user = draw(st.sampled_from(("user", "us?er", "us#er")))
         token = draw(st.text(chars, max_size=20))
         secret = f"éCANARY{separator}{token}"
-        prefix, suffix = f"🙂 https://{user}:", "@host"
-    elif kind == "url_assignment":
+        suffix = "" if nested_assignment else "@host"
+        return f"🙂 https://{user}:{secret}@host", f"🙂 https://{user}:[REDACTED]{suffix}"
+    if kind == "url_assignment":
         # Query and fragment assignments can contain @, but stay on a single line.
         token = draw(st.text(st.characters(exclude_characters="\r\n"), max_size=20))
         delimiter = draw(st.sampled_from(("?", "#")))
@@ -57,25 +59,22 @@ def credentials(draw):
             f"https://{authority}{path}{delimiter}user=x&{key}=éCANARY:{token}@tail",
             f"https://{redacted_authority}{path}{delimiter}user=x&{key}=[REDACTED]",
         )
-    else:
-        # Assignment and authorization values stay on a single line.
-        token = draw(st.text(st.characters(exclude_characters="\r\n"), max_size=20))
-        secret = f"éCANARY{token}"
-        if kind == "authorization":
-            return f"🙂 Authorization: Bearer {secret}", "🙂 Authorization: [REDACTED]"
-        else:
-            quote = draw(st.sampled_from(("", '"', "'")))
-            key_quote = draw(st.sampled_from(("", '"', "'")))
-            separator = draw(st.sampled_from(("=", ":")))
-            key = draw(st.sampled_from(("token", "api-key", "password", "credential")))
-            prefix, suffix = f"🙂 {key_quote}{key}{key_quote}{separator}", ""
-            return prefix + quote + secret + quote, prefix + "[REDACTED]"
-    return prefix + secret + suffix, prefix + "[REDACTED]" + suffix
+    # Assignment and authorization values stay on a single line.
+    token = draw(st.text(st.characters(exclude_characters="\r\n"), max_size=20))
+    secret = f"éCANARY{token}"
+    if kind == "authorization":
+        return f"🙂 Authorization: Bearer {secret}", "🙂 Authorization: [REDACTED]"
+    quote = draw(st.sampled_from(("", '"', "'")))
+    key_quote = draw(st.sampled_from(("", '"', "'")))
+    separator = draw(st.sampled_from(("=", ":")))
+    key = draw(st.sampled_from(("token", "api-key", "password", "credential")))
+    prefix = f"🙂 {key_quote}{key}{key_quote}{separator}"
+    return f"{prefix}{quote}{secret}{quote}", f"{prefix}[REDACTED]"
 
 
 @given(credential=credentials())
 @example(
-    credential=("https://u:CANARY:authorization:x@host", "https://u:[REDACTED]@host"),
+    credential=("https://u:CANARY:authorization:x@host", "https://u:[REDACTED]"),
 )
 @example(credential=('{"token":"éCANARY"}', '{"token":[REDACTED]'))
 @example(credential=('"token"=CANARY', '"token"=[REDACTED]'))
@@ -123,10 +122,26 @@ def test_redact_removes_the_whole_secret_and_is_idempotent(credential):
 
 @given(limit=st.integers(min_value=3, max_value=45))
 @example(limit=4)
+@example(limit=5)
 @example(limit=15)
 @example(limit=19)
+@example(limit=20)
+@example(limit=21)
 def test_redaction_precedes_byte_truncation(limit):
     text = "é token=CANARY🙂SECRET"
     result = GRADLE_RUN.shortened(GRADLE_RUN.redact(text), limit)
     assert result == GRADLE_RUN.shortened("é token=[REDACTED]", limit)
     assert len(result.encode("utf-8")) <= limit
+
+
+def test_redaction_masks_repeated_url_assignment_overlaps():
+    line = "https://u:CANARY:authorization:x@host 123456789\n"
+    text = line * 11_000
+    assert len(text.encode("utf-8")) == 528_000
+    assert GRADLE_RUN.redact(text) == "https://u:[REDACTED]\n" * 11_000
+
+
+def test_redaction_has_the_baseline_cross_line_assignment_limit():
+    # A first assignment consumes the second key, leaving its value on the next line.
+    assert GRADLE_RUN.redact('secret"=x api-key=\rCANARY') == 'secret"=[REDACTED]\rCANARY'
+    assert GRADLE_RUN.redact("secret=x api-key=\rCANARY") == "secret=[REDACTED]\rCANARY"
