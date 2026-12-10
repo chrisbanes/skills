@@ -5,6 +5,13 @@ command ran in its own temporary project and used a disposable Gradle user
 home. `$GRADLE` was the Gradle 9.9.3 `bin/gradle` executable and `$capture` was
 a file created with `mktemp` for combined stdout and stderr.
 
+Each capture reused its Gradle user home after a first attempt printed the
+Gradle welcome banner and then failed to open a file-lock socket in the
+sandbox. The recorded runs therefore did not print the first-run banner. To
+reproduce that state with a fresh home, run `help` with
+`--no-scan --console=plain --no-daemon --offline` in the same project and
+with the same `GRADLE_USER_HOME` before capturing.
+
 ## Java compiler error
 
 `compile-error.txt` came from a project using the `java` plugin, with
@@ -44,7 +51,7 @@ GRADLE_USER_HOME="$scratch/metalava-home" "$GRADLE" checkApi --no-scan --console
 
 ## Gradle cache permission failure
 
-`cache-permission.txt` came from an empty project. An initial `help` run
+`cache-permission.txt` came from an empty project. A successful `help` run
 created the file-hash cache in the disposable Gradle user home. On macOS,
 `chflags uchg` on the lock file denied writes with `Operation not permitted`.
 Gradle failed during startup, before a task ran. The capture shell restored
