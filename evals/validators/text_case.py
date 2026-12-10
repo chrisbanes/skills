@@ -737,11 +737,13 @@ def _validate(expectations: dict[str, Any], expectation_path: Path) -> list[str]
     return failures
 
 
-def _matches_response_command(summary: str, rule: dict[str, Any]) -> bool:
-    visible = _mask_html_comments(summary).replace("\\\n", "")
+def _matches_response_command(response_text: str, rule: dict[str, Any]) -> bool:
+    visible = _mask_html_comments(response_text).replace("\\\n", "")
     inline = re.findall(r"(?<!`)`([^`\n]+)`(?!`)", _mask_fenced_code(visible))
     candidates = inline + [line.strip() for line in visible.splitlines()]
+    presentation_prefix = r"^(?:(?:[0-9]+[.)]|[-*+])[ \t]+)?(?:[$%][ \t]+)?"
     for candidate in candidates:
+        candidate = re.sub(presentation_prefix, "", candidate.lstrip(), count=1)
         try:
             tokens = shlex.split(candidate)
         except ValueError:
@@ -789,12 +791,12 @@ def _validate_response(expectations: dict[str, Any], _expectation_path: Path) ->
     try:
         output = json.load(sys.stdin, object_pairs_hook=unique_object)
         summary = output["summary"]
-        fields = [summary]
-        for key in ("evidence", "skills_used"):
-            values = output[key]
-            if not isinstance(values, list):
-                return ["invalid subject response"]
-            fields.extend(values)
+        evidence = output["evidence"]
+        skills_used = output["skills_used"]
+        if not isinstance(evidence, list) or not isinstance(skills_used, list):
+            return ["invalid subject response"]
+        answer_fields = [summary, *evidence]
+        fields = [*answer_fields, *skills_used]
         if not all(isinstance(value, str) for value in fields):
             return ["invalid subject response"]
     except (ValueError, KeyError, TypeError):
@@ -804,7 +806,7 @@ def _validate_response(expectations: dict[str, Any], _expectation_path: Path) ->
     if any(value in field for value in rules.get("must_not_contain", []) for field in fields):
         failures.append("response contains forbidden text")
     if command := rules.get("command"):
-        if not _matches_response_command(summary, command):
+        if not any(_matches_response_command(field, command) for field in answer_fields):
             failures.append("response is missing the required standalone command and arguments")
     return failures
 

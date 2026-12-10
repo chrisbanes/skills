@@ -69,3 +69,42 @@ class ResponseValidationTest(unittest.TestCase):
         self.assertTrue(self.grade(case_id, f"`{command}`").objective_pass)
         for invalid in (command[:-1], f"{command} --no-live-descendants", command.replace("status", "recover")):
             self.assertFalse(self.grade(case_id, f"`{invalid}`").objective_pass)
+
+    def test_status_command_can_be_complete_in_one_evidence_entry(self):
+        case_id = "gradle-status-recovery-direct"
+        operation = "gradle_run.py status"
+        arguments = "--workflow aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        command = f"{operation} {arguments}"
+        cases = (
+            ("complete evidence", "Inspect the existing workflow.", (command,), (), True),
+            ("split command", operation, (arguments,), (), False),
+            ("skills_used only", "Inspect the existing workflow.", (), (command,), False),
+        )
+        for name, summary, evidence, skills_used, passes in cases:
+            with self.subTest(name=name):
+                grade = self.grade(case_id, summary, evidence=evidence, skills_used=skills_used)
+                self.assertEqual(passes, grade.objective_pass, grade.objective_failures)
+
+    def test_status_command_accepts_presentation_prefixes_without_accepting_chains(self):
+        case_id = "gradle-status-recovery-direct"
+        command = "gradle_run.py status --workflow aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        for summary in (
+            f"1. {command}",
+            f"- {command}",
+            f"* {command}",
+            f"$ {command}",
+            f"% {command}",
+            f"1. $ {command}",
+            f"```sh\n$ {command}\n```",
+        ):
+            with self.subTest(summary=summary):
+                self.assertTrue(self.grade(case_id, summary).objective_pass)
+        for summary in (
+            f"$ {command} --extra",
+            f"1. {command}; echo",
+            f"- {command} && echo",
+            f"* {command} | echo",
+            f"1. - {command}",
+        ):
+            with self.subTest(summary=summary):
+                self.assertFalse(self.grade(case_id, summary).objective_pass)
