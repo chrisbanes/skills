@@ -1,7 +1,10 @@
 # Admit work
 
 1. **Bound the lead's reads.** Use the ledger, runtime and host for workflow and
-   status answers. Read enough to establish scope, anticipated paths, overlap,
+   status answers. Read every ledger row, including rows left out of Rebuild, for
+   duplicate checks (task ID, issue, PR, branch, launch key, claim and covered
+   issue identities) and lookup answers; do not admit a duplicate of a
+   left-out task. Read enough to establish scope, anticipated paths, overlap,
    capacity and routing. Read diffs, reviewer verdicts and host state to verify
    delivery. Leave deep code reading, diagnosis and design analysis to workers.
 2. **Investigate through a read-only worker.** Delegate requests to review,
@@ -33,11 +36,8 @@
    worker path, use [to-plan](../../../to-plan/SKILL.md) and wait for user
    approval if requirements, design or scope need a material decision. On the
    task-lead path, admit on coarse paths and have the task lead plan material
-   choices, then recheck its refined paths before giving the go-ahead. Read every
-   ledger row, including rows left out of Rebuild, for duplicate checks (task
-   ID, issue, PR, branch, launch key) and lookup answers; do not admit a
-   duplicate of a left-out task. Compare paths and interfaces with every
-   in-flight task. Hold on overlap or unknown
+   choices, then recheck its refined paths before giving the go-ahead. Compare
+   paths and interfaces with every in-flight task. Hold on overlap or unknown
    overlap. Each task lead or worker-path task takes one slot. Count unresolved
    starts as occupied and hold at the lower of three and the effective worker
    cap. Persist the row and launch intent before creating an optional issue or

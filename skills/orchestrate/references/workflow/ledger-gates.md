@@ -5,10 +5,11 @@ in the runtime.
 
 1. **Recover before acting.** Compaction and session resume are wakes, even
    mid-turn. Reread the skill and applicable runtime binding, then read the
-   committed repository facts and effective ledger, leaving out rows per step 5,
-   and complete step 1. Use any
-   summary only to locate evidence. Reacquire or verify the step 2 lock and
-   reread the ledger under it before resuming mutations.
+   committed repository facts and the complete effective ledger, apply step 5
+   on every Rebuild and complete step 1. Use any summary only to locate
+   evidence. Reacquire or verify the step 2 lock, reread the complete ledger
+   under it and recompute the step 5 view from that reread before resuming
+   mutations.
 2. **Apply holds.** Record each hold in `holds` at repository or task scope,
    with its ID, gated action, release condition and status. Before a mutation,
    check both scopes under lock and stop if an applicable hold is active or its
@@ -52,7 +53,12 @@ in the runtime.
    automatically. Keep `done` rows without a merge in view. Leaving out affects
    reads only: keep each left-out row whole in the one ledger file with every
    identity and preserve it unchanged in every atomic replacement under lock.
-   Return a row to view when it gains a hold, question or new work.
+   Return a row to view when it gains a hold, question or new work. At Finish
+   and Retire, record under lock a structured merge record (merge commit,
+   reviewed head, host readback, tree and content check) and a structured
+   cleanup record (each worker, reviewer, checkout, branch, watch and task-lead
+   resource with its readback). Rebuild relies on those persisted records
+   unless new evidence conflicts.
 
 Proceed only after the rebuild, applicable holds and questions are cleared,
 any required authority is verified, and the action's own gates pass.
