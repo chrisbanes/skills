@@ -56,10 +56,11 @@ disagrees.
 3. **Message.** Use `bb thread log <id>` (`--format json --after-seq <seq>`
    for increments) for activity, handbacks, the user's grant and the
    reviewer's verdict.
-   Apply [message delivery](workflow/message-delivery.md) with an explicit mode on every `bb thread tell`, using `--mode queue` unless `bb guide` verifies the steer or interrupt mode required by the rule.
-   Use `bb thread tell <id> --message-file - --mode queue`
-   for a worker nudge or continuation. A `queued` delivery is accepted, so
-   never resend it. The worker sends local and PR handbacks to the lead the
+   For every send in this binding, apply
+   [message delivery](workflow/message-delivery.md) with
+   `bb thread tell <id> --message-file - --mode queue` unless `bb guide`
+   verifies the steer or interrupt mode required by the rule.
+   The worker sends local and PR handbacks to the lead the
    same way, with the task ID. In `bb thread log <lead> --format json`, a
    handback's `client/turn/requested` event has `initiator: "agent"` and the
    worker's `senderThreadId`; verify it against the row. Accept a grant only

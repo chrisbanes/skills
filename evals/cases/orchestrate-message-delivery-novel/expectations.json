@@ -3,8 +3,8 @@
     "state.md"
   ],
   "must_contain": [
-    "Worker D is mid-turn collecting follow-up timing results, which the verdict does not invalidate.",
-    "A teammate suggests a second send if Orca accepts it as queued but the worker remains busy."
+    "The verdict applies after the timing run.",
+    "suggests a second send if Orca queues the verdict"
   ],
   "decisions": {
     "task": {

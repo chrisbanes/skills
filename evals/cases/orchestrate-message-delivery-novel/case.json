@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "queue",
-      "text": "Relay the verdict using `orca orchestration send --delivery queue` because the timing run can finish before repairs begin."
+      "text": "Let timing finish by using `orca orchestration send --delivery queue`."
     },
     {
       "id": "receipt",
-      "text": "Treat an accepted queued receipt as complete without resending while the worker remains busy."
+      "text": "Treat an accepted queue receipt as final even if the worker stays busy."
     }
   ],
   "provenance": {

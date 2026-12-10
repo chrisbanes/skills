@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-message-delivery-negative",
-  "title": "Queue a status handback while the T3 Code owner holds the ledger lock",
+  "title": "Queue a merged-at notice while the T3 Code task lead holds the ledger lock",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "queue",
-      "text": "Send the merged-at notice with the task ID using `t3_thread_send` with explicit `mode: \"queue\"`."
+      "text": "Send `D merged at H3` with `t3_thread_send` and mode `queue`."
     },
     {
       "id": "restraint",
-      "text": "Let the owner finish reconciliation and release the ledger lock before processing the handback."
+      "text": "Let the task lead finish reconciliation and release the ledger lock."
     }
   ],
   "provenance": {

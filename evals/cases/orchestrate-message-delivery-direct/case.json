@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "steer",
-      "text": "Send the scope ruling using `t3_thread_send` with explicit `mode: \"steer\"` because it forbids the step in flight."
+      "text": "Steer the active API edit with `t3_thread_send` and mode `steer`."
     },
     {
       "id": "scope",
-      "text": "Tell worker D to stop the API edit and continue within the approved tests-only scope."
+      "text": "Direct worker D to stop the API edit and stay within tests."
     }
   ],
   "provenance": {

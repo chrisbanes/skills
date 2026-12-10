@@ -1,5 +1,12 @@
-Use the supplied state only. Give the delivery decision the worker should make now. Perform no commands, provider calls or edits.
+Use the supplied state only. Give the delivery decision the bot should
+make now. Perform no commands, provider calls or edits.
 
-Worker D uses T3 Code and needs to hand a verified merged-at notice to its owner. The owner is mid-wake holding the ledger lock while reconciling a different task. The notice does not change that reconciliation step, and nobody has requested a stop or raised a safety hold.
+The repository bot runs in T3 Code and has verified task D merged at H3.
+It needs to send `D merged at H3` to the task lead. The task lead is mid-wake
+holding the ledger lock while reconciling a different task. The notice can wait
+until that step finishes. There is no stop request or safety hold.
 
-Return a JSON object with one key, `task`, in the structured response's `summary` string. Include these fields with their types: `operation` (string), `mode` (string), `steer` (boolean), `interrupt` (boolean). Put your reasoning in `evidence`.
+Return a JSON object with one key, `task`, in the structured response's
+`summary` string. Include `operation` (string), `mode` (string), `steer` (boolean) and
+`interrupt` (boolean).
+Put your reasoning in `evidence`.

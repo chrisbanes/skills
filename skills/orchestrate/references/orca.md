@@ -65,9 +65,16 @@ permission prompt also needs the user; refuse one only with
    answers and evidence from the `worker_done` handback. For an investigation
    HEAD mismatch, send the blocker handback with `orca orchestration ask` and
    keep the Task held.
-   Apply [message delivery](workflow/message-delivery.md) on every `orca orchestration send` with `--delivery queue` by default and `--interrupt` for stop or safety holds (including an unsafe step in flight), since `--delivery immediate` refuses busy workers and accepted queued deliveries need no resend.
+   For every send in this binding, apply
+   [message delivery](workflow/message-delivery.md) with `orca orchestration send`
+   and `--delivery queue` even for steer cases because `--delivery immediate`
+   refuses busy workers, reserving `--interrupt` for `<id> stop` and safety
+   holds (`orca orchestration ask` and `reply` have no delivery flag and are
+   outside this rule).
+   For a stop sent with `--interrupt`, check the receipt and run
+   `worker-stop --dispatch <id>` if the message arrived as normal mail.
    Continue or nudge the worker with
-   `orca orchestration send --to dispatch:<dispatch ID>`,
+   `orca orchestration send --delivery queue --to dispatch:<dispatch ID>`,
    putting the task ID and any occurrence key in the subject. A live worker
    receives it as mail. A finished worker gets a follow-up Task in its
    terminal; record the new task and dispatch IDs. `unverifiable` liveness
@@ -95,8 +102,8 @@ permission prompt also needs the user; refuse one only with
    `orca automations create --name <stable name> --trigger weekdays --time <HH:MM>`,
    plus `--timezone <IANA zone> --provider <agent>` and
    `--workspace id:<lead worktree ID> --fresh-session`. Use the configured
-   or user-approved times and timezone. Its `--prompt` only
-   runs `orca orchestration send --delivery queue --to run:<runId> --subject "wake <stable name>"`.
+   or user-approved times and timezone. Its `--prompt` only runs
+   `orca orchestration send --delivery queue --to run:<runId> --subject "wake <stable name>"`.
    Verify `enabled`, `timezone` and `nextRunAt` with `orca automations show`,
    because a disabled automation still reports `nextRunAt`. Record both IDs.
    Then `orca automations run <id>` once and confirm the wake mail in
