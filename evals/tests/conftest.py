@@ -1,4 +1,11 @@
 import pytest
+from hypothesis import settings
+
+
+settings.register_profile(
+    "ci", derandomize=True, database=None, max_examples=24, deadline=None, stateful_step_count=12,
+)
+settings.load_profile("ci")
 
 
 @pytest.fixture(autouse=True)

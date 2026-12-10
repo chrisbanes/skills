@@ -59,7 +59,7 @@ AUTHORIZATION_VALUE = re.compile(
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_ASSIGNMENT = re.compile(
     r"(\b[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"
-    r"[\w.-]*\s*[:=]\s*)([^\r\n]+)",
+    r"""[\w.-]*["']?\s*[:=]\s*)([^\r\n]+)""",
     re.IGNORECASE,
 )
 URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
@@ -74,10 +74,10 @@ def normalize(text: str) -> str:
 
 
 def redact(text: str) -> str:
+    text = URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
-    text = SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
-    return URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
+    return SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
 
 
 def fingerprint(text: str) -> str:

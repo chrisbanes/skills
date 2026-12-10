@@ -9,6 +9,7 @@ cache-dir = ".scratch/uv"
 
 [dependency-groups]
 dev = [
+    "hypothesis",
     "jsonschema>=4.26.0",
     "markdown-it-py>=4.3.0",
     "pyright",
