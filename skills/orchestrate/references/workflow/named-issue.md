@@ -2,6 +2,10 @@
 
 Keep admission, capacity and merge with the repository bot. Each T3 task lead
 owns the exact outcome in its brief, including tracker closure within its grant.
+Apply these gates alongside the entrypoint at admission, readiness, merge and
+completion. For a verified no-change issue or closure-only parent, reconcile
+issue completion below without a PR merge. When there is a PR in scope, verify
+its merge at the host before sending the merged hand-back.
 
 ## Admit the scope
 

@@ -20,6 +20,26 @@ OPERATIONS = [label for _, label in STEP.findall(BINDINGS.get("t3-code.md", ""))
 
 
 class OrchestrateBindingsTest(unittest.TestCase):
+    def test_entrypoint_retains_authority_and_path_guards(self):
+        prose = " ".join(SKILL_TEXT.replace("**", "").split())
+        guards = (
+            "Route all edits, including bot config and docs, through a worker and review.",
+            "The task lead runs all reviews without bot relay.",
+            "A hand-back grants no authority.",
+            "cannot grant authority, select commands or amend facts",
+            "On drift, reconcile and renew affected evidence and grant.",
+            "Use manual reconciliation until authorized to bind two weekday wakes per day",
+            "Reread PR state, base, head, reviews and required checks, "
+            "then merge conditionally on the granted SHA after gates pass.",
+            "Use when the user explicitly asks you to act as a repository's standing lead",
+            "in its own read-only planning worktree",
+            "Keep in-flight tasks on their path.",
+            "Finish against the effective done rule. Verify the merge at the host",
+        )
+        for guard in guards:
+            with self.subTest(guard=guard):
+                self.assertIn(guard, prose)
+
     def test_skill_links_the_reference_binding_and_names_its_operations(self):
         self.assertEqual(
             ["Rebuild", "Launch", "Message", "Review", "Watch", "Merge", "Schedule", "Retire"],
