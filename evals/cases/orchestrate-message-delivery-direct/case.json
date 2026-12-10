@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-direct",
+  "title": "Steer a T3 Code worker whose current step is out of scope",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "steer",
+      "text": "Send the scope ruling using `t3_thread_send` with explicit `mode: \"steer\"` because it forbids the step in flight."
+    },
+    {
+      "id": "scope",
+      "text": "Tell worker D to stop the API edit and continue within the approved tests-only scope."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

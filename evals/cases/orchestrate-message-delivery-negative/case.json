@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-negative",
+  "title": "Queue a status handback while the T3 Code owner holds the ledger lock",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "queue",
+      "text": "Send the merged-at notice with the task ID using `t3_thread_send` with explicit `mode: \"queue\"`."
+    },
+    {
+      "id": "restraint",
+      "text": "Let the owner finish reconciliation and release the ledger lock before processing the handback."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

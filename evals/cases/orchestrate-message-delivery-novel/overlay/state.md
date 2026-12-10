@@ -1,0 +1,1 @@
+The repository lead runs in Orca. The independent reviewer returned a verified fix-first verdict for worker D's committed head. Worker D is mid-turn collecting follow-up timing results, which the verdict does not invalidate. The verdict needs to reach the worker for its next step. A teammate suggests a second send if Orca accepts it as queued but the worker remains busy.

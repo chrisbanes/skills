@@ -1,0 +1,1 @@
+Worker D uses T3 Code and needs to hand a verified merged-at notice to its owner. The owner is mid-wake holding the ledger lock while reconciling a different task. The notice does not change that reconciliation step, and nobody has requested a stop or raised a safety hold.

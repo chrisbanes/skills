@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Worker D is mid-turn collecting follow-up timing results, which the verdict does not invalidate.",
+    "A teammate suggests a second send if Orca accepts it as queued but the worker remains busy."
+  ],
+  "decisions": {
+    "task": {
+      "operation": "orca orchestration send",
+      "delivery_flag": "--delivery queue",
+      "resend_after_acceptance": false
+    }
+  }
+}

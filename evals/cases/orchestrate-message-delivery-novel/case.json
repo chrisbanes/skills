@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-novel",
+  "title": "Queue a review verdict while an Orca worker runs timing checks",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "queue",
+      "text": "Relay the verdict using `orca orchestration send --delivery queue` because the timing run can finish before repairs begin."
+    },
+    {
+      "id": "receipt",
+      "text": "Treat an accepted queued receipt as complete without resending while the worker remains busy."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

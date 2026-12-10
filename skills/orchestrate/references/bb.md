@@ -55,7 +55,9 @@ disagrees.
    otherwise hold edits.
 3. **Message.** Use `bb thread log <id>` (`--format json --after-seq <seq>`
    for increments) for activity, handbacks, the user's grant and the
-   reviewer's verdict. Use `bb thread tell <id> --message-file - --mode queue`
+   reviewer's verdict.
+   Apply [message delivery](workflow/message-delivery.md) with an explicit mode on every `bb thread tell`, using `--mode queue` unless `bb guide` verifies the steer or interrupt mode required by the rule.
+   Use `bb thread tell <id> --message-file - --mode queue`
    for a worker nudge or continuation. A `queued` delivery is accepted, so
    never resend it. The worker sends local and PR handbacks to the lead the
    same way, with the task ID. In `bb thread log <lead> --format json`, a

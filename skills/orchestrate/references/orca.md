@@ -64,7 +64,9 @@ permission prompt also needs the user; refuse one only with
    against the row and read details with `worker-read`. Read investigation
    answers and evidence from the `worker_done` handback. For an investigation
    HEAD mismatch, send the blocker handback with `orca orchestration ask` and
-   keep the Task held. Continue or nudge the worker with
+   keep the Task held.
+   Apply [message delivery](workflow/message-delivery.md) on every `orca orchestration send` with `--delivery queue` by default and `--interrupt` for stop or safety holds (including an unsafe step in flight), since `--delivery immediate` refuses busy workers and accepted queued deliveries need no resend.
+   Continue or nudge the worker with
    `orca orchestration send --to dispatch:<dispatch ID>`,
    putting the task ID and any occurrence key in the subject. A live worker
    receives it as mail. A finished worker gets a follow-up Task in its
@@ -94,7 +96,7 @@ permission prompt also needs the user; refuse one only with
    plus `--timezone <IANA zone> --provider <agent>` and
    `--workspace id:<lead worktree ID> --fresh-session`. Use the configured
    or user-approved times and timezone. Its `--prompt` only
-   runs `orca orchestration send --to run:<runId> --subject "wake <stable name>"`.
+   runs `orca orchestration send --delivery queue --to run:<runId> --subject "wake <stable name>"`.
    Verify `enabled`, `timezone` and `nextRunAt` with `orca automations show`,
    because a disabled automation still reports `nextRunAt`. Record both IDs.
    Then `orca automations run <id>` once and confirm the wake mail in
