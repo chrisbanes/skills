@@ -1,0 +1,24 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :checkApi
+released-api.txt:5: error: Binary breaking change: Removed method example.Library.removedMethod() [RemovedMethod]
+
+Aborting: Found compatibility problems checking the public API (<project>/src/main/java) against the API in <project>/released-api.txt
+
+> Task :checkApi FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':checkApi' (registered in build file 'build.gradle').
+> Process 'command '<jdk-home>/bin/java'' finished with non-zero exit value 255
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 14s
+1 actionable task: 1 executed
