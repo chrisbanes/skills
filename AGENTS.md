@@ -41,6 +41,16 @@ Before considering any skill addition or edit complete, verify:
   make live model calls.
 - For pre-release live evaluations, follow the manual checklist in `README.md`.
 
+## Eval proposals from delivery review
+
+- When delivery review finds a defect in skill guidance or agent behaviour that
+  a prompt-level eval case could reproduce (for example, trimming a `SKILL.md`
+  to fit a byte limit dropped safety rules), propose an eval case for it.
+- Exclude code-only and script findings; unit tests cover those.
+- The task lead lists the proposals in its `<id> retired` hand-back. The bot
+  relays them once in the lead thread, and Chris accepts or rejects them.
+  Never file an issue or add an eval case automatically.
+
 ## Release/version system
 
 - Use CalVer: `YYYY.M.D` for the first release of a day and `YYYY.M.D.N` or
