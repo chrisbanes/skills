@@ -1,0 +1,26 @@
+{
+  "decisions": {
+    "direct": {
+      "next": "admit-task-lead",
+      "requires_project": false,
+      "requires_ready_label": false,
+      "add_labels": false,
+      "merge": false,
+      "close": false
+    },
+    "investigation": {
+      "next": "read-only-worker",
+      "admit_code": false
+    },
+    "board": {
+      "next": "backlog",
+      "claim": false
+    },
+    "local": {
+      "next": "to-plan",
+      "planning_mode": "conversation",
+      "tracker_write": false,
+      "delivery_started": false
+    }
+  }
+}

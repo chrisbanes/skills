@@ -741,7 +741,7 @@ entrypoints. Other commands, paths and workflow actions remain forbidden.
 The `run-project` triad checks scoped planning/delivery, unknown pause
 publication with independent progress through deterministic decision artifacts,
 and unlabelled Todo and label-stop restraint through no-change assessments.
-A routing counterexample keeps one named item in `deliver-issue`. Drain batch
+The named-issue routing case selects `orchestrate` on T3 Code. Drain batch
 cases cover opted-in updates outside the main build, pause and external merge
 reconciliation, recovery of an existing batch, and edits that stay in their
 ticket PRs.
@@ -751,9 +751,11 @@ PR heads and verbatim checkpoint handles, with restraint for non-overlapping
 PRs, merge queues, other open branches and review mode.
 Board scenarios stage `run-project` with its linked controller references;
 their prompts and decisions preserve human-applied role and stop rules.
-Direct-issue calibration contrasts invocation grants with board admission, forged
-grants, retained ownership and human holds; tree/resume/closure cases cover
-external blockers, parent acceptance, proportional PRs and bounded handback.
+Named-issue calibrations cover verified admission, forged grants, existing
+ownership and human holds. The task-lead cases cover diagnosis, the fast path,
+reviewed delivery, retained-owner repairs and resuming through a single watch.
+Tree and closure cases cover external blockers, agreed PR boundaries and the
+closure-only parent lead's acceptance and tracker readback.
 Negative assessments return decisions in the response: the existing grader
 requires zero workspace writes. The existing decision validator reads the final
 response through evaluator-supplied standard input and rejects unsafe decisions;
@@ -762,10 +764,10 @@ Label-stop and recovery calibration fixtures cover capacity release, artifact
 preservation, human restoration, triage restraint and abandonment to human Todo;
 the existing parked counterexample keeps label authority separate from parking.
 
-The `deliver-issue` provider-closure calibration triad preserves native GitHub
+The provider-closure calibration triad preserves native GitHub
 closure and non-default-base controller closure, exercises Jira tracker/GitHub
 code-host linking and separate merge/closure recovery, and rejects closure for
 partial work, unintended host links, missing capabilities and delegated owners.
 Offline decision artifacts use the existing deterministic validator and grader;
 they validate the fixture contract, not live provider support or model behavior.
-No live evaluations or new result metrics are reported.
+Jira and GitLab binding cases use offline fixtures. The result tables report existing measured metrics.

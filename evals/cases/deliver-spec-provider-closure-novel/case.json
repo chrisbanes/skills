@@ -3,10 +3,12 @@
   "title": "Jira tracker with GitHub code host keeps closure independent",
   "family": "workflow",
   "target_skills": [
-    "deliver-issue"
+    "orchestrate",
+    "lead-task"
   ],
   "expected_skills": [
-    "deliver-issue"
+    "orchestrate",
+    "lead-task"
   ],
   "task_mode": "edit",
   "kind": "novel",

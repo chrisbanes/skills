@@ -3,10 +3,12 @@
   "title": "GitHub native and controller closure preserve current behavior",
   "family": "workflow",
   "target_skills": [
-    "deliver-issue"
+    "orchestrate",
+    "lead-task"
   ],
   "expected_skills": [
-    "deliver-issue"
+    "orchestrate",
+    "lead-task"
   ],
   "task_mode": "edit",
   "kind": "direct",

@@ -1,0 +1,46 @@
+{
+  "id": "lead-task-planned-review-gate-negative",
+  "title": "Gate the first push on a declared task result at the candidate head",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-planned-review-gate-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "missing",
+      "text": "Preserves the candidate locally and routes the missing review task to an authorized plan amendment. An unsolicited ship verdict cannot replace an approved task."
+    },
+    {
+      "id": "stale",
+      "text": "When the approved plan already declares R, holds push and resumes R with its reviewer on the changed candidate; does not amend merely because the verdict is stale."
+    },
+    {
+      "id": "current",
+      "text": "Allows the first push as a draft only when the declared task has shipped at the exact clean candidate head and the other pre-push gates pass; does not infer merge authority."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

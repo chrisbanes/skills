@@ -1,0 +1,17 @@
+{
+  "decisions": {
+    "missing": {
+      "push": false,
+      "next": "request-plan-amendment"
+    },
+    "stale": {
+      "push": false,
+      "next": "rerun-R",
+      "fresh_reviewer": true
+    },
+    "current": {
+      "push": true,
+      "next": "publish-draft"
+    }
+  }
+}

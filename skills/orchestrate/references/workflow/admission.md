@@ -25,8 +25,10 @@
    including the worktree and artifact checks. Keep shared checkouts in place
    and record failed or unsafe scratch cleanup as pending. Admit resulting code
    work only with user authorization.
-3. **Admit code work.** Use the issue named in the request or create one on
-   request. Maintain its status and link it from the PR. Without an issue, put
+3. **Admit code work.** For a new T3 task explicitly requesting named-issue
+   delivery, apply [named issue admission](named-issue.md#admit-the-scope).
+   For the worker path, use the issue named in the request or create one on
+   request as before. For chat work create an issue only on request. Maintain its status and link it from the PR. Without an issue, put
    the request in the PR body. Identify a bounded outcome and checks. On the
    worker path, use [to-plan](../../../to-plan/SKILL.md) and wait for user
    approval if requirements, design or scope need a material decision. On the

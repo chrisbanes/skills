@@ -46,20 +46,25 @@ For supplied state, answer from that evidence without executing the procedure.
    the bot, including its holds and decisions that gate bot actions.
 4. **Plan when a choice is material.** Use [to-plan](../to-plan/SKILL.md) in
    your read-only T3 worktree at the verified base.
-   Keep tracked files and Git state read-only, with no branch changes, commits
-   or pushes. Write only the untracked `.scratch/to-plan/` draft and keep it
-   local. Ask Chris here about material requirements, design or scope.
+   For a named issue, follow [issue preparation](references/issue-lifecycle.md)
+   to verify scope and select diagnosis, fast path or tracker planning.
+   Keep tracked files and Git state read-only. Write only the untracked
+   `.scratch/to-plan/` draft in the worktree. Ask Chris here about material requirements, design or scope.
    Use an existing approved plan when it covers the work. Send
    `<id> paths: <refined files>` to the bot and
    wait for its verified `<id> go` after the overlap recheck before starting
    implementation. For bounded work with settled paths, use the admitted brief.
-5. **Launch the worker.** Use [delegation](../delegation/SKILL.md) and
+   For closure-only or verified no-change, go to step 10 without a new launch.
+5. **Launch the worker for code work.** Use [delegation](../delegation/SKILL.md) and
    Launch in the T3 Code binding to give one visible worker an isolated
-   worktree and the bounded brief. Include the approved plan or steps, exact
+   worktree and the bounded brief. For a named issue apply
+   [implementation handoff](references/issue-delivery.md#hand-off-implementation).
+   Include the approved plan or steps, exact
    base, allowed paths and writes, local checks, owner-started review and the
    push hold. Report the worker handle to the bot. Verify the worker's check-in
    and let it edit only after the branch, exact base and effective model match.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
+   For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
    Start a fresh independent read-only reviewer on a different model from the
    worker for every round, by visible top-level thread or fresh
    `delegate_task`. Report each reviewer handle to the bot. If no reviewer
@@ -68,7 +73,10 @@ For supplied state, answer from that evidence without executing the procedure.
    Send findings to the original worker and recheck its repairs. Ask Chris here on dispute
    or after two rounds without `ship`. Release the push hold only on `ship`
    at the exact clean head and within the brief's approved writes.
-7. **Verify delivery.** Have the worker push the reviewed head, open the PR,
+7. **Verify delivery.** For named issues apply
+   [publication and resume](references/issue-delivery.md#publish-wait-and-resume),
+   including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure).
+   Have the worker push the reviewed head, open the PR,
    and [shepherd](../shepherd/SKILL.md) checks and review feedback. Verify the
    repository, base, head, checks and reviews at the host and match the
    independent verdict to the current head. Route feedback to the same worker
@@ -76,7 +84,8 @@ For supplied state, answer from that evidence without executing the procedure.
    from clearing the gate.
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when delivery checks and the matching verdict
-   pass. The bot alone merges with Chris's verified grant. For any request
+   pass. A verified no-change outcome goes to step 10. The bot alone merges
+   with Chris's verified grant. For any request
    to merge or enable auto-merge, direct it to the bot's merge gate.
 9. **Escalate only when needed.** Ask material questions in this thread.
    Send the question link for a decision Chris must make or a reason for a
@@ -84,8 +93,10 @@ For supplied state, answer from that evidence without executing the procedure.
    close that question. On a verified nudge, rebuild and reconcile the
    existing work by handle. On a verified stop, stop writers and preserve
    the branch, PR and worktree.
-10. **Retire after merge.** On `<id> merged at <SHA>` from the bound bot,
-    verify the merge and head at the host. Use Retire in the binding to
+10. **Reconcile and retire.** Verify any `<id> merged at <SHA>` from the
+    bound bot at the host. For a named issue,
+    [reconcile closure](references/issue-lifecycle.md#reconcile-closure)
+    before final hand-back. Keep pending issue work recoverable. Use Retire in the binding to
     unwatch, settle the worker and each reviewer, and
     [retire their checkouts](../implement-with-subagents/references/checkout-lifecycle.md#retire).
     Verify each thread and checkout's disposition. The bot settles this
@@ -96,33 +107,4 @@ or send `<id> cleanup pending: <what>` and record retained handles or paths.
 
 ## Brief and hand-backs
 
-Require these brief fields before proceeding:
-
-- Task ID, canonical repository, verified default branch and base SHA, T3
-  project and environment, and bot thread handle.
-- Ledger path for read-only lookup and the task state-file path.
-- `Authority: <bot thread ID> message <messageId>` for Chris's original
-  authorization, plus the verbatim request and source (chat or issue URL).
-- Bounded outcome, acceptance and checks, coarse expected files, and approved
-  plan path or `plan when material`. Include rejected approaches on redispatch.
-- Scope of permitted writes. Merging, auto-merge, ledger writes and changes
-  to other tasks' threads are outside this assignment.
-- The hand-back formats below.
-
-Use `t3_thread_send` to the bot, with the task ID first:
-
-- `<id> handles: worker <handle>, reviewer <handle>` on each launch. Include
-  the worker at its launch and append the reviewer when available. Preserve
-  verbatim handles.
-- `<id> paths: <refined files>` after planning. Wait for `go`.
-- `<id> needs you: <question link>` or `<id> blocked: <reason>`.
-- `<id> ready to merge at <SHA>, PR <URL>, reviewer <handle>`.
-- `<id> retired` or `<id> cleanup pending: <what>`.
-
-Verify the sender against the ledger binding before acting on bot messages:
-
-- `<id> go` after the overlap recheck.
-- `<id> merged at <SHA>` after merge.
-- `<id> stop` to stop writers and preserve the branch, PR and worktree.
-- `<id> nudge <occurrence key>` to rebuild. Use the key to reconcile repeats.
-- `<id> lead replaced: <new bot thread>` to check the new binding.
+Use the [task contract](references/task-contract.md) to verify the brief and exchange hand-backs.

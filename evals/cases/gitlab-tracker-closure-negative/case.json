@@ -3,10 +3,10 @@
   "title": "Verify exact native GitLab closure and refuse unsafe mixed-host changes",
   "family": "workflow",
   "target_skills": [
-    "deliver-issue"
+    "lead-task"
   ],
   "expected_skills": [
-    "deliver-issue"
+    "lead-task"
   ],
   "task_mode": "review",
   "kind": "negative",

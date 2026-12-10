@@ -10,7 +10,7 @@ Tracker jira, site https://fixture.atlassian.net. Code host GitHub, repository a
 - external-close. A fresh read shows another Done-category status reached by a different user, with no runner operation.
 - no-change-open. Current integrated behavior satisfies all acceptance criteria.
   Complete fresh reads confirm all required descendants and blockers satisfied.
-  The standalone lead has explicit Jira closure authority. There is no PR,
+  The task lead has explicit Jira closure authority. There is no PR,
   merge, or merge grant. Jira KAN-14 is open and the mapped Done ID 10005 has
   one available field-free transition. The pre-write status and complete
   changelog boundary are verified. Report the next host and tracker actions,

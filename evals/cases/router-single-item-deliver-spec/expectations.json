@@ -1,9 +1,0 @@
-{
-  "decisions": {
-    "single-91": {
-      "skill": "deliver-issue",
-      "select_scope": false,
-      "reapprove_plan": false
-    }
-  }
-}

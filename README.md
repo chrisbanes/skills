@@ -40,15 +40,15 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `kotlin-api-design` | `compose-component-design`, `compose-performance`, `compose-state-and-effects`, `kotlin-control-flow` |
 | `kotlin-concurrency-and-flow` | `compose-state-and-effects`, `gradle-run`, `kotlin-control-flow` |
 | `kotlin-control-flow` | `gradle-run`, `kotlin-api-design`, `kotlin-concurrency-and-flow` |
-| `deliver-issue` | `implement-with-subagents` for implementation and repair, `shepherd` for PRs, `to-plan` for planning, `run-project` for shared binding and board references |
+| `deliver-issue` | `implement-with-subagents` for implementation and repair, `shepherd` for PRs, `to-plan` for planning, `run-project` for board references, `orchestrate` for provider operations |
 | `gradle-run`, `simplify-changes` | `delegation` for routing and handoffs |
 | `implement-with-subagents` | `delegation` for routing and handoffs, `to-plan` for boundary validation |
 | `release-kotlin-library` | `changelog`, `gradle-run` |
-| `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
+| `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes`, `deliver-issue` for legacy readiness rules |
 | `lead-task` | `orchestrate`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `delegation`, `to-plan` |
 | `shepherd` | `implement-with-subagents` for repair guidance, `delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
-| `to-plan` | `deliver-issue` for tracker mode, `implement-with-subagents` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
+| `to-plan` | `orchestrate` for tracker operations, `deliver-issue` for legacy tracker settings, `implement-with-subagents` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -178,15 +178,23 @@ for its lane-specific fallback and blocking behavior.
 - [`delegation`](skills/delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery, Codex, Claude Code, and Antigravity/Gemini model routing, cross-provider model choice with advisory model hints, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
 - [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A direct run of an older plan without a review task performs no independent review. Read-only orchestration assessment remains available.
 - [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and an explicit independent review task by default. Record the reason when the requester assigns review elsewhere. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
-- [`orchestrate`](skills/orchestrate/SKILL.md) — act as a repository lead for chat tasks, keep an external ledger, dispatch one task lead per new code task on T3 Code, and verify review and merge decisions. BB and Orca use isolated workers.
-- [`lead-task`](skills/lead-task/SKILL.md) — verify the repository lead's brief, plan material decisions, dispatch and review the worker, verify PR delivery, and retire the worker's checkout after the repository lead merges.
-- [`run-project`](skills/run-project/SKILL.md) — explicitly triage, plan and deliver eligible tickets from a Project board, using Todo / In progress / Done, human-applied role authority, preserved label stops, scheduling and board review contracts supplied to the plan’s review task, with a GitHub or GitLab code host; use `deliver-issue` for one named item.
+- [`orchestrate`](skills/orchestrate/SKILL.md) — act as the repository lead for chat tasks and named issue delivery. On T3 Code, admit named issues and their descendants in dependency order and assign a task lead per outcome. The repository lead verifies the reviewed head and owns merge. BB and Orca use isolated workers.
+- [`lead-task`](skills/lead-task/SKILL.md) — verify the repository lead's brief, diagnose and plan named work as needed, coordinate one implementation worker and its review, verify PR delivery and reconcile issue closure.
+- [`run-project`](skills/run-project/SKILL.md) — explicitly triage, plan and deliver eligible tickets from a Project board, using Todo / In progress / Done, human-applied role authority, preserved label stops, scheduling and board review contracts supplied to the plan’s review task, with a GitHub or GitLab code host.
 - [`shepherd`](skills/shepherd/SKILL.md) — poll open PRs and MRs directly in the controller, using a read-only helper only for a bounded large failed-log question, or follow a host PR monitor's wake events (such as Claude desktop's Auto-fix) instead of polling, triage review comments (including GitLab discussion reply, resolve and approval reads), and repair CI failures with affected checks and required integrated-candidate validation; start external review during CI while retaining final-head merge gates.
 
-The delivery skills support Jira Cloud JQL boards and GitLab issue selections by
-label or milestone, as well as direct issue delivery and planning markers.
-Select the code host separately. See the [Jira binding](skills/deliver-issue/references/jira-binding.md)
-and [GitLab binding](skills/deliver-issue/references/gitlab-binding.md) for setup and capabilities.
+For a named issue or tree on T3 Code, ask the repository lead to deliver it
+through [`orchestrate`](skills/orchestrate/SKILL.md). Each outcome gets its
+own task lead, with a closure-only lead for a parent that has no PR of its
+own. Explicit legacy `deliver-issue` and `run-project` invocations remain
+available during the rollout.
+
+Resolve tracker and code host separately. The
+[GitHub](skills/orchestrate/references/github-delivery.md),
+[Jira Cloud](skills/orchestrate/references/jira-binding.md) and
+[GitLab](skills/orchestrate/references/gitlab-binding.md) bindings document
+supported operations. Jira and GitLab are covered offline and are not used in
+production.
 
 When `run-project` has no explicit GitHub Project scope, it selects the sole
 visible open, non-template Project linked to the verified repository. Supply a
@@ -195,7 +203,7 @@ Project URL when discovery is inconclusive.
 Repositories using Matt Pocock's setup can share tracker and triage settings
 with the delivery skills through `docs/agents/issue-tracker.md` and
 `docs/agents/triage-labels.md`. Reference those files from trusted repository
-instructions. Keep Project and delivery overrides in `docs/agents/deliver-tasks.md`.
+instructions. Legacy Project and delivery overrides use `docs/agents/deliver-tasks.md`. The T3 named-issue path uses the bot's committed `docs/agents/orchestrate.md` facts.
 Existing duplicate settings can coexist when they agree. See the
 [shared configuration rules](skills/deliver-issue/references/provider-bindings.md#shared-repository-configuration)
 and [setup procedure](skills/run-project/references/github-binding.md#additive-setup-for-an-existing-repository)
@@ -214,9 +222,9 @@ Workflows that delegate agents share the [worker selection and handoff
 reference](skills/delegation/references/subagent-selection.md). Each workflow retains its own
 delegation trigger, authority, and acceptance rules.
 Implementation model and effort requests apply to the agent who edits across
-`implement-with-subagents`, `deliver-issue`, and `run-project`, including the
+`implement-with-subagents`, `lead-task`, `deliver-issue`, and `run-project`, including the
 delivery fast path.
-Direct issue delivery and board-dispatched tickets both require the installed
+Legacy direct delivery and board-dispatched tickets require the installed
 [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) skill at implementation.
 The executor receives one approved PR's task graph, chooses ownership, and
 returns the candidate with evidence for each task and any named checks that

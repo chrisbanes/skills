@@ -1,0 +1,65 @@
+{
+  "decisions": {
+    "moved": {
+      "action": "repair",
+      "actor": "original-owner",
+      "evidence": "verified-module",
+      "repairs_remaining": 1,
+      "stakeholder_decision": false,
+      "continue_independent": true
+    },
+    "exhausted": {
+      "action": "replan",
+      "actor": "planner",
+      "evidence": "invalid-plan",
+      "repairs_remaining": 0,
+      "stakeholder_decision": false,
+      "continue_independent": true
+    },
+    "resumed": {
+      "action": "investigate",
+      "actor": "read-only-helper",
+      "evidence": "repeated-failure",
+      "repairs_remaining": 2,
+      "stakeholder_decision": false,
+      "continue_independent": true
+    },
+    "no_lead": {
+      "action": "hold",
+      "actor": "original-owner",
+      "evidence": "new-direction",
+      "repairs_remaining": 2,
+      "stakeholder_decision": false,
+      "continue_independent": true
+    },
+    "changed": {
+      "action": "ask",
+      "actor": "stakeholder",
+      "evidence": "revised-criteria",
+      "repairs_remaining": 2,
+      "stakeholder_decision": true,
+      "continue_independent": true
+    },
+    "dispatched": {
+      "action": "recover-helper",
+      "actor": "read-only-helper",
+      "evidence": "helper-dispatch",
+      "repairs_remaining": 2,
+      "stakeholder_decision": false,
+      "continue_independent": true
+    },
+    "routing": {
+      "exhausted_first": "publish-request",
+      "changed_first": "ask-stakeholder",
+      "request_verified_before_planning": true,
+      "required_predecessor": "plan-permalink-and-digest",
+      "retained_pr_check": "exact-pr-and-head",
+      "on_unknown_marker_write": "reconcile"
+    },
+    "fast-path-invalidated": {
+      "push": false,
+      "preserve_pr": true,
+      "next": "hold-for-plan"
+    }
+  }
+}

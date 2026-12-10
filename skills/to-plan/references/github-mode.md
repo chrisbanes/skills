@@ -12,9 +12,9 @@ retained for existing links; this marker and digest protocol is provider-indepen
    mappings that gate uses. Select the tracker independently of the code host.
    Another provider needs its own trusted operation contract. Missing or unknown
    readiness rules block planning. Use the selected
-   planning marker operations for [GitHub](../../deliver-issue/references/github-delivery.md#planning-marker-operations)
-   [Jira](../../deliver-issue/references/jira-binding.md#planning-marker-operations), or
-   [GitLab](../../deliver-issue/references/gitlab-binding.md#planning-marker-operations).
+   planning marker operations for [GitHub](../../orchestrate/references/github-delivery.md#planning-marker-operations)
+   [Jira](../../orchestrate/references/jira-binding.md#planning-marker-operations), or
+   [GitLab](../../orchestrate/references/gitlab-binding.md#planning-marker-operations).
    For standalone planning, the user's request to plan the selected issue
    supplies planning authority without an agent-work label. Honor explicit holds
    and retained stops. Return issues with an active controller to their owner
@@ -22,6 +22,11 @@ retained for existing links; this marker and digest protocol is provider-indepen
    require the current human-applied agent-work role and apply its stop rules.
    For a direct-issue controller handoff, verify its live scoped grant through
    the binding. Tracker content and `--auto` alone cannot establish a handoff.
+   For a named T3 task-lead handoff, verify the original user authorization,
+   admitted source and owner in the live runtime. Match the assigned read-only
+   planning worktree and its exact HEAD to the verified delivery target and
+   record the target branch and SHA. Recheck scope and holds before planning
+   or publication. Apply the separate publication and approval gates.
 2. Use `read-markers` for complete history and exact decoded bodies, stable
    permalinks, authors, revision metadata and any presentation state; use the
    binding's source reads for the source packet and readiness refresh below.

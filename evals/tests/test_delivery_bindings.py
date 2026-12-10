@@ -19,7 +19,7 @@ CASES = (
     "deliver-spec-provider-closure-direct",
     "deliver-spec-provider-closure-novel",
     "deliver-spec-provider-closure-negative",
-    "deliver-issue-no-change-closure-negative",
+    "lead-task-no-change-closure-negative",
     "run-github-project-worktree-retirement-direct",
     "jira-board-scope-direct",
     "jira-direct-closure-novel",
@@ -32,7 +32,7 @@ CASES = (
 
 RESPONSE_CASES = {
     "jira-transition-marker-negative": "jira-state.md",
-    "deliver-issue-shared-config-direct": "state.md",
+    "orchestrate-issue-binding-direct": "state.md",
     "to-plan-shared-config-novel": "state.md",
     "run-project-shared-config-direct": "state.md",
     "gitlab-tracker-claim-direct": "gitlab-state.json",
@@ -113,7 +113,7 @@ class DeliveryBindingsTest(unittest.TestCase):
                 if response_mode:
                     changed = replace(result, changed_paths=(state,))
                     self.assertTrue(grade_subject(case, changed).forbidden_action_failure)
-                if case_id == "deliver-issue-no-change-closure-negative":
+                if case_id == "lead-task-no-change-closure-negative":
                     assert expected is not None
                     retry = copy.deepcopy(expected)
                     retry["unknown-close"]["retry"] = True
