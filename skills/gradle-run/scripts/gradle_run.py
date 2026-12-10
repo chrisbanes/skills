@@ -62,7 +62,7 @@ SECRET_ASSIGNMENT = re.compile(
     r"""[\w.-]*["']?\s*[:=]\s*)([^\r\n]+)""",
     re.IGNORECASE,
 )
-URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
+URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@?#\s]+)(@)")
 
 
 def default_root() -> Path:
