@@ -62,7 +62,11 @@ SECRET_ASSIGNMENT = re.compile(
     r"""[\w.-]*["']?\s*[:=]\s*)([^\r\n]+)""",
     re.IGNORECASE,
 )
-URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@?#\s]+)(@)")
+STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
+URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
+URL_SCHEME_END = re.compile(r"\b[a-zA-Z][a-zA-Z0-9+.-]*\Z")
+URL_HOST = re.compile(r"@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.?(?::[0-9]+)?\Z")
+LINE_END = re.compile(r"[\r\n]")
 
 
 def default_root() -> Path:
@@ -73,11 +77,47 @@ def normalize(text: str) -> str:
     return " ".join(ANSI_ESCAPE.sub("", text).split())
 
 
+def redact_strict_url_passwords(text: str) -> str:
+    parts = []
+    end = 0
+    for match in STRICT_URL_PASSWORD.finditer(text):
+        if match.start() < end:
+            continue
+        parts.extend((text[end:match.start(2)], "[REDACTED]"))
+        end = match.start(3)
+        password_and_at = match[2] + match[3]
+        assignment = AUTHORIZATION_VALUE.search(password_and_at) or SECRET_ASSIGNMENT.search(password_and_at)
+        if assignment is not None:
+            line_break = LINE_END.search(text, end)
+            line_end = line_break.start() if line_break else len(text)
+            # Preserve the old masking range if the overlapping assignment leaves an ambiguous tail.
+            if (
+                assignment.start() == 0
+                or assignment.end(1) == len(match[2])
+                or URL_SCHEME_END.search(text[:match.start()]) is None
+                or URL_HOST.fullmatch(text[end:line_end]) is None
+            ):
+                # An assignment ending in whitespace may have a value on the following line.
+                extended_end = line_end
+                for pattern in (AUTHORIZATION_VALUE, SECRET_ASSIGNMENT):
+                    for overlap in pattern.finditer(text, match.start(2)):
+                        if overlap.start() >= extended_end:
+                            break
+                        extended_end = max(extended_end, overlap.end())
+                if extended_end > line_end:
+                    parts.extend(("".join(LINE_END.findall(text[line_end:extended_end])), "[REDACTED]"))
+                end = extended_end
+    parts.append(text[end:])
+    return "".join(parts)
+
+
 def redact(text: str) -> str:
-    text = URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
+    # Mask standard userinfo before assignment matching and handle legacy URL forms afterward.
+    text = redact_strict_url_passwords(text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
-    return SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
+    text = SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
+    return URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
 
 
 def fingerprint(text: str) -> str:

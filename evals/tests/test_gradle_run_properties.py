@@ -33,12 +33,18 @@ def credentials(draw):
         secret = f"CANARY-{token}" + "=" * draw(st.integers(0, 2))
         prefix, suffix = "é Bearer ", " 🙂"
     elif kind == "url":
-        # URL passwords stop at whitespace and userinfo, query, or fragment delimiters.
-        chars = st.characters(exclude_characters="@?#").filter(lambda char: not char.isspace())
-        token = draw(st.text(chars, max_size=20))
+        # The original URL password match accepts literal query and fragment delimiters.
+        chars = st.characters(exclude_characters="@").filter(lambda char: not char.isspace())
         separator = draw(st.sampled_from(("", ":authorization:", ":token=", "://")))
+        if separator in (":authorization:", ":token="):
+            # Unescaped delimiters combined with nested assignments are ambiguous.
+            chars = chars.filter(lambda char: char not in "/?#")
+            user = "user"
+        else:
+            user = draw(st.sampled_from(("user", "us?er", "us#er")))
+        token = draw(st.text(chars, max_size=20))
         secret = f"éCANARY{separator}{token}"
-        prefix, suffix = "🙂 https://user:", "@host"
+        prefix, suffix = f"🙂 https://{user}:", "@host"
     elif kind == "url_assignment":
         # Query and fragment assignments can contain @, but stay on a single line.
         token = draw(st.text(st.characters(exclude_characters="\r\n"), max_size=20))
@@ -84,8 +90,43 @@ def credentials(draw):
     credential=("https://host:8443/api?token=ab@cd rest", "https://host:8443/api?token=[REDACTED]"),
 )
 @example(credential=("https://user:CANARY://tok@host", "https://user:[REDACTED]@host"))
+@example(credential=("https://user:p#ss@host", "https://user:[REDACTED]@host"))
+@example(credential=("ftp://anon:me#1@ftp.x", "ftp://anon:[REDACTED]@ftp.x"))
+@example(credential=("https://user:a?b@host?x=1", "https://user:[REDACTED]@host?x=1"))
+@example(credential=("https://us?er:secret@host", "https://us?er:[REDACTED]@host"))
+@example(
+    credential=("https://host:8443/svc;token=ab@cd rest", "https://host:8443/svc;token=[REDACTED]"),
+)
+@example(credential=("https://u:token=@CANARY", "https://u:[REDACTED]"))
+@example(
+    credential=("https://u:CANARY:authorization:x@host extra-CANARY", "https://u:[REDACTED]"),
+)
+@example(
+    credential=("jdbc:mysql://:Authorization:@host@://u:CANARY", "jdbc:mysql://:[REDACTED]"),
+)
+@example(
+    credential=(
+        "https://u:token=@host Authorization:\nCANARY",
+        "https://u:[REDACTED]\n[REDACTED]",
+    ),
+)
 def test_redact_removes_the_whole_secret_and_is_idempotent(credential):
     text, expected = credential
     redacted = GRADLE_RUN.redact(text)
     assert redacted == expected
+    # The generated inputs contain at most two credential values.
+    assert len(redacted.encode("utf-8", errors="replace")) <= (
+        len(text.encode("utf-8", errors="replace")) + 2 * len("[REDACTED]")
+    )
     assert GRADLE_RUN.redact(redacted) == redacted
+
+
+@given(limit=st.integers(min_value=3, max_value=45))
+@example(limit=4)
+@example(limit=15)
+@example(limit=19)
+def test_redaction_precedes_byte_truncation(limit):
+    text = "é token=CANARY🙂SECRET"
+    result = GRADLE_RUN.shortened(GRADLE_RUN.redact(text), limit)
+    assert result == GRADLE_RUN.shortened("é token=[REDACTED]", limit)
+    assert len(result.encode("utf-8")) <= limit

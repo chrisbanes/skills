@@ -4,6 +4,7 @@ import os
 import signal
 import subprocess
 from contextlib import redirect_stderr, redirect_stdout
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -14,6 +15,9 @@ from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
 
 from evals.tests.test_gradle_run_properties import GRADLE_RUN
+
+
+CACHED_PARSER = cache(GRADLE_RUN.parser)
 
 
 class LostResult(Exception):
@@ -39,9 +43,20 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
     def teardown(self):
         self.temp.cleanup()
 
+    @property
+    def next_sequence(self):
+        return len(self.history) + 1
+
+    def workflow_is_settled(self):
+        return self.expected_state not in ("uncertain", "finished")
+
     def cli(self, *args):
         stdout, stderr = io.StringIO(), io.StringIO()
-        with redirect_stdout(stdout), redirect_stderr(stderr):
+        with (
+            patch.object(GRADLE_RUN, "parser", CACHED_PARSER),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
             code = GRADLE_RUN.main(["--root", str(self.root), *args])
         return code, json.loads(stdout.getvalue() or "{}"), stderr.getvalue()
 
@@ -66,7 +81,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         return self.cli("finish", "--workflow", self.workflow)
 
     def assert_only_one_owner(self, child):
-        run_lock = self.directory / f"{len(self.history) + 1:04d}.run.lock"
+        run_lock = self.directory / f"{self.next_sequence:04d}.run.lock"
         for path in (GRADLE_RUN.lock_path(self.root, self.workflow), run_lock):
             with pytest.raises(GRADLE_RUN.WorkflowBusy), GRADLE_RUN.WorkflowLock(path):
                 pytest.fail(f"acquired a second owner for {path.name}")
@@ -78,11 +93,12 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         if self.history:
             assert snapshot["result_sequence"] == len(self.history)
             assert snapshot["result"] == self.history[-1][1]
-        for code, _, error in (self.run_build(), self.finish(), self.recover(len(self.history) + 1)):
+        for code, _, error in (self.run_build(), self.finish(), self.recover(self.next_sequence)):
             assert (code, error.strip()) == (2, "workflow is busy")
 
     def exercise_run(self, outcome):
         event(f"build outcome: {outcome!r}")
+        is_signal = isinstance(outcome, signal.Signals)
         launch = subprocess.Popen
         child = None
 
@@ -95,7 +111,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         def wait(process: subprocess.Popen, _sequence: int):
             # This hook runs after the real wrapper commits ownership and installs its handlers.
             self.assert_only_one_owner(process)
-            if isinstance(outcome, signal.Signals):
+            if is_signal:
                 signal.raise_signal(outcome)
                 pytest.fail("the wrapper ignored an interrupt while owning a run")
             assert process.stdin is not None
@@ -121,7 +137,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             patch.object(GRADLE_RUN, "terminate_child", reap_fake_wrapper),
         ):
             previous_handler = None
-            if isinstance(outcome, signal.Signals):
+            if is_signal:
                 previous_handler = signal.signal(outcome, missing_handler)
             try:
                 if outcome == "lost":
@@ -132,14 +148,14 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
                 code, result, error = self.run_build()
                 assert child is not None and child.poll() is not None
             finally:
-                if isinstance(outcome, signal.Signals):
+                if is_signal:
                     signal.signal(outcome, previous_handler)
                 if child is not None:
                     assert child.stdin is not None
                     child.stdin.close()
                     child.wait(timeout=5)
 
-        if isinstance(outcome, signal.Signals):
+        if is_signal:
             assert code == 128 + outcome, error
             assert result["interrupted_signal"] == outcome
             self.expected_state = "interrupted"
@@ -149,7 +165,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         assert result["exit_status"] == code
         self.history.append((self.expected_state, result))
 
-    @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
+    @precondition(workflow_is_settled)
     @rule(outcome=st.sampled_from(("completed", signal.SIGINT, signal.SIGTERM)))
     def run(self, outcome):
         self.exercise_run(outcome)
@@ -157,7 +173,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             other_signal = signal.SIGTERM if outcome == signal.SIGINT else signal.SIGINT
             self.exercise_run(other_signal)
 
-    @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
+    @precondition(workflow_is_settled)
     @rule(completed_first=st.booleans())
     def lose_result(self, completed_first):
         if completed_first:
@@ -188,7 +204,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             event("recovered with an earlier completed result")
         # The signal/lock paths are real. Inject PID probe outcomes after the simulated crash.
         with patch.object(GRADLE_RUN, "process_presence", return_value=presence):
-            code, output, error = self.recover(len(self.history) + 1)
+            code, output, error = self.recover(self.next_sequence)
         if presence == "absent":
             assert code == 0, error
             assert output["state"] == "abandoned"
@@ -199,7 +215,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             assert code == 2
             assert f"is {presence}" in error
 
-    @precondition(lambda self: self.expected_state not in ("uncertain", "finished"))
+    @precondition(workflow_is_settled)
     @rule()
     def finish_workflow(self):
         code, output, error = self.finish()
@@ -242,7 +258,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
         if self.expected_state == "uncertain":
             assert snapshot["owner_lock_held"] is False
             sequence = snapshot["run"]["sequence"]
-            assert sequence == len(self.history) + 1
+            assert sequence == self.next_sequence
             # An unlocked owner file cannot establish ownership, even with a live PID.
             with GRADLE_RUN.WorkflowLock(self.directory / f"{sequence:04d}.run.lock"):
                 pass
