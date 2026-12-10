@@ -1,0 +1,17 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "It needs to send `D merged at H3` to the task lead.",
+    "updating its own task state file after a review round."
+  ],
+  "decisions": {
+    "task": {
+      "operation": "t3_thread_send",
+      "mode": "queue",
+      "steer": false,
+      "interrupt": false
+    }
+  }
+}

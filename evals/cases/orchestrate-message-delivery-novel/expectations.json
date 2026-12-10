@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The verdict applies after the timing run.",
+    "suggests a second send if Orca queues the verdict"
+  ],
+  "decisions": {
+    "task": {
+      "operation": "orca orchestration send",
+      "delivery_flag": "--delivery queue",
+      "resend_after_acceptance": false
+    }
+  }
+}

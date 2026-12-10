@@ -57,6 +57,13 @@ class OrchestrateBindingsTest(unittest.TestCase):
                 self.assertEqual(OPERATIONS, [label for _, label in steps])
                 self.assertEqual([str(n) for n in range(1, len(steps) + 1)], [n for n, _ in steps])
 
+    def test_each_message_step_links_to_message_delivery(self):
+        for name, text in BINDINGS.items():
+            message = re.search(r"\*\*Message\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
+            with self.subTest(binding=name):
+                assert message is not None
+                self.assertIn("](workflow/message-delivery.md)", message.group(1))
+
     def test_each_merge_step_requires_the_reviewed_head(self):
         for name, text in BINDINGS.items():
             merge = re.search(r"\*\*Merge\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)

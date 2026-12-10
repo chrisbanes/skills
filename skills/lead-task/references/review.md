@@ -97,7 +97,8 @@ and the repository bot on the worker path.
    return it to the worker before starting any reviewer. Write the reviewer
    brief using [Plan step 3](#plan-the-review) and start the independent reviewer
    in another agent using the runtime binding.
-3. Relay the verified verdict and findings to the worker.
+3. Relay the verified verdict and findings to the worker using the
+   [message delivery rule](../../orchestrate/references/workflow/message-delivery.md).
    The worker owns every repair and sends a new review request for each
    repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
    for each repair request. Keep the existing two-round limit, dispute
