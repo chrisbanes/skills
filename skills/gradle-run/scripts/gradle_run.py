@@ -14,6 +14,7 @@ import re
 import secrets
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,9 @@ MAX_FAILURE_BLOCK_LINES = 64
 MAX_RECOVERY_REASON_BYTES = 1024
 RUN_IDENTITY_FIELDS = (
     "sequence", "wrapper_pid", "child_pid", "started_at", "cwd", "scope", "question", "command", "log",
+)
+STATUS_OWNER_FIELDS = (
+    "owner_lock_held", "recovery_marker_present", "wrapper_pid_presence", "child_pid_presence",
 )
 HEARTBEAT_DELAYS = (30.0, 60.0, 120.0, 300.0)
 WORKFLOW_ID = re.compile(r"[a-z0-9]{32}\Z")
@@ -257,6 +261,7 @@ class RunIdentity(TypedDict):
 
 class _RunResultOptions(TypedDict, total=False):
     interrupted_signal: int
+    cleanup_error: str
 
 
 class RunResult(_RunResultOptions):
@@ -647,7 +652,7 @@ def bounded_summary(payload: Mapping[str, Any], max_bytes: int = MAX_SUMMARY_BYT
             summary = {
                 key: summary[key]
                 for key in ("workflow", "state", "run", "result", "result_sequence",
-                            "reason", "recovery_reason", "cleanup_error")
+                            "reason", "recovery_reason", "cleanup_error", *STATUS_OWNER_FIELDS)
                 if key in summary
             }
             for key in ("reason", "recovery_reason", "cleanup_error"):
@@ -671,7 +676,7 @@ def bounded_summary(payload: Mapping[str, Any], max_bytes: int = MAX_SUMMARY_BYT
             "log": shortened(str(summary.get("log", "")), 256),
             "summary_truncated": True,
         }
-        for key in ("interrupted_signal", "launch_error"):
+        for key in ("interrupted_signal", "launch_error", "cleanup_error"):
             if key in summary:
                 fallback[key] = summary[key]
         summary = fallback
@@ -680,6 +685,18 @@ def bounded_summary(payload: Mapping[str, Any], max_bytes: int = MAX_SUMMARY_BYT
 
 def emit_summary(summary: Mapping[str, Any]) -> None:
     print(json.dumps(bounded_summary(summary), sort_keys=True, separators=(",", ":")))
+
+
+def without_log_path(message: str, log: Path) -> str:
+    return message.replace(repr(str(log)), repr(log.name)).replace(str(log), log.name)
+
+
+def cleanup_diagnostic(error: OSError) -> str:
+    message = str(error)
+    for filename in (error.filename, error.filename2):
+        if filename:
+            message = without_log_path(message, Path(os.fsdecode(filename)))
+    return shortened(redact(message), 1024)
 
 
 def emit_heartbeat(child: subprocess.Popen[bytes], sequence: int, delay: float) -> None:
@@ -939,7 +956,7 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                 "failed_tasks_truncated": diagnostics.failed_tasks_truncated,
                 "failure_fingerprints": summary_fingerprints(failure_items),
                 "failure_fingerprints_truncated": diagnostics.failure_fingerprints_truncated,
-                "log": str(log),
+                "log": log.name,
                 "repeated_command": repeated_command,
                 "repeated_primary_failure": repeated_primary_failure,
                 "scope": arguments.scope,
@@ -949,9 +966,12 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
             if interrupted_signal is not None:
                 summary["interrupted_signal"] = interrupted_signal
             if launch_error is not None:
-                summary["launch_error"] = shortened(redact(str(launch_error)), 1024)
+                summary["launch_error"] = shortened(redact(without_log_path(str(launch_error), log)), 1024)
                 if output is not None:
-                    log.unlink(missing_ok=True)
+                    try:
+                        log.unlink(missing_ok=True)
+                    except OSError as error:
+                        summary["cleanup_error"] = cleanup_diagnostic(error)
             # Leave room for status identity within the same output bound.
             summary = bounded_summary(summary, MAX_SUMMARY_BYTES // 2)
             assert active_run is not None
@@ -964,15 +984,23 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                 # Bounding always retains the exit status.
                 "result": cast(RunResult, summary),
             }
+            terminal: CompletedRun | InterruptedRun
             if interrupted_signal is None:
-                append_run(ledger, {**execution, "state": "completed"})
+                terminal = {**execution, "state": "completed"}
             else:
-                append_run(ledger, {
+                terminal = {
                     **execution, "state": "interrupted", "interrupted_signal": interrupted_signal,
-                })
+                }
+            append_run(ledger, terminal)
             ledger.pop("active_run", None)
             write_ledger(directory, ledger)
-            prune_logs(directory, ledger)
+            try:
+                prune_logs(directory, ledger)
+            except OSError as error:
+                summary["cleanup_error"] = cleanup_diagnostic(error)
+                summary = bounded_summary(summary, MAX_SUMMARY_BYTES // 2)
+                terminal["result"] = cast(RunResult, summary)
+                write_ledger(directory, ledger)
             emit_summary(summary)
             return exit_status
         finally:
@@ -1190,7 +1218,7 @@ def recover_workflow(root: Path, arguments: argparse.Namespace) -> int:
             try:
                 prune_logs(directory, ledger)
             except OSError as error:
-                summary["cleanup_error"] = shortened(redact(str(error)), 1024)
+                summary["cleanup_error"] = cleanup_diagnostic(error)
             emit_summary(summary)
             if "cleanup_error" in summary:
                 return 1
@@ -1206,38 +1234,44 @@ def status_identity_value(value: object) -> str | int | float | None:
     return None
 
 
-def owner_lock_proves_running(directory: Path, active: RunIdentity) -> bool:
-    sequence = active["sequence"]
+def owner_lock_held(path: Path) -> bool | None:
     try:
-        with WorkflowLock(directory / f"{sequence:04d}.run.lock", read_only=True):
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return None
+        with WorkflowLock(path, read_only=True):
             return False
     except WorkflowBusy:
-        pass
+        return True
+    except (OSError, ValueError):
+        return None
+
+
+def recovery_marker_present(path: Path) -> bool | None:
+    try:
+        path.lstat()
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return None
+
+
+def still_active(directory: Path, active: RunIdentity) -> bool:
+    # A marker can disappear after retention or finish. Verify the observed
+    # identity is still active before classifying the held lock.
+    try:
+        current = read_ledger(directory)
+        if isinstance(current, ActiveLedger):
+            return current.active == active
+        return isinstance(current, UncertainLedger) and current.has_active and current.observed_run == active
     except ValueError:
         return False
-    try:
-        recovery_marker(directory, sequence).lstat()
-    except FileNotFoundError:
-        # A marker can disappear after retention or finish. Verify the
-        # observed identity is still active before classifying the held lock.
-        try:
-            current = read_ledger(directory)
-            if isinstance(current, ActiveLedger):
-                return current.active == active
-            return (
-                isinstance(current, UncertainLedger) and current.has_active
-                and current.observed_run == active
-            )
-        except ValueError:
-            return False
-    except OSError:
-        return False
-    return False
 
 
 def status_snapshot(directory: Path, workflow: str, *, busy: bool) -> dict[str, Any]:
     snapshot: dict[str, Any] = {
-        "workflow": workflow, "state": "uncertain", "run": None, "result": None
+        "workflow": workflow, "state": "uncertain", "run": None, "result": None,
+        **dict.fromkeys(STATUS_OWNER_FIELDS),
     }
     try:
         state = read_ledger(directory)
@@ -1259,16 +1293,42 @@ def status_snapshot(directory: Path, workflow: str, *, busy: bool) -> dict[str, 
             snapshot["result"] = latest["result"]
             snapshot["recovery_reason"] = redact(latest["recovery_reason"])
         else:
-            snapshot["result"] = bounded_summary(latest["result"], MAX_SUMMARY_BYTES // 2)
+            log = directory / latest["log"]
+            result = {**latest["result"], "log": log.name}
+            launch_error = result.get("launch_error")
+            if isinstance(launch_error, str):
+                stored_log = latest["result"].get("log")
+                if isinstance(stored_log, str) and Path(stored_log).name == log.name:
+                    launch_error = without_log_path(launch_error, Path(stored_log))
+                result["launch_error"] = without_log_path(launch_error, log)
+            snapshot["result"] = bounded_summary(result, MAX_SUMMARY_BYTES // 2)
     if isinstance(run, dict):
-        snapshot["run"] = {
+        identity = {
             key: status_identity_value(run.get(key)) for key in RUN_IDENTITY_FIELDS
         }
+        sequence = identity["sequence"]
+        if type(sequence) is not int or sequence < 1 or identity["log"] != f"{sequence:04d}.log":
+            identity["log"] = None
+        snapshot["run"] = identity
     if has_active:
-        snapshot["reason"] = "active run is incomplete or its owner lock is not held"
-        if busy and isinstance(state, ActiveLedger) and owner_lock_proves_running(directory, state.active):
-            snapshot["state"] = "running"
-            snapshot.pop("reason")
+        snapshot["reason"] = "active run ownership is unverified"
+        if isinstance(state, ActiveLedger):
+            active = state.active
+            sequence = active["sequence"]
+            held = owner_lock_held(directory / f"{sequence:04d}.run.lock")
+            marker = recovery_marker_present(recovery_marker(directory, sequence))
+            child_pid = active["child_pid"]
+            snapshot.update(
+                owner_lock_held=held,
+                recovery_marker_present=marker,
+                wrapper_pid_presence=process_presence(active["wrapper_pid"]),
+                child_pid_presence=process_presence(child_pid) if child_pid is not None else None,
+            )
+            if busy and held is True and marker is False and still_active(directory, active):
+                snapshot["state"] = "running"
+                snapshot.pop("reason")
+        else:
+            snapshot["reason"] = "active run identity is incomplete or invalid"
     elif isinstance(state, SettledLedger):
         snapshot["state"] = latest["state"] if latest is not None else "idle"
     else:
@@ -1281,7 +1341,8 @@ def status_workflow(root: Path, workflow: str) -> int:
     if not directory.exists():
         if not read_finished(finished_path(root, workflow), workflow):
             raise ValueError("unknown workflow identifier")
-        emit_summary({"workflow": workflow, "state": "finished", "run": None, "result": None})
+        emit_summary({"workflow": workflow, "state": "finished", "run": None, "result": None,
+                      **dict.fromkeys(STATUS_OWNER_FIELDS)})
         return 0
     try:
         with WorkflowLock(lock_path(root, workflow), read_only=True):
@@ -1292,7 +1353,7 @@ def status_workflow(root: Path, workflow: str) -> int:
     except ValueError:
         snapshot = {
             "workflow": workflow, "state": "uncertain", "reason": "workflow lock is unavailable",
-            "run": None, "result": None,
+            "run": None, "result": None, **dict.fromkeys(STATUS_OWNER_FIELDS),
         }
     emit_summary(snapshot)
     return 0

@@ -22,25 +22,21 @@ snapshots when the repository does not maintain them.
 1. Route standalone changelog maintenance to
    [changelog](../changelog/SKILL.md) and finish that task
    without applying this skill's publishing prerequisite or release answer forms.
-   For release work, establish scope and inspect repository instructions, Git
-   state, release history, version properties, publishing configuration and required checks.
-   If the user limits review to supplied state, run no commands and mark
-   unsupplied state unknown. Confirm, from build files or supplied repository facts, that published
+   For release work, inspect repository instructions, Git and release history,
+   version properties, publishing configuration and checks. For supplied-state
+   review, run no commands and mark missing facts unknown. Verify that published
    modules apply `com.vanniktech.maven.publish` directly or via a convention
-   plugin; declaration alone is insufficient. If absent
-   or unverified, report it and stop before release mutations; do not install
-   or migrate publishing plugins.
-   Distinguish readiness review, preparation and explicit release authorization;
-   select the matching finish path before proceeding.
+   plugin. Declaration alone is insufficient. If unverified, report the gate
+   and stop before mutation. Do not install or migrate publishing plugins. Select the finish
+   path for readiness review, preparation or publication.
    For recovery or recovery review, select and read the
    [recovery answer form](references/recovery-output.md) before analysis. For
    changelog-related review, also load
    [changelog](../changelog/SKILL.md) in read-only mode.
-   For release preparation, including its changelog portion, read the
+   For release preparation, read the
    [preparation answer form](references/preparation-output.md) completely, in
    its own call, before analysis.
-   Keep reviews read-only, including credentials. Follow the existing local or
-   CI publishing mechanism; do not migrate it. Read the
+   Keep reviews read-only, including credentials. Use the existing publishing mechanism. Read the
    [helper contract](references/helper.md) before configuring the bundled script.
    Stop before mutation on unsupported layouts or ambiguous destinations.
 2. Before preparation, use [changelog](../changelog/SKILL.md)
@@ -65,16 +61,16 @@ snapshots when the repository does not maintain them.
    parent commit is insufficient after relevant changes. For Gradle execution,
    use [gradle-run](../gradle-run/SKILL.md), with `--no-scan` unless a scan is
    explicitly authorized. Fix failed checks within authorized scope; otherwise
-   stop with the failing gate and next action.
+   stop with the failing gate and next action. Use the helper's JSON failure
+   evidence and the Gradle workflow's bounded status for check diagnostics.
 4. Configure and preflight the helper with explicit versions, paths, heading
    style, API snapshot applicability, branch, remote, tag and command arguments.
    Keep configuration and evidence outside tracked release files. Check the
-   index, snapshot collisions and local/remote destinations before writes. Load
-   `~/.env` for local publication as data, never by shell sourcing or printing it.
-   Preserve explicit process environment values. Missing required credentials
-   block local publication; do not request or log their values. For tag-triggered
-   CI, use existing Git authentication and CI-managed publishing secrets without
-   loading or requiring local dotenv values.
+   index, snapshot collisions and Git destinations. For local publication,
+   parse `~/.env` as data, never by shell sourcing or printing it. Preserve explicit environment
+   values. Missing required credentials block local publication. Do not
+   request or log their values. For tag-triggered CI, use existing Git auth
+   and CI-managed secrets without loading or requiring local dotenv values.
 5. Prepare the release: update the version, finalize the changelog heading and
    applicable published-module API snapshots, run configured checks, and commit
    only release files. Recheck the finalized changelog against the
@@ -91,7 +87,9 @@ snapshots when the repository does not maintain them.
    a general request to release does not approve unseen release details.
    Reuse approval already given for this exact prepared release. If the code,
    versions, notes or publishing scope change, prepare and validate the revised
-   release and obtain approval again. Preparation-only and readiness requests
+   release and obtain approval again. On explicit request to undo preparation,
+   follow the [`unprepare` procedure](references/helper.md#commands).
+   Preparation-only and readiness requests
    stop at their requested scope without soliciting publication approval.
 7. Once the prepared release is approved and all gates pass, publish from that
    commit via the repository's selected mechanism. Local publication and
@@ -104,8 +102,9 @@ snapshots when the repository does not maintain them.
    next development version. Create and read back a GitHub Release only when
    repository conventions call for it, using the finalized release notes.
 9. On partial or uncertain success, stop dependent mutations and report verified,
-   failed and unknown stages without secrets. Inspect live artifact, workflow,
-   tag and branch state before recovery; never blindly repeat publication,
+   failed and unknown stages without secrets. For authorized live inspection,
+   use `recover` to read artifact, CI, Git refs and candidate binding evidence.
+   Inspect missing evidence before recovery; never blindly repeat publication,
    overwrite remote tags, delete published artifacts or claim rollback. Resume
    only a proven remaining action within existing authorization.
 

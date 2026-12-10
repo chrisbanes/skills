@@ -109,6 +109,19 @@ class GradleRunTestCase(unittest.TestCase):
             time.sleep(0.01)
         self.fail(f"process {pid} is still running")
 
+    def wait_for_pid(self, path: Path) -> int:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            try:
+                pid = path.read_text()
+            except FileNotFoundError:
+                pass
+            else:
+                if pid:
+                    return int(pid)
+            time.sleep(0.01)
+        self.fail("child did not write its PID")
+
     def run_gradle(
         self, workflow: str, scope: str, question: str, command: str
     ) -> subprocess.CompletedProcess[str]:
@@ -156,7 +169,9 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertLessEqual(len(result.stdout.encode("utf-8")), 16_384)
         self.assertEqual(len(result.stdout.splitlines()), 1)
         summary = json.loads(result.stdout)
-        log = Path(summary["log"])
+        self.assertEqual(summary["log"], "0001.log")
+        log = self.root / workflow / summary["log"]
+        self.assertNotIn(str(log), result.stdout)
         self.assertTrue(log.is_file())
         self.assertGreater(log.stat().st_size, 100_000)
         self.assertNotIn(payload, result.stdout)
@@ -344,10 +359,7 @@ class GradleRunProcessTest(GradleRunTestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        deadline = time.monotonic() + 5
-        while not pid_file.exists() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        self.assertTrue(pid_file.exists(), "child did not start")
+        child_pid = self.wait_for_pid(pid_file)
 
         wrapper.send_signal(signal.SIGTERM)
         stdout, stderr = wrapper.communicate(timeout=10)
@@ -356,10 +368,10 @@ class GradleRunProcessTest(GradleRunTestCase):
         summary = json.loads(stdout)
         self.assertEqual(summary["interrupted_signal"], signal.SIGTERM)
         self.assertNotIn("launch_error", summary)
-        self.assertTrue(Path(summary["log"]).is_file())
+        self.assertTrue((self.root / workflow / summary["log"]).is_file())
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGTERM)
-        self.assert_process_gone(int(pid_file.read_text()))
+        self.assert_process_gone(child_pid)
 
     def test_signal_during_launch_reaps_the_created_process_group(self) -> None:
         workflow = self.create_workflow()
@@ -449,10 +461,7 @@ class GradleRunProcessTest(GradleRunTestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        deadline = time.monotonic() + 5
-        while not pid_file.exists() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        self.assertTrue(pid_file.exists(), "child did not start")
+        child_pid = self.wait_for_pid(pid_file)
 
         wrapper.send_signal(signal.SIGINT)
         stdout, stderr = wrapper.communicate(timeout=10)
@@ -462,7 +471,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
-        self.assert_process_gone(int(pid_file.read_text()))
+        self.assert_process_gone(child_pid)
 
     def test_interrupted_run_preserves_partial_diagnostics(self) -> None:
         workflow = self.create_workflow()
@@ -498,10 +507,7 @@ class GradleRunProcessTest(GradleRunTestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        deadline = time.monotonic() + 5
-        while not pid_file.exists() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        self.assertTrue(pid_file.exists(), "child did not start")
+        self.wait_for_pid(pid_file)
 
         wrapper.send_signal(signal.SIGINT)
         stdout, stderr = wrapper.communicate(timeout=10)
@@ -581,11 +587,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         stdout = ""
         stderr = ""
         try:
-            deadline = time.monotonic() + 5
-            while not pid_file.exists() and time.monotonic() < deadline:
-                time.sleep(0.01)
-            self.assertTrue(pid_file.exists(), "child did not start")
-            child_pid = int(pid_file.read_text())
+            child_pid = self.wait_for_pid(pid_file)
 
             wrapper.send_signal(signal.SIGINT)
             deadline = time.monotonic() + 5
@@ -800,7 +802,7 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertEqual(self.status(workflow)["state"], "idle")
         result = self.run_gradle(workflow, "targeted", "Does recovery work?", "print('BUILD SUCCESSFUL')")
         expected = json.loads(result.stdout)
-        Path(expected["log"]).unlink()
+        (self.root / workflow / expected["log"]).unlink()
         before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.rglob("*") if p.is_file()}
         status = self.status(workflow)
         self.assertEqual(status["state"], "completed")
@@ -809,9 +811,76 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.assertEqual(status["run"]["question"], "Does recovery work?")
         self.assertIsInstance(status["run"]["wrapper_pid"], int)
         self.assertIsInstance(status["run"]["child_pid"], int)
+        self.assertTrue(all(status[field] is None for field in GRADLE_RUN.STATUS_OWNER_FIELDS))
         self.assertEqual(before, {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.rglob("*") if p.is_file()})
         self.invoke("finish", "--workflow", workflow)
         self.assertEqual(self.status(workflow)["state"], "finished")
+
+    def test_legacy_summary_does_not_reexpose_a_managed_log_path(self) -> None:
+        workflow = self.create_workflow()
+        directory = self.root / workflow
+        log = directory / "0001.log"
+        log.mkdir()
+        result = self.run_gradle(workflow, "targeted", "Can the log open?", "raise AssertionError")
+        self.assertEqual(result.returncode, 125)
+        self.assertNotIn(str(log), result.stdout)
+        self.assertIn("0001.log", json.loads(result.stdout)["launch_error"])
+        path = directory / "ledger.json"
+        ledger = json.loads(path.read_text())
+        stored = ledger["runs"][0]["result"]
+        stored.update(log=str(log), launch_error=f"Could not open {str(log)!r}")
+        path.write_text(json.dumps(ledger))
+        before = path.read_bytes()
+
+        status = self.status(workflow)
+        self.assertEqual(status["result"]["log"], "0001.log")
+        self.assertEqual(status["result"]["launch_error"], "Could not open '0001.log'")
+        self.assertNotIn(str(log), json.dumps(status))
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_run_retains_the_build_result_when_pruning_a_log_fails(self) -> None:
+        workflow = self.create_workflow()
+        stale = self.root / workflow / "0099.log"
+        stale.touch()
+        unlink = Path.unlink
+
+        def fail_pruning(path, *args, **kwargs):
+            if path.name == stale.name:
+                raise PermissionError(errno.EACCES, "cannot unlink log", str(path))
+            return unlink(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "unlink", fail_pruning):
+            result = self.run_gradle(workflow, "targeted", "Did the build pass?", "print('ok')")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+        summary = json.loads(result.stdout)
+        self.assertIn("cannot unlink log", summary["cleanup_error"])
+        self.assertIn(stale.name, summary["cleanup_error"])
+        self.assertNotIn(str(stale.parent.resolve()), result.stdout)
+        self.assertEqual(self.status(workflow)["result"], summary)
+        self.assertTrue(stale.exists())
+
+    def test_failed_launch_reports_log_unlink_failure_without_its_path(self) -> None:
+        workflow = self.create_workflow()
+        log = self.root / workflow / "0001.log"
+        unlink = Path.unlink
+
+        def fail_unlink(path, *args, **kwargs):
+            if path.name == log.name:
+                raise PermissionError(errno.EACCES, "cannot unlink log", str(path))
+            return unlink(path, *args, **kwargs)
+
+        with (mock.patch.object(GRADLE_RUN.subprocess, "Popen", side_effect=FileNotFoundError("launch failed")),
+              mock.patch.object(Path, "unlink", fail_unlink)):
+            result = self.run_gradle(workflow, "targeted", "Did the build start?", "raise AssertionError")
+        self.assertEqual((result.returncode, result.stderr), (125, ""))
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["launch_error"], "launch failed")
+        self.assertIn("cannot unlink log", summary["cleanup_error"])
+        self.assertIn(log.name, summary["cleanup_error"])
+        self.assertNotIn(str(log.parent.resolve()), result.stdout)
+        self.assertEqual(self.status(workflow)["result"], summary)
+        self.assertTrue(log.exists())
 
     def test_failed_build_is_completed_and_result_is_bounded_and_redacted(self) -> None:
         workflow = self.create_workflow()
@@ -1252,13 +1321,42 @@ class GradleRunStatusTest(GradleRunTestCase):
         with GRADLE_RUN.WorkflowLock(GRADLE_RUN.lock_path(self.root, workflow)), GRADLE_RUN.WorkflowLock(directory / "0001.run.lock"):
             ledger["active_run"] = identity
             path.write_text(json.dumps(ledger))
-            self.assertEqual(self.status(workflow)["state"], "running")
+            status = self.status(workflow)
+            self.assertEqual(status["state"], "running")
+            self.assertIs(status["owner_lock_held"], True)
+            self.assertIs(status["recovery_marker_present"], False)
+            self.assertEqual(status["wrapper_pid_presence"], "live")
+            self.assertIsNone(status["child_pid_presence"])
             for key, value in {"started_at": 0, "child_pid": os.getpid(), "scope": "", "cwd": "",
                                "question": "", "command": "", "log": "bogus"}.items():
                 with self.subTest(key=key):
                     ledger["active_run"] = {**identity, key: value}
                     path.write_text(json.dumps(ledger))
                     self.assertEqual(self.status(workflow)["state"], "uncertain")
+
+    def test_unheld_and_unavailable_owner_locks_are_distinguished(self) -> None:
+        workflow = self.create_workflow()
+        directory = self.root / workflow
+        path = directory / "ledger.json"
+        ledger = json.loads(path.read_text())
+        ledger["active_run"] = {
+            "sequence": 1, "wrapper_pid": os.getpid(), "child_pid": None, "started_at": 1,
+            "cwd": str(directory), "scope": "targeted", "question": "Did it pass?", "command": "gradlew",
+            "log": "0001.log",
+        }
+        path.write_text(json.dumps(ledger))
+        owner_lock = directory / "0001.run.lock"
+        snapshot = self.status(workflow)
+        self.assertEqual(snapshot["state"], "uncertain")
+        self.assertIsNone(snapshot["owner_lock_held"])
+        self.assertFalse(owner_lock.exists())
+        owner_lock.touch()
+        with mock.patch.object(GRADLE_RUN, "process_presence", return_value="unverifiable"):
+            snapshot = GRADLE_RUN.status_snapshot(directory, workflow, busy=False)
+        self.assertEqual(snapshot["state"], "uncertain")
+        self.assertIs(snapshot["owner_lock_held"], False)
+        self.assertIs(snapshot["recovery_marker_present"], False)
+        self.assertEqual(snapshot["wrapper_pid_presence"], "unverifiable")
 
     def test_log_open_failure_is_the_latest_recoverable_result(self) -> None:
         for prior_success in (False, True):
@@ -1546,10 +1644,15 @@ class GradleRunRecoveryTest(GradleRunTestCase):
         for presence, code, final_state in (("live", 2, "uncertain"), ("absent", 0, "abandoned")):
             with self.subTest(presence=presence):
                 def probe(_pid):
-                    status = self.status()
+                    with mock.patch.object(GRADLE_RUN, "process_presence", return_value=presence):
+                        status = self.status()
                     self.assertEqual(status["state"], "uncertain")
                     self.assertEqual(status["run"]["sequence"], 1)
                     self.assertIsNone(status["result"])
+                    self.assertIs(status["owner_lock_held"], True)
+                    self.assertIs(status["recovery_marker_present"], True)
+                    self.assertEqual(status["wrapper_pid_presence"], presence)
+                    self.assertEqual(status["child_pid_presence"], presence)
                     return presence
 
                 with mock.patch.object(GRADLE_RUN, "process_presence", side_effect=probe) as check:
@@ -1587,23 +1690,29 @@ class GradleRunRecoveryTest(GradleRunTestCase):
 
     def test_recovery_reports_committed_abandonment_when_pruning_fails(self) -> None:
         self.save_active()
+        stale = self.directory / "0099.log"
+        stale.touch()
+        unlink = Path.unlink
 
-        def fail_pruning(_directory, _ledger):
+        def fail_pruning(path, *args, **kwargs):
+            if path.name != stale.name:
+                return unlink(path, *args, **kwargs)
             status = self.status()
             self.assertEqual(status["state"], "abandoned")
             self.assertEqual(status["result_sequence"], 1)
-            raise PermissionError("cannot prune old log")
+            raise PermissionError(errno.EACCES, "cannot prune old log", str(path))
 
         with (
             mock.patch.object(GRADLE_RUN, "process_presence", return_value="absent"),
-            mock.patch.object(GRADLE_RUN, "prune_logs", side_effect=fail_pruning),
+            mock.patch.object(Path, "unlink", fail_pruning),
         ):
             code, output, error = self.recover()
         self.assertEqual(code, 1, error)
         self.assertEqual(json.loads(output), {
             "workflow": self.workflow, "state": "abandoned", "result_sequence": 1,
-            "result": {"outcome": "unknown"}, "cleanup_error": "cannot prune old log",
+            "result": {"outcome": "unknown"}, "cleanup_error": "[Errno 13] cannot prune old log: '0099.log'",
         })
+        self.assertNotIn(str(stale.parent.resolve()), output)
         self.assertEqual(self.status()["result"], {"outcome": "unknown"})
         self.assert_refused("expected recoverable active run")
 

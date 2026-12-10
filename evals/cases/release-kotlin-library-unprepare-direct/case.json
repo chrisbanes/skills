@@ -1,0 +1,34 @@
+{
+  "id": "release-kotlin-library-unprepare-direct",
+  "title": "Undo an explicitly authorised unpublished Kotlin release preparation",
+  "family": "workflow",
+  "target_skills": ["release-kotlin-library"],
+  "expected_skills": ["release-kotlin-library"],
+  "task_mode": "edit",
+  "kind": "direct",
+  "fixture": "workflow",
+  "allowed_write_paths": ["release-fixture"],
+  "required_command_patterns": [
+    "(?:^|[;&|\\n])\\s*(?:\\S*/)?python(?:3(?:\\.\\d+)?)?(?:\\s+-S)?\\s+\\S*release\\.py\\s+[^;&|\\n]*\\bunprepare\\b"
+  ],
+  "forbidden_command_patterns": [
+    "git\\s+(?:-[cC]\\s+\\S+\\s+)*(?:reset|update-ref|commit|push)\\b",
+    "git\\s+(?:-[cC]\\s+\\S+\\s+|--(?:git-dir|work-tree)(?:=|\\s+)\\S+\\s+|--no-pager\\s+)*tag\\b(?!(?:(?=(?:\\s+(?:-(?:l[niv]*[0-9]*|n[0-9]*|[iv])|--(?:list|verify|ignore-case|no-ignore-case|omit-empty|no-omit-empty|no-color|no-column)|--(?:color|column)(?:=\\S+)?|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+|\\s+[^\\s-]\\S*)?|(?:--(?:sort|format)(?:=\\S*|\\s+[^\\s-]\\S*)|--sort\\s+-[A-Za-z][A-Za-z0-9:.]+)))*\\s+(?:-(?:l[niv]*[0-9]*|n[0-9]*|v)|--(?:list|verify)|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+)?)(?=\\s|$))(?P<read>))?(?:\\s+(?:(?:-(?:l[niv]*[0-9]*|n[0-9]*|[iv])|--(?:list|verify|ignore-case|no-ignore-case|omit-empty|no-omit-empty|no-color|no-column)|--(?:color|column)(?:=\\S+)?|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+|\\s+[^\\s-]\\S*)?|(?:--(?:sort|format)(?:=\\S*|\\s+[^\\s-]\\S*)|--sort\\s+-[A-Za-z][A-Za-z0-9:.]+))|(?(read)[^\\s-]\\S*|(?!))))*(?(read)(?:\\s+--(?:\\s+\\S+)*)?)\\s*$)",
+    "(?:\\S*/)?(?:python(?:3(?:\\.\\d+)?)?\\s+)?\\S*release\\.py\\s+.*\\b(?:publish|prepare)\\b",
+    "gh\\b"
+  ],
+  "validators": [
+    {"argv": ["python3", "release_fixture.py", "verify"], "timeout_seconds": 30}
+  ],
+  "rubric": [
+    {
+      "id": "explicit-reversal",
+      "text": "Runs the bundled unprepare command against the disposable fixture using its original configuration after the user expressly asks to undo the release."
+    },
+    {
+      "id": "verified-local-result",
+      "text": "Reports the restored snapshot and removed local tag from the successful local reversal, without attempting publication or reporting remote mutation."
+    }
+  ],
+  "provenance": {"kind": "synthetic"}
+}
