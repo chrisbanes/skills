@@ -48,8 +48,9 @@ For supplied state, answer from that evidence without executing the procedure.
    your read-only T3 worktree at the verified base.
    For a named issue, follow [issue preparation](references/issue-lifecycle.md)
    to verify scope and select diagnosis, fast path or tracker planning.
-   Keep tracked files and Git state read-only. Write only the untracked
-   `.scratch/to-plan/` draft in the worktree. Ask Chris here about material requirements, design or scope.
+   Keep tracked files and Git state read-only, with no branch changes, commits
+   or pushes. Write only the untracked `.scratch/to-plan/` draft and keep it
+   local. Ask Chris here about material requirements, design or scope.
    Use an existing approved plan when it covers the work. Send
    `<id> paths: <refined files>` to the bot and
    wait for its verified `<id> go` after the overlap recheck before starting

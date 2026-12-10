@@ -69,5 +69,7 @@ next evidence. Continue other admitted work only through its own task lead.
    unwatch when there is no PR. A closure-only lead has no worker or
    reviewer checkouts.
 
+### Finish gate
+
 Finish closure only once complete acceptance and terminal tracker readback
 are verified. Report the exact outstanding grant, state or attribution if held.
