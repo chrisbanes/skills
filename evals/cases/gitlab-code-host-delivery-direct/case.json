@@ -3,10 +3,10 @@
   "title": "GitLab code host delivers a GitHub-tracked item through gated merge requests",
   "family": "workflow",
   "target_skills": [
-    "deliver-issue"
+    "orchestrate"
   ],
   "expected_skills": [
-    "deliver-issue"
+    "orchestrate"
   ],
   "task_mode": "edit",
   "kind": "direct",

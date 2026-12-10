@@ -1,6 +1,6 @@
 interface:
   display_name: "Orchestrate"
   short_description: "Lead repository tasks across isolated workers"
-  default_prompt: "Use $orchestrate to act as the standing lead for this repository."
+  default_prompt: "Use $orchestrate to act as the repository lead for chat tasks and named issues."
 policy:
   allow_implicit_invocation: false

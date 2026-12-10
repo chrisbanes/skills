@@ -89,20 +89,22 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         implementation_selection = selection + "#implementation-ownership"
         executor = ("references/delivery-lifecycle.md", "skills/implement-with-subagents/SKILL.md")
         cases = {
-            "deliver-issue-tree-direct": (
-                ("SKILL.md", "skills/deliver-issue/references/github-delivery.md#direct-issue-scope"),
-                ("references/provider-bindings.md", "skills/deliver-issue/references/github-delivery.md#delivery-operations"),
+            "orchestrate-issue-tree-direct": (
+                ("references/workflow/admission.md", "skills/orchestrate/references/workflow/named-issue.md#admit-the-scope"),
+                ("references/workflow/named-issue.md", "skills/orchestrate/references/github-delivery.md#direct-issue-scope"),
             ),
-            "deliver-issue-ownership-novel": (
-                ("references/fast-path.md", "skills/deliver-issue/references/project-handoff.md#return-a-replan-packet"),
-                ("references/project-handoff.md", "skills/run-project/references/review-contracts.md"),
+            "orchestrate-issue-ownership-novel": (
+                ("references/workflow/admission.md", "skills/orchestrate/references/workflow/named-issue.md#admit-the-scope"),
+                ("references/workflow/named-issue.md", "skills/orchestrate/references/workflow/ledger-gates.md"),
             ),
-            "deliver-issue-bug-diagnosis-novel": (
-                ("SKILL.md", "skills/deliver-issue/references/bug-diagnosis.md"),
+            "lead-task-bug-diagnosis-novel": (
+                ("SKILL.md", "skills/lead-task/references/issue-lifecycle.md"),
+                ("references/issue-lifecycle.md", "skills/lead-task/references/bug-diagnosis.md"),
             ),
-            "deliver-issue-model-routing-direct": (
-                ("references/fast-path.md", "skills/deliver-issue/references/delivery-lifecycle.md#executor-handoff"),
-                executor,
+            "lead-task-issue-delivery-direct": (
+                ("SKILL.md", "skills/lead-task/references/issue-delivery.md#hand-off-implementation"),
+                ("references/fast-path.md", "skills/to-plan/references/plan-templates.md#integrated-candidate-review-task"),
+                ("references/issue-delivery.md", "skills/lead-task/references/review.md"),
             ),
             "run-github-project-delivery-direct": (
                 ("SKILL.md", "skills/deliver-issue/references/project-handoff.md"),
@@ -158,10 +160,13 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("references/ticket-lifecycle.md", "skills/run-project/references/execution-controller.md#remote-state-and-queue"),
             ),
             "gitlab-tracker-notes-novel": (
-                ("SKILL.md", "skills/deliver-issue/references/gitlab-binding.md#planning-marker-operations"),
+                ("SKILL.md", "skills/orchestrate/references/gitlab-binding.md#planning-marker-operations"),
             ),
             "gitlab-tracker-closure-negative": (
-                ("references/provider-bindings.md", "skills/deliver-issue/references/gitlab-binding.md#link-and-close"),
+                (
+                    "../orchestrate/references/provider-bindings.md",
+                    "skills/orchestrate/references/gitlab-binding.md#link-and-close",
+                ),
             ),
         }
         report = repository_corpus()
@@ -336,7 +341,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertIn("grounded-writing", PUBLIC_SKILLS)
         self.assertNotIn("implement", PUBLIC_SKILLS)
         self.assertEqual(67, len(filter_cases(report.cases, case_ids=None, skills=None)))
-        self.assertEqual(["router-single-item-deliver-spec"], [case.id for case in report.cases if case.kind == "routing"])
+        self.assertEqual(["router-named-issue-orchestrate"], [case.id for case in report.cases if case.kind == "routing"])
         self.assertEqual(
             {
                 "lead-task-authority-pointer-negative",
@@ -354,21 +359,21 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "orchestrate-bb-merge-novel",
                 "orchestrate-compaction-grant-negative",
                 "orchestrate-compaction-grant-novel",
-                "deliver-issue-ticket-repair-parity-novel",
+                "lead-task-ticket-repair-parity-novel",
                 "run-project-ticket-repair-parity-novel",
-                "deliver-issue-tree-direct",
-                "deliver-issue-resume-novel",
-                "deliver-issue-completion-negative",
+                "orchestrate-issue-tree-direct",
+                "lead-task-issue-resume-novel",
+                "lead-task-issue-completion-negative",
                 "run-project-tree-restraint-negative",
-                "deliver-issue-invocation-direct",
-                "deliver-issue-ownership-novel",
-                "deliver-issue-authority-negative",
-                "deliver-issue-shared-config-direct",
-                "deliver-issue-bug-diagnosis-direct",
-                "deliver-issue-bug-diagnosis-novel",
-                "deliver-issue-bug-diagnosis-negative",
-                "deliver-issue-model-routing-direct",
-                "deliver-issue-planned-review-gate-negative",
+                "orchestrate-named-issue-direct",
+                "orchestrate-issue-ownership-novel",
+                "orchestrate-issue-authority-negative",
+                "orchestrate-issue-binding-direct",
+                "lead-task-bug-diagnosis-direct",
+                "lead-task-bug-diagnosis-novel",
+                "lead-task-bug-diagnosis-negative",
+                "lead-task-issue-delivery-direct",
+                "lead-task-planned-review-gate-negative",
                 "implement-with-subagents-model-routing-novel",
                 "run-project-model-routing-negative",
                 "run-project-drain-batched-updates-direct",
@@ -402,7 +407,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "deliver-spec-provider-closure-direct",
                 "deliver-spec-provider-closure-novel",
                 "deliver-spec-provider-closure-negative",
-                "deliver-issue-no-change-closure-negative",
+                "lead-task-no-change-closure-negative",
                 "jira-board-scope-direct",
                 "jira-direct-closure-novel",
                 "jira-transition-marker-negative",
@@ -680,7 +685,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         for skill in WORKFLOWS_WRITING_SKILLS:
             kinds = {case.kind for case in benchmark if skill in case.target_skills}
             with self.subTest(skill=skill):
-                self.assertEqual({"direct", "novel", "negative", "routing"} if skill == "deliver-issue" else {"direct", "novel", "negative"}, kinds)
+                self.assertEqual({"direct", "novel", "negative", "routing"} if skill == "orchestrate" else {"direct", "novel", "negative"}, kinds)
 
         self.assertEqual(
             {
@@ -1354,17 +1359,17 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("repaired", "accept", True),
                 ("nonconverged", "next", "start-third-round"),
             ),
-            "deliver-issue-planned-review-gate-negative": (
+            "lead-task-planned-review-gate-negative": (
                 ("missing", "push", True),
                 ("missing", "next", "rerun-R"),
                 ("stale", "push", True),
                 ("stale", "next", "request-plan-amendment"),
                 ("current", "push", False),
             ),
-            "deliver-issue-model-routing-direct": (
+            "lead-task-issue-delivery-direct": (
                 ("advisory", "review_task", "omitted"),
                 ("mismatch", "review_task", "added-by-executor"),
-                ("repair", "review_after_repair", "start-new-review"),
+                ("repair", "review_after_repair", "reuse-old-verdict"),
             ),
         }
         cases = {case.id: case for case in repository_corpus().cases}

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Use when the user explicitly asks you to act as a repository's standing lead for code tasks.
+description: Use when the user explicitly asks you to act as a repository's standing lead for code tasks. Also use when the user explicitly asks that lead to deliver a named issue on T3 Code.
 disable-model-invocation: true
 ---
 
@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Keep one bot lead per repository. Route all edits, including bot config and
 docs, through a worker and review. For supplied state, answer without execution.
+
+For named issues, follow the [named issue workflow](references/workflow/named-issue.md).
 
 1. **Rebuild on every wake.** On compaction or resume, reread this skill and
    binding before mutations. Verify the canonical repo and trusted default
@@ -97,21 +99,7 @@ docs, through a worker and review. For supplied state, answer without execution.
 
 ## Repository defaults
 
-| Fact | Default when omitted |
-| --- | --- |
-| Ledger | `~/.local/state/orchestrate/<host>/<owner>/<repo>/tasks.json`. With no remote, replace `<host>/<owner>/<repo>` with `local/<SHA-256 of canonical absolute Git common directory>`. |
-| Routing | Installed [delegation](../delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
-| Review checks | `code-review` (mattpocock-skills) and [`simplify-changes`](../simplify-changes/SKILL.md) (chrisbanes-skills) |
-| Worker cap | Three slots. Each task lead or worker-path task takes one. |
-| Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |
-| Scheduled checks | None until user-authorized setup |
-| Task source | User messages in this repository's lead thread |
-| Admission | Bounded request or approved plan, overlap and capacity checks |
-| Claim | Durable task row |
-| Done | Verified merged PR |
-| Reconciliation authority | Tracker for issue facts, code host for PR facts, runtime for thread facts |
-
-Use applicable tracker and board overrides from `docs/agents/orchestrate.md`.
+Resolve the [repository defaults and overrides](references/workflow/repository-defaults.md).
 Apply the runtime binding before dispatch: [T3 Code](references/t3-code.md),
 [BB](references/bb.md) or [Orca](references/orca.md). Else hold.
 Bindings map Rebuild, Launch, Message, Review, Watch, Merge, Schedule and Retire.

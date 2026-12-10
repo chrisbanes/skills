@@ -3,10 +3,10 @@
   "title": "Jira direct tree and closure",
   "family": "workflow",
   "target_skills": [
-    "deliver-issue"
+    "lead-task"
   ],
   "expected_skills": [
-    "deliver-issue"
+    "lead-task"
   ],
   "task_mode": "edit",
   "kind": "novel",

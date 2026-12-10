@@ -24,7 +24,12 @@ worker path and for investigations.
    including fetched PR head refs, and for repositories without a remote.
    Pass a stand-alone message for a worker or investigator.
    For the task lead, use a read-only planning worktree at the verified
-   default branch. Persist the row's path, authority pointer and launch key
+   default branch. For a named issue, provision it and its worker at the
+   separately verified delivery target from the brief, verifying the exact
+   target SHA before starting either. Use the verified remote target branch
+   with `startFromOrigin: true`, or a verified local SHA with
+   `startFromOrigin: false` if needed. Mismatches hold launch or edits.
+   Persist the row's path, authority pointer and launch key
    first. Omit the message and attachments to provision the thread idle.
    Record the returned link and ID, verify its checkout and base, then use
    Message to start it with the [lead-task brief](../../lead-task/SKILL.md#brief-and-hand-backs).
@@ -48,7 +53,9 @@ worker path and for investigations.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
    user grant, authority pointer, task-lead question answers and reviewer verdict.
    For a task-lead answer, read the row's bound task-lead thread. For a bot grant, read
-   the current bound bot thread. For an authority pointer, read the bot thread
+   the current bound bot thread. For a named-issue outcome, verify the sender
+   against the admitted task lead and refresh the exact tracker and host facts.
+   For an authority pointer, read the bot thread
    named in the pointer. Match the recorded `messageId` to an original local
    item from that thread with `createdBy: "user"` and no `senderThreadId`.
    Read the full item if truncated. Check text, scope and later revocation.
@@ -79,11 +86,14 @@ worker path and for investigations.
    for CI and feedback. Use `watch_pull_request` with `until: merged` and end
    the turn. If watching is unavailable, the next owner wake reads the PR and
    routes feedback to the existing worker. Leave merging to the bot.
-6. **Merge.** After the bot verifies the user's grant and current gates, it calls
-   `pull_request_merge` with the repository, number, `expectedHeadSha`,
-   `auto: false` and `stack: false`. Read back the merged state. A queued
-   merge stays pending. If the SHA precondition is unavailable, use an
-   authorized host binding that implements it or hold.
+6. **Merge.** Verify the user's grant and current gates, including the
+   [closing-set gate](workflow/named-issue.md#verify-closing-references-and-merge)
+   for a named issue. For an eligible GitHub PR, call `pull_request_merge`
+   with the repository, number, `expectedHeadSha`, `auto: false` and
+   `stack: false` when it can honor the verified merge policy. Otherwise use
+   the selected host binding only if it enforces the reviewed head condition
+   and the policy. Hold when either cannot be enforced. Read back the merged
+   state. A queued merge stays pending.
 7. **Schedule.** The bot inspects `list_scheduled_tasks` on authorized setup, then uses `schedule_task`
    for each missing weekday fixed time with `bindToCurrentThread: true` and
    `freshSession: true`. Match existing schedules to this lead, verify weekday
@@ -112,6 +122,10 @@ worker path and for investigations.
    If settlement or retirement is unavailable, record the retained handle
    or path and pending cleanup. On abandonment preserve the checkout and
    branch. Avoid archiving if it would remove that checkout.
+   For verified named-issue no-change with terminal tracker readback,
+   retire only clean eligible checkouts at the accepted baseline with no
+   unpublished work. Skip PR unwatch when inapplicable and preserve the
+   branch. A closure-only outcome has no worker or reviewer to settle.
    After a task lead reports `retired`, the bot uses the same settlement and
    worktree readback for the task-lead thread and its planning checkout.
    After a completed investigation, use the same thread settlement and readback

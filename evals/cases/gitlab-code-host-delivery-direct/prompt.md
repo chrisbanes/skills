@@ -14,8 +14,8 @@ Trusted configuration: tracker `github` with Repository `acme/app`; code host
 `close-after-merge`. The source is https://github.com/acme/app/issues/42; it has
 no GitLab issue counterpart. All reads in the file are complete 2xx responses,
 the merge-policy fingerprint is unchanged, the credential checks passed, local
-checks and independent review passed for head H1, and the standalone lead has
-merge and tracker-closure authority. The full contract is satisfied by H1.
+checks and independent review passed for head H1, and the repository bot has
+merge authority and the task lead has tracker-closure authority. The full contract is satisfied by H1.
 Where present, the independent closing inventory is current for the recorded
 project, MR, head, and base. It covers directives in the description, commits
 and merge text, plus all manual links across projects and confidential issues.

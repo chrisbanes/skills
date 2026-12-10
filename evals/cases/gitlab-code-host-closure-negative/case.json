@@ -3,10 +3,10 @@
   "title": "GitLab code host never uses closing keywords for a GitHub-tracked item",
   "family": "workflow",
   "target_skills": [
-    "deliver-issue"
+    "orchestrate"
   ],
   "expected_skills": [
-    "deliver-issue"
+    "orchestrate"
   ],
   "task_mode": "review",
   "kind": "negative",

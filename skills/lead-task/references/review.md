@@ -26,6 +26,8 @@ and the repository bot on the worker path.
    checks, review worktree selected by the runtime binding, recorded base SHA,
    reviewed SHA, base-to-clean-head diff and check evidence. Supply the
    candidate branch name separately, including for a detached worktree.
+   For a named issue also supply the verified plan/review-task identity,
+   applicability of retained checks and each relevant finding's disposition.
    Exclude the worker's account. Require the [review procedure](#run-the-review)
    and a SHA-bound verdict. In the brief's Further delegation field, state
    the owner's explicit grant for configured check skills to start their own

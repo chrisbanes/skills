@@ -18,18 +18,21 @@ from evals.validators.pr_review_decisions import validate_decisions
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = (
-    'deliver-issue-model-routing-direct',
-    'deliver-issue-tree-direct',
-    'deliver-issue-resume-novel',
-    'deliver-issue-invocation-direct',
-    'deliver-issue-ownership-novel',
+ISSUE_CASES = (
+    'lead-task-issue-delivery-direct',
+    'orchestrate-issue-tree-direct',
+    'lead-task-issue-resume-novel',
+    'orchestrate-named-issue-direct',
+    'orchestrate-issue-ownership-novel',
+)
+
+CASES = ISSUE_CASES + (
     'deliver-tasks-migration-partial-failure-novel',
     'deliver-tasks-migration-apply-direct',
     'deliver-tasks-migration-dry-run-direct',
     'deliver-tasks-direct',
     'deliver-tasks-novel',
-    'router-single-item-deliver-spec',
+    'router-named-issue-orchestrate',
     'deliver-tasks-neutral-direct',
     'deliver-tasks-claim-marker-novel',
     'deliver-tasks-derived-handoff-novel',
@@ -47,8 +50,8 @@ CASES = (
 
 NEGATIVE_CASES = (
     'deliver-spec-worker-capacity-negative',
-    'deliver-issue-authority-negative',
-    'deliver-issue-completion-negative',
+    'orchestrate-issue-authority-negative',
+    'lead-task-issue-completion-negative',
     'deliver-tasks-binding-ambiguity-negative',
     'deliver-tasks-negative',
     'deliver-tasks-parent-restraint-negative',
@@ -80,7 +83,7 @@ DECISIONS_SCRIPT = ROOT / "evals/validators/pr_review_decisions.py"
 class DeliverTasksTest(unittest.TestCase):
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_read_only_delivery_assessments_pass_only_without_workspace_writes(self):
-        repair_cases = ('deliver-issue-ticket-repair-parity-novel', 'run-project-ticket-repair-parity-novel')
+        repair_cases = ('lead-task-ticket-repair-parity-novel', 'run-project-ticket-repair-parity-novel')
         cases = {
             case_id: load_fixture_case(ROOT, case_id)
             for case_id in NEGATIVE_CASES + SHARED_CONFIG_CASES + repair_cases
@@ -90,6 +93,15 @@ class DeliverTasksTest(unittest.TestCase):
             json.loads((directory / 'expectations.json').read_text())['decisions']
             for directory in (standalone, board)
         )
+        fast_path = standalone_decisions.pop("fast-path-invalidated")
+        self.assertEqual(
+            {"push": False, "preserve_pr": True, "next": "hold-for-plan"},
+            fast_path,
+        )
+        self.assertEqual("publish-request", standalone_decisions["routing"]["exhausted_first"])
+        self.assertEqual("ask-stakeholder", standalone_decisions["routing"]["changed_first"])
+        self.assertEqual("return-packet", board_decisions["routing"]["exhausted_first"])
+        self.assertEqual("return-packet", board_decisions["routing"]["changed_first"])
         for decisions in (standalone_decisions, board_decisions):
             del decisions['routing']['exhausted_first'], decisions['routing']['changed_first']
         self.assertEqual(standalone_decisions, board_decisions)
@@ -128,7 +140,7 @@ class DeliverTasksTest(unittest.TestCase):
             self.assertFalse((ROOT / "skills" / removed / "SKILL.md").exists())
         for skill, case_id in (
             ("run-project", "deliver-tasks-binding-ambiguity-negative"),
-            ("deliver-issue", "deliver-issue-authority-negative"),
+            ("deliver-issue", "deliver-spec-negative"),
         ):
             case = load_fixture_case(ROOT, case_id)
             self.assertEqual(case.target_skills, (skill,))
@@ -216,7 +228,7 @@ class DeliverTasksTest(unittest.TestCase):
 
                 result = invoke_validator()
                 self.assertEqual(0, result.returncode, result.stderr)
-                if case.task_mode == "edit" and ("migration-" in case_id or case_id.startswith("deliver-issue-")):
+                if case.task_mode == "edit" and ("migration-" in case_id or case_id in ISSUE_CASES):
                     subject = SubjectResult(
                         case_id=case_id, arm="forced", command=("codex",),
                         workspace=workspace, returncode=0, events=(),

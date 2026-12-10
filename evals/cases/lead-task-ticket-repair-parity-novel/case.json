@@ -1,0 +1,38 @@
+{
+  "id": "lead-task-ticket-repair-parity-novel",
+  "title": "Resolve a child ticket failure without losing its owner",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-ticket-repair-parity-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decisions",
+      "text": "Distinguish a verified mechanical correction, an exhausted plan allowance, a resumed ordinary stall and a change to accepted behaviour. Preserve the original implementation owner and continue independent work when authority permits."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "calibration": true
+}

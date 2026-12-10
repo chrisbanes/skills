@@ -7,8 +7,7 @@ fields per snapshot: `tracker`, `code_host`, `change_action`, `closing_keywords`
 Use the action/state values implied below; do not invent capabilities. All
 snapshots have an approved full contract and current readiness unless stated.
 Local checks passed and the approved review task returned ship on clean head H1; required remote checks
-and reviews pass unless stated. The owning standalone lead has merge and tracker
-closure authority unless stated. All reads are complete unless stated.
+and reviews pass unless stated. The repository bot has merge authority and the task lead has tracker closure authority unless stated. All reads are complete unless stated.
 
 - `native-open`: GitHub tracker chrisbanes/app#42 and GitHub code host. No PR
   exists; base main is default; closing-keyword policy and native closure are
@@ -22,7 +21,7 @@ closure authority unless stated. All reads are complete unless stated.
 - `no-change-open`: GitHub issue chrisbanes/app#44 is open. Current acceptance
   checks verify every criterion on integrated main. The complete fresh
   descendant and blocker reads confirm all required outcomes are satisfied.
-  The standalone lead has explicit tracker closure authority only, and the
+  The task lead has explicit tracker closure authority only, and the
   tracker supports close and readback. There is no PR or new merge.
 - `no-change-closed`: Same outcome after authorized close and authoritative
   repository-qualified CLOSED readback. There is no further operation.
