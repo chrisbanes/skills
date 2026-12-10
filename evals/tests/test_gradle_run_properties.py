@@ -141,7 +141,14 @@ def test_redaction_masks_repeated_url_assignment_overlaps():
     assert GRADLE_RUN.redact(text) == "https://u:[REDACTED]\n" * 11_000
 
 
-def test_redaction_has_the_baseline_cross_line_assignment_limit():
-    # A first assignment consumes the second key, leaving its value on the next line.
-    assert GRADLE_RUN.redact('secret"=x api-key=\rCANARY') == 'secret"=[REDACTED]\rCANARY'
-    assert GRADLE_RUN.redact("secret=x api-key=\rCANARY") == "secret=[REDACTED]\rCANARY"
+def test_redaction_masks_cross_line_assignments():
+    assert GRADLE_RUN.redact('secret"=x api-key=\rCANARY') == 'secret"=x api-key=\r[REDACTED]'
+    assert GRADLE_RUN.redact("secret=x api-key=\rCANARY") == "secret=\r[REDACTED]"
+    assert GRADLE_RUN.redact('"tokenType": "Basic", password=\nCANARY') == '"tokenType": \n[REDACTED]'
+
+
+def test_redaction_requires_balanced_quotes_on_keys():
+    task = "Task ':app:generateTokenSecret': up-to-date"
+    assert GRADLE_RUN.redact(task) == task
+    assert GRADLE_RUN.redact('{"password": "CANARY"}') == '{"password": [REDACTED]'
+    assert GRADLE_RUN.redact("{'token': 'CANARY'}") == "{'token': [REDACTED]"

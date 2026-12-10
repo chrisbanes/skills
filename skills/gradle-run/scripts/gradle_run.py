@@ -59,8 +59,8 @@ AUTHORIZATION_VALUE = re.compile(
 )
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_ASSIGNMENT = re.compile(
-    r"(\b[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"
-    r"""[\w.-]*["']?\s*[:=]\s*)([^\r\n]+)""",
+    r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
+    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][ \t]*[\r\n]+)*[^\r\n]+)",
     re.IGNORECASE,
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
@@ -112,7 +112,9 @@ def redact(text: str) -> str:
     text = redact_strict_url_passwords(text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
-    text = SECRET_ASSIGNMENT.sub(r"\1[REDACTED]", text)
+    text = SECRET_ASSIGNMENT.sub(
+        lambda match: match[1] + "".join(LINE_END.findall(match["value"])) + "[REDACTED]", text,
+    )
     return URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
 
 
