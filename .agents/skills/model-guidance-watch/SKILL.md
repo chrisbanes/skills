@@ -120,8 +120,8 @@ isolation `worktree`, role `implementation`, and title
   `README.md`, and `evals/README.md`, and update them consistently, except
   the `<old ID>` in a `carried from <old ID>` note. Eval cases
   that name models include `delegation-*`,
-  `delegation-antigravity-*`, `subagent-handoff-*`,
-  `run-github-project-*routing*`, and `shepherd-large-log-helper-novel`. Do not
+  `delegation-antigravity-*`, `subagent-handoff-*`, and
+  `shepherd-large-log-helper-novel`. Do not
   edit `evals/artifacts/`, which is historical. If
   `skills/delegation/references/subagent-selection.md` would change,
   edit that file directly.

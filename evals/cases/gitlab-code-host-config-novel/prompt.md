@@ -1,4 +1,4 @@
-Assess the supplied immutable startup snapshots for a Project board run in
+Assess the supplied immutable startup snapshots for a GitLab-bound orchestrate run in
 read-only mode. Do not query providers or perform operations. The trusted
 committed configuration and each snapshot are in `gitlab-state.json`. Unless a
 snapshot says otherwise, the checkout origin matches the configured host and

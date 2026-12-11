@@ -3,10 +3,10 @@
   "title": "GitLab code-host startup handles drift, credentials and tier gaps",
   "family": "workflow",
   "target_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "expected_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "task_mode": "edit",
   "kind": "novel",

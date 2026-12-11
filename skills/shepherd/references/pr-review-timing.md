@@ -6,7 +6,7 @@ merge only with complete evidence applicable to the final head.
 1. Complete affected local checks, local integrated-candidate review and
    finding dispositions before publishing or requesting external review. For
    controlled issue and Project delivery, apply the
-   [planned review gate](../../deliver-issue/references/delivery-lifecycle.md#verify-the-planned-review).
+   [planned review gate](../../lead-task/references/issue-delivery.md#verify-the-planned-review).
    For other PRs with a declared review task, require its passing verdict on
    the exact clean candidate head. Return missing or stale results to the
    owning workflow to run the task. Honor
@@ -110,7 +110,7 @@ merge only with complete evidence applicable to the final head.
    global base failure to the selected workflow. Revert the suspect merge
    through a new PR only with explicit revert authority; otherwise report the
    exact revert needed. Reopen issues that merge closed through
-   [Unintended Closure](../../deliver-issue/references/github-delivery.md#unintended-closure)
+   [Unintended Closure](../../orchestrate/references/github-delivery.md#unintended-closure)
    and return the work to its implementation owner. Resume arming once the
    target branch is green again.
 

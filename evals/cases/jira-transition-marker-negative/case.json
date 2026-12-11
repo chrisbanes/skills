@@ -3,10 +3,10 @@
   "title": "Jira changed claims and marker safety",
   "family": "workflow",
   "target_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "expected_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "task_mode": "review",
   "kind": "negative",

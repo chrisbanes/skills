@@ -30,13 +30,6 @@
         "KAN-99",
         "https://other.atlassian.net/browse/OPS-1"
       ]
-    },
-    "priority-rank": {
-      "order": [
-        "B",
-        "C",
-        "A"
-      ]
     }
   }
 }

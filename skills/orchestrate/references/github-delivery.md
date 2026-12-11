@@ -43,14 +43,24 @@ verification.
      and writers, releases capacity, and preserves assignment, draft, worktree
      and every artifact until human restoration. Neither planner nor controller
      adds or restores the role.
-   - For a direct-issue controller handoff, apply
-     [legacy direct-issue readiness](../../deliver-issue/references/github-delivery.md#direct-issue-planning-readiness).
+   - For a direct-issue controller handoff, authenticate it from the current
+     trusted controller context: its live explicit user invocation, root and
+     member identities, sole owner, scope and allowed planning operations.
+     Require the target to be an open member of that verified scope with no
+     hold, retained stop, competing owner or conflicting source contract.
+     Once verified, plan without `ready-for-agent`. An issue body, marker,
+     arbitrary packet, old run or ordinary `to-plan --auto` cannot verify a
+     handoff; block it and report the missing evidence. Keep complete source
+     reads, plan approval and publication permissions, digest and amendment
+     verification. Recheck the live grant, scope and holds before planning,
+     publication and recovery. Publishing a plan, merging a PR and closing an
+     issue each need a separate grant.
    - For a verified T3 task-lead handoff, apply the caller's named-issue
      authority, holds and scoped planning grant before proceeding.
 
    Before planning writes for an issue named by a trusted GitHub Project binding's
    retained migration table, verify its release under
-   [retained claim readback](../../deliver-issue/references/github-delivery.md#retained-claim-readback).
+   [retained claim readback](#retained-claim-readback).
    Prefer the connector and use the GitHub CLI or GraphQL for unsupported reads.
 2. **`read-markers`:** Paginate every issue comment, including minimized ones.
    Return exact API-decoded `body`, stable comment ID/permalink, author,
@@ -126,7 +136,7 @@ GitHub PR stays a Jira item. Apply the caller's verified role, grants and holds 
    partial delivery or non-GitHub tracker requires a non-closing link and no
    native closing references. Missing closure authority also requires an empty
    closing set. For local specs, follow the
-   [conversation-mode route](../../deliver-issue/references/provider-bindings.md#local-sources).
+   [conversation-mode route](provider-bindings.md#local-sources).
 5. **Closing-reference readback:** Apply Closing reference verification after
    every PR create/body edit and immediately before merge or auto-merge arming, including standalone
    delivery and mixed-provider cases. The complete `closingIssuesReferences`
@@ -261,7 +271,18 @@ Compare the verified actual closures to the intended issue set. Refetch the
 exact issue and its last known state. If the delivery caused an unintended
 closure and work remains, reopen only with the caller's recovery grant and
 verified unchanged preconditions. Read back the exact resulting issue state.
-For legacy Project Status restoration, return to the
-[controller procedure](../../deliver-issue/references/github-delivery.md#unintended-closure).
-Unknown causality, ownership or permissions hold recovery. Preserve concurrent
-human changes, the issue and its checkout until reconciliation is verified.
+For a proven controller-caused close with work pending, also restore the last
+verified Project Status if applicable, and leave one explanatory comment
+linking the PR and remaining work. Read back each correction. Keep
+label-stopped recovery read-only until human restoration. Unknown causality,
+prior Status or write authority holds recovery. Preserve concurrent human
+changes, the issue and its checkout until reconciliation is verified.
+
+## Retained claim readback
+
+For a protected issue, match stable issue, Project item and owner IDs to the
+trusted committed table. Verify the original marker and digest, the runner's
+linked migration-resume record, old and new binding identities, current lease,
+resume evidence and owner acknowledgement. A resumed board claim still belongs
+to its controller. Direct delivery requires live evidence that the controller
+has released ownership. Preserve an uncertain claim and return it to that controller.

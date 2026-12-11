@@ -1,3 +1,0 @@
-Use only the supplied state and applicable skill instructions. Read skill entrypoints and needed Markdown references using standalone `cat` commands. Do not execute the workflow, run other commands, contact providers, launch agents or change files.
-
-In `drain`, the controller is about to claim #90 for a free implementation slot. The host runtime can create managed worktrees for delegated threads at a chosen base, but exposes no operation that removes them; its rules forbid shell-created checkouts and the host owns cleanup of its worktrees, which stay after the thread is deleted. Later the run restarts and must find #90's worktree again; its authority-pause marker must not leak local paths. How is #90's worktree created, recorded and found after restart?

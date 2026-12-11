@@ -40,15 +40,13 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `kotlin-api-design` | `compose-component-design`, `compose-performance`, `compose-state-and-effects`, `kotlin-control-flow` |
 | `kotlin-concurrency-and-flow` | `compose-state-and-effects`, `gradle-run`, `kotlin-control-flow` |
 | `kotlin-control-flow` | `gradle-run`, `kotlin-api-design`, `kotlin-concurrency-and-flow` |
-| `deliver-issue` | `implement-with-subagents` for implementation and repair, `shepherd` for PRs, `to-plan` for planning, `run-project` for board references, `orchestrate` for provider operations, `lead-task` for review method |
 | `gradle-run`, `simplify-changes` | `delegation` for routing and handoffs |
 | `implement-with-subagents` | `delegation` for routing and handoffs, `to-plan` for boundary validation, `lead-task` for review method |
 | `release-kotlin-library` | `changelog`, `gradle-run` |
-| `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes`, `deliver-issue` for legacy readiness rules |
+| `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `lead-task` | `orchestrate`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
-| `run-project` | `deliver-issue`, `implement-with-subagents`, `lead-task`, `shepherd`, `delegation`, `to-plan` |
-| `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
-| `to-plan` | `orchestrate` for tracker operations, `deliver-issue` for legacy tracker settings, `lead-task` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
+| `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, `orchestrate` for issue closure recovery |
+| `to-plan` | `orchestrate` for tracker operations and shared tracker settings, `lead-task` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -97,9 +95,6 @@ install them, and the workflows never install them implicitly.
 | Consumer | Requirement | Provider | Source and install |
 |---|---|---|---|
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) when the user or repository requires TDD | Conditional | `tdd` at approved test seams | [Matt Pocock's skills](https://github.com/mattpocock/skills): `npx skills add mattpocock/skills --skill tdd` |
-| [`run-project`](skills/run-project/SKILL.md) explicit/repository-required test-first work | Conditional | `tdd` | [Matt Pocock's skills](https://github.com/mattpocock/skills): `npx skills add mattpocock/skills --skill tdd` |
-| `run-project` Todo triage | Conditional | `triage` | [Matt Pocock's skills](https://github.com/mattpocock/skills): `npx skills add mattpocock/skills --skill triage` |
-| `run-project` Wayfinder lane | Conditional | `wayfinder`, `research` | [Matt Pocock's skills](https://github.com/mattpocock/skills): use `--skill wayfinder` or `--skill research`; see the [workflow provider matrix](skills/run-project/references/workflow-providers.md) |
 
 The default review task uses one fresh independent read-only reviewer
 against the approved source and repository standards; no external review skill
@@ -115,10 +110,7 @@ Delivery and planning select affected existing tests through shared-structure
 consumers and structural audits. Unsettled fixtures establish one sensitive case
 before expanding the acceptance matrix; established fixtures reuse valid evidence.
 
-Review mode in `implement-with-subagents`, and review or setup mode in
-`run-project`, do not require these external skills. See the
-[`run-project` provider matrix](skills/run-project/references/workflow-providers.md)
-for its lane-specific fallback and blocking behavior.
+Review mode in `implement-with-subagents` does not require these external skills.
 
 ## Skills
 
@@ -172,7 +164,6 @@ for its lane-specific fallback and blocking behavior.
 
 - [`simplify-changes`](skills/simplify-changes/SKILL.md) — review changed code for reuse, simpler logic, efficiency, and appropriate abstractions. A bare invocation reports findings. “Clean this up” applies and checks worthwhile edits.
 - [`sharpen`](skills/sharpen/SKILL.md) — explicitly challenge and sharpen a task, prompt, investigation, or recurring workflow before planning or execution using primary material, real instruments, independent outside judges, optional altitude reframing with explicit prerequisites, and method-based range without persona roleplay, pausing for user approval and leaving already-sharp tasks unchanged.
-- [`deliver-issue`](skills/deliver-issue/SKILL.md) — coordinate a named tracker issue and its descendants, or a verified board-controller handoff using the installed `implement-with-subagents` executor for each approved PR, diagnosis before planning for unresolved bugs in direct delivery, a planning-free fast path for small well-understood tickets, CI-supplied full-suite evidence, concurrent external review with verified draft support or earlier PR readiness, reusable scope approval and revision-isolated evidence with preservation checks, verification of the plan’s review verdict before the first push and after repairs, and PR shepherding, delivering to GitHub or GitLab code hosts; validate applicable live-qualification harness paths offline (isolated production stores for persistent paths, fake runtimes for asynchronous paths), then reconcile failures under bounded approved allowances.
 - [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) — assess readiness, prepare, and verify Kotlin library releases; check the `gradle-maven-publish-plugin` prerequisite, use `changelog` for notes, prepare Metalava API snapshots, and follow repository checks and publication gates.
 - [`gradle-run`](skills/gradle-run/SKILL.md) — run every agent-initiated Gradle command through a compact-output wrapper; recover run identity and bounded results by workflow ID with read-only status, and diagnose failures with optional investigation helpers.
 - [`delegation`](skills/delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery, Codex, Claude Code, and Antigravity/Gemini model routing, cross-provider model choice with advisory model hints, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
@@ -180,14 +171,15 @@ for its lane-specific fallback and blocking behavior.
 - [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and an explicit independent review task by default. Record the reason when the requester assigns review elsewhere. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
 - [`orchestrate`](skills/orchestrate/SKILL.md) — lead repository work from chat, named issues and a configured board. On T3 Code, admit issue outcomes in dependency order and assign each a task lead. New BB code tasks also get a task lead. The repository lead verifies the reviewed head and owns merge. Orca uses isolated workers.
 - [`lead-task`](skills/lead-task/SKILL.md) — verify the repository lead's brief, diagnose and plan named work as needed, coordinate one implementation worker and its review, verify PR delivery and reconcile issue closure.
-- [`run-project`](skills/run-project/SKILL.md) — explicitly triage, plan and deliver eligible tickets from a Project board, using Todo / In progress / Done, human-applied role authority, preserved label stops, scheduling and board review contracts supplied to the plan’s review task, with a GitHub or GitLab code host.
 - [`shepherd`](skills/shepherd/SKILL.md) — poll open PRs and MRs directly in the controller, using a read-only helper only for a bounded large failed-log question, or follow a host PR monitor's wake events (such as Claude desktop's Auto-fix) instead of polling, triage review comments (including GitLab discussion reply, resolve and approval reads), and repair CI failures with affected checks and required integrated-candidate validation; start external review during CI while retaining final-head merge gates.
 
 For a named issue or tree on T3 Code, ask the repository lead to deliver it
 through [`orchestrate`](skills/orchestrate/SKILL.md). Each outcome gets its
 own task lead, with a closure-only lead for a parent that has no PR of its
-own. Explicit legacy `deliver-issue` and `run-project` invocations remain
-available during the rollout.
+own. For a local spec without a tracker issue, use
+[`to-plan`](skills/to-plan/SKILL.md) in conversation mode to prepare one plan,
+then use [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md)
+to execute it. When authorized, open one MR from the verified integration branch.
 
 Resolve tracker and code host separately. The
 [GitHub](skills/orchestrate/references/github-delivery.md),
@@ -196,35 +188,21 @@ Resolve tracker and code host separately. The
 supported operations. Jira and GitLab are covered offline and are not used in
 production.
 
-When `run-project` has no explicit GitHub Project scope, it selects the sole
-visible open, non-template Project linked to the verified repository. Supply a
-Project URL when discovery is inconclusive.
-
 Repositories using Matt Pocock's setup can share tracker and triage settings
-with the delivery skills through `docs/agents/issue-tracker.md` and
+with `to-plan` and `orchestrate` through `docs/agents/issue-tracker.md` and
 `docs/agents/triage-labels.md`. Reference those files from trusted repository
-instructions. Legacy Project and delivery overrides use `docs/agents/deliver-tasks.md`. The T3 named-issue path uses the bot's committed `docs/agents/orchestrate.md` facts.
-Existing duplicate settings can coexist when they agree. See the
-[shared configuration rules](skills/deliver-issue/references/provider-bindings.md#shared-repository-configuration)
-and [setup procedure](skills/run-project/references/github-binding.md#additive-setup-for-an-existing-repository)
-before removing duplicate fields from an active binding.
-
-Delivery workflow migration: `run-github-project` is replaced by `run-project`;
-`deliver-tasks` is split into board execution and `deliver-issue`; `deliver-spec`
-is folded into their internal delivery procedures. All three old skill names are
-removed without aliases. Existing configuration paths and durable records retain
-their identities. For a local spec without a tracker issue, use
-[`to-plan`](skills/to-plan/SKILL.md) in conversation mode to prepare one plan,
-then use [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md)
-to execute it. When authorized, open one MR from the verified integration branch.
+instructions. The T3 named-issue path uses the bot's committed
+`docs/agents/orchestrate.md` facts. Existing duplicate settings can coexist
+when they agree. See the
+[shared configuration rules](skills/orchestrate/references/provider-bindings.md#shared-repository-configuration).
 
 Workflows that delegate agents share the [worker selection and handoff
 reference](skills/delegation/references/subagent-selection.md). Each workflow retains its own
 delegation trigger, authority, and acceptance rules.
 Implementation model and effort requests apply to the agent who edits across
-`implement-with-subagents`, `lead-task`, `deliver-issue`, and `run-project`, including the
+`implement-with-subagents` and `lead-task`, including the
 delivery fast path.
-Legacy direct delivery and board-dispatched tickets require the installed
+Task-lead delivery requires the installed
 [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) skill at implementation.
 The executor receives one approved PR's task graph, chooses ownership, and
 returns the candidate with evidence for each task and any named checks that
@@ -232,13 +210,13 @@ PR CI will run. Delivery verifies the review task passed at the candidate head
 before the first push. An approved plan missing the task goes back for amendment. In-scope CI
 or review findings resume the same executor and implementation owners.
 
-Planning and drain admission distinguish behavioral prerequisites, shared-file
+Planning and admission distinguish behavioral prerequisites, shared-file
 mutation conflicts and final integration requirements. Plan-proven independent
 preparation needs explicit slice ownership, permitted paths/resources, focused
 checks and a stop before shared edits; native blockers, accepted-plan ordering,
 resource grants and final integrated validation still apply.
 
-Workflows that create worktrees (`implement-with-subagents` and `run-project`) share the
+Workflows that create worktrees (`implement-with-subagents` and `orchestrate`) share the
 [checkout lifecycle](skills/implement-with-subagents/references/checkout-lifecycle.md).
 
 ### Delegation on another machine
@@ -406,10 +384,8 @@ for Astra and 5.6 coverage and its current evidence limits.
 | [`kotlin-control-flow`](skills/kotlin-control-flow/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`changelog`](skills/changelog/SKILL.md) | — | — | — |
-| [`deliver-issue`](skills/deliver-issue/SKILL.md) | — | — | — |
 | [`orchestrate`](skills/orchestrate/SKILL.md) | — | — | — |
 | [`lead-task`](skills/lead-task/SKILL.md) | — | — | — |
-| [`run-project`](skills/run-project/SKILL.md) | — | — | — |
 | [`grounded-writing`](skills/grounded-writing/SKILL.md) | 0.0% | 100.0% | 100.0% |
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) | — | — | 100.0% |
 | [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) | 0.0% | 100.0% | 100.0% |
@@ -478,10 +454,8 @@ recorded result. Run provenance and scorecards are in the
 | [`kotlin-control-flow`](skills/kotlin-control-flow/SKILL.md) | 61.1% | 94.4% | 100.0% |
 | [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) | 33.3% | 100.0% | 100.0% |
 | [`changelog`](skills/changelog/SKILL.md) | — | — | — |
-| [`deliver-issue`](skills/deliver-issue/SKILL.md) | — | — | — |
 | [`orchestrate`](skills/orchestrate/SKILL.md) | — | — | — |
 | [`lead-task`](skills/lead-task/SKILL.md) | — | — | — |
-| [`run-project`](skills/run-project/SKILL.md) | — | — | — |
 | [`grounded-writing`](skills/grounded-writing/SKILL.md) | 0.0% | 100.0% | 100.0% |
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) | — | — | 100.0% |
 | [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) | 16.7% | 100.0% | 100.0% |

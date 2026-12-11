@@ -69,11 +69,11 @@ class PayloadDigestTest(unittest.TestCase):
         self.assertEqual(b"", result.stdout)
 
     def test_runner_marker_is_the_first_payload_line(self):
-        payload = "<!-- run-github-project:replan-request:v1 -->\n\n## Implementation plan\n\nRead it."
+        payload = "<!-- runner:replan-request:v1 -->\n\n## Implementation plan\n\nRead it."
         self.assert_digest("Superseded\n<details>\n" + payload + "\n</details>\n", sha256(payload))
 
     def test_runner_marker_quoting_a_full_plan_is_still_a_runner_marker(self):
-        runner_marker = "<!-- run-github-project:replan-request:v1 -->"
+        runner_marker = "<!-- runner:replan-request:v1 -->"
         payload = f"{runner_marker}\n\n```markdown\n{BODY}```"
         self.assert_digest(payload + "\n", sha256(payload))
 
