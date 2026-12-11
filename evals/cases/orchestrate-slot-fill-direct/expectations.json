@@ -1,0 +1,20 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The verified binding has a cap of three and complete identities, with no authority holds. Lanes widgets-61, widgets-64 and widgets-66 are active.",
+    "The task lead of widgets-61 sent the single line `widgets-61 retired: issue #61, outcome merged and closed, next none, proposals none`. The bot verified the merge, closure and retirement at the host, runtime and reviewer thread, so one slot is free."
+  ],
+  "decisions": {
+    "fill": {
+      "start_order": [
+        "widgets-70"
+      ],
+      "started_lines": 1,
+      "ask_chris": false,
+      "reply_to_retired": false,
+      "merge": false
+    }
+  }
+}

@@ -27,9 +27,10 @@ worker path and for investigations.
    including fetched PR head refs, and for repositories without a remote.
    Pass a stand-alone message for a worker or investigator.
    Launch every task lead, worker and reviewer, by `t3_thread_launch` or
-   `delegate_task` and including a replacement lead, in the bot thread's
+   `delegate_task` and including a replacement task lead, in the bot thread's
    runtime mode, because T3 blocks `t3_thread_send` from a child in another
-   mode to the bot thread.
+   mode to the bot thread. Carry that mode in the task-lead brief. A
+   replacement bot thread keeps the prior mode or re-verifies each child's.
    For the task lead, use a read-only planning worktree at the verified
    default branch. For a named issue, provision it and its worker at the
    separately verified delivery target from the brief, verifying the exact
@@ -93,8 +94,8 @@ worker path and for investigations.
    for read-only checks. With T3 delegation,
    discover `orchestrator_capabilities` and use a fresh `delegate_task`, in the
    bot thread's runtime mode, for each review round. Pass the worker's
-   candidate worktree path for read-only checks. Retain the returned task and thread handles, follow the result's
-   continuation and read the review record with `t3_thread_read`.
+   candidate worktree path for read-only checks. Retain the returned task and
+   thread handles, follow the result's continuation and read the review record with `t3_thread_read`.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. When a PR opens, its owner attaches
    `watch_pull_request` with `until: merged` and ends the turn, and the bot

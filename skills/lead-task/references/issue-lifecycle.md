@@ -65,15 +65,16 @@ next evidence. Continue other admitted work only through its own task lead.
    still open. Return unintended closures through authorized recovery,
    preserving concurrent human changes. Never merge again to repair closure.
 4. Record the exact issue, checked baseline, acceptance evidence,
-   independent closure readback and pending operation in task state. Send
-   the single [`retired` hand-back](task-contract.md) once closure is
-   verified, or `cleanup pending` when closure is pending, and record its
-   receipt in task state. Retain the thread and evidence needed to finish closure.
-   Apply checkout retirement only to eligible resources. On a verified
-   no-change path, require a clean run-owned checkout at the accepted
-   baseline with no unpublished work. Preserve its branch and skip PR
-   unwatch when there is no PR. A closure-only lead has no worker or
-   reviewer checkouts.
+   independent closure readback, pending operation and any follow-up or eval
+   proposals in task state. Apply checkout retirement only to eligible
+   resources. On a verified no-change path, require a clean run-owned
+   checkout at the accepted baseline with no unpublished work. Preserve its
+   branch and skip PR unwatch when there is no PR. A closure-only lead has
+   no worker or reviewer checkouts. Then send the single
+   [`retired` hand-back](task-contract.md) once closure is verified and
+   retirement is complete, or `cleanup pending: closure <reason>` when closure
+   is pending, retaining the thread and evidence needed to finish it. Record
+   the receipt in task state.
 
 ### Finish gate
 

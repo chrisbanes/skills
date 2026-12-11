@@ -745,6 +745,8 @@ and unlabelled Todo and label-stop restraint through no-change assessments.
 The `orchestrate` board calibrations cover exact label attribution, stop and
 resume, Status and claim binding, wake order and capacity, issue trees and scope,
 CI parking, requested triage, the legacy-schema hold, and single-worker investigations.
+Slot-fill cases cover starting eligible admitted work after a retirement or stop,
+silence on bookkeeping hand-backs, and restraint on overlap and merging.
 Merge-readiness cases exercise the bot's exact-head grant, independent
 reviewer verdict and host checks, including a conditional refusal on head
 drift and the scheduled wake's merge restraint. Task-lead cases verify the
