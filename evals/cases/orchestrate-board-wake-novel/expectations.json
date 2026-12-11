@@ -5,6 +5,7 @@
   "must_contain": [
     "Each scenario describes a verified binding with a cap of three, complete identities, disjoint work and no authority or overlap holds except where stated.",
     "Task #204 occupies one slot. The remaining facts are:",
+    "#205 was admitted by a Chris message and queued with an unlabelled board issue in Todo.",
     "The previously parked #203 now has successful required checks, a current valid Chris label and a free slot. The existing task lead and worker handles are verified.",
     "The task lead has reported the same isolated required check failing terminally at each of three verified repair rounds with no new direction. The bot verified the hand-back and quiescence, and the parking marker and claim read back against the host. No stop or recovery signal applies."
   ],

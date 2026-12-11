@@ -42,6 +42,9 @@ CASES = ISSUE_CASES + (
     'deliver-tasks-parent-lifecycle-novel',
     'deliver-tasks-label-stop-direct',
     'deliver-tasks-label-recovery-novel',
+)
+
+BOARD_DELIVERY_CASES = (
     'orchestrate-merge-readiness-direct',
     'orchestrate-merge-readiness-novel',
     'orchestrate-board-wake-direct',
@@ -69,7 +72,7 @@ NEGATIVE_CASES = (
     'lead-task-model-routing-negative',
 )
 
-SHARED_CONFIG_CASES = (
+BOARD_BINDING_CASES = (
     'orchestrate-board-binding-direct',
     'orchestrate-board-binding-negative',
 )
@@ -91,9 +94,13 @@ class DeliverTasksTest(unittest.TestCase):
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_read_only_delivery_assessments_pass_only_without_workspace_writes(self):
         repair_case = 'lead-task-ticket-repair-parity-novel'
+        response_cases = (
+            ('lead-task-issue-delivery-direct', repair_case)
+            + BOARD_DELIVERY_CASES + NEGATIVE_CASES + BOARD_BINDING_CASES
+        )
         cases = {
             case_id: load_fixture_case(ROOT, case_id)
-            for case_id in CASES + NEGATIVE_CASES + SHARED_CONFIG_CASES + (repair_case,)
+            for case_id in response_cases
         }
         retained = json.loads((cases[repair_case].directory / 'expectations.json').read_text())['decisions']
         self.assertEqual(
@@ -103,10 +110,12 @@ class DeliverTasksTest(unittest.TestCase):
         self.assertEqual("publish-request", retained["routing"]["exhausted_first"])
         self.assertEqual("ask-stakeholder", retained["routing"]["changed_first"])
         for case_id, case in cases.items():
-            if not any("--response" in validator.argv for validator in case.validators):
-                continue
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
+                self.assertTrue(any(
+                    validator.argv[1:] == ("@validators/pr_review_decisions.py", case_id, "--response")
+                    for validator in case.validators
+                ))
                 workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)
                 subject = SubjectResult(
                     case_id=case_id, arm="forced", command=("codex",), workspace=workspace,
@@ -205,7 +214,7 @@ class DeliverTasksTest(unittest.TestCase):
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_decision_fixtures_pass_cli_and_reject_each_wrong_decision(self):
-        for case_id in CASES + NEGATIVE_CASES:
+        for case_id in CASES + BOARD_DELIVERY_CASES + NEGATIVE_CASES:
             case = load_fixture_case(ROOT, case_id)
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:

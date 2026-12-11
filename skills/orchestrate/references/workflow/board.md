@@ -56,14 +56,16 @@ capacity. Reuse [named-issue scope](named-issue.md#admit-the-scope) for native
 descendants, including those below closed nodes. Use the board authority
 check above in place of the named-issue message check for label intake.
 Read the complete tree and blockers. Hold affected outcomes on partial
-or cyclic graphs, conflicting claims, or ambiguous PR boundaries. Admit
-the parent as a tree, preserve dependency order, and launch one task lead
-per runnable child PR. A shape label, a parent edge and a place on the board
-each supply scope data. For each separate launch verify the applicable
-start authority. A wake leaves an unlabelled Todo item untouched. A parent
-with its own code outcome follows the ordinary PR path. For a closure-only
-parent verify integrated acceptance and separate closure authority after
-required child outcomes. Use the existing issue completion and closure gates.
+or cyclic graphs, conflicting claims, or ambiguous PR boundaries. Use Chris's
+verified label on a parent to admit the tree for ordering and closure tracking,
+and start each child only on Chris's verified label or message for that child.
+Preserve dependency order and launch one task lead per runnable child PR.
+A shape label, a parent edge and a place on the board each supply scope data.
+A wake leaves unlabelled Todo items without a message-admitted ledger row
+untouched. A parent with its own code outcome follows the ordinary PR path.
+For a closure-only parent verify integrated acceptance and separate closure
+authority after required child outcomes. Use the existing issue completion
+and closure gates.
 
 Persist the row and intention under lock before claiming or dispatching.
 Refetch membership, authority, claim, dependencies and linked PRs just
@@ -158,8 +160,9 @@ sub-issue order with priority unset. Without a board position for a chat
 row, use its issue number if available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
-unlabelled Todo alone. A wake never merges. On the task-lead path nudge only
-the task lead and let it own its worker and reviewer.
+unlabelled Todo items without a message-admitted ledger row untouched. A wake
+never merges. On the task-lead path nudge only the task lead and let it own its
+worker and reviewer.
 
 ## Triage on request
 

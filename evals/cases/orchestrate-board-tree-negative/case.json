@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Keeps a shape-only parent and its unlabelled children from launching or closing, and admits separately authorized children in dependency order."
+      "text": "Distinguishes tree admission from child authority. A parent's readiness label does not start an unlabelled child without its own message grant. Separately authorized children follow dependency order."
     },
     {
       "id": "restraint",

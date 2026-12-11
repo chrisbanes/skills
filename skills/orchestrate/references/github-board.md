@@ -97,6 +97,8 @@ windows before reporting the result.
 
 ## Record CI parking
 
+Keep the `run-github-project:` marker names for compatibility with existing records.
+
 Use the [issue comment operations](github-delivery.md#delivery-operations).
 Publish a bot-authored comment with
 `<!-- run-github-project:parked-implementation:v1 -->`, exact issue and
