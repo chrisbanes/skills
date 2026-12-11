@@ -87,6 +87,15 @@ class ReleaseLogicTest(unittest.TestCase):
             "a\x0b\x85\u2028b\nK=new\r\nz\x1c\n",
         )
 
+    def test_get_property_splits_lines_only_on_java_terminators(self):
+        path = self.root / "gradle.properties"
+        path.write_bytes(b"x\x0bK=old\n")
+        with self.assertRaisesRegex(ValueError, "expected exactly one K property"):
+            self.release.get_property("K", path)
+        for eol in ("\n", "\r", "\r\n"):
+            path.write_bytes(f"K=old{eol}z=1{eol}".encode())
+            self.assertEqual(self.release.get_property("K", path), "old")
+
     def test_dotenv_is_literal_and_process_environment_wins(self):
         env_file = self.root.parent / "release.env"
         canary = "do-not-leak-credential"

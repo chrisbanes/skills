@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -28,9 +29,9 @@ BLANKS = st.text(" \t", max_size=3)
 EOLS = st.sampled_from(("\n", "\r\n"))
 
 
-def value_chars(*, allow_space: bool, allow_dollar: bool, forbidden: str):
+def value_chars(*, allow_space: bool, forbidden: str):
     def ok(char: str) -> bool:
-        return (allow_space or not char.isspace()) and (allow_dollar or char != "$") and char not in forbidden
+        return (allow_space or not char.isspace()) and char not in forbidden
     return st.text(CHARS.filter(ok), max_size=20)
 
 
@@ -42,7 +43,7 @@ def literal(strategy):
     return strategy.filter(no_expansion)
 
 
-SINGLE = literal(value_chars(allow_space=True, allow_dollar=True, forbidden="'")).map(lambda v: f"'{v}'")
+SINGLE = literal(value_chars(allow_space=True, forbidden="'")).map(lambda v: f"'{v}'")
 
 
 def no_parameter(value: str) -> bool:
@@ -50,9 +51,9 @@ def no_parameter(value: str) -> bool:
 
 
 # A literal "$" is fine unless it starts a parameter expansion such as $HOME or $$.
-DOUBLE = literal(value_chars(allow_space=True, allow_dollar=True, forbidden='"')).filter(no_parameter).map(
+DOUBLE = literal(value_chars(allow_space=True, forbidden='"')).filter(no_parameter).map(
     lambda v: f'"{v}"')
-UNQUOTED = literal(value_chars(allow_space=False, allow_dollar=True, forbidden="'\"")).filter(
+UNQUOTED = literal(value_chars(allow_space=False, forbidden="'\"")).filter(
     lambda v: not v.startswith("#") and no_parameter(v))
 DOTENV_VALUES = st.one_of(SINGLE, DOUBLE, UNQUOTED)
 
@@ -96,7 +97,7 @@ def malformed_lines(draw):
         "expansion", "parameter", "bad_syntax",
     )))
     key = draw(KEYS)
-    tail = draw(value_chars(allow_space=False, allow_dollar=False, forbidden="'\"`#"))
+    tail = draw(value_chars(allow_space=False, forbidden="'\"`#$"))
     quote = draw(st.sampled_from(("'", '"')))
     unsupported = "unsupported .env syntax"
     if kind == "unterminated":
@@ -209,6 +210,29 @@ def test_updated_property_requires_exactly_one_key(key, new, text):
             path.write_bytes(content.encode("utf-8"))
             with pytest.raises(ValueError):
                 RELEASE.updated_property(key, new, path)
+
+
+SEPARATORS = st.sampled_from((*LINE_BREAKS, "\r\n"))
+
+
+@given(key=PROPERTY_KEYS, pieces=st.lists(st.tuples(st.booleans(), JAVA_TEXT, SEPARATORS), max_size=6))
+@example(key="K", pieces=[(False, "x", "\x0b"), (True, "", "\n")])
+def test_get_and_updated_property_agree_on_the_key_line(key, pieces):
+    assume(all(f"{key}=" not in text for _, text, _ in pieces))  # keep filler from imitating the tagged key
+    original = "".join((f"{key}=t{n};" if is_key else text) + sep for n, (is_key, text, sep) in enumerate(pieces))
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "gradle.properties"
+        path.write_bytes(original.encode("utf-8"))
+        try:
+            got = RELEASE.get_property(key, path)
+        except ValueError:
+            with pytest.raises(ValueError):
+                RELEASE.updated_property(key, "NEW", path)
+            return
+        # Tags are unique, so the rewritten line is the one whose value get_property returned.
+        tag = f"{key}={got.split(';')[0]};"
+        assert original.count(tag) == 1
+        assert RELEASE.updated_property(key, "NEW", path) == re.sub(re.escape(tag) + r"[^\r\n]*", f"{key}=NEW", original)
 
 
 UNRELEASED = st.sampled_from(("## Unreleased", "# Unreleased", "Unreleased"))

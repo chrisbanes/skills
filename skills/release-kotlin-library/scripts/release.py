@@ -315,10 +315,14 @@ def root_path(root: Path, configured_path: str, *, must_exist: bool = False) -> 
     return candidate
 
 
+def property_lines(path: Path) -> list[str]:
+    # Java .properties breaks lines only on \n, \r and \r\n; str.splitlines splits on more.
+    return re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+", path.read_bytes().decode("utf-8"))
+
+
 def get_property(key: str, path: Path) -> str:
     require_string(key, "version_key")
-    values = [line.split("=", 1)[1].strip() for line in path.read_text(encoding="utf-8").splitlines()
-              if line.startswith(f"{key}=")]
+    values = [line.split("=", 1)[1].strip() for line in property_lines(path) if line.startswith(f"{key}=")]
     if len(values) != 1:
         raise ValueError(f"expected exactly one {key} property in {path}")
     return values[0]
@@ -326,8 +330,7 @@ def get_property(key: str, path: Path) -> str:
 
 def updated_property(key: str, value: str, path: Path) -> str:
     require_string(key, "version_key")
-    # Java .properties breaks lines only on \n, \r and \r\n; str.splitlines splits on more.
-    lines = re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+", path.read_bytes().decode("utf-8"))
+    lines = property_lines(path)
     prefix = f"{key}="
     matches = [index for index, line in enumerate(lines) if line.startswith(prefix)]
     if len(matches) != 1:
