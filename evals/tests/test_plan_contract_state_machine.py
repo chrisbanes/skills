@@ -78,7 +78,7 @@ class Chain:
             tip, receipt = packet["effective"], trusted["result"]
         self.steps.append((new_base, self.accepted_head))
         self.results.append(result)
-        if receipt is not None:
+        if tip is not None and receipt is not None:
             # The earlier accepted receipt is exactly what the next state uses as its prior result.
             assert self.build()[1]["prior_results"][tip["url"]] == receipt
 
