@@ -1,0 +1,1 @@
+The lead thread runs in BB. In `new_bb`, a bounded code task is admitted with a free slot, a verified Chris message in the bot thread and no overlapping work. In `existing_bb`, a worker for another task is already implementing in BB, and its in-flight row records `path: worker`.

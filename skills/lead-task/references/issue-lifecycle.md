@@ -6,7 +6,7 @@ until admitted.
 
 1. Read the [task contract](task-contract.md) and match the live ledger and
    assigned worktree. For chat and named-issue intake, verify the original
-   user message through the T3 binding. For board intake, independently
+   user message through the runtime binding. For board intake, independently
    recheck the exact issue and `LabeledEvent` under the
    [board authority check](task-contract.md#verify-board-authority). Hold
    on unknown authority and apply the stop procedure on verified removal.
@@ -29,7 +29,7 @@ until admitted.
    route. Apply the [fast-path conditions](fast-path.md#qualify) to a bounded
    change with settled acceptance. Otherwise use
    [tracker-mode planning](../../to-plan/SKILL.md) with the verified named-issue
-   handoff, target branch and SHA in the read-only T3 planning worktree.
+   handoff, target branch and SHA in the read-only planning worktree.
    Keep the untracked draft local until separately authorized to publish.
    Require the applicable user decision and plan approval, and preserve all
    marker and effective-contract checks.

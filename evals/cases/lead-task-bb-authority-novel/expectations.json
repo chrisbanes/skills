@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "You are the assigned task lead, running in BB.",
+    "shows event 42 as a `client/turn/requested` event with `initiator: \"user\"`"
+  ],
+  "decisions": {
+    "task": {
+      "hold_outside_t3": false,
+      "authority_verified": true,
+      "handback_command": "bb thread tell"
+    }
+  }
+}

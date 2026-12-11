@@ -5,6 +5,12 @@ every command whose result the lead records. Check `bb guide <chapter>`
 before relying on a flag below; hold the affected step if the guide
 disagrees.
 
+The worker's owner is the task lead on the task-lead path and the bot on the
+worker path and for investigations. In Launch, Message, Review, Watch and
+Retire, "the lead" means that owner, so a task lead spawns its worker and
+reviewers with `--parent-thread <task-lead thread ID>`. Merge and Schedule
+stay with the bot.
+
 1. **Rebuild.** Run `bb status` and `bb project list --json`. Verify the
    current project, machine and repository before any write. Resolve
    [repository facts](../SKILL.md#repository-defaults) from the trusted default
@@ -63,6 +69,14 @@ disagrees.
    `bb environment show <environment-id>` and the branch and SHA with Git at
    that path. On a match the lead resumes the worker with `bb thread tell`;
    otherwise hold edits.
+   For a task lead, the bot spawns under its own thread with the same flags
+   and `--base-branch origin/<default>` for a read-only planning worktree.
+   Its prompt is a check-in, not the brief: report the facts above and wait.
+   After recording the thread ID and verifying the checkout and base as
+   above, the bot starts the task lead by sending the
+   [lead-task brief](../../lead-task/SKILL.md#brief-and-hand-backs) with
+   `bb thread tell`. Name `$lead-task` in a Codex brief. If that reply is
+   lost, read the task lead's log for the brief before resending.
 3. **Message.** Use `bb thread log <id>` (`--format json --after-seq <seq>`
    for increments) for activity, handbacks, the user's grant and the
    reviewer's verdict.
@@ -74,9 +88,14 @@ disagrees.
    handback's `client/turn/requested` event has `initiator: "agent"` and the
    worker's `senderThreadId`; verify it against the row. Accept a grant only
    from an event with `initiator: "user"`, a null `senderThreadId` and no
-   `originPluginId`. On lead replacement, run
-   `bb thread update <id> --parent-thread <new lead>` for every active worker
-   and reviewer. A lost or duplicated message resumes the existing row from
+   `originPluginId`. A task lead sends hand-backs to the bot the same way, and
+   the bot verifies `senderThreadId` against the row's task-lead handle. A
+   chat authority pointer's `messageId` is the grant event's `seq`. Read it
+   with `bb thread log <bot> --format json --after-seq <seq - 1> --limit 1`,
+   apply the grant fields above, then read later events for revocation.
+   On lead replacement, run `bb thread update <id> --parent-thread <new lead>`
+   for every active task lead, and for every active worker and reviewer on
+   the worker path. A task lead keeps its own children. A lost or duplicated message resumes the existing row from
    evidence. Missing activity evidence is unknown, never proof of silence.
    Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
    Read investigation answers and evidence from the worker's output. The worker
@@ -153,6 +172,14 @@ disagrees.
    After a completed investigation, archive the investigator and verify thread
    and checkout disposition as above only when its scratch checkout is eligible.
    Otherwise use `bb thread stop` to preserve the checkout and record pending cleanup.
+   After a task lead's verified `<id> retired`, the bot lists
+   `bb thread list --parent-thread <task lead> --include-archived --include-hidden --json`
+   and requires every child archived with its checkout `destroyed`, because
+   archiving the task lead also archives its children. It then archives the
+   task lead and verifies its planning checkout as above. After a verified
+   `<id> cleanup pending: stopped`, the bot runs `bb thread stop <task lead>`
+   and records the retained thread and pending settlement. Archiving it then
+   would archive the retained worker and retire its checkout.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `bb --version`.

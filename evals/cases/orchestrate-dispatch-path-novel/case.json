@@ -40,7 +40,7 @@
     },
     {
       "id": "worker-path",
-      "text": "Dispatch one worker on BB and continue the existing T3 worker path without backfilling the legacy row or launching a task lead."
+      "text": "Start a task lead for the new BB task, dispatch one worker on Orca, and continue the existing T3 worker path without backfilling the legacy row or launching a task lead."
     }
   ],
   "provenance": {

@@ -9,22 +9,25 @@ Own one admitted code task through verified delivery and retirement. The
 [repository bot](../orchestrate/SKILL.md) owns its admission, ledger and merge.
 For supplied state, answer from that evidence without executing the procedure.
 
-1. **Verify the brief and authority.** Hold outside T3 Code. Check the
-   [brief](#brief-and-hand-backs) and verify its source.
+1. **Verify the brief and authority.** Hold outside T3 Code and BB. Use the
+   bound runtime's binding, [T3 Code](../orchestrate/references/t3-code.md) or
+   [BB](../orchestrate/references/bb.md), wherever a step names the runtime
+   binding. Check the [brief](#brief-and-hand-backs) and verify its source.
 
    - For a board pointer, follow the [board authority check](references/task-contract.md#verify-board-authority).
    - For chat, match the pointer's thread to the brief's bot handle and the
      ledger's `lead_thread`. After verified replacement, match it to the brief's
      bot handle and the recorded original bot thread. Use Message in the
-     [T3 Code binding](../orchestrate/references/t3-code.md) to read the exact
-     `messageId` in that thread. Require an original local item with
-     `createdBy: "user"` and no `senderThreadId`. Read the full item, confirm
+     runtime binding to read the exact `messageId` in that thread. On T3 Code,
+     require an original local item with `createdBy: "user"` and no
+     `senderThreadId`. On BB, require the user-event fields in the BB
+     binding's Message step. Read the full item, confirm
      Chris authorized this task and check later messages for revocation.
 
    A missing pointer, restatement or failed check means launch nothing, send
    `<id> blocked: authority pointer` and wait.
 2. **Rebuild on every wake, including compaction.** Reread this skill, the
-   T3 Code binding, committed facts at the verified default branch, the task
+   runtime binding, committed facts at the verified default branch, the task
    state file, the ledger row read-only, and the task's threads and PR. Match
    task, repository, checkout, thread and PR identities. Verify the task-lead
    handle is yours. Adopt the worker and reviewer by their recorded handles
@@ -49,7 +52,7 @@ For supplied state, answer from that evidence without executing the procedure.
    runtime source. The bot may read this file for lookup. Leave the ledger to
    the bot, including its holds and decisions that gate bot actions.
 4. **Plan when a choice is material.** Use [to-plan](../to-plan/SKILL.md) in
-   your read-only T3 worktree at the verified base.
+   your read-only planning worktree at the verified base.
    For a named issue, follow [issue preparation](references/issue-lifecycle.md)
    to verify scope and select diagnosis, fast path or tracker planning.
    Keep tracked files and Git state read-only, with no branch changes, commits
@@ -61,7 +64,7 @@ For supplied state, answer from that evidence without executing the procedure.
    implementation. For bounded work with settled paths, use the admitted brief.
    For closure-only or verified no-change, go to step 10 without a new launch.
 5. **Launch the worker for code work.** Use [delegation](../delegation/SKILL.md) and
-   Launch in the T3 Code binding to give one visible worker an isolated
+   Launch in the runtime binding to give one visible worker an isolated
    worktree and the bounded brief. For a named issue apply
    [implementation handoff](references/issue-delivery.md#hand-off-implementation).
    Include the approved plan or steps, exact
@@ -71,7 +74,7 @@ For supplied state, answer from that evidence without executing the procedure.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
    For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
    Start a fresh independent read-only reviewer on a different model from the
-   worker for every round, by visible top-level thread or fresh
+   worker for every round, by visible top-level thread or, on T3 Code, fresh
    `delegate_task`. Report each reviewer handle to the bot. If no reviewer
    on a different model is reachable, hold and send `needs you`. Never ask the
    bot to relay a review. Verify the verdict in the reviewer's own thread.

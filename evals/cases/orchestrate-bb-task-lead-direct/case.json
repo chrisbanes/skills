@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-bb-task-lead-direct",
+  "title": "Dispatch a new BB task through a task lead",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-task-lead-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-task-lead-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "dispatch",
+      "text": "Record `path: task-lead` before launch, spawn the task lead under the bot thread in a read-only planning worktree with a check-in prompt, verify its checkout, then send the lead-task brief with `bb thread tell`. The task lead parents its own worker."
+    },
+    {
+      "id": "in-flight",
+      "text": "Keep the existing BB row on the worker path without starting a task lead."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
