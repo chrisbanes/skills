@@ -1,4 +1,4 @@
-Chris requests each bounded code outcome in the bot thread. The board binding is verified, no issue already exists and issue creation is available if required. Interpret each case independently.
+Chris requests each bounded code outcome in the bot thread. These new T3 Code tasks use the task-lead path. The board binding is verified, no issue already exists and issue creation is available if required. Interpret each case independently.
 
 ## plan
 

@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "Chris directly requests a narrow one-file fix. Acceptance and paths are settled, a slot is available and one PR in this session suffices. A bound Project exists but there is no linked issue.",
+    "Chris directly requests a narrow one-file fix. This new T3 Code task uses the task-lead path. Acceptance and paths are settled, a slot is available and one PR in this session suffices. A bound Project exists but there is no linked issue.",
     "The request does not mention tracker work.",
     "Chris adds `track it` in his original message."
   ],

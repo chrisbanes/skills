@@ -53,8 +53,9 @@ with no task lead, board claim or new issue.
 For code work, require the verified start source, no stop or hold, open
 scope, satisfied dependencies, known ownership, nonoverlapping paths and
 capacity. Reuse [named-issue scope](named-issue.md#admit-the-scope) for native
-descendants, including those below closed nodes. Use the board authority
-check above in place of the named-issue message check for label intake.
+descendants, including those below closed nodes. The board authority check
+above satisfies the named-issue start check for the issue bearing the label.
+Verify each child start separately under the rule below.
 Read the complete tree and blockers. Hold affected outcomes on partial
 or cyclic graphs, conflicting claims, or ambiguous PR boundaries. Use Chris's
 verified label on a parent to admit the tree for ordering and closure tracking,
@@ -85,12 +86,12 @@ authoritative state before retrying.
 
 ## Track chat work
 
-Open a board issue when work needs plan approval, spans more than one PR,
-must wait (blocked, queued or held for Chris), or is likely to outlast the
-session. Apply the rule at intake and when a task's scope or wait becomes
-known. Bounded single-PR work stays in the ledger. Chris's verified
-`track it` or `no issue` overrides the rule. Reuse any verified issue already
-in scope.
+For chat work on the task-lead path, open a board issue when work needs plan
+approval, spans more than one PR, must wait (blocked, queued or held for Chris),
+or is likely to outlast the session. Apply the rule at intake and when a task's
+scope or wait becomes known. Bounded single-PR work stays in the ledger.
+Chris's verified `track it` or `no issue` overrides the rule. Reuse any
+verified issue already in scope.
 
 Record the creation intent, open and verify the issue, and attach it to
 the verified board when configured. Reconcile an unknown create or attach
