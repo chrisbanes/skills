@@ -44,7 +44,7 @@ SINGLE = literal(value_chars(allow_space=True, allow_dollar=True, forbidden="'")
 DOUBLE = literal(value_chars(allow_space=True, allow_dollar=False, forbidden='"')).map(lambda v: f'"{v}"')
 UNQUOTED = literal(value_chars(allow_space=False, allow_dollar=False, forbidden="'\"")).filter(
     lambda v: not v.startswith("#"))
-QUOTED_VALUES = st.one_of(SINGLE, DOUBLE, UNQUOTED)
+DOTENV_VALUES = st.one_of(SINGLE, DOUBLE, UNQUOTED)
 
 
 def unquote(raw: str) -> str:
@@ -54,7 +54,7 @@ def unquote(raw: str) -> str:
 @st.composite
 def dotenv_files(draw):
     """Serialise a mapping into dotenv text with comments, blanks, prefixes, spacing and LF/CRLF."""
-    mapping = draw(st.dictionaries(KEYS, QUOTED_VALUES, max_size=5))
+    mapping = draw(st.dictionaries(KEYS, DOTENV_VALUES, max_size=5))
     prefixes = st.sampled_from(("", "export ", "export\t"))
     lines = [f"{draw(BLANKS)}{draw(prefixes)}{key}"
              f"{draw(BLANKS)}={draw(BLANKS)}{raw}{draw(BLANKS)}" for key, raw in mapping.items()]
@@ -250,3 +250,11 @@ def test_updated_changelog_leaves_an_unterminated_final_line_alone():
     config = RELEASE.ChangelogConfig({"unreleased_heading": "## Unreleased", "release_heading": "## {version}"})
     assert RELEASE.updated_changelog("## Unreleased\r\n\r\n- keep EOF", config, "1.0.0", "2026-01-01") == (
         "## Unreleased\r\n\r\n## 1.0.0\r\n\r\n- keep EOF")
+
+
+def test_updated_changelog_keeps_a_trailing_blank_line_and_refuses_a_second_application():
+    config = RELEASE.ChangelogConfig({"unreleased_heading": "## Unreleased", "release_heading": "## {version}"})
+    result = RELEASE.updated_changelog("## Unreleased\n\n- keep\n\n", config, "1.0.0", "2026-01-01")
+    assert result == "## Unreleased\n\n## 1.0.0\n\n- keep\n\n"
+    with pytest.raises(ValueError, match="already contains release heading"):
+        RELEASE.updated_changelog(result, config, "1.0.0", "2026-01-01")
