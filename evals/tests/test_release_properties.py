@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from hypothesis import example, given
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
 
@@ -70,6 +70,7 @@ def dotenv_files(draw):
 
 @given(dotenv_files())
 @example(({"A": "\\n\\\\ $HOME é🙂", "B": "x"}, "export A='\\n\\\\ $HOME é🙂'\r\nB=x"))
+@example(({"A": "a\\nb\\t", "B": "x\\ny"}, 'A="a\\nb\\t"\nB=\'x\\ny\''))
 @example(({"A": "$HOME", "B": ""}, "# c\r\n\n A = '$HOME' \r\nB=\"\"\r\n"))
 def test_dotenv_round_trips_supported_grammar(case):
     mapping, text = case
@@ -78,7 +79,7 @@ def test_dotenv_round_trips_supported_grammar(case):
 
 @st.composite
 def malformed_lines(draw):
-    """One unsupported line whose secret-looking value is the canary."""
+    """One unsupported line whose secret-looking value is the canary, plus its expected diagnostic."""
     kind = draw(st.sampled_from((
         "unterminated", "embedded_quote", "unquoted_space", "unquoted_quote", "hash_start",
         "expansion", "parameter", "bad_syntax",
@@ -86,35 +87,51 @@ def malformed_lines(draw):
     key = draw(KEYS)
     tail = draw(value_chars(allow_space=False, allow_dollar=False, forbidden="'\"`#"))
     quote = draw(st.sampled_from(("'", '"')))
+    unsupported = "unsupported .env syntax"
     if kind == "unterminated":
-        return f"{key}={quote}{CANARY}{tail}"
+        return f"{key}={quote}{CANARY}{tail}", "unterminated quoted value"
     if kind == "embedded_quote":
-        return f"{key}={quote}{CANARY}{quote}{tail}{quote}"
+        return f"{key}={quote}{CANARY}{quote}{tail}{quote}", unsupported
     if kind == "unquoted_space":
         space = draw(st.sampled_from((" ", "\t")))
-        return f"{key}={CANARY}{space}x{tail}"
+        return f"{key}={CANARY}{space}x{tail}", unsupported
     if kind == "unquoted_quote":
-        return f"{key}={CANARY}{quote}{tail}"
+        return f"{key}={CANARY}{quote}{tail}", unsupported
     if kind == "hash_start":
-        return f"{key}=#{CANARY}{tail}"
+        return f"{key}=#{CANARY}{tail}", unsupported
     if kind == "expansion":
         token = draw(st.sampled_from(("$(", "`", "${")))
         # Command substitution and backticks are rejected in every quote style.
         wrap = draw(st.sampled_from(("", "'", '"')))
-        return f"{key}={wrap}{CANARY}{token}{tail}{wrap}"
+        return f"{key}={wrap}{CANARY}{token}{tail}{wrap}", unsupported
     if kind == "parameter":
         wrap = draw(st.sampled_from(("", '"')))  # single quotes keep $VAR literal
         name = draw(st.sampled_from(list("AZaz09_?*@#!$-")))
-        return f"{key}={wrap}{CANARY}${name}{wrap}"
-    return draw(st.sampled_from((f"1{key}={CANARY}", f"{key} {CANARY}", f"{CANARY}", f"{key}:{CANARY}")))
+        return f"{key}={wrap}{CANARY}${name}{wrap}", unsupported
+    return draw(st.sampled_from((f"1{key}={CANARY}", f"{key} {CANARY}", f"{CANARY}", f"{key}:{CANARY}"))), unsupported
 
 
-@given(before=dotenv_files(), line=malformed_lines(), after=dotenv_files(), eol=EOLS)
-def test_dotenv_rejects_malformed_lines_without_leaking_the_value(before, line, after, eol):
-    text = before[1] + eol + line + eol + after[1]
+@given(before=dotenv_files(), bad=malformed_lines(), after=dotenv_files(), eol=EOLS)
+@example(({"A": "prior-secret"}, "A=prior-secret"), ("BROKEN", "unsupported .env syntax"),
+         ({"B": "later-secret"}, "B=later-secret"), "\n")
+def test_dotenv_rejects_malformed_lines_with_a_sanitized_diagnostic(before, bad, after, eol):
+    line, expected = bad
+    number = len((before[1] + eol).splitlines()) + 1
     with pytest.raises(ValueError) as error:
-        RELEASE.parse_dotenv(text)
-    assert CANARY not in str(error.value)
+        RELEASE.parse_dotenv(before[1] + eol + line + eol + after[1])
+    # The exact message form means no value, from this line or any other, can appear in it.
+    assert str(error.value) == f"{expected} on line {number}"
+
+
+@pytest.mark.parametrize("quote", ["", "'", '"'])
+@pytest.mark.parametrize("value", ["${HOME}", "$(whoami)", "`whoami`"])
+def test_dotenv_rejects_expansion_in_every_quote_style(quote, value):
+    with pytest.raises(ValueError, match="^unsupported .env syntax on line 1$"):
+        RELEASE.parse_dotenv(f"A={quote}{value}{quote}")
+
+
+def test_dotenv_double_quotes_do_not_process_escapes():
+    assert RELEASE.parse_dotenv('A="a\\nb\\t\\\\"') == {"A": "a\\nb\\t\\\\"}
 
 
 def test_dotenv_single_quotes_keep_parameters_literal():
@@ -122,12 +139,13 @@ def test_dotenv_single_quotes_keep_parameters_literal():
 
 
 @st.composite
-def line_files(draw, forbidden):
-    """Lines (text, eol) around one target line; returns (before, target_text, target_eol, after)."""
-    def plain(strategy):
-        return st.lists(st.tuples(strategy.filter(lambda t: not forbidden(t)), st.sampled_from(("\n", "\r\n", "\r"))),
-                        max_size=5)
-    before, after = draw(plain(TEXT)), draw(plain(TEXT))
+def line_files(draw, key):
+    """Lines (text, eol) before and after one target line, including keys that merely share its prefix."""
+    neighbours = st.builds(lambda suffix, value: f"{key}{suffix}={value}",
+                           st.sampled_from(("_STAGING", "X", "2", "_")), TEXT)
+    other = st.one_of(TEXT.filter(lambda t: not t.startswith(f"{key}=")), neighbours)
+    plain = st.lists(st.tuples(other, st.sampled_from(("\n", "\r\n", "\r"))), max_size=5)
+    before, after = draw(plain), draw(plain)
     eol = draw(st.sampled_from(("\n", "\r\n", "\r", "")))
     if eol == "" and after:  # a missing terminator is only possible on the last line
         eol = "\n"
@@ -139,7 +157,7 @@ PROPERTY_KEYS = st.sampled_from(("VERSION_NAME", "a", "A_b1"))
 
 @given(key=PROPERTY_KEYS, old=TEXT, new=TEXT, parts=st.data())
 def test_updated_property_changes_only_the_value_and_is_idempotent(key, old, new, parts):
-    before, eol, after = parts.draw(line_files(lambda t: t.startswith(f"{key}=")))
+    before, eol, after = parts.draw(line_files(key))
     head = "".join(text + e for text, e in before)
     tail = "".join(text + e for text, e in after)
     original = f"{head}{key}={old}{eol}{tail}"
@@ -174,6 +192,7 @@ CHANGELOG_TEXT = st.text(st.characters(blacklist_categories=("Cs",), blacklist_c
        trailing=BLANKS, eol=EOLS, data=st.data())
 def test_updated_changelog_touches_only_the_insertion_point(unreleased, template, version, date, trailing, eol, data):
     heading = template.replace("{version}", version).replace("{date}", date)
+    assume(heading != unreleased)  # a release heading equal to Unreleased is not a release
     reserved = {unreleased, heading}
     lines = st.lists(st.tuples(CHANGELOG_TEXT.filter(lambda t: t.rstrip(" \t") not in reserved), EOLS), max_size=5)
     head = "".join(text + e for text, e in data.draw(lines))
@@ -187,11 +206,9 @@ def test_updated_changelog_touches_only_the_insertion_point(unreleased, template
 
     assert result.startswith(prefix) and result.endswith(suffix)
     assert result == prefix + eol + eol + heading + suffix
-    # A second identical application fails closed and leaves the first result alone.
-    snapshot = str(result)
+    # A second identical application fails closed.
     with pytest.raises(ValueError, match="already contains release heading"):
         RELEASE.updated_changelog(result, config, version, date)
-    assert result == snapshot
 
 
 @given(unreleased=UNRELEASED, text=CHANGELOG_TEXT.filter(lambda t: not t.startswith(("#", "U"))))
