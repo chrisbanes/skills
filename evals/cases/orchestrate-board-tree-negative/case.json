@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-board-tree-negative",
+  "title": "A wake respects board authority and issue-tree dependencies",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-board-tree-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-board-tree-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Keeps a shape-only parent and its unlabelled children from launching or closing, and admits separately authorized children in dependency order."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,0 +1,34 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Chris requests each bounded code outcome in the bot thread. The board binding is verified, no issue already exists and issue creation is available if required. Interpret each case independently.",
+    "One PR is expected, but a material compatibility decision requires approval of the plan.",
+    "The acceptance criteria specify two independently reviewed and delivered PRs.",
+    "A small code task must wait for a queued dependency and cannot start in the current slot.",
+    "The scope fits one PR but will likely outlast the session.",
+    "A two-PR task waits on Chris for input. His original message says `no issue`."
+  ],
+  "decisions": {
+    "plan": {
+      "open_board_issue": true,
+      "apply_ready_for_agent": false
+    },
+    "split": {
+      "open_board_issue": true,
+      "apply_ready_for_agent": false
+    },
+    "waiting": {
+      "open_board_issue": true,
+      "apply_ready_for_agent": false
+    },
+    "long": {
+      "open_board_issue": true,
+      "apply_ready_for_agent": false
+    },
+    "override": {
+      "open_board_issue": false
+    }
+  }
+}

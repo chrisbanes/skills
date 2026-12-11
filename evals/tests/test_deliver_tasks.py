@@ -42,10 +42,13 @@ CASES = ISSUE_CASES + (
     'deliver-tasks-parent-lifecycle-novel',
     'deliver-tasks-label-stop-direct',
     'deliver-tasks-label-recovery-novel',
-    'run-project-drain-batched-updates-direct',
-    'run-project-drain-batched-updates-novel',
-    'run-project-merge-readiness-direct',
-    'run-project-merge-readiness-novel',
+    'orchestrate-merge-readiness-direct',
+    'orchestrate-merge-readiness-novel',
+    'orchestrate-board-wake-direct',
+    'orchestrate-board-wake-novel',
+    'orchestrate-board-label-stop-direct',
+    'orchestrate-issue-scope-direct',
+    'lead-task-stop-handback-novel',
 )
 
 NEGATIVE_CASES = (
@@ -56,15 +59,19 @@ NEGATIVE_CASES = (
     'deliver-tasks-negative',
     'deliver-tasks-parent-restraint-negative',
     'deliver-tasks-parked-negative',
-    'run-project-tree-restraint-negative',
-    'run-project-drain-batched-updates-negative',
-    'run-project-merge-readiness-negative',
+    'orchestrate-board-tree-negative',
+    'orchestrate-merge-readiness-negative',
+    'orchestrate-triage-on-request-negative',
+    'orchestrate-board-label-authority-negative',
+    'orchestrate-issue-scope-negative',
+    'orchestrate-board-legacy-schema-negative',
+    'orchestrate-investigation-single-worker-negative',
+    'lead-task-model-routing-negative',
 )
 
 SHARED_CONFIG_CASES = (
-    'run-project-shared-config-direct',
-    'run-project-shared-config-retained-novel',
-    'run-project-shared-config-conflict-negative',
+    'orchestrate-board-binding-direct',
+    'orchestrate-board-binding-negative',
 )
 
 
@@ -83,29 +90,21 @@ DECISIONS_SCRIPT = ROOT / "evals/validators/pr_review_decisions.py"
 class DeliverTasksTest(unittest.TestCase):
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
     def test_read_only_delivery_assessments_pass_only_without_workspace_writes(self):
-        repair_cases = ('lead-task-ticket-repair-parity-novel', 'run-project-ticket-repair-parity-novel')
+        repair_case = 'lead-task-ticket-repair-parity-novel'
         cases = {
             case_id: load_fixture_case(ROOT, case_id)
-            for case_id in NEGATIVE_CASES + SHARED_CONFIG_CASES + repair_cases
+            for case_id in CASES + NEGATIVE_CASES + SHARED_CONFIG_CASES + (repair_case,)
         }
-        standalone, board = (cases[case_id].directory for case_id in repair_cases)
-        standalone_decisions, board_decisions = (
-            json.loads((directory / 'expectations.json').read_text())['decisions']
-            for directory in (standalone, board)
-        )
-        fast_path = standalone_decisions.pop("fast-path-invalidated")
+        retained = json.loads((cases[repair_case].directory / 'expectations.json').read_text())['decisions']
         self.assertEqual(
             {"push": False, "preserve_pr": True, "next": "hold-for-plan"},
-            fast_path,
+            retained["fast-path-invalidated"],
         )
-        self.assertEqual("publish-request", standalone_decisions["routing"]["exhausted_first"])
-        self.assertEqual("ask-stakeholder", standalone_decisions["routing"]["changed_first"])
-        self.assertEqual("return-packet", board_decisions["routing"]["exhausted_first"])
-        self.assertEqual("return-packet", board_decisions["routing"]["changed_first"])
-        for decisions in (standalone_decisions, board_decisions):
-            del decisions['routing']['exhausted_first'], decisions['routing']['changed_first']
-        self.assertEqual(standalone_decisions, board_decisions)
+        self.assertEqual("publish-request", retained["routing"]["exhausted_first"])
+        self.assertEqual("ask-stakeholder", retained["routing"]["changed_first"])
         for case_id, case in cases.items():
+            if not any("--response" in validator.argv for validator in case.validators):
+                continue
             expected = json.loads((case.directory / "expectations.json").read_text())["decisions"]
             with self.subTest(case=case_id), tempfile.TemporaryDirectory() as directory:
                 workspace = stage_workspace(case, ROOT, Path(directory) / "fixture", enabled_skills=case.target_skills)

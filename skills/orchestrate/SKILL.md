@@ -90,7 +90,8 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Confirm delivery in the recipient thread before counting it. Reconcile replays
    or lost replies by key; hold on uncertainty. On the next distinct silent
    wake after confirmed delivery, escalate once and await the user.
-   Report one line per nonempty group: **closed** for rows verified merged,
+   Report one line per nonempty group. Use **closed** for verified merges,
+   **started** for verified starts,
    **nudged** for task leads or worker-path workers, **needs you** for each escalated
    task and its decision. A quiet wake posts one line.
 9. **Finish against the effective done rule.** Verify the merge at the host

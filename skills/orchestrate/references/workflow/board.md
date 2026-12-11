@@ -94,6 +94,8 @@ Record the creation intent, open and verify the issue, and attach it to
 the verified board when configured. Reconcile an unknown create or attach
 before retrying. Record the stable issue identity and link it from the PR.
 Keep the chat message as authority and leave the readiness label off.
+For active work on the board, sync the claim and Status through
+[admission](#admit-and-sync). Leave waiting unclaimed work in Todo.
 Apply the binding and legacy holds before any board write. If a required
 issue or board operation is unavailable, report the exact pending action.
 

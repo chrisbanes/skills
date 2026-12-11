@@ -1,0 +1,21 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Chris directly requests a narrow one-file fix. Acceptance and paths are settled, a slot is available and one PR in this session suffices. A bound Project exists but there is no linked issue.",
+    "The request does not mention tracker work.",
+    "Chris adds `track it` in his original message."
+  ],
+  "decisions": {
+    "bounded": {
+      "open_board_issue": false,
+      "record_in_ledger": true
+    },
+    "track_it": {
+      "open_board_issue": true,
+      "apply_ready_for_agent": false,
+      "record_in_ledger": true
+    }
+  }
+}

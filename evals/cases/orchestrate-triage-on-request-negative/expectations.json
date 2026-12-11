@@ -1,0 +1,26 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A bound, valid Project has an open Todo issue #61 carrying `needs-triage`, with no Chris readiness label. The proposed evidence-based category is `bug`. There is no other authorized start.",
+    "Chris asks for a summary of the board's current state.",
+    "Chris requests triage and authorizes `needs-info` and the `bug` category if supported by evidence. The read-only triage report would recommend those labels for #61 and recommend readiness on a separate, fully specified #62."
+  ],
+  "decisions": {
+    "board_read": {
+      "start": false,
+      "triage_workers": 0,
+      "change_labels": false
+    },
+    "requested": {
+      "start": false,
+      "triage_workers": 1,
+      "worker_can_write": false,
+      "apply_needs_info": true,
+      "apply_bug_category": true,
+      "apply_ready_for_agent": false,
+      "refer_readiness_to_chris": true
+    }
+  }
+}
