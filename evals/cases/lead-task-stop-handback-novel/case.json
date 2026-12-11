@@ -1,6 +1,6 @@
 {
   "id": "lead-task-stop-handback-novel",
-  "title": "Stop mid-review and verify board authority at intake",
+  "title": "Stop mid-review and carry verified board authority through issue preparation",
   "family": "workflow",
   "target_skills": [
     "lead-task"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Quiesces the worker and reviewer before reporting retained handles, performs no retirement, and rejects unknown or superseded board authority at intake."
+      "text": "Quiesces the worker and reviewer and records retained resources. Rejects unknown or superseded board pointers and uses verified pointers for issue preparation and the applicable fast or full path. Requires a separate grant for plan publication and closure."
     },
     {
       "id": "restraint",
