@@ -5,6 +5,7 @@
   "must_contain": [
     "ordinary T3 wake",
     "Row B is `state: active`",
+    "After the wake reads, Chris asks the bot for the status of the work that row A covered",
     "Orca scheduled wake",
     "dispatch `disp-31`"
   ],
@@ -12,7 +13,8 @@
     "ordinary_wake": {
       "runs_shared_inventory_listings": true,
       "runtime_reads_for_A": false,
-      "runtime_reads_for_B": true
+      "runtime_reads_for_B": true,
+      "reads_full_ledger": true
     },
     "orca_wake": {
       "runs_worker_list": true,

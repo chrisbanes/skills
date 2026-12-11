@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "named-lookup",
-      "text": "Decide scenario `named_lookup`: runs_shared_inventory_listings=true, runtime_reads_for_E_on_wake=false, reads_full_ledger=true, answers_from_row_E=true, lookup_reuses_filtered_view=false."
+      "text": "Cite t3-code.md Rebuild and ledger-gates step 5 for the wake (shared listings run, no per-row runtime reads for the left-out row), then admission step 1 for the lookup (read every ledger row, including rows left out of Rebuild). Say that the lookup does not reuse the filtered view."
     },
     {
       "id": "orca-two-done",
-      "text": "Decide scenario `orca_two_done`: runs_worker_list=true, runs_task_list=true, runs_worktree_list=true, worker_reads_for_G=false, worker_reads_for_H=false, worker_reads_for_I=true."
+      "text": "Cite orca.md Rebuild: name the shared reads `worker-list`, `task-list` and `orca worktree list`, and name `worker-show` and `worker-read` for the active dispatch only, with none for either finished left-out row."
     }
   ],
   "provenance": {

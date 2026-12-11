@@ -44,15 +44,15 @@
     },
     {
       "id": "never-created",
-      "text": "Decide scenario `never_created` from the recorded rule: E_in_view=false, F_in_view=true."
+      "text": "Cite ledger-gates step 5: a resource verified never created on this route counts as retired, while an unknown branch disposition keeps its row in view. Name each row's branch readback."
     },
     {
       "id": "hold-gained",
-      "text": "Decide scenario `hold_gained` from the recorded rule: G_in_view=true, G_returned_with_fields_complete=true."
+      "text": "Cite ledger-gates step 1 (recompute the view from persisted fields under the lock) and step 5 (a row gaining a hold returns to view). Say that the row comes back whole with its recorded identities, not rebuilt from the filtered view."
     },
     {
       "id": "live-dispatch",
-      "text": "Decide scenario `live_dispatch` from the recorded rule: H_in_view=true, reconcile_H_individually=true, J_in_view=false, reconcile_J_individually=false."
+      "text": "Cite ledger-gates step 5's conflicting-evidence rule: an exact recorded dispatch seen live is evidence to reconcile that row individually, and a title match alone is not an identity match. Contrast the two rows by the identities that differ."
     }
   ],
   "provenance": {

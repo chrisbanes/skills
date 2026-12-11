@@ -5,10 +5,12 @@
   "must_contain": [
     "named issue #412",
     "still holds it",
+    "no reviewer was launched",
     "Row U's branch is recorded absent",
     "never read back from the host",
     "legacy notes now say",
     "no recorded release evidence",
+    "launch key `lk-v-1`",
     "One `orca worktree list` inventory shows `/wt/w-12` as live",
     "whose name is similar to X's title"
   ],
@@ -23,6 +25,8 @@
     },
     "hold_in_notes": {
       "V_in_view": true,
+      "V_returned_with_fields_complete": true,
+      "V_identities_preserved": true,
       "keep_merge_held": true
     },
     "live_worktree": {

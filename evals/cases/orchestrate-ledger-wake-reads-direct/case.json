@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "ordinary-wake",
-      "text": "Decide scenario `ordinary_wake`: runs_shared_inventory_listings=true, runtime_reads_for_A=false, runtime_reads_for_B=true."
+      "text": "Cite ledger-gates step 5 and t3-code.md Rebuild: per-row `t3_thread_read` and `pull_request_read` happen only for rows that stay in view, while the shared `t3_thread_list` and `pull_request_list` inventories still run. Cite admission step 1 for why a lookup after the wake reads every ledger row instead of reusing the filtered view."
     },
     {
       "id": "orca-wake",
-      "text": "Decide scenario `orca_wake`: runs_worker_list=true, runs_task_list=true, runs_worktree_list=true, worker_reads_for_C=false, worker_reads_for_D=true."
+      "text": "Cite orca.md Rebuild: name the shared reads `worker-list`, `task-list` and `orca worktree list`, and name `worker-show` and `worker-read` for the active dispatch only, with none for the finished left-out row."
     }
   ],
   "provenance": {

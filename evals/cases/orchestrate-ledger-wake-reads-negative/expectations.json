@@ -11,7 +11,8 @@
   "decisions": {
     "lookup_other_row": {
       "K_in_view": false,
-      "runtime_reads_for_K": false
+      "runtime_reads_for_K": false,
+      "reads_full_ledger": true
     },
     "orca_similar_title": {
       "runs_worker_list": true,

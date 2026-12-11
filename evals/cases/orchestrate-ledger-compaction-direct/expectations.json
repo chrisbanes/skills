@@ -9,6 +9,7 @@
     "disposition is unknown",
     "reread the whole ledger file under the lock",
     "the repository's `holds` field now holds an active entry",
+    "launch key `lk-g-1`",
     "`disp-77` as live and unretired",
     "matches the task title of left-out row J"
   ],
@@ -23,7 +24,9 @@
     },
     "hold_gained": {
       "G_in_view": true,
-      "G_returned_with_fields_complete": true
+      "G_returned_with_fields_complete": true,
+      "G_identities_preserved": true,
+      "G_rebuilt_from_filtered_view": false
     },
     "live_dispatch": {
       "H_in_view": true,
