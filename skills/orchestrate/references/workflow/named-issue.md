@@ -46,8 +46,9 @@ its merge at the host before sending the merged hand-back.
    baseline and acceptance checks. The brief authorizes no implementation
    worker. Preserve uncertainty about a parent whose own work remains.
 5. Admit newly runnable outcomes after a verified completion hand-back or an
-   authorized interactive continuation. Scheduled wakes only reconcile
-   already admitted rows. Confirm and record purpose and exact scope at each
+   authorized interactive continuation. A [scheduled wake](board.md#run-a-wake)
+   may start already-admitted rows that are now free. Apply the board workflow
+   for new board intake. Confirm and record purpose and exact scope at each
    launch. Never duplicate a retained or unknown launch.
 
 ## Verify closing references and merge
