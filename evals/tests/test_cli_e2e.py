@@ -20,10 +20,31 @@ CODEX_EVENTS = [
     {"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}},
 ]
 # The first call prints the payload; later calls print the second one.
-FAKE = (
-    "#!/bin/sh\n[ \"$1\" = --version ] && echo 'fake 1.0.0' && exit 0\n"
-    "if [ -e '{payload}.called' ]; then cat '{second}'; else touch '{payload}.called'; cat '{payload}'; fi\n"
-)
+
+def fake_script(payload, second):
+    called, payload, second = (shlex.quote(str(x)) for x in (f"{payload}.called", payload, second))
+    return (
+        "#!/bin/sh\n[ \"$1\" = --version ] && echo 'fake 1.0.0' && exit 0\n"
+        f"if [ -e {called} ]; then cat {second}; else touch {called}; cat {payload}; fi\n"
+    )
+
+
+class FakeScriptTest(unittest.TestCase):
+    def test_payload_paths_with_apostrophes_are_quoted(self):
+        with tempfile.TemporaryDirectory(prefix="o'q-") as temp:
+            work = Path(temp)
+            payload, second = work / "p.jsonl", work / "s.jsonl"
+            payload.write_text("first\n", encoding="utf-8")
+            second.write_text("second\n", encoding="utf-8")
+            script = work / "fake"
+            script.write_text(fake_script(payload, second), encoding="utf-8")
+            script.chmod(0o755)
+            outputs = []
+            for _ in range(2):
+                completed = subprocess.run([str(script)], text=True, capture_output=True, timeout=30, check=False)
+                self.assertEqual(0, completed.returncode, completed.stderr)
+                outputs.append(completed.stdout)
+            self.assertEqual(["first\n", "second\n"], outputs)
 
 
 class CliEndToEndTest(unittest.TestCase):
@@ -58,7 +79,7 @@ class CliEndToEndTest(unittest.TestCase):
                 second_payload = self.work / f"{name}.second.jsonl"
                 for path_, content in ((payload, lines), (second_payload, second)):
                     path_.write_text("".join(json.dumps(line) + "\n" for line in content), encoding="utf-8")
-                (bin_dir / name).write_text(FAKE.format(payload=payload, second=second_payload), encoding="utf-8")
+                (bin_dir / name).write_text(fake_script(payload, second_payload), encoding="utf-8")
                 (bin_dir / name).chmod(0o755)
             home = self.work / "home"
             home.mkdir()
