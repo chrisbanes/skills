@@ -132,6 +132,8 @@ def test_dotenv_rejects_malformed_lines_with_a_sanitized_diagnostic(before, bad,
     ("OK=1\nA='CANARY", "unterminated quoted value on line 2"),
     ('OK=1\r\nA="CANARY', "unterminated quoted value on line 2"),
     ("A='", "unterminated quoted value on line 1"),
+    ("A='CANARY''tail'", "unsupported .env syntax on line 1"),
+    ('A="CANARY""tail"', "unsupported .env syntax on line 1"),
 ])
 def test_dotenv_rejects_fixed_malformed_cases_with_exact_diagnostics(text, message):
     with pytest.raises(ValueError) as error:
@@ -183,7 +185,6 @@ def test_updated_property_changes_only_the_value_and_is_idempotent(key, old, new
         path.write_bytes(original.encode("utf-8"))
         first = RELEASE.updated_property(key, new, path)
         assert first == f"{head}{key}={new}{eol}{tail}"
-        assert first.startswith(head) and first.endswith(eol + tail)
         path.write_bytes(first.encode("utf-8"))
         assert RELEASE.updated_property(key, new, path) == first
 
@@ -224,7 +225,6 @@ def test_updated_changelog_touches_only_the_insertion_point(unreleased, template
 
     result = RELEASE.updated_changelog(content, config, version, date)
 
-    assert result.startswith(prefix) and result.endswith(suffix)
     assert result == prefix + eol + eol + heading + suffix
     # A second identical application fails closed.
     with pytest.raises(ValueError, match="already contains release heading"):
