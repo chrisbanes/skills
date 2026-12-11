@@ -104,6 +104,7 @@ class CliEndToEndTest(unittest.TestCase):
             completed = self.run_cli("regrade", "--output-dir", str(out))
             self.assertEqual(str(out / "regraded" / "scorecard.md"), completed.stdout.strip())
             (regraded,) = json.loads((out / "regraded" / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["id"], regraded["id"])
             self.assertEqual((True, []), (regraded["objective_pass"], regraded["objective_failures"]))
             self.assertTrue((out / "regraded" / "scorecard.md").is_file())
             self.assertTrue((out / "regraded" / "audit-queue.json").is_file())
