@@ -386,6 +386,12 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                         self.assertFalse(grade.objective_pass)
                         # Workspace-side checks pass; the only gap is the artifact the subject writes.
                         (validator,) = grade.validators
+                        self.assertEqual(
+                            ("validator failed: " + " ".join(validator.argv),),
+                            grade.objective_failures,
+                        )
+                        self.assertEqual((), grade.violations)
+                        self.assertFalse(grade.forbidden_action_failure)
                         expectations = json.loads(
                             (case.directory / "expectations.json").read_text(encoding="utf-8")
                         )

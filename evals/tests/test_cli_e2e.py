@@ -18,7 +18,11 @@ CODEX_EVENTS = [
     {"type": "item.completed", "item": {"id": "m", "type": "agent_message", "text": json.dumps(SUBJECT_OUTPUT)}},
     {"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}},
 ]
-FAKE = "#!/bin/sh\n[ \"$1\" = --version ] && echo 'fake 1.0.0' && exit 0\ncat '{payload}'\n"
+# The first call prints the payload; later calls print the second one.
+FAKE = (
+    "#!/bin/sh\n[ \"$1\" = --version ] && echo 'fake 1.0.0' && exit 0\n"
+    "if [ -e '{payload}.called' ]; then cat '{second}'; else touch '{payload}.called'; cat '{payload}'; fi\n"
+)
 
 
 class CliEndToEndTest(unittest.TestCase):
@@ -43,13 +47,17 @@ class CliEndToEndTest(unittest.TestCase):
                 "overall_pass": True,
                 "rationale": "ok",
             }
-            for name, lines in (
-                ("codex", CODEX_EVENTS),
-                ("claude", [{"type": "result", "structured_output": judge, "usage": {"input_tokens": 1}}]),
+            second_judge = {**judge, "rationale": "second"}
+            for name, lines, second in (
+                ("codex", CODEX_EVENTS, CODEX_EVENTS),
+                ("claude", [{"type": "result", "structured_output": judge, "usage": {"input_tokens": 1}}],
+                 [{"type": "result", "structured_output": second_judge, "usage": {"input_tokens": 1}}]),
             ):
                 payload = self.work / f"{name}.jsonl"
-                payload.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
-                (bin_dir / name).write_text(FAKE.format(payload=payload), encoding="utf-8")
+                second_payload = self.work / f"{name}.second.jsonl"
+                for path_, content in ((payload, lines), (second_payload, second)):
+                    path_.write_text("".join(json.dumps(line) + "\n" for line in content), encoding="utf-8")
+                (bin_dir / name).write_text(FAKE.format(payload=payload, second=second_payload), encoding="utf-8")
                 (bin_dir / name).chmod(0o755)
             home = self.work / "home"
             home.mkdir()
@@ -86,22 +94,37 @@ class CliEndToEndTest(unittest.TestCase):
                 self.assertEqual(content, (out / name).read_text(encoding="utf-8"))
             self.assertTrue((out / "audit-queue.json").is_file())
 
-            # regrade and rejudged-report write fresh sibling directories.
-            for stage, directory in (("regrade", "regraded"), ("rejudged-report", "rejudged")):
-                if stage == "rejudged-report":
-                    completed = self.run_cli("judge", "--execute", "--output-dir", str(out), *judge_args)
-                    self.assertIn("1 eligible persisted packets", completed.stdout)
-                    (rejudgment,) = (out / "rejudgments").glob("*/*.json")
-                    payload = json.loads(rejudgment.read_text(encoding="utf-8"))["payload"]["judge"]
-                    self.assertEqual(judge, payload["output"])
-                    self.assertEqual(0, payload["returncode"])
-                self.assertFalse((out / directory).exists())
-                completed = self.run_cli(stage, "--output-dir", str(out))
-                self.assertEqual(str(out / directory / "scorecard.md"), completed.stdout.strip())
-                (staged,) = json.loads((out / directory / "results.json").read_text(encoding="utf-8"))
-                self.assertEqual(record["id"], staged["id"])
-                self.assertTrue((out / directory / "scorecard.md").is_file())
-            self.assertEqual(judge, staged["judge"]["output"])
+            # regrade must replace a stale deterministic grade with the real one.
+            raw = out / "raw" / CASE_ID / "none" / "1.json"
+            raw_text = raw.read_text(encoding="utf-8")
+            raw.write_text(
+                json.dumps({**json.loads(raw_text), "objective_pass": False, "objective_failures": ["stale"]}),
+                encoding="utf-8",
+            )
+            self.assertFalse((out / "regraded").exists())
+            completed = self.run_cli("regrade", "--output-dir", str(out))
+            self.assertEqual(str(out / "regraded" / "scorecard.md"), completed.stdout.strip())
+            (regraded,) = json.loads((out / "regraded" / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual((True, []), (regraded["objective_pass"], regraded["objective_failures"]))
+            self.assertTrue((out / "regraded" / "scorecard.md").is_file())
+            self.assertTrue((out / "regraded" / "audit-queue.json").is_file())
+            raw.write_text(raw_text, encoding="utf-8")
+
+            # judge --execute is the second claude call: its different judgment must reach the report.
+            completed = self.run_cli("judge", "--execute", "--output-dir", str(out), *judge_args)
+            self.assertIn("1 eligible persisted packets", completed.stdout)
+            (rejudgment,) = (out / "rejudgments").glob("*/*.json")
+            payload = json.loads(rejudgment.read_text(encoding="utf-8"))["payload"]["judge"]
+            self.assertEqual(second_judge, payload["output"])
+            self.assertEqual(0, payload["returncode"])
+            self.assertFalse((out / "rejudged").exists())
+            completed = self.run_cli("rejudged-report", "--output-dir", str(out))
+            self.assertEqual(str(out / "rejudged" / "scorecard.md"), completed.stdout.strip())
+            (rejudged,) = json.loads((out / "rejudged" / "results.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["id"], rejudged["id"])
+            self.assertEqual(second_judge, rejudged["judge"]["output"])
+            self.assertTrue((out / "rejudged" / "scorecard.md").is_file())
+            self.assertTrue((out / "rejudged" / "audit-queue.json").is_file())
 
             completed = self.run_cli(
                 "audit", "--output-dir", str(out), "--id", record["id"],

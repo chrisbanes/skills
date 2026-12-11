@@ -50,7 +50,6 @@ from evals.tests._fixtures import (
     forced_lines,
     sample_case,
 )
-from evals.tests.test_claude_runner import ClaudeForcedIntegrityTest  # noqa: F401  (re-collects its tests; drop to stop duplicates)
 from evals.tests.workspace_fixtures import use_direct_git
 
 
