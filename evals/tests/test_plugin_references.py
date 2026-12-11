@@ -63,10 +63,21 @@ def _code_names(cell: Token) -> set[str]:
 # must stay in that skill's directory. A legitimate mismatch, such as a historical note,
 # carries an HTML comment `<!-- owner-mismatch: ok -->` on the same line as the owner
 # name or the link.
-_OWNER_BEFORE = re.compile(r"\breferences? (?:in|from|of) (?:the )?$")
-_OWNER_AFTER = re.compile(r"^(?: skill)?['\u2019]s\b")
-_SENTENCE_END = re.compile(r"[.!?](?:\s+(?=[A-Z`\[])|$)")
+_OWNER_BEFORE = re.compile(r"\breferences? (?:in|from|of) (?:the )?$", re.IGNORECASE)
+_OWNER_AFTER = re.compile(r"^(?: skill)?['\u2019]s\b", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"[.!?](?:\s+(?=[A-Z])|\s*$)")
 _OWNER_MARKER = "owner-mismatch: ok"
+
+
+def _adjacent_text(children: list[Token], indexes: range) -> str:
+    """Join the text run beside a code span, stopping at the next code span, link or HTML."""
+    parts = []
+    for index in indexes:
+        child = children[index]
+        if child.type not in ("text", "softbreak", "hardbreak"):
+            break
+        parts.append(child.content if child.type == "text" else " ")
+    return "".join(parts[::-1] if indexes.step < 0 else parts)
 
 
 def owner_mismatches(source: Path, tokens: list[Token], skills: Path, installed: set[str]) -> list[str]:
@@ -84,7 +95,8 @@ def owner_mismatches(source: Path, tokens: list[Token], skills: Path, installed:
         lines, line = [], (token.map or (0,))[0] + offset + 1
         for child in children:
             lines.append(line)
-            line += child.type in ("softbreak", "hardbreak")
+            # markdown-it folds newlines in code spans into spaces, so only HTML can be counted
+            line += child.type in ("softbreak", "hardbreak") or child.content.count("\n") * (child.type == "html_inline")
         marked = {
             lines[i] for i, child in enumerate(children)
             if child.type == "html_inline" and _OWNER_MARKER in child.content
@@ -111,8 +123,8 @@ def owner_mismatches(source: Path, tokens: list[Token], skills: Path, installed:
                 if _SENTENCE_END.search(child.content):
                     flush()
             elif child.type == "code_inline" and child.content in installed:
-                before = children[i - 1].content if i and children[i - 1].type == "text" else ""
-                after = children[i + 1].content if i + 1 < len(children) and children[i + 1].type == "text" else ""
+                before = _adjacent_text(children, range(i - 1, -1, -1))
+                after = _adjacent_text(children, range(i + 1, len(children)))
                 if _OWNER_BEFORE.search(before) or _OWNER_AFTER.search(after):
                     owners.append((child.content, lines[i]))
             elif child.type in ("link_open", "image"):
@@ -171,6 +183,23 @@ class MarkdownReferencesTest(unittest.TestCase):
             self.assertEqual(
                 check(f"```markdown\n{mismatch}\n```\n\n``{mismatch}``"), [],
             )
+            for wrapped in (
+                f"the reference\nin `implement-with-subagents` is {link}.",
+                f"the reference in\n`implement-with-subagents` is {link}.",
+                f"the `implement-with-subagents`\nskill's reference is {link}",
+                f"Reference in `implement-with-subagents`: {link}",
+                f"- References in `implement-with-subagents`: {link}",
+            ):
+                with self.subTest(wrapped=wrapped):
+                    self.assertEqual(len(check(wrapped)), 1)
+            for separate in (
+                f"See the reference in `implement-with-subagents`. {link} is separate.",
+                f"See the reference in `implement-with-subagents`. `lead-task` has {link}.",
+            ):
+                with self.subTest(separate=separate):
+                    self.assertEqual(check(separate), [])
+            found, = check(f"Intro <!-- a\nb --> then the reference in `implement-with-subagents`: {link}")
+            self.assertIn("SKILL.md:6:", found)
 
 
 class PluginReferencesTest(unittest.TestCase):
