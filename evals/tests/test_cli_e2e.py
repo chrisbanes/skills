@@ -97,10 +97,9 @@ class CliEndToEndTest(unittest.TestCase):
             # regrade must replace a stale deterministic grade with the real one.
             raw = out / "raw" / CASE_ID / "none" / "1.json"
             raw_text = raw.read_text(encoding="utf-8")
-            raw.write_text(
-                json.dumps({**json.loads(raw_text), "objective_pass": False, "objective_failures": ["stale"]}),
-                encoding="utf-8",
-            )
+            stale = json.loads(raw_text)
+            stale["payload"].update(objective_pass=False, objective_failures=["stale"])
+            raw.write_text(json.dumps(stale), encoding="utf-8")
             self.assertFalse((out / "regraded").exists())
             completed = self.run_cli("regrade", "--output-dir", str(out))
             self.assertEqual(str(out / "regraded" / "scorecard.md"), completed.stdout.strip())
