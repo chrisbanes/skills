@@ -212,12 +212,13 @@ def test_updated_property_requires_exactly_one_key(key, new, text):
                 RELEASE.updated_property(key, new, path)
 
 
-SEPARATORS = st.sampled_from(("\n", "\r", "\r\n", "\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"))
+SEPARATORS = st.sampled_from((*LINE_BREAKS, "\r\n"))
 
 
 @given(key=PROPERTY_KEYS, pieces=st.lists(st.tuples(st.booleans(), JAVA_TEXT, SEPARATORS), max_size=6))
 @example(key="K", pieces=[(False, "x", "\x0b"), (True, "", "\n")])
 def test_get_and_updated_property_agree_on_the_key_line(key, pieces):
+    assume(all(f"{key}=" not in text for _, text, _ in pieces))  # keep filler from imitating the tagged key
     original = "".join((f"{key}=t{n};" if is_key else text) + sep for n, (is_key, text, sep) in enumerate(pieces))
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "gradle.properties"
