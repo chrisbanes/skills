@@ -104,7 +104,7 @@ For supplied state, answer from that evidence without executing the procedure.
     before final hand-back. Keep pending issue work recoverable. Use Retire in the binding to
     unwatch, settle the worker and each reviewer, and
     [retire their checkouts](../implement-with-subagents/references/checkout-lifecycle.md#retire),
-    applying the binding's reviewer-checkout rule.
+    applying the [reviewer-checkout rule](references/review.md#retire-reviewer-checkouts).
     Verify each thread and checkout's disposition. The bot settles this
     thread and retires its planning worktree after your hand-back.
 
