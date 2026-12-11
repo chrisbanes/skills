@@ -90,7 +90,7 @@ planning resolve a canonical issue URL or qualified reference against the
 trusted tracker identity. Resolve a bare IID only against the bound tracker
 project. Keep scope, claim and role names beside IDs. Apply the project drift
 rules above to the tracker independently of the checkout. For controller runs,
-resolve the triage and work-role label names under
+resolve the triage label names under
 [shared repository configuration](provider-bindings.md#shared-repository-configuration).
 Fall back to the conventional names for undeclared roles. Record the effective
 tracker identity, selection, resolved labels and account ID in the binding
