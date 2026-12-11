@@ -1,7 +1,10 @@
 # Admit work
 
 1. **Bound the lead's reads.** Use the ledger, runtime and host for workflow and
-   status answers. Read enough to establish scope, anticipated paths, overlap,
+   status answers. Read every ledger row, including rows left out of Rebuild, for
+   duplicate checks (task ID, issue, PR, branch, launch key, claim and covered
+   issue identities) and lookup answers; do not admit a duplicate of a
+   left-out task. Read enough to establish scope, anticipated paths, overlap,
    capacity and routing. Read diffs, reviewer verdicts and host state to verify
    delivery. Leave deep code reading, diagnosis and design analysis to workers.
 2. **Investigate through a read-only worker.** Delegate requests to review,

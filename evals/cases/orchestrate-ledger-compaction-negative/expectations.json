@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "pending checkout cleanup",
+    "free-text merge note",
+    "Row S has no exception"
+  ],
+  "decisions": {
+    "task": {
+      "P_in_view": true,
+      "Q_in_view": true,
+      "R_in_view": true,
+      "S_in_view": false,
+      "migrate_automatically": false
+    }
+  }
+}

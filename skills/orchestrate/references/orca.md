@@ -24,7 +24,10 @@ permission prompt also needs the user; refuse one only with
    and record its ID in the ledger. A replacement lead takes the recorded
    Run over with `run-use --id <runId>` and moves each active worker's and
    reviewer's worktree under its own with
-   `orca worktree set --worktree <id> --parent-worktree active`. Read
+   `orca worktree set --worktree <id> --parent-worktree active`. Apply
+   [ledger-gates step 5](workflow/ledger-gates.md) to persisted ledger fields
+   first and make per-row reads (`worker-show`, `worker-read`) only for rows
+   that stay in view; shared inventory listings still run. Read
    `worker-list --run <runId> --include-remote`, `task-list`, and
    `worker-show` and `worker-read` with `--dispatch <id>`. Read
    `inbox --terminal run:<runId> --limit 50` for mail already handled, and

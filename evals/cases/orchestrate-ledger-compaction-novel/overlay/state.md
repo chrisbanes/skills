@@ -1,0 +1,1 @@
+The repository bot holds the ledger lock while admitting a request. Chris explicitly asks it to deliver the named issue #412 as T3 task-lead work, and the bot verified his original message. Rebuild left out row K, a fully verified and cleaned-up `done` row whose covered-issue identity is #412. The bot's Rebuild view lacks row K, but the ledger file still holds it.

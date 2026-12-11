@@ -8,7 +8,11 @@ disagrees.
 1. **Rebuild.** Run `bb status` and `bb project list --json`. Verify the
    current project, machine and repository before any write. Resolve
    [repository facts](../SKILL.md#repository-defaults) from the trusted default
-   branch and the skill defaults. Rebuild with
+   branch and the skill defaults. Apply
+   [ledger-gates step 5](workflow/ledger-gates.md) to persisted ledger fields
+   first and make per-row reads (`bb thread show`, `bb thread log`) only for
+   rows that stay in view; shared inventory listings still run.
+   Rebuild with
    every page of `bb thread list --project <id> --include-archived --include-hidden --json`.
    Follow each `--offset` until a page comes back short. Then run
    `bb thread show <id> --json` and `bb thread log <id> --all` for unfinished

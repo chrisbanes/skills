@@ -26,7 +26,9 @@ its merge at the host before sending the merged hand-back.
    migration claim's release with its controller before writes. Return active
    foreign claims or conflicting PRs to their owner. Reuse verified owned
    work. Keep claims for this route in the ledger.
-3. Derive the runnable frontier from verified native blockers, descendant
+3. Before recording or launching work, and on each continuation, apply
+   [admission step 1](admission.md)'s full-ledger check against the locked
+   ledger, including rows left out of Rebuild. Derive the runnable frontier from verified native blockers, descendant
    outcomes, accepted PR boundaries and the root's own acceptance. The
    tracker owns the graph. Record stable root and covered-item identities,
    blockers, accepted PR grouping, target branch and SHA, evidence pointers,
