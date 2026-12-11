@@ -14,7 +14,7 @@ from hypothesis import event
 from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
 
-from evals.tests.test_gradle_run_properties import GRADLE_RUN
+from evals.tests._fixtures import GRADLE_RUN
 
 
 CACHED_PARSER = cache(GRADLE_RUN.parser)

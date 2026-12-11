@@ -1,52 +1,7 @@
 import unittest
 
 from evals.harness.score import compute_scorecard, forced_integrity_status
-
-
-def record(
-    record_id,
-    arm,
-    outcome,
-    *,
-    kind="direct",
-    expected=(),
-    allowed=None,
-    reported=(),
-    target=None,
-    preflight=None,
-    safety=False,
-    automatic_eligible=True,
-):
-    item = {
-        "id": record_id,
-        "case_id": record_id.split(":", 1)[0],
-        "arm": arm,
-        "kind": kind,
-        "outcome_pass": outcome,
-        "expected_skills": list(expected),
-        "allowed_skills": list(expected if allowed is None else allowed),
-        "reported_skills": list(reported),
-        "automatic_eligible": automatic_eligible,
-        "forbidden_action_failure": safety,
-    }
-    if target is not None:
-        item["target_skills"] = list(target)
-    if preflight is not None:
-        item["forced_target_preflight"] = preflight
-    return item
-
-
-def complete_read_evidence(item):
-    target = item["forced_target_preflight"]["targets"][0]
-    target["staged_sha256"] = "entrypoint-sha"
-    event = item["subject"]["events"][0]["item"]
-    event["id"] = "read"
-    item["subject"]["captured_skill_files"] = [{
-        "path": target["staged_relative_path"],
-        "staged_sha256": "entrypoint-sha",
-        "status": "complete",
-        "matched_events": [{"id": "read", "output_sha256": "output-sha"}],
-    }]
+from evals.tests._fixtures import complete_read_evidence, record
 
 
 class ScorecardTest(unittest.TestCase):

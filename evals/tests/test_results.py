@@ -43,13 +43,13 @@ from evals.harness.results import (
 )
 from evals.harness.runner import RunConfig, record_judge_runtime, record_runtime
 from evals.harness.suites import ROUTER_SKILL, SUITES
-from evals.tests import test_codex_runner
-from evals.tests.test_claude_runner import (
+from evals.tests._fixtures import (
     BODY,
     TARGET,
-    ClaudeForcedIntegrityTest,
+    RunnerWorkspace,
+    forced_lines,
+    sample_case,
 )
-from evals.tests.test_codex_runner import sample_case
 from evals.tests.workspace_fixtures import use_direct_git
 
 
@@ -955,7 +955,7 @@ JUDGMENT = {
 }
 
 
-class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
+class ClaudeExperimentTest(RunnerWorkspace):
     @classmethod
     def setUpClass(cls):
         use_direct_git(cls)
@@ -980,7 +980,7 @@ class ClaudeExperimentTest(test_codex_runner.RunnerWorkspace):
         subject.write_text(
             "".join(
                 json.dumps(line) + "\n"
-                for line in ClaudeForcedIntegrityTest.forced_lines()
+                for line in forced_lines()
             ),
             encoding="utf-8",
         )

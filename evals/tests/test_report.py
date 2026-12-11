@@ -12,7 +12,7 @@ from evals.harness.report import (
 )
 from evals.harness.results import write_text_atomically
 from evals.harness.score import compute_scorecard
-from evals.tests.test_score import complete_read_evidence, record
+from evals.tests._fixtures import complete_read_evidence, record
 
 
 class ReportTest(unittest.TestCase):

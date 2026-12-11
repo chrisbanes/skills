@@ -5,53 +5,14 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from evals.harness.cases import EvalCase, TaskMode, Validator, load_case
+from evals.harness.cases import EvalCase, Validator, load_case
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
 from evals.harness.experiment import _gradle_was_executed
 from evals.harness.grade import grade_subject
-from evals.harness.runner import SubjectResult, stage_workspace, subject_output_valid
+from evals.harness.runner import stage_workspace, subject_output_valid
 from evals.harness.shell import command_invocations, shell_source
-
-
-def make_case(root: Path, *, task_mode: TaskMode = "edit", validators=(), allowed=None):
-    return EvalCase(
-        id="case",
-        title="Case",
-        family="test",
-        target_skills=("compose-state-and-effects",),
-        expected_skills=("compose-state-and-effects",),
-        task_mode=task_mode,
-        kind="direct",
-        fixture="compose-jvm",
-        allowed_write_paths=tuple(allowed or ()),
-        validators=tuple(validators),
-        rubric=({"id": "correct", "text": "Correct"},),
-        provenance={"kind": "synthetic"},
-        prompt="Do it\n",
-        directory=root,
-    )
-
-
-def make_result(
-    workspace: Path, *, paths=(), events=(), output=None, returncode=0, arm="automatic"
-):
-    return SubjectResult(
-        case_id="case",
-        arm=arm,
-        command=("codex",),
-        workspace=workspace,
-        returncode=returncode,
-        events=tuple(events),
-        final_output=output
-        or {"summary": "done", "skills_used": ["compose-state-and-effects"], "evidence": ["diff"]},
-        usage={},
-        changed_paths=tuple(paths),
-        diff="",
-        stdout="",
-        stderr="",
-        elapsed_seconds=0.1,
-    )
+from evals.tests._fixtures import make_case, make_result
 
 
 class DeterministicGradeTest(unittest.TestCase):

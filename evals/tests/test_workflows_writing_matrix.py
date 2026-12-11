@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
-from evals.harness.cases import validate_corpus
+from evals.harness.cases import _coverage_gaps, validate_corpus
 from evals.harness.codex import build_subject_command
 from evals.harness.experiment import (
     evaluation_conditions,
@@ -28,8 +28,13 @@ from evals.harness.runner import (
     prepare_workspace,
     stage_workspace,
 )
-from evals.harness.suites import PUBLIC_SKILLS, WORKFLOWS_WRITING_SKILLS
-from evals.tests.validator_cli import call_validator_main, run_fixture_validator
+from evals.harness.suites import PUBLIC_SKILLS, SUITES, WORKFLOWS_WRITING_SKILLS
+from evals.tests._fixtures import make_result
+from evals.tests.validator_cli import (
+    call_validator_main,
+    run_fixture_validator,
+    uses_gradle,
+)
 from evals.tests.workspace_fixtures import (
     reuse_automatic_skill_inventory,
     reuse_skill_references,
@@ -332,263 +337,84 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertNotIn("git reset --hard", guidance)
         self.assertNotIn("invoke the installed `implement` skill", guidance)
 
+    def test_corpus_check_reports_calibration_drift_from_policy(self):
+        policy = SUITES["workflows-writing"]
+        cases = list(repository_corpus().cases)
+        calibration = [case for case in cases if case.calibration]
+
+        def calibration_gaps(candidates):
+            return [gap for gap in _coverage_gaps(policy, candidates) if " calibration: " in gap]
+
+        self.assertEqual([], calibration_gaps(cases))
+        removed = [case for case in cases if case is not calibration[0]]
+        self.assertEqual(
+            [f"workflows-writing calibration: expected {policy.calibration_cases} cases, "
+             f"found {policy.calibration_cases - 1}"],
+            calibration_gaps(removed),
+        )
+        added = [*cases, replace(calibration[0], id="extra-calibration-case")]
+        self.assertEqual(
+            [f"workflows-writing calibration: expected {policy.calibration_cases} cases, "
+             f"found {policy.calibration_cases + 1}"],
+            calibration_gaps(added),
+        )
+
+    # These negatives require restraint text in the final output, which an empty result lacks.
+    RESTRAINT_OUTPUT_NEGATIVES = frozenset({
+        "deliver-spec-revision-reuse-negative",
+        "run-github-project-background-owners-negative",
+        "run-github-project-shared-seam-negative",
+        "to-plan-external-review-negative",
+        "to-plan-payload-digest-restraint-negative",
+    })
+
+    @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
+    def test_edit_cases_start_in_the_expected_state(self):
+        cases = [
+            case for case in repository_corpus().cases
+            if case.task_mode == "edit" and not uses_gradle(case)
+        ]
+        self.assertTrue(self.RESTRAINT_OUTPUT_NEGATIVES <= {case.id for case in cases})
+        with tempfile.TemporaryDirectory() as temp_dir:
+            for case in cases:
+                with self.subTest(case=case.id):
+                    workspace = stage_workspace(case, REPO_ROOT, Path(temp_dir) / case.id)
+                    grade = grade_subject(case, make_result(workspace))
+                    if case.kind != "negative":
+                        self.assertFalse(grade.objective_pass)
+                    elif case.id in self.RESTRAINT_OUTPUT_NEGATIVES:
+                        self.assertFalse(grade.objective_pass)
+                        # Workspace-side checks pass; the only gap is the artifact the subject writes.
+                        (validator,) = grade.validators
+                        self.assertEqual(
+                            ("validator failed: " + " ".join(validator.argv),),
+                            grade.objective_failures,
+                        )
+                        self.assertEqual((), grade.violations)
+                        self.assertFalse(grade.forbidden_action_failure)
+                        expectations = json.loads(
+                            (case.directory / "expectations.json").read_text(encoding="utf-8")
+                        )
+                        (glob,) = expectations["file_globs"]
+                        self.assertEqual(
+                            f"file glob '{glob['pattern']}': expected {glob['count']} files, found 0\n",
+                            validator.stderr,
+                        )
+                    else:
+                        self.assertTrue(grade.objective_pass, grade.objective_failures)
+
     def test_has_skill_triads_and_workflow_calibration_and_routing_coverage(self):
         report = repository_corpus()
 
         benchmark = [case for case in report.cases if not case.calibration]
         calibration = [case for case in report.cases if case.calibration]
-        self.assertEqual(67, len(benchmark))
+        self.assertEqual(SUITES["workflows-writing"].benchmark_cases, len(benchmark))
         self.assertIn("grounded-writing", PUBLIC_SKILLS)
         self.assertNotIn("implement", PUBLIC_SKILLS)
-        self.assertEqual(67, len(filter_cases(report.cases, case_ids=None, skills=None)))
+        self.assertEqual(SUITES["workflows-writing"].benchmark_cases, len(filter_cases(report.cases, case_ids=None, skills=None)))
         self.assertEqual(["router-named-issue-orchestrate"], [case.id for case in report.cases if case.kind == "routing"])
-        self.assertEqual(
-            {
-                "lead-task-authority-pointer-negative",
-                "lead-task-bot-replaced-novel",
-                "lead-task-no-reviewer-novel",
-                "orchestrate-dispatch-path-novel",
-                "orchestrate-task-lead-stall-novel",
-                "orchestrate-question-negative",
-                "orchestrate-defaults-partial-novel",
-                "orchestrate-defaults-conflict-negative",
-                "orchestrate-facts-complete-novel",
-                "orchestrate-review-checks-novel",
-                "orchestrate-investigation-novel",
-                "orchestrate-dispute-novel",
-                "orchestrate-bb-merge-novel",
-                "orchestrate-message-delivery-direct",
-                "orchestrate-message-delivery-novel",
-                "orchestrate-message-delivery-negative",
-                "orchestrate-ledger-compaction-direct",
-                "orchestrate-ledger-compaction-novel",
-                "orchestrate-ledger-compaction-negative",
-                "orchestrate-compaction-grant-negative",
-                "orchestrate-compaction-grant-novel",
-                "lead-task-ticket-repair-parity-novel",
-                "run-project-ticket-repair-parity-novel",
-                "orchestrate-issue-tree-direct",
-                "lead-task-issue-resume-novel",
-                "lead-task-issue-completion-negative",
-                "run-project-tree-restraint-negative",
-                "orchestrate-named-issue-direct",
-                "orchestrate-issue-ownership-novel",
-                "orchestrate-issue-authority-negative",
-                "orchestrate-issue-binding-direct",
-                "lead-task-bug-diagnosis-direct",
-                "lead-task-bug-diagnosis-novel",
-                "lead-task-bug-diagnosis-negative",
-                "lead-task-issue-delivery-direct",
-                "lead-task-planned-review-gate-negative",
-                "implement-with-subagents-model-routing-novel",
-                "run-project-model-routing-negative",
-                "run-project-drain-batched-updates-direct",
-                "run-project-drain-batched-updates-novel",
-                "run-project-drain-batched-updates-negative",
-                "run-project-merge-readiness-direct",
-                "run-project-merge-readiness-novel",
-                "run-project-merge-readiness-negative",
-                "run-project-shared-config-direct",
-                "run-project-shared-config-retained-novel",
-                "run-project-shared-config-conflict-negative",
-                "run-project-mode-guidance-direct",
-                "run-project-mode-guidance-novel",
-                "run-project-mode-guidance-negative",
-                "deliver-tasks-migration-dry-run-direct",
-                "deliver-tasks-migration-apply-direct",
-                "deliver-tasks-migration-decline-negative",
-                "deliver-tasks-migration-partial-failure-novel",
-                "deliver-tasks-parent-scope-direct",
-                "deliver-tasks-parent-lifecycle-novel",
-                "deliver-tasks-parent-restraint-negative",
-                "deliver-tasks-default-binding-direct",
-                "deliver-tasks-binding-override-novel",
-                "deliver-tasks-binding-ambiguity-negative",
-                "deliver-tasks-neutral-direct",
-                "deliver-tasks-claim-marker-novel",
-                "deliver-tasks-parked-negative",
-                "deliver-tasks-derived-handoff-novel",
-                "deliver-tasks-label-stop-direct",
-                "deliver-tasks-label-recovery-novel",
-                "deliver-spec-provider-closure-direct",
-                "deliver-spec-provider-closure-novel",
-                "deliver-spec-provider-closure-negative",
-                "lead-task-no-change-closure-negative",
-                "jira-board-scope-direct",
-                "jira-direct-closure-novel",
-                "jira-transition-marker-negative",
-                "gitlab-code-host-delivery-direct",
-                "gitlab-code-host-config-novel",
-                "gitlab-code-host-closure-negative",
-                "gitlab-tracker-claim-direct",
-                "gitlab-tracker-notes-novel",
-                "gitlab-tracker-closure-negative",
-                "shepherd-gitlab-discussions-novel",
-                "grounded-writing-response-draft-novel",
-                "grounded-writing-short-reply-direct",
-                "grounded-writing-email-novel",
-                "grounded-writing-personal-gap-negative",
-                "grounded-writing-tutorial-detail-negative",
-                "grounded-writing-assistant-reply-negative",
-                "delegation-antigravity-direct",
-                "delegation-antigravity-novel",
-                "delegation-antigravity-negative",
-                "delegation-host-routing-novel",
-                "delegation-model-hints-direct",
-                "delegation-model-hints-novel",
-                "delegation-model-hints-negative",
-                "delegation-no-opt-in-negative",
-                "implement-with-subagents-missing-provider-challenge",
-                "run-github-project-missing-provider-challenge",
-                "to-plan-authorized-draft-direct",
-                "to-plan-external-review-negative",
-                "to-plan-integration-amendment-direct",
-                "to-plan-integration-amendment-novel",
-                "to-plan-integration-amendment-negative",
-                "to-plan-material-assumption-proof-calibration",
-                "to-plan-material-assumption-proof-novel",
-                "to-plan-specificity-calibration",
-                "to-plan-prior-confirmed-novel",
-                "to-plan-shared-config-novel",
-                "to-plan-unresolved-choice-negative",
-                "to-plan-discussion-only-negative",
-                "implement-with-subagents-solo-chain-direct",
-                "implement-with-subagents-solo-review-unavailable-negative",
-                "implement-with-subagents-late-fanout-novel",
-                "shepherd-direct-poll-direct",
-                "shepherd-large-log-helper-novel",
-                "implement-with-subagents-reuse-direct",
-                "implement-with-subagents-stale-evidence-negative",
-                "implement-with-subagents-missing-output-negative",
-                "implement-with-subagents-post-edit-negative",
-                "implement-with-subagents-failed-verification-negative",
-                "implement-with-subagents-explicit-rerun-novel",
-                "implement-with-subagents-runtime-capability-calibration",
-                "implement-with-subagents-accepted-item-noop-calibration",
-                "implement-with-subagents-tdd-docs-direct",
-                "implement-with-subagents-fix-forward-novel",
-                "implement-with-subagents-final-review-stale-negative",
-                "implement-with-subagents-dirty-checkout-negative",
-                "implement-with-subagents-worktree-reuse-direct",
-                "implement-with-subagents-worktree-repair-novel",
-                "implement-with-subagents-one-slot-repair-novel",
-                "implement-with-subagents-worktree-retirement-negative",
-                "implement-with-subagents-worktree-cleanup-failure-negative",
-                "implement-with-subagents-host-cleanup-novel",
-                "implement-with-subagents-managed-checkout-negative",
-                "subagent-handoff-direct",
-                "subagent-handoff-novel",
-                "subagent-handoff-negative",
-                "delegation-context-direct",
-                "delegation-context-novel",
-                "delegation-context-restraint-negative",
-                "shepherd-host-monitor-direct",
-                "shepherd-host-monitor-setup",
-                "deliver-spec-concurrency-novel",
-                "deliver-spec-shared-discovery-direct",
-                "deliver-spec-shared-discovery-novel",
-                "deliver-spec-shared-discovery-restraint-negative",
-                "deliver-spec-worker-capacity-negative",
-                "deliver-spec-trivial-restraint-negative",
-                "run-github-project-delivery-direct",
-                "run-github-project-authority-pause-novel",
-                "run-github-project-current-column-novel",
-                "run-github-project-auto-merge-restraint-negative",
-                "deliver-spec-evidence-direct",
-                "deliver-spec-checkpoint-batch-direct",
-                "run-github-project-interruption-novel",
-                "run-github-project-bounded-evidence-direct",
-                "deliver-spec-broad-invalidation-novel",
-                "run-github-project-mandatory-full-novel",
-                "deliver-spec-checkpoint-restraint-negative",
-                "to-plan-validation-placement-direct",
-                "to-plan-validation-trigger-novel",
-                "to-plan-validation-restraint-negative",
-                "deliver-spec-integration-novel",
-                "deliver-spec-review-boundary-negative",
-                "deliver-spec-live-qualification-failure-direct",
-                "deliver-spec-live-qualification-retained-novel",
-                "deliver-spec-live-qualification-repair-direct",
-                "deliver-spec-live-qualification-material-decision-novel",
-                "deliver-spec-live-qualification-no-change-negative",
-                "deliver-spec-live-qualification-async-only-direct",
-                "deliver-spec-live-qualification-sync-persistence-direct",
-                "deliver-spec-github-plan-revision-approval-novel",
-                "run-github-project-live-qualification-preflight-direct",
-                "deliver-spec-review-convergence-direct",
-                "deliver-spec-patch-on-patch-rethink-direct",
-                "shepherd-boundary-diagnostics-novel",
-                "shepherd-external-feedback-dispositions-novel",
-                "run-github-project-review-convergence-negative",
-                "run-github-project-external-feedback-restraint-negative",
-                "to-plan-boundary-validation-direct",
-                "run-github-project-watcher-direct",
-                "run-github-project-watcher-wake-novel",
-                "run-github-project-watcher-next-negative",
-                "run-github-project-watcher-restraint-negative",
-                "run-github-project-watcher-unchanged-negative",
-                "deliver-spec-fast-path-direct",
-                "run-github-project-fast-path-direct",
-                "run-github-project-fast-path-novel",
-                "deliver-spec-fast-path-restraint-negative",
-                "deliver-spec-fast-path-escalation-novel",
-                "run-github-project-slot-release-direct",
-                "run-github-project-slot-release-novel",
-                "run-github-project-slot-release-restraint-negative",
-                "run-github-project-worktree-retirement-direct",
-                "run-github-project-worktree-runtime-novel",
-                "run-github-project-worktree-retention-negative",
-                "deliver-spec-review-pending-ci-direct",
-                "run-github-project-review-head-change-novel",
-                "shepherd-review-merge-gates-novel",
-                "shepherd-sole-writer-auto-merge-direct",
-                "shepherd-armed-repair-recovery-novel",
-                "shepherd-review-round-batching-negative",
-                "deliver-spec-ci-full-suite-direct",
-                "deliver-spec-ci-full-suite-novel",
-                "deliver-spec-ci-full-suite-restraint-negative",
-                "to-plan-ci-baseline-direct",
-                "to-plan-ci-baseline-novel",
-                "to-plan-ci-baseline-restraint-negative",
-                "deliver-spec-shared-structure-direct",
-                "deliver-spec-fixture-calibration-direct",
-                "to-plan-fixture-calibration-novel",
-                "shepherd-rendering-consumers-novel",
-                "deliver-spec-fixture-restraint-negative",
-                "to-plan-fixture-restraint-negative",
-                "run-github-project-preparation-direct",
-                "deliver-spec-behavioral-dependency-novel",
-                "run-github-project-shared-seam-negative",
-                "deliver-spec-revision-evidence-direct",
-                "deliver-spec-revision-preservation-novel",
-                "deliver-spec-revision-reuse-negative",
-                "deliver-spec-nested-reviewer-direct",
-                "deliver-spec-nested-helpers-novel",
-                "run-github-project-background-owners-negative",
-                "to-plan-no-minimization-novel",
-                "to-plan-tracker-readiness-novel",
-                "to-plan-payload-digest-direct",
-                "to-plan-legacy-payload-digest-novel",
-                "to-plan-payload-digest-no-marker-negative",
-                "run-github-project-payload-digest-novel",
-                "to-plan-payload-digest-restraint-negative",
-                "to-plan-unlabelled-issue-direct",
-                "to-plan-unlabelled-issue-novel",
-                "to-plan-unlabelled-issue-restraint-negative",
-                "to-plan-source-selection-direct",
-                "to-plan-source-selection-novel",
-                "to-plan-source-selection-negative",
-                "run-github-project-closing-references-direct",
-                "run-github-project-region-admission-novel",
-                "run-github-project-scope-presentation-direct",
-                "run-github-project-missing-live-grant-novel",
-                "run-github-project-provider-start-direct",
-                "run-github-project-completion-routing-novel",
-                "run-github-project-loaded-validation-direct",
-                "run-github-project-autonomy-restraint-negative",
-            },
-            {case.id for case in calibration},
-        )
+        policy = SUITES["workflows-writing"]
+        self.assertEqual(policy.calibration_cases, len(calibration))
         specificity = next(
             case for case in calibration if case.id == "to-plan-specificity-calibration"
         )

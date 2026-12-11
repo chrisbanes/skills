@@ -15,6 +15,7 @@ from evals.harness.claude import (
     discover_builtin_skills,
     init_isolation,
 )
+from evals.harness.codex import CodexRuntime
 from evals.harness.grade import grade_subject
 from evals.harness.prompts import subject_prompt
 from evals.harness.runner import (
@@ -28,13 +29,19 @@ from evals.harness.runner import (
 from evals.harness.score import forced_integrity_status, is_behavioral_evidence
 from evals.harness.skills import enabled_skills
 from evals.harness.suites import PUBLIC_SKILLS
-from evals.tests import test_codex_runner
-from evals.tests.test_codex_runner import sample_case
-from evals.tests.test_grade import make_case
+from evals.tests._fixtures import (
+    BODY,
+    FIXTURE,
+    TARGET,
+    RunnerWorkspace,
+    fixture_lines,
+    forced_lines,
+    init_event,
+    make_case,
+    sample_case,
+    write_fake_claude,
+)
 from evals.tests.workspace_fixtures import reuse_skill_references, use_direct_git
-
-
-FIXTURE = Path(__file__).parent / "data" / "claude_stream_subject.jsonl"
 
 
 class ClaudeBuiltinCompatibilityTest(unittest.TestCase):
@@ -65,7 +72,7 @@ def option(command, flag):
     return command[command.index(flag) + 1]
 
 
-class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
+class ClaudeRunnerTest(RunnerWorkspace):
     def write_subject_schema(self):
         (self.root / "evals" / "schemas" / "subject-output.schema.json").write_text(
             json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -158,7 +165,7 @@ class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
             self.assertNotIn("Create or change", subject_prompt(review, "none", ClaudeRuntime()))
             no_write = replace(edit, allowed_write_paths=())
             self.assertIn("Create or change no file", subject_prompt(no_write, "none", ClaudeRuntime()))
-            self.assertNotIn("must include", subject_prompt(edit, "none", test_codex_runner.CodexRuntime()))
+            self.assertNotIn("must include", subject_prompt(edit, "none", CodexRuntime()))
 
     def test_fixture_skill_dependencies_are_never_switched_off(self):
         self.write_subject_schema()
@@ -237,10 +244,6 @@ class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
             (workspace / ".claude/skills/compose-state-and-effects/SKILL.md").is_file()
         )
         self.assertFalse((workspace / ".agents").exists())
-
-
-def fixture_lines():
-    return [json.loads(line) for line in FIXTURE.read_text(encoding="utf-8").splitlines()]
 
 
 def fixture_stdout(lines=None):
@@ -594,29 +597,6 @@ class ClaudeFileToolGradeTest(unittest.TestCase):
         )
 
 
-def init_event(**fields):
-    return {"type": "system", "subtype": "init", "skills": [], "mcp_servers": [], **fields}
-
-
-def write_fake_claude(path: Path, *lines, then="exec sleep 30"):
-    """A stand-in `claude` that records pid, env and args, prints lines, then `then`."""
-    Path(f"{path}.jsonl").write_text(
-        "".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8"
-    )
-    path.write_text(
-        "#!/bin/sh\n"
-        f"echo $$ > '{path}.pid'\n"
-        f"printf '%s %s' \"$CLAUDE_CODE_DISABLE_CLAUDE_MDS\" "
-        f"\"$CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\" > '{path}.env'\n"
-        f"printf '%s\\n' \"$@\" > '{path}.args'\n"
-        "echo '{\"type\": \"system\", \"subtype\": \"thinking_tokens\"}'\n"
-        f"cat '{path}.jsonl'\n{then}\n",
-        encoding="utf-8",
-    )
-    path.chmod(0o755)
-    return path
-
-
 class ClaudeInitCheckTest(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -685,24 +665,12 @@ class ClaudeInitCheckTest(unittest.TestCase):
         self.assertEqual(fixture_lines()[-1]["structured_output"], output)
 
 
-TARGET = "compose-state-and-effects"
-BODY = "# State and effects\n\nHoist state.\n"
-
-
-class ClaudeForcedIntegrityTest(test_codex_runner.RunnerWorkspace):
+class ClaudeForcedIntegrityTest(RunnerWorkspace):
     @classmethod
     def setUpClass(cls):
         use_direct_git(cls)
 
-    @staticmethod
-    def forced_lines():
-        lines = fixture_lines()[1:]
-        lines[0]["message"]["content"][0]["input"]["skill"] = f"chrisbanes-skills:{TARGET}"
-        lines[2]["message"]["content"][0]["text"] = (
-            f"Base directory for this skill: /workspace/.claude/skills/{TARGET}\n\n{BODY}"
-        )
-        lines[-1]["structured_output"]["skills_used"] = [TARGET]
-        return lines
+    forced_lines = staticmethod(forced_lines)
 
     def run_forced(
         self, *lines, arm="forced", init_skills=(TARGET,), runtime: str | ClaudeRuntime = "claude", case=None
