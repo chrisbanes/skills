@@ -50,9 +50,9 @@ Schedule stay with the bot.
    hold. Record the thread ID from spawn. Once provisioning finishes, record
    `environment.id` and `environment.path` from `bb thread show`. BB names
    the branch itself from the title and thread ID.
-   Spawn takes no idempotency key (`bb` 0.52.0, [get-bb/bb#9449](https://github.com/get-bb/bb/issues/9449)), so persist the
-   stable launch key in the ledger first and put it in the title and the
-   brief's first line.
+   Spawn takes no idempotency key (`bb` 0.52.0, [get-bb/bb#9449](https://github.com/get-bb/bb/issues/9449)), so persist a
+   stable launch key first, the bot in the ledger and a task lead in its task
+   state file, and put it in the title and the brief's first line.
    On a lost reply, list the lead's children with
    `bb thread list --parent-thread <lead> --include-archived --include-hidden --json`
    on every page and run `bb thread search "<launch key>" --json`, which is
