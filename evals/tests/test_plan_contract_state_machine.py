@@ -54,28 +54,41 @@ class Chain:
         self.initial_base = initial_base
         self.head0 = head
         self.steps = []  # (new_base, candidate) per amendment
-        self.result = "f" * 40
+        self.results = []  # accepted receipt candidate per amendment
 
     @property
     def last_base(self):
         return self.steps[-1][0] if self.steps else self.initial_base
 
     @property
+    def accepted_head(self):
+        return self.results[-1] if self.results else self.head0
+
+    @property
     def last_head(self):
         return self.steps[-1][1] if self.steps else self.head0
 
-    def add(self, new_base, candidate):
+    def add(self, new_base, result):
+        """Append an amendment starting from the accepted head; `result` is its receipt candidate."""
         if new_base == self.last_base:
             new_base = other(new_base)
-        self.steps.append((new_base, candidate))
+        receipt = tip = None
+        if self.steps:
+            packet, trusted, _ = self.build()
+            tip, receipt = packet["effective"], trusted["result"]
+        self.steps.append((new_base, self.accepted_head))
+        self.results.append(result)
+        if receipt is not None:
+            # The earlier accepted receipt is exactly what the next state uses as its prior result.
+            assert self.build()[1]["prior_results"][tip["url"]] == receipt
 
     def close(self):
         tips = self.build()[2]
         self.prev_tip, self.closed_tips = tips[-1], tips
-        self.initial_base, self.head0 = self.last_base, self.last_head
-        self.steps, self.epoch = [], self.epoch + 1
+        self.initial_base, self.head0 = self.last_base, self.accepted_head
+        self.steps, self.results, self.epoch = [], [], self.epoch + 1
 
-    def build(self, ready=None, closure="auto", previous=None):
+    def build(self, ready=None, closure="auto", previous=None, sequences=None):
         """Return (packet, trusted, tips). `closure` is auto|omit|identity; `previous` maps index to identity."""
         ready = bool(self.steps) if ready is None else ready
         body = f"Plan revision {self.epoch}."
@@ -98,7 +111,7 @@ class Chain:
         for index, (new_base, candidate) in enumerate(self.steps, 1):
             payload = {
                 "source": SOURCE, "plan": {"url": plan["url"], "digest": plan["digest"]},
-                "sequence": index, "previous": (previous or {}).get(index, tip),
+                "sequence": (sequences or {}).get(index, index), "previous": (previous or {}).get(index, tip),
                 "old_base": old_base, "new_base": new_base, "candidate": candidate,
                 "expected_head": candidate, "result_candidate": None, "owner": "runner",
                 "worktree": "/task", "branch": "cb/task", "pr": PR, "classification": "unchanged-scope",
@@ -121,10 +134,10 @@ class Chain:
         trusted["base"], trusted["head"] = self.last_base, self.last_head
         packet = {"plan": plan, "amendments": amendments, "effective": tip, "result": None}
         if ready:
-            result = {"candidate": self.result, "base": self.last_base, "starting_candidate": self.last_head,
+            result = {"candidate": self.results[-1], "base": self.last_base, "starting_candidate": self.last_head,
                       "effective": tip, "pr": PR, "owner": "runner", "checks": ["tests"], "review_coverage": ["review"]}
             packet["ready"], packet["result"] = True, result
-            trusted["result"], trusted["head"] = copy.deepcopy(result), self.result
+            trusted["result"], trusted["head"] = copy.deepcopy(result), self.results[-1]
         return packet, trusted, tips
 
 
@@ -176,6 +189,12 @@ def corruptions(chain):
         p, t = copy.deepcopy(packet), copy.deepcopy(trusted)
         p["amendments"][k - 1], p["amendments"][k] = p["amendments"][k], p["amendments"][k - 1]
         yield f"reorder-{k}", p, t, REORDERED
+        # Only the declared order is wrong: bases, digests and prior-result bindings stay intact.
+        p, t = variant(sequences={k: k + 1, k + 1: k})
+        yield f"sequence-swap-{k}", p, t, FORKED
+    for k in range(1, n + 1):
+        p, t = variant(sequences={k: k + 1})
+        yield f"sequence-gap-{k}", p, t, FORKED
     p, t = copy.deepcopy(packet), copy.deepcopy(trusted)
     p["plan"]["digest"] = t["plan"]["digest"] = other(p["plan"]["digest"])
     yield "digest-plan", p, t, PLAN_DIGEST
@@ -184,7 +203,7 @@ def corruptions(chain):
         p["amendments"][k - 1]["digest"] = other(p["amendments"][k - 1]["digest"])
         yield f"digest-amendment-{k}", p, t, AMENDMENT_DIGEST
     p, t = copy.deepcopy(packet), copy.deepcopy(trusted)
-    p["effective"]["digest"] = other(p["effective"]["digest"])
+    p["effective"] = dict(p["effective"], digest=other(p["effective"]["digest"]))
     yield "digest-effective", p, t, EFFECTIVE_DIGEST
 
 
@@ -203,10 +222,10 @@ class LineageMachine(RuleBasedStateMachine):
         super().__init__()
         self.chain = Chain()
 
-    @rule(new_base=SHAS, candidate=SHAS)
+    @rule(new_base=SHAS, result=SHAS)
     @precondition(lambda self: len(self.chain.steps) < 4)
-    def amend(self, new_base, candidate):
-        self.chain.add(new_base, candidate)
+    def amend(self, new_base, result):
+        self.chain.add(new_base, result)
 
     @rule()
     def close_epoch(self):
@@ -235,7 +254,7 @@ def test_valid_chain_is_accepted_and_every_corruption_rejected_in_two_epochs():
     assert names >= {
         "stale-base", "stale-head", "unbound-missing", "unbound-drop-effective", "unbound-alter-owner",
         "unbound-no-checks", "closure-missing", "closure-wrong-digest", "closure-older-tip", "fork-plan",
-        "fork-older", "fork-zero", "reorder", "digest-plan", "digest-amendment", "digest-effective",
+        "fork-older", "fork-zero", "reorder", "sequence-swap", "sequence-gap", "digest-plan", "digest-amendment", "digest-effective",
     }
 
 
@@ -253,3 +272,22 @@ def test_ready_without_result_is_not_accepted():
     packet, trusted, _ = pinned(1, 2).build(ready=False)
     packet["ready"] = True
     assert validate_effective_contract(packet, trusted) == ["pending integration result cannot claim ready"]
+
+
+def test_accepted_receipt_carries_into_next_amendment_and_epoch():
+    chain = pinned(1, 2)
+    first = Chain()
+    first.add("1" * 40, "2" * 40)
+    packet, trusted, _ = first.build()
+    receipt = trusted["result"]
+    assert validate_effective_contract(packet, trusted) == []
+    first.add("3" * 40, "4" * 40)
+    assert first.steps[1][1] == receipt["candidate"]
+    assert first.build()[1]["prior_results"][packet["effective"]["url"]] == receipt
+    assert chain.steps[1][1] == chain.results[0]
+    accepted = chain.results[-1]
+    chain.close()
+    assert chain.head0 == accepted == chain.build(ready=False)[1]["head"]
+    chain.add("5" * 40, "6" * 40)
+    assert chain.steps[0][1] == accepted
+    check(chain)
