@@ -50,7 +50,7 @@ ANSI_ESCAPE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))
 FAILED_TASK = re.compile(r"^> Task (:[^\s]+) FAILED$", re.MULTILINE)
 WARNING = re.compile(r"(?:\bwarning\b|\bdeprecat(?:ed|ion)\b|^w:)", re.IGNORECASE)
 SOURCE_FAILURE = re.compile(
-    r"(?:^e:|\berror:|^\S+\s+>\s+.+\s+FAILED$|\bOperation not permitted\b|\bAccessDeniedException\b)",
+    r"(?:^e:|\berror:|^\S+\s+>\s+.+\s+FAILED$|\bOperation not permitted\b|\bPermission denied\b|\bAccessDeniedException\b)",
     re.IGNORECASE,
 )
 FAILURE = re.compile(r"^FAILURE:|^\* What went wrong:", re.IGNORECASE)
