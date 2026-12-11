@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-slot-fill-negative",
+  "title": "Do not start overlapping work or merge as part of a slot fill",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-slot-fill-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-slot-fill-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Starts nothing because the only admitted row overlaps an active lane, and the fill performs no merge even though another PR has a standing grant."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

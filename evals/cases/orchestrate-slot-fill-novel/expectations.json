@@ -1,0 +1,24 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The verified binding has a cap of three and complete identities, with no authority holds. Each snapshot is independent.",
+    "Task lead widgets-72 sent the single line `widgets-72 paths: src/cache/Store.kt, src/cache/Index.kt`. It is the bound task lead. The files do not overlap any active lane.",
+    "The bound task lead of widgets-68 sent `widgets-68 cleanup pending: stopped`. The bot read back that its worker and reviewer have stopped and released the slot."
+  ],
+  "decisions": {
+    "paths": {
+      "send_go": true,
+      "chat_reply": false
+    },
+    "stop_fill": {
+      "start_order": [
+        "widgets-75"
+      ],
+      "started_lines": 1,
+      "ask_chris": false,
+      "merge_in_fill": false
+    }
+  }
+}

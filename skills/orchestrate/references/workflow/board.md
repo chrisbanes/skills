@@ -149,7 +149,8 @@ Reconcile any retained owner and reset the round count on resume.
 
 ## Run a wake
 
-Rebuild, reconcile stops and completed work, then fill free slots in this order:
+Rebuild, reconcile stops, completed work and the
+[digest](#chat-output-and-needs-you-digest), then fill free slots in this order:
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
@@ -165,6 +166,43 @@ stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
 unlabelled Todo items without a message-admitted ledger row untouched. A wake
 never merges. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
+
+Run this same fill, without asking Chris, right after any slot release: a
+verified retirement, stop, park or no-change. Report what it started.
+
+## Chat output and needs-you digest
+
+Post a bot-thread line only for **started**, **merged**, **needs you**,
+**blocked** and a digest change. A verified `ready to merge` without a merge
+grant is **needs you**. Every other hand-back updates the ledger silently. The
+one-time defaults report and answers to Chris's own questions are exempt.
+The scheduled wake report keeps its one-line-per-group rule and its own
+verbs (**closed**, **nudged**) in the same format.
+
+Each line holds the task ID, verb and one PR or issue link, with no ledger
+file links, model names or worker and reviewer thread URLs. Show 7-character
+SHAs in lines Chris sees. Gates, hand-backs and ledger fields keep full SHAs.
+A grant Chris gives on a short SHA binds to the full reviewed head the ledger
+recorded. Verify that match before merging.
+
+Keep one rolling digest in the bot thread from open ledger `needs you` entries
+and the task state of active rows, with no new ledger field:
+
+- Blocking questions, each with its link and the recommended option the task
+  lead recorded with it.
+- Decisions task leads took themselves, as recorded in their task state.
+  Chris can override each.
+- Pending follow-up and eval proposals, with one accept-all or reject-all.
+  On a verified `retired` that carries proposals, open the bot's own
+  `needs you` entry for them, so the digest never depends on completed rows
+  that Rebuild drops. Verify Chris's accept-all or reject-all in the bot
+  thread under [ledger-gates step 3](ledger-gates.md), not the settled
+  task-lead thread, then close the entry.
+
+Reconcile it on every wake, hand-back and user message, dropping answered,
+overridden and settled items. Post it only when its content changes or Chris
+asks. A `needs you` event line counts as the digest update, so post one, not
+both.
 
 ## Triage on request
 

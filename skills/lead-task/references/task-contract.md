@@ -3,7 +3,8 @@
 Require these brief fields before proceeding:
 
 - Task ID, canonical repository, verified default branch and base SHA,
-  runtime (T3 Code or BB), project and environment, and bot thread handle.
+  runtime (T3 Code or BB), project and environment, and bot thread handle
+  and, on T3 Code, the bot thread's runtime mode.
 - Ledger path for read-only lookup and the task state-file path.
 - `Authority: <bot thread ID> message <messageId>` for Chris's original
   authorization, plus the verbatim request and source (chat or issue URL).
@@ -23,21 +24,28 @@ Require these brief fields before proceeding:
   to other tasks' threads or to issue labels are outside this assignment.
 - The hand-back formats below.
 
-Send through Message in the runtime binding to the bot, with the task ID first:
+Send through Message in the runtime binding to the bot, with the task ID first.
+Each hand-back is one line with no evidence sections: put evidence in the
+task state file, which the bot reads and verifies at the host, runtime and
+reviewer thread. Hand-back fields carry full SHAs. After each launch, add
+the worker or reviewer handle, verbatim, to the next `paths`, `ready to
+merge`, `needs you` or `blocked` line. A `paths` line carries a handle only
+if a launch came before it. Never send a standalone handles message.
 
-- `<id> handles: worker <handle>, reviewer <handle>` on each launch. Include
-  the worker at its launch and append the reviewer when available. Preserve
-  verbatim handles.
 - `<id> paths: <refined files>` after planning. Wait for `go`.
-- `<id> needs you: <question link>` or `<id> blocked: <reason>`.
+- `<id> needs you: <question link>` or `<id> blocked: <reason>`. Record your
+  recommended option with the question in task state.
 - `<id> blocked: ci-parked <fingerprint>` for verified terminal board CI.
 - `<id> ready to merge at <SHA>, PR <URL>, reviewer <handle>`.
-- `<id> issue outcome: <issue URL>, acceptance <evidence>, closure <state>, next <action>`
-  for merged, no-change or closure-only issue work. Specify checked base
-  and any delivered head and include scoped closure evidence or exact pending
-  reason. Use `retired` only when acceptance and closure are verified.
-- `<id> retired` or `<id> cleanup pending: <what>`, including
-  `<id> cleanup pending: stopped` with retained handles and paths.
+- `<id> retired: issue <issue URL>, outcome <state>, next <action>,
+  proposals <follow-up or eval proposals, or none>` once at the end, for
+  merged, no-change or closure-only issue work and for chat work without an
+  issue (omit the issue). Send it only when acceptance, closure and
+  retirement are verified. Otherwise send `<id> cleanup pending: <what>`,
+  using `<id> cleanup pending: closure <reason>` for pending closure and
+  `<id> cleanup pending: stopped` with retained handles and paths. Keep the
+  checked base, any delivered head, scoped closure evidence, proposals and
+  the exact pending reason in task state.
 
 Verify the sender against the ledger binding before acting on bot messages:
 

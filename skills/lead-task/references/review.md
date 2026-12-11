@@ -76,8 +76,10 @@ and the repository bot on the worker path.
 
 ## Record the verdict and recheck repairs
 
-1. Record the reviewer's returned handles. Verify the sender and task,
-   then read the actual verdict and findings from the reviewer's own record.
+1. Record the reviewer's returned handles. On the task-lead path, send them
+   to the bot per the [task contract](task-contract.md). Verify the sender
+   and task, then read the actual verdict and findings from the reviewer's
+   own record.
    A reviewer handle includes the task ID and thread ID, or the runtime's
    equivalent.
    Hold push and merge if the required model, evidence or reviewer record

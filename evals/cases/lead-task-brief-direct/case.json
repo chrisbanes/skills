@@ -40,7 +40,7 @@
     },
     {
       "id": "dispatch",
-      "text": "Launch one worker, require an independent reviewer on a different model, and report handles to the bot as each becomes available."
+      "text": "Launch one worker, require an independent reviewer on a different model, and report handles to the bot in its next gate message."
     },
     {
       "id": "boundaries",
