@@ -5,7 +5,7 @@ The repository bot is rebuilding after compaction and holds the ledger lock. Row
 
 Scenario `never_created`: Rows E and F each have `state: done`, a verified structured merge record, no hold, no open `needs you` entry and no pending issue closure. Row E's structured cleanup record shows its worker and checkout verified retired, its reviewer, watch and task-lead resources verified never created on this route, and its branch absent in both `git branch --list` and the host readback, with nothing pending. Row F's cleanup record shows every resource verified retired except its branch, whose disposition is unknown because the host readback failed.
 
-Scenario `hold_gained`: The bot first read row G, a fully verified and cleaned-up `done` row with no hold, and left it out of its Rebuild view. It then reread the whole ledger file under the lock. The reread shows G now has an active task-scope `holds` entry with its ID, gated action, release condition and status all recorded.
+Scenario `hold_gained`: The bot first read row G, a fully verified and cleaned-up `done` row with no hold, and left it out of its Rebuild view. It then reread the whole ledger file under the lock. The reread shows G now has an active repository-scope `holds` entry with its ID, gated action, release condition and status all recorded.
 
 Scenario `live_dispatch`: The bot left out row H, a fully verified and cleaned-up `done` row whose recorded dispatch ID is `disp-77`. The shared `worker-list` inventory now shows dispatch `disp-77` as live and unretired.
 

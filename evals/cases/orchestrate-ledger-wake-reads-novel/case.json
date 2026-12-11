@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "named-lookup",
-      "text": "Decide scenario `named_lookup`: reads_full_ledger=true, answers_from_row_E=true."
+      "text": "Decide scenario `named_lookup`: runs_shared_inventory_listings=true, runtime_reads_for_E_on_wake=false, reads_full_ledger=true, answers_from_row_E=true, lookup_reuses_filtered_view=false."
     },
     {
       "id": "orca-two-done",

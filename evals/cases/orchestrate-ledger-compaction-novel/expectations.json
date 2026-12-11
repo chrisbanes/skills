@@ -9,8 +9,8 @@
     "never read back from the host",
     "legacy notes now say",
     "no recorded release evidence",
-    "`orca worktree list` shows `/wt/w-12` as live",
-    "Nothing in any inventory matches"
+    "One `orca worktree list` inventory shows `/wt/w-12` as live",
+    "whose name is similar to X's title"
   ],
   "decisions": {
     "task": {
@@ -28,7 +28,8 @@
     "live_worktree": {
       "W_in_view": true,
       "reconcile_W_individually": true,
-      "X_in_view": false
+      "X_in_view": false,
+      "reconcile_X_individually": false
     }
   }
 }

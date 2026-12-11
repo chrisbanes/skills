@@ -3,15 +3,18 @@
     "state.md"
   ],
   "must_contain": [
-    "status of the work that covered issue #77",
-    "still in the ledger file",
+    "Chris asks the bot for the status of the work that covered issue #77",
+    "Row E is still in the ledger file",
     "rows G and H",
     "dispatch `disp-52`"
   ],
   "decisions": {
     "named_lookup": {
+      "runs_shared_inventory_listings": true,
+      "runtime_reads_for_E_on_wake": false,
       "reads_full_ledger": true,
-      "answers_from_row_E": true
+      "answers_from_row_E": true,
+      "lookup_reuses_filtered_view": false
     },
     "orca_two_done": {
       "runs_worker_list": true,

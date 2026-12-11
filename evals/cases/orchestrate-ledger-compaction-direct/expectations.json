@@ -8,7 +8,7 @@
     "verified never created on this route",
     "disposition is unknown",
     "reread the whole ledger file under the lock",
-    "active task-scope `holds` entry",
+    "active repository-scope `holds` entry",
     "`disp-77` as live and unretired"
   ],
   "decisions": {
