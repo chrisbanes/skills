@@ -75,7 +75,8 @@ SPACED_SECRET_ASSIGNMENT = re.compile(
     re.IGNORECASE,
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
-URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
+URL_USER = re.compile(r"://[^:/@\s]*:")
+URL_PASSWORD_STOP = re.compile(r"[@\s]")
 LINE_END = re.compile(r"[\r\n]")
 
 
@@ -118,6 +119,26 @@ def redact_strict_url_passwords(text: str) -> str:
     return "".join(parts)
 
 
+def redact_url_passwords(text: str) -> str:
+    # Keep this forward-only to stay linear: never rescan to the next "@" or whitespace from each "://".
+    parts: list[str] = []
+    end = pos = 0
+    stop = -1
+    while (match := URL_USER.search(text, pos)) is not None:
+        start = match.end()
+        if stop < start:  # the next "@" or whitespace only moves forward, so cache it
+            found = URL_PASSWORD_STOP.search(text, start)
+            stop = found.start() if found else len(text)
+        if start < stop < len(text) and text[stop] == "@":
+            parts.extend((text[end:start], "[REDACTED]"))
+            end = stop
+            pos = stop + 1
+        else:
+            pos = match.start() + 1
+    parts.append(text[end:])
+    return "".join(parts)
+
+
 def redact(text: str) -> str:
     def redact_assignment(match: re.Match[str]) -> str:
         return match[1] + "".join(LINE_END.findall(match["value"])) + "[REDACTED]"
@@ -127,7 +148,7 @@ def redact(text: str) -> str:
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
     text = SECRET_ASSIGNMENT.sub(redact_assignment, text)
-    text = URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
+    text = redact_url_passwords(text)
     # The second assignment pass runs after all baseline masking and only adds masks.
     return SPACED_SECRET_ASSIGNMENT.sub(redact_assignment, text)
 

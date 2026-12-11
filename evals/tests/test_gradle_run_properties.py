@@ -1,7 +1,8 @@
 import re
+import time
 from unittest import mock
 
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from evals.tests._fixtures import GRADLE_RUN
@@ -14,6 +15,15 @@ PRE_303_SECRET_ASSIGNMENT = re.compile(
     r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
     re.IGNORECASE,
 )
+# Frozen pre-#333 quadratic URL password pass.
+PRE_333_URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)([^@\s]+)(@)")
+
+
+def pre_333_redact_url_passwords(text):
+    return PRE_333_URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
+
+
+URL_FRAGMENTS = st.sampled_from(("://", ":", "/", "@", " ", "\n", "\r", "\t", "\u00a0", "?", "#", "u", "x"))
 REDACTION_FRAGMENTS = st.sampled_from((
     "password", "passwd", "token", "secret", "credential", "api", "key", "api key", "db password",
     ":", "=", '"', "'", "\\", " ", ".", "-", "_", "@", "://", "?", "#", "\n", "\r", "x",
@@ -187,3 +197,31 @@ def test_redaction_requires_balanced_quotes_on_keys():
     assert GRADLE_RUN.redact(task) == task
     assert GRADLE_RUN.redact('{"password": "CANARY"}') == '{"password": [REDACTED]'
     assert GRADLE_RUN.redact("{'token': 'CANARY'}") == "{'token': [REDACTED]"
+
+
+@settings(max_examples=300)
+@given(text=st.lists(URL_FRAGMENTS, max_size=24).map("".join))
+@example(text="://u:@")
+@example(text="://u:://v:@")
+@example(text="://u: @://v:p@")
+@example(text="://:@@")
+@example(text="://u:" * 5 + "@")
+def test_url_password_pass_matches_frozen_base(text):
+    assert GRADLE_RUN.redact_url_passwords(text) == pre_333_redact_url_passwords(text)
+    with mock.patch.object(GRADLE_RUN, "redact_url_passwords", pre_333_redact_url_passwords):
+        base = GRADLE_RUN.redact(text)
+    assert GRADLE_RUN.redact(text) == base
+
+
+def test_url_password_pass_is_linear():
+    def best(count):
+        text = "://u:" * count
+        times = []
+        for _ in range(3):
+            started = time.process_time()
+            GRADLE_RUN.redact_url_passwords(text)
+            times.append(time.process_time() - started)
+        return min(times)
+
+    # Quadratic growth would give ~64x for 8x input; allow generous slack for noisy CI.
+    assert best(16000) < max(best(2000), 0.001) * 24
