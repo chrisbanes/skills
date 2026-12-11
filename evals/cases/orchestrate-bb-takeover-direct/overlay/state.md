@@ -1,0 +1,1 @@
+The lead thread runs in BB. Chris told this new lead thread to replace the prior lead, and the ledger lock is held. Worker thread W7 for task E is active and still parented to the prior lead. The prior lead owns two enabled weekday automations that target its own thread. The ledger records a merge grant for task E from the prior lead thread.
