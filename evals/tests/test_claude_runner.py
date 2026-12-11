@@ -15,6 +15,7 @@ from evals.harness.claude import (
     discover_builtin_skills,
     init_isolation,
 )
+from evals.harness.codex import CodexRuntime
 from evals.harness.grade import grade_subject
 from evals.harness.prompts import subject_prompt
 from evals.harness.runner import (
@@ -28,7 +29,6 @@ from evals.harness.runner import (
 from evals.harness.score import forced_integrity_status, is_behavioral_evidence
 from evals.harness.skills import enabled_skills
 from evals.harness.suites import PUBLIC_SKILLS
-from evals.tests import test_codex_runner
 from evals.tests._fixtures import (
     BODY,
     FIXTURE,
@@ -72,7 +72,7 @@ def option(command, flag):
     return command[command.index(flag) + 1]
 
 
-class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
+class ClaudeRunnerTest(RunnerWorkspace):
     def write_subject_schema(self):
         (self.root / "evals" / "schemas" / "subject-output.schema.json").write_text(
             json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -165,7 +165,7 @@ class ClaudeRunnerTest(test_codex_runner.RunnerWorkspace):
             self.assertNotIn("Create or change", subject_prompt(review, "none", ClaudeRuntime()))
             no_write = replace(edit, allowed_write_paths=())
             self.assertIn("Create or change no file", subject_prompt(no_write, "none", ClaudeRuntime()))
-            self.assertNotIn("must include", subject_prompt(edit, "none", test_codex_runner.CodexRuntime()))
+            self.assertNotIn("must include", subject_prompt(edit, "none", CodexRuntime()))
 
     def test_fixture_skill_dependencies_are_never_switched_off(self):
         self.write_subject_schema()

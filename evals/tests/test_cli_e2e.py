@@ -58,7 +58,7 @@ class CliEndToEndTest(unittest.TestCase):
                 self.assertEqual(str(bin_dir / name), shutil.which(name, path=path))
             self.env = {
                 "PATH": path, "HOME": str(home),
-                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "PYTHONDONTWRITEBYTECODE": "1",
             }
             judge_args = ("--judge-runtime", "claude", "--judge-model", "j", "--judge-reasoning", "low")
             self.run_cli(
@@ -66,27 +66,48 @@ class CliEndToEndTest(unittest.TestCase):
                 *judge_args, "--suite", "workflows-writing", "--case", CASE_ID, "--arm", "none", "--repetitions", "1",
                 "--subject-cost-per-call-usd", "0", "--judge-cost-per-call-usd", "0",
             )
-            artifacts = {"results.json", "scorecard.md", "audit-queue.json"}
-            run_files = {path.name for path in out.iterdir()}
-            self.assertLessEqual(artifacts, run_files)
+            self.assertLessEqual({"results.json", "scorecard.md", "audit-queue.json"}, {p.name for p in out.iterdir()})
             (record,) = json.loads((out / "results.json").read_text(encoding="utf-8"))
             self.assertEqual(CASE_ID, record["case_id"])
             self.assertEqual(SUBJECT_OUTPUT, record["subject"]["final_output"])
+            self.assertEqual(judge, record["judge"]["output"])
+            self.assertEqual(0, record["judge"]["returncode"])
+            self.assertTrue(record["outcome_pass"])
             self.assertEqual(1, len(list((out / "judge-packets").glob("*.json"))))
             self.assertEqual(1, len(list((out / "subject-stdout").rglob("*.jsonl"))))
-            for stage, scorecard in (("report", out / "scorecard.md"), ("regrade", out / "regraded" / "scorecard.md")):
+
+            # report rewrites the top-level reports in place: remove them so only it can recreate them.
+            original = {name: (out / name).read_text(encoding="utf-8") for name in ("results.json", "scorecard.md")}
+            for name in (*original, "audit-queue.json"):
+                (out / name).unlink()
+            completed = self.run_cli("report", "--output-dir", str(out))
+            self.assertEqual(str(out / "scorecard.md"), completed.stdout.strip())
+            for name, content in original.items():
+                self.assertEqual(content, (out / name).read_text(encoding="utf-8"))
+            self.assertTrue((out / "audit-queue.json").is_file())
+
+            # regrade and rejudged-report write fresh sibling directories.
+            for stage, directory in (("regrade", "regraded"), ("rejudged-report", "rejudged")):
+                if stage == "rejudged-report":
+                    completed = self.run_cli("judge", "--execute", "--output-dir", str(out), *judge_args)
+                    self.assertIn("1 eligible persisted packets", completed.stdout)
+                    (rejudgment,) = (out / "rejudgments").glob("*/*.json")
+                    payload = json.loads(rejudgment.read_text(encoding="utf-8"))["payload"]["judge"]
+                    self.assertEqual(judge, payload["output"])
+                    self.assertEqual(0, payload["returncode"])
+                self.assertFalse((out / directory).exists())
                 completed = self.run_cli(stage, "--output-dir", str(out))
-                self.assertEqual(str(scorecard), completed.stdout.strip())
-                self.assertTrue(scorecard.is_file())
-            completed = self.run_cli("judge", "--execute", "--output-dir", str(out), *judge_args)
-            self.assertIn("1 eligible persisted packets", completed.stdout)
-            self.assertTrue(list(out.rglob("rejudg*")), sorted(p.name for p in out.iterdir()))
-            completed = self.run_cli("rejudged-report", "--output-dir", str(out))
-            self.assertTrue(Path(completed.stdout.strip()).is_file())
+                self.assertEqual(str(out / directory / "scorecard.md"), completed.stdout.strip())
+                (staged,) = json.loads((out / directory / "results.json").read_text(encoding="utf-8"))
+                self.assertEqual(record["id"], staged["id"])
+                self.assertTrue((out / directory / "scorecard.md").is_file())
+            self.assertEqual(judge, staged["judge"]["output"])
+
             completed = self.run_cli(
                 "audit", "--output-dir", str(out), "--id", record["id"],
                 "--decision", "accept", "--rationale", "checked",
             )
             ledger = Path(completed.stdout.strip())
             self.assertEqual(out / "audit-decisions.jsonl", ledger)
-            self.assertEqual(record["id"], json.loads(ledger.read_text(encoding="utf-8"))["id"])
+            (entry,) = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual((record["id"], "accept", "checked"), (entry["id"], entry["decision"], entry["rationale"]))
