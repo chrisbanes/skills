@@ -8,7 +8,8 @@ from evals.tests._fixtures import GRADLE_RUN
 
 
 TEXT = st.text(alphabet=st.characters(), max_size=80)
-MAIN_SECRET_ASSIGNMENT = re.compile(
+# Frozen pre-#303 comparison baseline.
+PRE_303_SECRET_ASSIGNMENT = re.compile(
     r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
     r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
     re.IGNORECASE,
@@ -134,11 +135,16 @@ def test_redact_removes_the_whole_secret_and_is_idempotent(credential):
     after=st.lists(REDACTION_FRAGMENTS, max_size=8).map("".join),
 )
 @example(before="password:", after="")
-@example(before='"db password": ', after="")
-@example(before=r'{\"token\": \"', after=r'\"}')
+@example(before="api key:secret\r=", after="")
+@example(before=r'\"token\": x secret' + "\n=", after="")
+@example(before='pw "api key": x secret\n=', after="")
+@example(before="https://u:", after=r'?\"token\":x@host')
 def test_redaction_preserves_main_masking(before, after):
     text = before[-26:] + "CANARY" + after[:26]
-    with mock.patch.object(GRADLE_RUN, "SECRET_ASSIGNMENT", MAIN_SECRET_ASSIGNMENT):
+    with (
+        mock.patch.object(GRADLE_RUN, "SECRET_ASSIGNMENT", PRE_303_SECRET_ASSIGNMENT),
+        mock.patch.object(GRADLE_RUN, "SPACED_SECRET_ASSIGNMENT", re.compile(r"(?!)(?P<value>)")),
+    ):
         main_redacted = GRADLE_RUN.redact(text)
     redacted = GRADLE_RUN.redact(text)
     if "\\" not in text and re.search(r"[\w.-] [\w.-]", text) is None:
