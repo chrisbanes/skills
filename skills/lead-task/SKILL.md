@@ -74,8 +74,8 @@ For supplied state, answer from that evidence without executing the procedure.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
    For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
    Start a fresh independent read-only reviewer on a different model from the
-   worker for every round, by visible top-level thread or, on T3 Code, fresh
-   `delegate_task`. Report each reviewer handle to the bot. If no reviewer
+   worker for every round, by visible thread or, on T3 Code,
+   a fresh `delegate_task`. Report each reviewer handle to the bot. If no reviewer
    on a different model is reachable, hold and send `needs you`. Never ask the
    bot to relay a review. Verify the verdict in the reviewer's own thread.
    Send findings to the original worker and recheck its repairs. Ask Chris here on dispute
