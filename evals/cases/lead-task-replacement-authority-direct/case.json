@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-replacement-authority-direct",
+  "title": "Verify a pointer in a recorded predecessor bot thread",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-replacement-authority-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-replacement-authority-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "chain",
+      "text": "Verify a pointer in a predecessor thread because lead_history chains unbroken to the bound lead_thread, which is the brief's bot handle."
+    },
+    {
+      "id": "checks",
+      "text": "Keep the message, sender, authorization and revocation checks, then proceed without a blocked hand-back."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

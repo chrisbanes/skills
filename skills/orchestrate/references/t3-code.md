@@ -135,7 +135,15 @@ worker path and for investigations.
    terminal event. On the task-lead path, inventory the worker and every
    reviewer round by their recorded handles. Capture each separate reviewer
    worktree's path before settlement so it can be retired and verified.
-   Account for a shared worker checkout once. Settle completed threads
+   Account for a shared worker checkout once. A reviewer checkout holds no
+   delivered work: when it has no staged or modified tracked files, is
+   unlocked and its round verdict is recorded in task state, count it as having
+   a delivered HEAD for
+   [retire](../../implement-with-subagents/references/checkout-lifecycle.md#retire)
+   step 2, even across `fix-first` rounds and squash merges where the reviewed
+   SHA never reaches the default branch. Retain and report a dirty or locked one
+   or one with no recorded verdict. The worker checkout keeps the normal rule.
+   Settle completed threads
    with `t3_thread_organize` and confirm readback.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3

@@ -15,14 +15,7 @@ For supplied state, answer from that evidence without executing the procedure.
    binding. Check the [brief](#brief-and-hand-backs) and verify its source.
 
    - For a board pointer, follow the [board authority check](references/task-contract.md#verify-board-authority).
-   - For chat, match the pointer's thread to the brief's bot handle and the
-     ledger's `lead_thread`. After verified replacement, match it to the brief's
-     bot handle and the recorded original bot thread. Use Message in the
-     runtime binding to read the exact `messageId` in that thread. On T3 Code,
-     require an original local item with `createdBy: "user"` and no
-     `senderThreadId`. On BB, require the user-event fields in the BB
-     binding's Message step. Read the full item, confirm
-     Chris authorized this task and check later messages for revocation.
+   - For chat, follow the [chat authority check](references/task-contract.md#verify-chat-authority).
 
    A missing pointer, restatement or failed check means launch nothing, send
    `<id> blocked: authority pointer` and wait.
@@ -38,13 +31,15 @@ For supplied state, answer from that evidence without executing the procedure.
    handle from the ledger's bound `lead_thread`. Check a replacement message
    against that binding and its sender before changing the hand-back target.
    Keep the existing worker and reviewer on replacement. Verify the original
-   authority pointer and check for revocation with the bound bot as well.
+   authority pointer by the chat check and check for revocation with the bound
+   bot as well.
    Hold affected actions on missing or contradictory evidence.
 3. **Keep the task state file.** Use `<ledger directory>/tasks/<task ID>.json`
    outside every checkout. As its sole writer, replace it atomically.
    Record the plan path, design decisions with source message IDs in your
    thread, worker and reviewer model routing, worker check-in verification,
-   review rounds with handles, SHAs, verdicts, findings, disputes and rejected
+   review rounds with handles, reviewer checkout paths (a shared worker
+   checkout as shared), SHAs, verdicts, findings, disputes and rejected
    approaches, local checks, PR feedback and repairs, internal holds and
    retirement steps. Keep copied tracker, host and runtime facts as lookup
    keys. The reviewer owns its verdict, the host owns PR facts and the runtime
@@ -108,7 +103,8 @@ For supplied state, answer from that evidence without executing the procedure.
     [reconcile closure](references/issue-lifecycle.md#reconcile-closure)
     before final hand-back. Keep pending issue work recoverable. Use Retire in the binding to
     unwatch, settle the worker and each reviewer, and
-    [retire their checkouts](../implement-with-subagents/references/checkout-lifecycle.md#retire).
+    [retire their checkouts](../implement-with-subagents/references/checkout-lifecycle.md#retire),
+    applying the binding's reviewer-checkout rule.
     Verify each thread and checkout's disposition. The bot settles this
     thread and retires its planning worktree after your hand-back.
 
