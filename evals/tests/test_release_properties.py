@@ -72,6 +72,7 @@ def dotenv_files(draw):
 @example(({"A": "\\n\\\\ $HOME é🙂", "B": "x"}, "export A='\\n\\\\ $HOME é🙂'\r\nB=x"))
 @example(({"A": "a\\nb\\t", "B": "x\\ny"}, 'A="a\\nb\\t"\nB=\'x\\ny\''))
 @example(({"A": "$HOME", "B": ""}, "# c\r\n\n A = '$HOME' \r\nB=\"\"\r\n"))
+@example(({"A": "price$", "B": "price$"}, 'A="price$"\nB=price$'))
 def test_dotenv_round_trips_supported_grammar(case):
     mapping, text = case
     assert RELEASE.parse_dotenv(text) == mapping
@@ -197,6 +198,14 @@ def test_updated_property_requires_exactly_one_key(key, new, text):
             path.write_bytes(content.encode("utf-8"))
             with pytest.raises(ValueError):
                 RELEASE.updated_property(key, new, path)
+
+
+@pytest.mark.parametrize("separator", [c for c in LINE_BREAKS if c not in "\r\n"], ids=lambda c: f"U+{ord(c):04X}")
+def test_updated_property_ignores_python_only_line_separators(separator):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "gradle.properties"
+        path.write_bytes(f"x{separator}K=keep\r\nK=old\ry{separator}z".encode("utf-8"))
+        assert RELEASE.updated_property("K", "new", path) == f"x{separator}K=keep\r\nK=new\ry{separator}z"
 
 
 UNRELEASED = st.sampled_from(("## Unreleased", "# Unreleased", "Unreleased"))
