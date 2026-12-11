@@ -68,7 +68,7 @@ and the repository bot on the worker path.
 
    Name what you looked for and disclose any fallback you used.
 4. Check for correctness bugs yourself using
-   [behavioral review](../../implement-with-subagents/references/behavioral-review.md),
+   [behavioral review](behavioral-review.md),
    regardless of the configured checks. Repeat step 1's verification after
    the checks and compare with the initial state. If anything changed or
    cannot be verified, report a blocker and hold review. Otherwise include

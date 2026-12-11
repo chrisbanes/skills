@@ -50,7 +50,7 @@ addressed threads after replying and pushing. Merge only with authority.
    hypotheses rather than treating bot severity labels as mandatory inline fixes.
    Fix verified in-scope defects and narrow formatting, lint, compile, or test
    failures; answer clear questions in-thread.
-   Apply [Behavioral review and repair](../implement-with-subagents/references/behavioral-review.md) for
+   Apply [Behavioral review and repair](../lead-task/references/behavioral-review.md) for
    hypothesis dispositions, pre-patch altitude checks, related boundary cases,
    convergence audits, `rethink` routing, review coverage and browser failure
    evidence. Use

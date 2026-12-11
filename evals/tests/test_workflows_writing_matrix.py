@@ -88,7 +88,7 @@ def plan_artifact(dependency: str = "none", review_dependency: str | None = "T1"
 @reuse_skill_references()
 class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_delivery_rules_link_to_canonical_plugin_references(self):
-        behavioral = "skills/implement-with-subagents/references/behavioral-review.md"
+        behavioral = "skills/lead-task/references/behavioral-review.md"
         boundary = "skills/to-plan/references/boundary-validation.md"
         selection = "skills/delegation/references/subagent-selection.md"
         implementation_selection = selection + "#implementation-ownership"
@@ -2122,7 +2122,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
     def test_external_feedback_altitude_and_rethink_rules(self):
         expected = {
-            "skills/implement-with-subagents/references/behavioral-review.md": (
+            "skills/lead-task/references/behavioral-review.md": (
                 "unverified hypothesis",
                 "Fix the underlying class or invariant",
                 "Decline with primary evidence",

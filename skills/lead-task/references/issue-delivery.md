@@ -74,7 +74,7 @@ existing task-lead push gate. Record issue completion separately from delivery.
    the helper found no new direction. Resume the original worker only with a
    concrete lead. Preserve independent authorized outcomes.
 3. Stop affected writes when the allowance runs out, the design fails, the
-   [behavioral review method](../../implement-with-subagents/references/behavioral-review.md)
+   [behavioral review method](behavioral-review.md)
    escalates, or the proposed fix changes the accepted contract. A verified
    alternative keeping outcome, criteria, policy and risk is eligible for a
    contract-preserving replan. Ask Chris and require the authoritative source

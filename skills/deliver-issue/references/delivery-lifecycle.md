@@ -112,7 +112,7 @@ evidence. Board-owned planning uses the board controller's checkout procedure.
    or found no lead, retain the owner and candidate with the exact resume
    condition. Continue independent authorized work.
 3. Stop affected writes when the mechanical allowance runs out, the approved
-   design fails, [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md)
+   design fails, [Behavioral review and repair](../../lead-task/references/behavioral-review.md)
    escalates a `rethink` or a post-`rethink` defect, or a proposed change exceeds the accepted contract. Investigate uncertain impact. Classify an evidence-backed
    alternative within the agreed outcome, acceptance criteria, policy and risk
    as a contract-preserving replan. Changes to those terms, permissions or
