@@ -326,14 +326,15 @@ def get_property(key: str, path: Path) -> str:
 
 def updated_property(key: str, value: str, path: Path) -> str:
     require_string(key, "version_key")
-    lines = path.read_bytes().decode("utf-8").splitlines(keepends=True)
+    # Java .properties breaks lines only on \n, \r and \r\n; str.splitlines splits on more.
+    lines = re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+", path.read_bytes().decode("utf-8"))
     prefix = f"{key}="
     matches = [index for index, line in enumerate(lines) if line.startswith(prefix)]
     if len(matches) != 1:
         raise ValueError(f"expected exactly one {key} property in {path}")
     index = matches[0]
     old_line = lines[index]
-    lines[index] = f"{prefix}{value}" + old_line[len(old_line.splitlines()[0]):]
+    lines[index] = f"{prefix}{value}" + old_line[len(old_line.rstrip("\r\n")):]
     return "".join(lines)
 
 
