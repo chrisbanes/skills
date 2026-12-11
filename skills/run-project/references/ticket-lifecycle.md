@@ -225,7 +225,7 @@ same executor through the ticket handoff for code repairs or a single in-scope
 `rethink`. Apply owner-driven behavioral testing and repeat affected validation
 and the planned review task against the new final HEAD. Verify external
 comments as hypotheses
-under [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md),
+under [Behavioral review and repair](../../lead-task/references/behavioral-review.md),
 recording deferrals in the PR/handoff; only the controller may create
 follow-up issues with explicit authority. Route out-of-scope or post-`rethink`
 escalations through ticket failure handling, and return material maintainer

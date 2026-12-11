@@ -87,7 +87,7 @@ Read the [implementation procedure](references/implementation-mode.md) before
 starting. For a triaged PR finding, use the
 [repair procedure](references/implementation-mode.md#resume-a-delivery-repair)
 and the finding verification, boundary diagnosis and browser failure guidance
-in [Behavioral review and repair](references/behavioral-review.md).
+in [Behavioral review and repair](../lead-task/references/behavioral-review.md).
 
 ## Finish gate
 

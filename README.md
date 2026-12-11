@@ -40,15 +40,15 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `kotlin-api-design` | `compose-component-design`, `compose-performance`, `compose-state-and-effects`, `kotlin-control-flow` |
 | `kotlin-concurrency-and-flow` | `compose-state-and-effects`, `gradle-run`, `kotlin-control-flow` |
 | `kotlin-control-flow` | `gradle-run`, `kotlin-api-design`, `kotlin-concurrency-and-flow` |
-| `deliver-issue` | `implement-with-subagents` for implementation and repair, `shepherd` for PRs, `to-plan` for planning, `run-project` for board references, `orchestrate` for provider operations |
+| `deliver-issue` | `implement-with-subagents` for implementation and repair, `shepherd` for PRs, `to-plan` for planning, `run-project` for board references, `orchestrate` for provider operations, `lead-task` for review method |
 | `gradle-run`, `simplify-changes` | `delegation` for routing and handoffs |
-| `implement-with-subagents` | `delegation` for routing and handoffs, `to-plan` for boundary validation |
+| `implement-with-subagents` | `delegation` for routing and handoffs, `to-plan` for boundary validation, `lead-task` for review method |
 | `release-kotlin-library` | `changelog`, `gradle-run` |
 | `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes`, `deliver-issue` for legacy readiness rules |
 | `lead-task` | `orchestrate`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
-| `run-project` | `deliver-issue`, `implement-with-subagents`, `shepherd`, `delegation`, `to-plan` |
-| `shepherd` | `implement-with-subagents` for repair guidance, `delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
-| `to-plan` | `orchestrate` for tracker operations, `deliver-issue` for legacy tracker settings, `implement-with-subagents` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
+| `run-project` | `deliver-issue`, `implement-with-subagents`, `lead-task`, `shepherd`, `delegation`, `to-plan` |
+| `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, [`deliver-issue`](skills/deliver-issue/SKILL.md) for issue-level delivery |
+| `to-plan` | `orchestrate` for tracker operations, `deliver-issue` for legacy tracker settings, `lead-task` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -105,7 +105,7 @@ The default review task uses one fresh independent read-only reviewer
 against the approved source and repository standards; no external review skill
 or issue-tracker setup is required. Reviews include the production paths and
 boundary cases examined and material uncertainty. The authoritative
-[behavioral review and repair procedure](skills/implement-with-subagents/references/behavioral-review.md) covers
+[behavioral review and repair procedure](skills/lead-task/references/behavioral-review.md) covers
 related boundary repairs, sensitive fixture calibration before expansion,
 rendering-consumer tracing, repeated external findings and browser diagnostics.
 Planning and implementation also share

@@ -43,7 +43,7 @@ the selected mode retains its approval, authority and finish gates.
 
 ## Implementation and validation
 
-1. Apply [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md) for implementation
+1. Apply [Behavioral review and repair](../../lead-task/references/behavioral-review.md) for implementation
    checkpoints, batched findings, immediate interruptions, external-comment
    hypothesis triage and qualified deferrals, demonstrated boundary
    failures, review coverage accounts, external-review convergence, `rethink`
@@ -198,7 +198,7 @@ the selected mode retains its approval, authority and finish gates.
    - Every prior finding with a stable ID, location, repair commit/diff or
      evidence-backed disposition, verification, and rationale for affected
      interactions. Keep new interaction findings separate from repaired ones.
-2. Apply [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md) for first-review
+2. Apply [Behavioral review and repair](../../lead-task/references/behavioral-review.md) for first-review
    and repair scope, coverage accounts and convergence. Retain evidence under
    the implementation and validation procedure above.
 3. Read each explicitly invoked review skill's actual contract before assigning
@@ -218,11 +218,11 @@ the selected mode retains its approval, authority and finish gates.
    coverage. Do not suppress mandated work, credit an omitted contract or
    silently substitute another route. Keep explicitly requested reviews
    separate from the plan's independent review task.
-4. Require the [behavioral coverage account](../../implement-with-subagents/references/behavioral-review.md) alongside
+4. Require the [behavioral coverage account](../../lead-task/references/behavioral-review.md) alongside
    each verdict. Return findings to the implementation owner for repair or an
    evidence-based disposition. The planned review task requires a `ship`, `fix-first`
    or `rethink` verdict with separate results for the required contracts. Route
-   `rethink` under [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md),
+   `rethink` under [Behavioral review and repair](../../lead-task/references/behavioral-review.md),
    escalating through [ticket failure handling](delivery-lifecycle.md#resolve-a-ticket-failure). Keep
    explicitly invoked providers' required output intact and record the delivery
    gate decision separately. After repairs, renew affected validation,

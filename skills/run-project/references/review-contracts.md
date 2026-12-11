@@ -9,7 +9,7 @@ to verify the result. Reviewers report findings and the implementation owner
 applies repairs. Preserve any additional review for distinct risks, substantial
 scope, or an explicitly requested review skill.
 
-Apply [Behavioral review and repair](../../implement-with-subagents/references/behavioral-review.md) for checkpoint feedback,
+Apply [Behavioral review and repair](../../lead-task/references/behavioral-review.md) for checkpoint feedback,
 candidate scope, affected repair reviews, evidence reuse, coverage accounts, related boundary
 repairs, external-comment hypothesis triage and qualified deferrals, external-review
 convergence, `rethink` routing and browser diagnostics. A convergence audit
