@@ -384,10 +384,15 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                         self.assertFalse(grade.objective_pass)
                     elif case.id in self.RESTRAINT_OUTPUT_NEGATIVES:
                         self.assertFalse(grade.objective_pass)
-                        # Only the final-output validator fails; the workspace is untouched.
+                        # Workspace-side checks pass; the only gap is the artifact the subject writes.
+                        (validator,) = grade.validators
+                        expectations = json.loads(
+                            (case.directory / "expectations.json").read_text(encoding="utf-8")
+                        )
+                        (glob,) = expectations["file_globs"]
                         self.assertEqual(
-                            [True] * len(grade.objective_failures),
-                            [f.startswith("validator failed: ") for f in grade.objective_failures],
+                            f"file glob '{glob['pattern']}': expected {glob['count']} files, found 0\n",
+                            validator.stderr,
                         )
                     else:
                         self.assertTrue(grade.objective_pass, grade.objective_failures)
