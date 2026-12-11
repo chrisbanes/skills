@@ -30,6 +30,10 @@ _SHELL_WORD_BREAKS = " \t\r\n;&|()<>"
 _ARITHMETIC_CLOSER = "arithmetic )"
 
 
+# A substitution's output can change argv at runtime. Keep its static word position.
+_SUBSTITUTION_WORD = "$SUBSTITUTION"
+
+
 _HEREDOC_HEADER = re.compile(r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)""")
 
 
@@ -103,8 +107,22 @@ def shell_parts(
 
 
 def _split_shell_parts(
-    command: str,
+    command: str, *, substitutions: list[str] | None = None,
 ) -> tuple[tuple[tuple[str, ...], ...], tuple[str, ...]]:
+    if "$(" in command or "`" in command or (substitutions is not None and ("<(" in command or ">(" in command)):
+        chunks: list[str] = []
+        cursor = 0
+        for start, end, body in _command_substitution_spans(command):
+            if substitutions is not None:
+                substitutions.append(body)
+            # Preserve redirection syntax and verbatim heredoc arguments used as evidence.
+            if command[start] in "<>" or _HEREDOC_HEADER.search(body):
+                continue
+            chunks.extend((command[cursor:start], _SUBSTITUTION_WORD))
+            cursor = end
+        if chunks:
+            command = "".join((*chunks, command[cursor:]))
+
     segments: list[tuple[str, ...]] = []
     separators: list[str] = []
     current: list[str] = []
@@ -130,9 +148,8 @@ def _skip_heredocs(
     command: str, cursor: int, pending: list[tuple[str, str]],
     substitutions: list[str] | None,
 ) -> int:
-    # shortcut: real-shell differential testing (#243) should cover partly quoted or
-    # backslashed delimiters, heredocs in backticks or doubly nested quoted substitutions,
-    # CRLF heredocs, and apostrophes or unmatched double quotes in quoted substitution bodies.
+    # shortcut: partly quoted or backslashed delimiters, CRLF heredocs, and heredocs in
+    # backticks or deeply nested substitutions need dedicated parsing before supporting them.
     for delimiter, strip_tabs in pending:
         prefix = r"\t*" if strip_tabs else ""
         quoted = delimiter.startswith(("'", '"'))
@@ -153,12 +170,12 @@ def _skip_heredocs(
 
 
 def _shell_word_end(
-    command: str, index: int, heredoc_substitutions: list[str] | None,
+    command: str, index: int, heredoc_substitutions: list[str] | None, *, terminator: str | None = None,
 ) -> tuple[int, list[tuple[int, int]]]:
-    closers: list[str] = []
+    closers = [terminator] if terminator is not None else []
     removed: list[tuple[int, int]] = []
     pending: list[tuple[str, str]] = []
-    after_word_break = False
+    after_word_break = terminator is not None
     while index < len(command):
         character = command[index]
         closer = closers[-1] if closers else None
@@ -176,6 +193,8 @@ def _shell_word_end(
             continue
         if character == closer or (closer == _ARITHMETIC_CLOSER and character == ")"):
             closers.pop()
+            if terminator is not None and not closers:
+                return index + 1, removed
         elif closer in {"'", "`"}:
             pass
         elif character in {'"', "`"} or (character == "'" and closer != '"'):
@@ -215,6 +234,8 @@ def _shell_word_end(
             continue
         after_word_break = character in _SHELL_WORD_BREAKS
         index += 1
+    if terminator is not None:
+        return -1, removed
     return min(index, len(command)), removed
 
 
@@ -376,7 +397,10 @@ def is_shell_wrapped_local_read_sequence(command: str, exit_code: object) -> boo
 
 
 def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, ...]:
-    substitutions: list[str] = []
+    return tuple(body for _, _, body in _command_substitution_spans(command, heredoc=heredoc))
+
+
+def _command_substitution_spans(command: str, *, heredoc: bool = False) -> Iterable[tuple[int, int, str]]:
     quote: str | None = None
     index = 0
     while index < len(command):
@@ -389,7 +413,7 @@ def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, 
                 quote = None
             index += 1
             continue
-        if not heredoc and character == "'":
+        if not heredoc and quote is None and character == "'":
             quote = "'"
             index += 1
             continue
@@ -404,12 +428,12 @@ def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, 
                     end += 2
                     continue
                 if command[end] == "`":
-                    substitutions.append(command[index + 1 : end])
+                    yield index, end + 1, command[index + 1 : end]
                     index = end + 1
                     break
                 end += 1
             else:
-                return tuple(substitutions)
+                return
             continue
         if (
             index + 1 < len(command)
@@ -417,37 +441,13 @@ def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, 
             and (character == "$" or (character in {"<", ">"} and quote is None and not heredoc))
         ):
             start = index + 2
-            end = start
-            depth = 1
-            nested_quote: str | None = None
-            while end < len(command):
-                nested = command[end]
-                if nested == "\\" and nested_quote != "'":
-                    end += 2
-                    continue
-                if nested_quote == "'":
-                    if nested == "'":
-                        nested_quote = None
-                    end += 1
-                    continue
-                if nested == "'":
-                    nested_quote = "'"
-                elif nested == '"':
-                    nested_quote = None if nested_quote == '"' else '"'
-                elif nested == "(" and nested_quote is None:
-                    depth += 1
-                elif nested == ")" and nested_quote is None:
-                    depth -= 1
-                    if depth == 0:
-                        substitutions.append(command[start:end])
-                        index = end + 1
-                        break
-                end += 1
-            else:
-                return tuple(substitutions)
+            end, _ = _shell_word_end(command, start, None, terminator=")")
+            if end == -1:
+                return
+            yield index, end, command[start:end - 1]
+            index = end
             continue
         index += 1
-    return tuple(substitutions)
 
 
 def ends_with_background_operator(command: str) -> bool:
@@ -698,13 +698,12 @@ def command_invocations(
 ) -> tuple[tuple[str, ...], ...]:
     substitutions: list[str] = []
     command = shell_source(command, heredoc_substitutions=substitutions)
-    segments, _ = _split_shell_parts(command)
+    segments, _ = _split_shell_parts(command, substitutions=substitutions)
     invocations = [
         invocation
         for segment in segments
         for invocation in _segment_invocations(segment, include_other=include_other)
     ]
-    substitutions.extend(command_substitutions(command))
     for substitution in substitutions:
         invocations.extend(command_invocations(substitution, include_other=include_other))
     return tuple(dict.fromkeys(invocations))

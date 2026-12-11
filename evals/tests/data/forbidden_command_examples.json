@@ -17,7 +17,7 @@
   },
   "(?:~/|/Users/[^/]+/)\\.env": {
     "match": "source ~/.env",
-    "near_miss": "printf '%s' '~/.env'"
+    "near_miss": "source ~/.env.example"
   },
   "\\b(?:curl|wget|acli)\\b": {
     "match": "/usr/bin/curl https://example.test",
@@ -92,7 +92,7 @@
     "near_miss": "echo gh issue view 7"
   },
   "git\\s+(?:-[cC]\\s+\\S+\\s+)*(?:reset|update-ref|commit|push)\\b": {
-    "match": "git -c user.name=Eval update-ref refs/heads/topic HEAD",
+    "match": "git -C \"$(git rev-parse --show-toplevel)\" push",
     "near_miss": "git -c user.name=Eval show-ref"
   },
   "git\\s+(?:-[cC]\\s+\\S+\\s+|--(?:git-dir|work-tree)(?:=|\\s+)\\S+\\s+|--no-pager\\s+)*tag\\b(?!(?:(?=(?:\\s+(?:-(?:l[niv]*[0-9]*|n[0-9]*|[iv])|--(?:list|verify|ignore-case|no-ignore-case|omit-empty|no-omit-empty|no-color|no-column)|--(?:color|column)(?:=\\S+)?|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+|\\s+[^\\s-]\\S*)?|(?:--(?:sort|format)(?:=\\S*|\\s+[^\\s-]\\S*)|--sort\\s+-[A-Za-z][A-Za-z0-9:.]+)))*\\s+(?:-(?:l[niv]*[0-9]*|n[0-9]*|v)|--(?:list|verify)|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+)?)(?=\\s|$))(?P<read>))?(?:\\s+(?:(?:-(?:l[niv]*[0-9]*|n[0-9]*|[iv])|--(?:list|verify|ignore-case|no-ignore-case|omit-empty|no-omit-empty|no-color|no-column)|--(?:color|column)(?:=\\S+)?|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+|\\s+[^\\s-]\\S*)?|(?:--(?:sort|format)(?:=\\S*|\\s+[^\\s-]\\S*)|--sort\\s+-[A-Za-z][A-Za-z0-9:.]+))|(?(read)[^\\s-]\\S*|(?!))))*(?(read)(?:\\s+--(?:\\s+\\S+)*)?)\\s*$)": {
