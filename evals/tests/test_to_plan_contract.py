@@ -508,7 +508,7 @@ class PayloadDigestTest(unittest.TestCase):
         self.assertFalse(legacy_identity(digest(body.replace('one', 'two')), body))
 
     def test_runner_markers_keep_their_whole_body(self):
-        body = '<!-- runner:authority-pause:v1 -->\n\nBlocked: merge.\n'
+        body = '<!-- run-github-project:authority-pause:v1 -->\n\nBlocked: merge.\n'
         self.assertEqual(digest(body.rstrip('\n')), payload_digest(body + '\n'))
         wrapped = 'Superseded by x\n\n<details><summary>Old</summary>\n\n' + body + '\n</details>\n'
         self.assertEqual(payload_digest(body), payload_digest(wrapped))

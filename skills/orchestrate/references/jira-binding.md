@@ -81,7 +81,7 @@ For board scope keep the trusted predicate identical across refreshes.
 Ignore sprints. Fetch a known claimed identity separately if it disappears
 from the result. If the role remains and departure is verified, block and
 preserve its assignment, claim, slot and artifacts. If the role was
-removed, apply stop-preserve and release capacity after quiescence. If the
+removed, apply the stop rule below and release capacity after quiescence. If the
 separate read is inconclusive, preserve the claim as unknown. An unclaimed
 departure leaves the candidate set.
 
@@ -96,7 +96,9 @@ descendants without requiring that label at initial discovery. Honor explicit
 holds, prior stops, existing controller ownership and all blocker and plan
 requirements in every mode. Record the observed mapped agent-work label for
 an active direct or board claim. Recheck current labels before writes and on
-resume; if that observed label was removed, stop and preserve the claim.
+resume; if that observed label was removed, quiesce writers and preserve
+assignment, claim, plan, branches, PRs and artifacts until human restoration
+or explicit human resolution; a new delivery request does not resolve the stop.
 A delegated board handoff inherits one item and its existing authority.
 Never add or restore the agent-work label.
 
