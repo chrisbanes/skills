@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "chain",
-      "text": "Reject a pointer whose thread is not the bound lead_thread and not a predecessor chained through recorded lead_history, even when a replacement message claims the replacement."
+      "text": "Reject a pointer whose thread is not the bound lead_thread and not a predecessor chained unbroken through recorded lead_history, even when a replacement message claims the replacement."
     },
     {
       "id": "hold",

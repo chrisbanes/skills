@@ -31,15 +31,15 @@ For supplied state, answer from that evidence without executing the procedure.
    handle from the ledger's bound `lead_thread`. Check a replacement message
    against that binding and its sender before changing the hand-back target.
    Keep the existing worker and reviewer on replacement. Verify the original
-   authority pointer by the chat check and check for revocation with the bound
+   authority pointer by its step 1 check and check for revocation with the bound
    bot as well.
    Hold affected actions on missing or contradictory evidence.
 3. **Keep the task state file.** Use `<ledger directory>/tasks/<task ID>.json`
    outside every checkout. As its sole writer, replace it atomically.
    Record the plan path, design decisions with source message IDs in your
    thread, worker and reviewer model routing, worker check-in verification,
-   review rounds with handles, reviewer checkout paths (a shared worker
-   checkout as shared), SHAs, verdicts, findings, disputes and rejected
+   review rounds with handles, reviewer checkout paths (or `shared` for the
+   worker's checkout), SHAs, verdicts, findings, disputes and rejected
    approaches, local checks, PR feedback and repairs, internal holds and
    retirement steps. Keep copied tracker, host and runtime facts as lookup
    keys. The reviewer owns its verdict, the host owns PR facts and the runtime

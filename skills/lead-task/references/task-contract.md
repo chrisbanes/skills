@@ -94,8 +94,7 @@ pointer's thread. On T3 Code, require an original local item with
 fields in the BB binding's Message step. Read the full item, confirm Chris
 authorized this task and check later messages in that thread for revocation.
 
-On a missing pointer, restatement or failed check, launch nothing, send
-`<id> blocked: authority pointer` and wait. Recheck on rebuild.
+Recheck on rebuild.
 
 ## Hand back stalled board CI
 
