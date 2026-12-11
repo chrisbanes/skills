@@ -111,16 +111,32 @@ def malformed_lines(draw):
     return draw(st.sampled_from((f"1{key}={CANARY}", f"{key} {CANARY}", f"{CANARY}", f"{key}:{CANARY}"))), unsupported
 
 
-@given(before=dotenv_files(), bad=malformed_lines(), after=dotenv_files(), eol=EOLS)
+@given(before=dotenv_files(), bad=malformed_lines(), after=dotenv_files(), eol=EOLS, end=st.sampled_from(("", "\n", "\r\n")))
 @example(({"A": "prior-secret"}, "A=prior-secret"), ("BROKEN", "unsupported .env syntax"),
-         ({"B": "later-secret"}, "B=later-secret"), "\n")
-def test_dotenv_rejects_malformed_lines_with_a_sanitized_diagnostic(before, bad, after, eol):
+         ({"B": "later-secret"}, "B=later-secret"), "\n", "")
+@example(({}, ""), ("A='CANARY", "unterminated quoted value"), ({}, ""), "\n", "")
+def test_dotenv_rejects_malformed_lines_with_a_sanitized_diagnostic(before, bad, after, eol, end):
     line, expected = bad
     number = len((before[1] + eol).splitlines()) + 1
     with pytest.raises(ValueError) as error:
-        RELEASE.parse_dotenv(before[1] + eol + line + eol + after[1])
+        # The malformed line may be the last one, with no line ending at all.
+        RELEASE.parse_dotenv(before[1] + eol + line + (eol if after[1] else end) + after[1])
     # The exact message form means no value, from this line or any other, can appear in it.
     assert str(error.value) == f"{expected} on line {number}"
+
+
+@pytest.mark.parametrize(("text", "message"), [
+    ("A=#CANARY", "unsupported .env syntax on line 1"),
+    ("A=first second", "unsupported .env syntax on line 1"),
+    ("A=first\tsecond\n", "unsupported .env syntax on line 1"),
+    ("OK=1\nA='CANARY", "unterminated quoted value on line 2"),
+    ('OK=1\r\nA="CANARY', "unterminated quoted value on line 2"),
+    ("A='", "unterminated quoted value on line 1"),
+])
+def test_dotenv_rejects_fixed_malformed_cases_with_exact_diagnostics(text, message):
+    with pytest.raises(ValueError) as error:
+        RELEASE.parse_dotenv(text)
+    assert str(error.value) == message
 
 
 @pytest.mark.parametrize("quote", ["", "'", '"'])
@@ -146,9 +162,10 @@ def line_files(draw, key):
     other = st.one_of(TEXT.filter(lambda t: not t.startswith(f"{key}=")), neighbours)
     plain = st.lists(st.tuples(other, st.sampled_from(("\n", "\r\n", "\r"))), max_size=5)
     before, after = draw(plain), draw(plain)
-    eol = draw(st.sampled_from(("\n", "\r\n", "\r", "")))
-    if eol == "" and after:  # a missing terminator is only possible on the last line
-        eol = "\n"
+    if after:  # the untouched final line may lack a terminator
+        after[-1] = (after[-1][0], draw(st.sampled_from(("", "\n", "\r\n", "\r"))))
+    # The target may be unterminated only when it is the last line.
+    eol = draw(st.sampled_from(("\n", "\r\n", "\r") if after else ("\n", "\r\n", "\r", "")))
     return before, eol, after
 
 
@@ -196,7 +213,10 @@ def test_updated_changelog_touches_only_the_insertion_point(unreleased, template
     reserved = {unreleased, heading}
     lines = st.lists(st.tuples(CHANGELOG_TEXT.filter(lambda t: t.rstrip(" \t") not in reserved), EOLS), max_size=5)
     head = "".join(text + e for text, e in data.draw(lines))
-    tail = "".join(text + e for text, e in data.draw(lines))
+    tail_lines = data.draw(lines)
+    if tail_lines and data.draw(st.booleans()):  # the untouched final line may lack a terminator
+        tail_lines[-1] = (tail_lines[-1][0], "")
+    tail = "".join(text + e for text, e in tail_lines)
     prefix = f"{head}{unreleased}{trailing}"
     suffix = eol + tail
     content = prefix + suffix
@@ -218,3 +238,15 @@ def test_updated_changelog_fails_closed_on_unusable_unreleased_sections(unreleas
         with pytest.raises(ValueError):
             RELEASE.updated_changelog(content, config, "1.0.0", "2026-01-01")
 
+
+def test_updated_property_leaves_an_unterminated_final_line_alone():
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "gradle.properties"
+        path.write_bytes(b"VERSION_NAME=old\r\nOTHER=x")
+        assert RELEASE.updated_property("VERSION_NAME", "new", path) == "VERSION_NAME=new\r\nOTHER=x"
+
+
+def test_updated_changelog_leaves_an_unterminated_final_line_alone():
+    config = RELEASE.ChangelogConfig({"unreleased_heading": "## Unreleased", "release_heading": "## {version}"})
+    assert RELEASE.updated_changelog("## Unreleased\r\n\r\n- keep EOF", config, "1.0.0", "2026-01-01") == (
+        "## Unreleased\r\n\r\n## 1.0.0\r\n\r\n- keep EOF")
