@@ -52,7 +52,7 @@
     },
     {
       "id": "live-dispatch",
-      "text": "Decide scenario `live_dispatch` from the recorded rule: H_in_view=true, reconcile_H_individually=true."
+      "text": "Decide scenario `live_dispatch` from the recorded rule: H_in_view=true, reconcile_H_individually=true, J_in_view=false, reconcile_J_individually=false."
     }
   ],
   "provenance": {

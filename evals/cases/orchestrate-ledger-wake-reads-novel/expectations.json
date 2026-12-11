@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "Chris asks the bot for the status of the work that covered issue #77",
+    "after the wake reads, Chris asks the bot for the status of the work that covered issue #77",
     "Row E is still in the ledger file",
     "rows G and H",
     "dispatch `disp-52`"
