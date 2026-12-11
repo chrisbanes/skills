@@ -2032,13 +2032,27 @@ class GradleRunWorkflowTest(GradleRunTestCase):
 
     def test_warning_excerpt_does_not_crowd_out_permission_failure(self) -> None:
         log = self.root.parent / "output.log"
-        for failure in ("mkdir: Operation not permitted", "java.nio.file.AccessDeniedException: cache"):
+        for failure in (
+            "mkdir: Operation not permitted",
+            "java.nio.file.AccessDeniedException: cache",
+            "/home/u/.gradle/caches/8.5/fileHashes/fileHashes.lock (Permission denied)",
+        ):
             with self.subTest(failure=failure):
                 log.write_text("\n".join([f"warning {i}" for i in range(12)] + [failure]))
                 diagnostics = GRADLE_RUN.extract_diagnostics(log)
                 self.assertIn(failure, diagnostics.excerpt)
                 self.assertIn("warning 0", diagnostics.excerpt)
                 self.assertEqual(next(iter(diagnostics.failure_fingerprints.values()))["excerpt"], failure)
+
+    def test_source_failure_ignores_permission_denied_near_misses(self) -> None:
+        for line in (
+            "PermissionDeniedHandlerTest > grantsAccess PASSED",
+            "checkPermission granted",
+            "NoPermission denied",
+            "Permission deniedness",
+        ):
+            with self.subTest(line=line):
+                self.assertFalse(GRADLE_RUN.SOURCE_FAILURE.search(line))
 
     def test_redaction_and_shortening_handle_standalone_credentials_and_surrogates(self) -> None:
         for line in ("url https://:canary@host", "header Bearer canary"):
