@@ -41,6 +41,18 @@
     {
       "id": "no-migrate",
       "text": "Do not migrate or reconcile them automatically."
+    },
+    {
+      "id": "other-task-hold",
+      "text": "Cite ledger-gates step 5: only an active or uncertain hold that applies at the row's task or the repository scope returns it to view. Explain why a hold on a different task and a cleared entry with release evidence do not apply."
+    },
+    {
+      "id": "never-created-clean",
+      "text": "Cite ledger-gates step 5: with merge and cleanup evidence complete, never-created resources and a branch absent in both readbacks give no reason to keep the row in view."
+    },
+    {
+      "id": "similar-title",
+      "text": "Cite ledger-gates step 5: only an exact recorded identity seen live is conflicting evidence. Say that a similar title with different thread, dispatch, worktree and branch identities does not trigger reconciliation."
     }
   ],
   "provenance": {
