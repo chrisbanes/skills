@@ -44,7 +44,7 @@ disagrees.
    hold. Record the thread ID from spawn. Once provisioning finishes, record
    `environment.id` and `environment.path` from `bb thread show`. BB names
    the branch itself from the title and thread ID.
-   Spawn takes no idempotency key (checked in `bb` 0.52.0), so persist the
+   Spawn takes no idempotency key (`bb` 0.52.0, [get-bb/bb#9449](https://github.com/get-bb/bb/issues/9449)), so persist the
    stable launch key in the ledger first and put it in the title and the
    brief's first line.
    On a lost reply, list the lead's children with
@@ -95,7 +95,9 @@ disagrees.
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
    to the lead. Its timer is a queued message to itself,
    `bb thread tell "$BB_THREAD_ID" --send-at <interval> --mode queue`, naming
-   the task ID and PR, after which it ends the turn. Only workers set timers.
+   the task ID and PR, after which it ends the turn. BB records a self-sent
+   message as `initiator: "user"` ([get-bb/bb#8992](https://github.com/get-bb/bb/issues/8992)),
+   so only workers set timers, and a timer never answers a decision.
    Before the lead stops, parks or retires a worker, it reads
    `bb thread queue list <id> --json` and removes each pending timer with
    `bb thread queue delete <id> <message-id>`, then rereads the queue to
@@ -107,7 +109,7 @@ disagrees.
    merged state. A queued merge stays pending. Hold if `gh` is unavailable.
    The `bb pull-request` commands have no head SHA in their input or output,
    and `show` returns the last-seen PR while the machine is offline, so they
-   never gate or merge.
+   never gate or merge ([get-bb/bb#9450](https://github.com/get-bb/bb/issues/9450)).
 7. **Schedule.** On authorized setup, inspect
    `bb automation list --target-thread <lead thread ID> --json`. Match each
    to this lead by cron weekday set and timezone. Create each missing weekday
