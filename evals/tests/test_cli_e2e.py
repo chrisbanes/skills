@@ -1,5 +1,6 @@
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -63,7 +64,7 @@ class CliEndToEndTest(unittest.TestCase):
             home.mkdir()
             path = f"{bin_dir}{os.pathsep}/usr/bin{os.pathsep}/bin"
             # Case validators run `python3`; resolve it to this interpreter on hosts without /usr/bin/python3.
-            (bin_dir / "python3").write_text(f"#!/bin/sh\nexec '{sys.executable}' \"$@\"\n", encoding="utf-8")
+            (bin_dir / "python3").write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$@\"\n", encoding="utf-8")
             (bin_dir / "python3").chmod(0o755)
             for name in ("codex", "claude", "python3"):
                 self.assertEqual(str(bin_dir / name), shutil.which(name, path=path))
