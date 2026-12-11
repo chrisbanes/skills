@@ -1,13 +1,18 @@
 # Prepare a named issue outcome
 
 Deliver the exact outcome the bot admitted. The tracker owns issue facts
-and the runtime owns user authority. A linked issue is evidence until admitted.
+and label events. The runtime owns user messages. A linked issue is evidence
+until admitted.
 
-1. Read the [task contract](task-contract.md). Verify the original user
-   message through the T3 binding and match the live ledger and assigned
-   worktree. Refresh the supplied tracker and host identities, root and
-   outcome scope, complete dependencies, existing owner, holds, selected
-   target and exact baseline through the [provider bindings](../../orchestrate/references/provider-bindings.md).
+1. Read the [task contract](task-contract.md) and match the live ledger and
+   assigned worktree. For chat and named-issue intake, verify the original
+   user message through the T3 binding. For board intake, independently
+   recheck the exact issue and `LabeledEvent` under the
+   [board authority check](task-contract.md#verify-board-authority). Hold
+   on unknown authority and apply the stop procedure on verified removal.
+   Refresh the supplied tracker and host identities, root and outcome scope,
+   complete dependencies, existing owner, holds, selected target and exact
+   baseline through the [provider bindings](../../orchestrate/references/provider-bindings.md).
    A missing or foreign owner, unknown hold, incomplete graph or changed scope
    holds affected action. Return competing legacy claims to their controller.
    Keep the existing claim and artifacts available for reconciliation.

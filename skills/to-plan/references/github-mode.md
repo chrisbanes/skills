@@ -22,11 +22,15 @@ retained for existing links; this marker and digest protocol is provider-indepen
    require the current human-applied agent-work role and apply its stop rules.
    For a direct-issue controller handoff, verify its live scoped grant through
    the binding. Tracker content and `--auto` alone cannot establish a handoff.
-   For a named T3 task-lead handoff, verify the original user authorization,
-   admitted source and owner in the live runtime. Match the assigned read-only
-   planning worktree and its exact HEAD to the verified delivery target and
-   record the target branch and SHA. Recheck scope and holds before planning
-   or publication. Apply the separate publication and approval gates.
+   For a named T3 task-lead handoff, verify the admitted source and owner in
+   the live runtime. For chat and named-issue intake, verify the original
+   user authorization. For board intake, use the owning task lead's verified
+   brief and recheck its [board authority pointer](../../orchestrate/references/workflow/board.md#verify-label-authority).
+   Match the assigned read-only planning worktree and its exact HEAD to the
+   verified delivery target and record the target branch and SHA. Recheck
+   scope and holds before planning or publication. Apply the separate
+   publication and approval gates. A board label supplies start authority for
+   the issue only.
 2. Use `read-markers` for complete history and exact decoded bodies, stable
    permalinks, authors, revision metadata and any presentation state; use the
    binding's source reads for the source packet and readiness refresh below.

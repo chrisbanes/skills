@@ -57,6 +57,12 @@ class OrchestrateBindingsTest(unittest.TestCase):
                 self.assertEqual(OPERATIONS, [label for _, label in steps])
                 self.assertEqual([str(n) for n in range(1, len(steps) + 1)], [n for n, _ in steps])
 
+    def test_board_operations_are_reached_through_board_workflow(self):
+        workflow = REFERENCES / "workflow/board.md"
+        self.assertIn(workflow, local_markdown_targets(SKILL / "SKILL.md"))
+        self.assertIn(REFERENCES / "github-board.md", local_markdown_targets(workflow))
+        self.assertNotIn("github-board.md", BINDINGS)
+
     def test_each_message_step_links_to_message_delivery(self):
         for name, text in BINDINGS.items():
             message = re.search(r"\*\*Message\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)

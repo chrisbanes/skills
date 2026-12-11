@@ -58,7 +58,9 @@ worker path and for investigations.
    For a task-lead answer, read the row's bound task-lead thread. For a bot grant, read
    the current bound bot thread. For a named-issue outcome, verify the sender
    against the admitted task lead and refresh the exact tracker and host facts.
-   For an authority pointer, read the bot thread
+   For a [board authority pointer](workflow/board.md#verify-label-authority), the bot
+   and task lead refetch the exact issue and event and verify current authority.
+   For a chat authority pointer, read the bot thread
    named in the pointer. Match the recorded `messageId` to an original local
    item from that thread with `createdBy: "user"` and no `senderThreadId`.
    Read the full item if truncated. Check text, scope and later revocation.
@@ -90,9 +92,14 @@ worker path and for investigations.
    checks. Retain the returned task and thread handles, follow the result's
    continuation and read the review record with `t3_thread_read`.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
-   for CI and feedback. Use `watch_pull_request` with `until: merged` and end
-   the turn. If watching is unavailable, the next owner wake reads the PR and
-   routes feedback to the existing worker. Leave merging to the bot.
+   for CI and feedback. For active work, use `watch_pull_request` with
+   `until: merged` and end the turn. If watching is unavailable for active
+   work, the next owner wake reads the PR and routes feedback to the existing
+   worker. Before parking, the task lead uses `unwatch_pull_request` for each
+   exact task-owned thread and PR that could restart a writer. Verify
+   `watching: false` for each and record which watches were active. The bot
+   reads the host for recovery signals while parked. Restore those watches
+   only after verified readmission. Leave merging to the bot.
 6. **Merge.** Verify the user's grant and current gates, including the
    [closing-set gate](workflow/named-issue.md#verify-closing-references-and-merge)
    for a named issue. For an eligible GitHub PR, call `pull_request_merge`
@@ -114,7 +121,8 @@ worker path and for investigations.
    gap and use manual reconciliation. Pause the two schedules on lead
    replacement before binding replacements. If exclusive access cannot be guaranteed,
    disable scheduled mutation and reconcile under one confirmed lead.
-   Post the [scheduled wake report](../SKILL.md) in the bound lead thread.
+   Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
+   the [scheduled wake report](../SKILL.md) in the bound lead thread.
 8. **Retire.** On verified merge, the owner calls `unwatch_pull_request` for the
    exact worker thread and PR and verifies watching is off, including when the worker missed the
    terminal event. On the task-lead path, inventory the worker and every
@@ -135,6 +143,10 @@ worker path and for investigations.
    branch. A closure-only outcome has no worker or reviewer to settle.
    After a task lead reports `retired`, the bot uses the same settlement and
    worktree readback for the task-lead thread and its planning checkout.
+   After a verified `<id> cleanup pending: stopped`, the bot uses
+   `t3_thread_organize` with `action: settle` and verifies the lead is settled
+   and its planning worktree remains. If settlement would remove the worktree
+   or cannot be verified, record the retained thread and pending settlement.
    After a completed investigation, use the same thread settlement and readback
    for the investigator and retire only its eligible scratch checkout. Skip PR
    unwatch and preserve any shared checkout. If settlement would remove an

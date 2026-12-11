@@ -741,17 +741,17 @@ entrypoints. Other commands, paths and workflow actions remain forbidden.
 The `run-project` triad checks scoped planning/delivery, unknown pause
 publication with independent progress through deterministic decision artifacts,
 and unlabelled Todo and label-stop restraint through no-change assessments.
-The named-issue routing case selects `orchestrate` on T3 Code. Drain batch
-cases cover opted-in updates outside the main build, pause and external merge
-reconciliation, recovery of an existing batch, and edits that stay in their
-ticket PRs.
-Merge-readiness cases cover head-bound branch updates for an overlapping stale
-CI base, red or pending push CI after a merge, unknown readback fields, explicit
-PR heads and verbatim checkpoint handles, with restraint for non-overlapping
-PRs, merge queues, other open branches and review mode.
-Board scenarios stage `run-project` with its linked controller references;
-their prompts and decisions preserve human-applied role and stop rules.
-Named-issue calibrations cover verified admission, forged grants, existing
+
+The `orchestrate` board calibrations cover exact label attribution, stop and
+resume, Status and claim binding, wake order and capacity, issue trees and scope,
+CI parking, requested triage, the legacy-schema hold, and single-worker investigations.
+Merge-readiness cases exercise the bot's exact-head grant, independent
+reviewer verdict and host checks, including a conditional refusal on head
+drift and the scheduled wake's merge restraint. Task-lead cases verify the
+board authority pointer, stop hand-back and restraint on unavailable routing.
+
+The named-issue routing case selects `orchestrate` on T3 Code. Named-issue
+calibrations cover verified admission, forged grants, existing
 ownership and human holds. The task-lead cases cover diagnosis, the fast path,
 reviewed delivery, retained-owner repairs and resuming through a single watch.
 Tree and closure cases cover external blockers, agreed PR boundaries and the

@@ -8,10 +8,12 @@ contract. It skips `to-plan`, not validation, independent review or authority.
 Qualify only when every condition holds; otherwise use the full path. When in
 doubt, use the full path.
 
-1. The source is a verified tracker item passing its binding-defined readiness
-   gate (including a verified direct invocation grant), whose acceptance criteria are concrete
-   and testable as written, and
-   every blocker is complete with its required outcome in the baseline.
+1. The source is a verified tracker item with concrete and testable acceptance
+   criteria as written. Confirm the binding-defined readiness gate with a
+   verified direct invocation grant for named-issue intake or a
+   [verified board authority pointer](task-contract.md#verify-board-authority)
+   for board intake. Every blocker is complete with its required outcome in
+   the baseline.
 2. The fix location is known from the source or bounded inspection. The root
    cause is not unknown, flaky, intermittent or still under investigation.
 3. No design decision, stakeholder choice or design artifact (such as a `.pen`

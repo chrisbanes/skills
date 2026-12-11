@@ -10,13 +10,17 @@ Own one admitted code task through verified delivery and retirement. The
 For supplied state, answer from that evidence without executing the procedure.
 
 1. **Verify the brief and authority.** Hold outside T3 Code. Check the
-   [brief](#brief-and-hand-backs). Match the pointer's thread to the brief's
-   bot handle and the ledger's `lead_thread`. After verified replacement,
-   match it to the brief's bot handle and the recorded original bot thread.
-   Use Message in the [T3 Code binding](../orchestrate/references/t3-code.md)
-   to read the exact `messageId` in that thread. Require an original local item with
-   `createdBy: "user"` and no `senderThreadId`. Read the full item, confirm
-   Chris authorized this task and check later messages for revocation.
+   [brief](#brief-and-hand-backs) and verify its source.
+
+   - For a board pointer, follow the [board authority check](references/task-contract.md#verify-board-authority).
+   - For chat, match the pointer's thread to the brief's bot handle and the
+     ledger's `lead_thread`. After verified replacement, match it to the brief's
+     bot handle and the recorded original bot thread. Use Message in the
+     [T3 Code binding](../orchestrate/references/t3-code.md) to read the exact
+     `messageId` in that thread. Require an original local item with
+     `createdBy: "user"` and no `senderThreadId`. Read the full item, confirm
+     Chris authorized this task and check later messages for revocation.
+
    A missing pointer, restatement or failed check means launch nothing, send
    `<id> blocked: authority pointer` and wait.
 2. **Rebuild on every wake, including compaction.** Reread this skill, the
@@ -82,7 +86,8 @@ For supplied state, answer from that evidence without executing the procedure.
    repository, base, head, checks and reviews at the host and match the
    independent verdict to the current head. Route feedback to the same worker
    and recheck before any new push. Keep stale evidence or pending feedback
-   from clearing the gate.
+   from clearing the gate. For stalled board CI, verify and send
+   [`<id> blocked: ci-parked <fingerprint>`](references/task-contract.md#hand-back-stalled-board-ci).
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when delivery checks and the matching verdict
    pass. A verified no-change outcome goes to step 10. The bot alone merges
@@ -92,8 +97,8 @@ For supplied state, answer from that evidence without executing the procedure.
    Send the question link for a decision Chris must make or a reason for a
    stall you cannot recover. The bot verifies Chris's exact answer here to
    close that question. On a verified nudge, rebuild and reconcile the
-   existing work by handle. On a verified stop, stop writers and preserve
-   the branch, PR and worktree.
+   existing work by handle. On a verified stop, stop writers and send
+   [`<id> cleanup pending: stopped`](references/task-contract.md#hand-back-a-stop).
 10. **Reconcile and retire.** Verify any `<id> merged at <SHA>` from the
     bound bot at the host. For a named issue,
     [reconcile closure](references/issue-lifecycle.md#reconcile-closure)

@@ -120,8 +120,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("SKILL.md", implementation_selection),
                 ("references/implementation-mode.md", implementation_selection),
             ),
-            "run-project-model-routing-negative": (
-                ("references/execution-controller.md", implementation_selection),
+            "lead-task-model-routing-negative": (
+                ("SKILL.md", "skills/delegation/SKILL.md"),
+                ("../delegation/SKILL.md", selection + "#cross-provider-model-choice"),
             ),
             "deliver-spec-review-convergence-direct": (
                 ("references/evidence-and-review.md", behavioral),

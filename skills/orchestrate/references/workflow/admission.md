@@ -30,10 +30,13 @@
    work only with user authorization.
 3. **Admit code work.** For a new T3 task explicitly requesting named-issue
    delivery, apply [named issue admission](named-issue.md#admit-the-scope).
+   For a board issue, use [board admission](board.md#admit-and-sync).
    For the worker path, use the issue named in the request or create one on
-   request as before. For chat work create an issue only on request. Maintain its status and link it from the PR. Without an issue, put
-   the request in the PR body. Identify a bounded outcome and checks. On the
-   worker path, use [to-plan](../../../to-plan/SKILL.md) and wait for user
+   request as before. For new chat work on the task-lead path without an issue,
+   apply the [issue scope rule](board.md#track-chat-work). Maintain the issue's
+   status and link it from the PR. Without an issue, put the request in the PR
+   body. Identify a bounded outcome and checks. On the worker path, use
+   [to-plan](../../../to-plan/SKILL.md) and wait for user
    approval if requirements, design or scope need a material decision. On the
    task-lead path, admit on coarse paths and have the task lead plan material
    choices, then recheck its refined paths before giving the go-ahead. Compare
