@@ -64,8 +64,8 @@ def _code_names(cell: Token) -> set[str]:
 # carries an HTML comment `<!-- owner-mismatch: ok -->` on the same line as the owner
 # name or the link.
 _OWNER_BEFORE = re.compile(r"\breferences? (?:in|from|of) (?:the )?$", re.IGNORECASE)
-_OWNER_AFTER = re.compile(r"^(?: skill)?['\u2019]s\b", re.IGNORECASE)
-_SENTENCE_END = re.compile(r"[.!?](?:\s+(?=[A-Z])|\s*$)")
+_OWNER_AFTER = re.compile(r"^(?: skill['\u2019]s|['\u2019]s references?)\b", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"(?<!\b(?i:e\.g))(?<!\b(?i:i\.e))[.!?](?:\s+(?=[A-Z])|\s*$)")
 _OWNER_MARKER = "owner-mismatch: ok"
 
 
@@ -192,6 +192,17 @@ class MarkdownReferencesTest(unittest.TestCase):
             ):
                 with self.subTest(wrapped=wrapped):
                     self.assertEqual(len(check(wrapped)), 1)
+            for abbreviated in (
+                f"Use the reference in `implement-with-subagents`, e.g. {link}.",
+                f"The reference in `implement-with-subagents`, E.g. Review, is {link}.",
+                f"The reference in `implement-with-subagents`, i.e. {link}.",
+            ):
+                with self.subTest(abbreviated=abbreviated):
+                    self.assertEqual(len(check(abbreviated)), 1)
+            self.assertEqual(
+                check("To extend `implement-with-subagents`'s workflow, follow [lead-task](../lead-task/SKILL.md)."),
+                [],
+            )
             for separate in (
                 f"See the reference in `implement-with-subagents`. {link} is separate.",
                 f"See the reference in `implement-with-subagents`. `lead-task` has {link}.",
