@@ -9,10 +9,8 @@ from hypothesis import strategies as st
 
 from evals.harness.shell import (
     _SUBSTITUTION_WORD,
-    _definite_segments,
-    _segment_invocations,
     command_invocations,
-    shell_parts,
+    definite_command_invocations,
 )
 
 
@@ -43,11 +41,13 @@ FORMS = {
     "chain": Form("{left} && {fail} || {right}", (LEFT,)),
     "pipe": Form("{left} | {right}", (LEFT, RIGHT)),
     "subshell": Form("( {left}; {right} )", (LEFT, RIGHT)),
-    "unquoted": Form("{left} $( {right} ) tail", (LEFT,), drops_empty_expansion=True),
-    "mid_word": Form("{left} pre$( {right} )post tail", (LEFT,)),
-    "quoted": Form('{left} "$( {right} )" tail', (LEFT,)),
-    "nested": Form('{left} "$( {right} "$( {inner} "a ) b" )" )" tail', (LEFT,)),
-    "backticks": Form("{left} pre`{right}`post tail", (LEFT,)),
+    "unquoted": Form("{left} $( {right} ) tail", (LEFT, RIGHT), drops_empty_expansion=True),
+    "mid_word": Form("{left} pre$( {right} )post tail", (LEFT, RIGHT)),
+    "quoted": Form('''{left} "it's $( {right} )" tail''', (LEFT, RIGHT)),
+    "nested": Form('{left} "$( {right} "$( {inner} "a ) b" )" )" tail', (LEFT, RIGHT, INNER)),
+    "backticks": Form("{left} pre`{right}`post tail", (LEFT, RIGHT)),
+    "assignment": Form("out=$( {right} ) && {left}", (RIGHT,)),
+    "skipped_substitution": Form('{left} || {fail} "$( {right} )"', (LEFT,), skipped=(FAIL, RIGHT)),
 }
 WORD = st.text("abc012_-", min_size=1, max_size=5)
 # Arguments expand to strings without tabs or newlines, which delimit trace records.
@@ -94,6 +94,8 @@ def trace_directory(tmp_path_factory):
 @example(form="quoted", left_args=["'$(trace_right hidden)'"], right_args=['"it\'s ) fine"'])
 @example(form="nested", left_args=[], right_args=['"a ; b"'])
 @example(form="backticks", left_args=[], right_args=['"a b"'])
+@example(form="assignment", left_args=["tail"], right_args=['"a b"'])
+@example(form="skipped_substitution", left_args=[], right_args=['"a b"'])
 def test_shell_invocations_against_real_shell(trace_directory: Path, shell, form, left_args, right_args):
     scenario = FORMS[form]
     left = " ".join((LEFT, *left_args))
@@ -135,10 +137,8 @@ def test_shell_invocations_against_real_shell(trace_directory: Path, shell, form
     assert {invocation[0] for invocation in attempted - actual} == set(scenario.skipped)
     assert actual == {invocation for invocation in attempted if invocation[0] not in scenario.skipped}
 
-    # The definite-segment pass leaves conditional successors and substitution bodies to other passes.
     definite = {
         expand_empty_substitution(invocation)
-        for segment in _definite_segments(*shell_parts(command))
-        for invocation in _segment_invocations(segment, include_other=True)
+        for invocation in definite_command_invocations(command, include_other=True)
     }
     assert definite == {invocation for invocation in actual if invocation[0] in scenario.definite}
