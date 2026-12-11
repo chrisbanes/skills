@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-bb-authority-novel",
+  "title": "Verify a BB authority pointer as task lead",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-bb-authority-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-bb-authority-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "runtime",
+      "text": "Proceed on BB through the BB binding rather than holding because the runtime is not T3 Code."
+    },
+    {
+      "id": "authority",
+      "text": "Accept event 42 as Chris's authority and send hand-backs to the bot with `bb thread tell`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

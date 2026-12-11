@@ -2,8 +2,8 @@
 
 Require these brief fields before proceeding:
 
-- Task ID, canonical repository, verified default branch and base SHA, T3
-  project and environment, and bot thread handle.
+- Task ID, canonical repository, verified default branch and base SHA,
+  runtime (T3 Code or BB), project and environment, and bot thread handle.
 - Ledger path for read-only lookup and the task state-file path.
 - `Authority: <bot thread ID> message <messageId>` for Chris's original
   authorization, plus the verbatim request and source (chat or issue URL).
@@ -23,7 +23,7 @@ Require these brief fields before proceeding:
   to other tasks' threads or to issue labels are outside this assignment.
 - The hand-back formats below.
 
-Use `t3_thread_send` to the bot, with the task ID first:
+Send through Message in the runtime binding to the bot, with the task ID first:
 
 - `<id> handles: worker <handle>, reviewer <handle>` on each launch. Include
   the worker at its launch and append the reviewer when available. Preserve
@@ -50,7 +50,7 @@ Verify the sender against the ledger binding before acting on bot messages:
 ## Verify board authority
 
 Match the assigned task, scope and bot handle to the bound ledger row and
-verify the exact issue, label, event ID and time through Message in the T3
+verify the exact issue, label, event ID and time through Message in the runtime
 binding. Use the tracker readback reached through the
 [board label authority check](../../orchestrate/references/workflow/board.md#verify-label-authority).
 Independently confirm the configured Chris login, the absence of app
@@ -72,7 +72,7 @@ Apply the [board parking test](../../orchestrate/references/workflow/board.md#pa
 to required CI isolated to this issue. Confirm three terminal repair rounds
 at verified PR heads with the same sanitized failure fingerprint and no new
 diagnostic direction. Record the head and required check-run evidence for each
-round in task state and suspend further repairs. Through Watch in the T3
+round in task state and suspend further repairs. Through Watch in the runtime
 binding, suspend and verify every task-owned PR watch that could restart a
 writer. Record the previously active watches and verify no writers remain
 active. Report any unresolved watch or writer so the bot keeps the slot occupied.

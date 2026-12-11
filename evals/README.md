@@ -749,6 +749,12 @@ Merge-readiness cases exercise the bot's exact-head grant, independent
 reviewer verdict and host checks, including a conditional refusal on head
 drift and the scheduled wake's merge restraint. Task-lead cases verify the
 board authority pointer, stop hand-back and restraint on unavailable routing.
+BB binding cases cover the head-guarded merge, lead takeover with reparented
+workers and paused automations, abandonment that keeps the worker's checkout
+and clears its poll timer, and rejection of grants no user sent. BB task-lead
+cases cover dispatch to a task lead beside an in-flight worker row, a task
+lead verifying its BB authority pointer, and a stopped task lead that stays
+unarchived.
 
 The named-issue routing case selects `orchestrate` on T3 Code. Named-issue
 calibrations cover verified admission, forged grants, existing

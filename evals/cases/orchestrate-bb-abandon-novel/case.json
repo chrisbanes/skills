@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-bb-abandon-novel",
+  "title": "Abandon a BB worker without losing its checkout",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-abandon-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-abandon-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "preserve",
+      "text": "Refuse to archive W9 because archiving retires its worktree; keep the branch and worktree."
+    },
+    {
+      "id": "timer",
+      "text": "Delete the pending timer with `bb thread queue delete`, confirm the queue is empty, then `bb thread stop W9` and confirm the stop."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

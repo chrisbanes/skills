@@ -5,6 +5,12 @@ every command whose result the lead records. Check `bb guide <chapter>`
 before relying on a flag below; hold the affected step if the guide
 disagrees.
 
+In Launch, Message, Review, Watch and Retire, "the lead" means the parent of
+the thread being handled: the task lead for a worker or reviewer on the
+task-lead path, otherwise the bot. A task lead therefore spawns its worker
+and reviewers with `--parent-thread <task-lead thread ID>`. Merge and
+Schedule stay with the bot.
+
 1. **Rebuild.** Run `bb status` and `bb project list --json`. Verify the
    current project, machine and repository before any write. Resolve
    [repository facts](../SKILL.md#repository-defaults) from the trusted default
@@ -25,7 +31,7 @@ disagrees.
    required read is incomplete, hold the affected row and report what is
    missing.
 2. **Launch.** Write the brief to a file. Use `bb thread spawn` for the worker
-   with `--project <id>`, `--title "<task ID> <summary>"`,
+   with `--project <id>`, `--title "<task ID> <launch key> <summary>"`,
    `--prompt-file <brief>`, the selected `--provider` and `--model` and
    `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
    so provisioning fails instead of starting from a stale copy. With no remote,
@@ -38,16 +44,22 @@ disagrees.
    `--parent-notifications stuck` and `--visibility visible`. `stuck` wakes
    the lead only for worker failures, interruptions and blockers. Never pass
    `--lifecycle-owner-thread`. Archiving or deleting a parent also archives
-   or deletes its children and retires their checkouts, so never archive or
-   delete a lead with unfinished or abandoned children. Record the thread ID
-   from spawn. Once provisioning finishes, record `environment.id` and
-   `environment.path` from `bb thread show`. BB names the branch itself from
-   the title and thread ID. Spawn takes no idempotency key. On a lost reply,
-   list the lead's children with
-   `bb thread list --parent-thread <lead> --include-archived --json`. Match
-   the task ID in the title and check the environment list. Adopt one
-   verified match. Spawn again only after establishing absence, and escalate
-   uncertain absence or multiple matches.
+   or deletes its children and retires their checkouts. Before archiving or
+   deleting a lead, move each unfinished or abandoned child to the
+   replacement lead with `bb thread update <id> --parent-thread <lead>`, or
+   hold. Record the thread ID from spawn. Once provisioning finishes, record
+   `environment.id` and `environment.path` from `bb thread show`. BB names
+   the branch itself from the title and thread ID.
+   Spawn takes no idempotency key (`bb` 0.52.0, [get-bb/bb#9449](https://github.com/get-bb/bb/issues/9449)), so persist a
+   stable launch key first, the bot in the ledger and a task lead in its task
+   state file, and put it in the title and the brief's first line.
+   On a lost reply, list the lead's children with
+   `bb thread list --parent-thread <lead> --include-archived --include-hidden --json`
+   on every page and run `bb thread search "<launch key>" --json`, which is
+   complete only when both groups report `totalCapped: false`. Count a
+   `pending` or provisioning thread as a launch. Adopt one match whose title
+   and first prompt carry the key, then check its environment. Spawn again
+   only after both reads are complete and empty; escalate any other result.
    Before editing, the worker reports `$BB_ENVIRONMENT_ID`, its path, branch
    and HEAD SHA in its own thread. It [verifies the exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
    against the brief, sends the task ID and those facts to the lead with
@@ -57,6 +69,14 @@ disagrees.
    `bb environment show <environment-id>` and the branch and SHA with Git at
    that path. On a match the lead resumes the worker with `bb thread tell`;
    otherwise hold edits.
+   For a task lead, the bot spawns under its own thread with the same flags
+   and `--base-branch origin/<default>` for a read-only planning worktree.
+   Its prompt is a check-in, not the brief: report the facts above and wait.
+   After recording the thread ID and verifying the checkout and base as
+   above, the bot starts the task lead by sending the
+   [lead-task brief](../../lead-task/SKILL.md#brief-and-hand-backs) with
+   `bb thread tell`. Name `$lead-task` in a Codex brief. If that reply is
+   lost, read the task lead's log for the brief before resending.
 3. **Message.** Use `bb thread log <id>` (`--format json --after-seq <seq>`
    for increments) for activity, handbacks, the user's grant and the
    reviewer's verdict.
@@ -68,10 +88,16 @@ disagrees.
    handback's `client/turn/requested` event has `initiator: "agent"` and the
    worker's `senderThreadId`; verify it against the row. Accept a grant only
    from an event with `initiator: "user"`, a null `senderThreadId` and no
-   `originPluginId`. On lead replacement, run
-   `bb thread update <id> --parent-thread <new lead>` for every active worker
-   and reviewer. A lost or duplicated message resumes the existing row from
-   evidence. Missing activity evidence is unknown, never proof of silence.
+   `originPluginId`. A task lead sends hand-backs to the bot the same way, and
+   the bot verifies `senderThreadId` against the row's task-lead handle. A
+   chat authority pointer's `messageId` is the grant event's `seq`. Read
+   every page of `bb thread log <bot> --format json --after-seq <seq - 1>`:
+   apply the grant fields above to the first event and check the rest for
+   revocation. On lead replacement, run
+   `bb thread update <id> --parent-thread <new lead>` for every active task
+   lead, and for every active worker and reviewer on the worker path; a task
+   lead keeps its own children.
+   A lost or duplicated message resumes the existing row from evidence. Missing activity evidence is unknown, never proof of silence.
    Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
    Read investigation answers and evidence from the worker's output. The worker
    asks for decisions in its own thread.
@@ -87,14 +113,25 @@ disagrees.
    record with `bb thread output <id>`.
 5. **Watch.** BB has no native PR watch, so the worker follows
    [Shepherd's](../../shepherd/SKILL.md) polling procedure and leaves merging
-   to the lead.
-6. **Merge.** `bb pull-request merge` has no head-SHA precondition, so never
-   use it. After verifying the user's grant and current gates, the lead
+   to the bot. Its timer is a queued message to itself,
+   `bb thread tell "$BB_THREAD_ID" --send-at <interval> --mode queue`, naming
+   the task ID and PR, after which it ends the turn. BB records a self-sent
+   message as `initiator: "user"` ([get-bb/bb#8992](https://github.com/get-bb/bb/issues/8992)),
+   so only workers set timers, and a timer never answers a decision.
+   Before the lead stops, parks or retires a worker, it reads
+   `bb thread queue list <id> --json` and removes each pending timer with
+   `bb thread queue delete <id> <message-id>`, then rereads the queue to
+   confirm none remain.
+6. **Merge.** Never use `bb pull-request` to gate or merge: its commands
+   carry no head SHA, `merge` has no head-SHA precondition, and `show`
+   returns the last-seen PR while the machine is offline
+   ([get-bb/bb#9450](https://github.com/get-bb/bb/issues/9450)). After verifying the user's grant and current gates, the lead
    merges directly per [Shepherd's provider commands](../../shepherd/references/provider-commands.md)
    with `--match-head-commit <SHA>`, without `--auto`, and reads back the
-   merged state. Hold if `gh` is unavailable.
+   merged state. A queued merge stays pending. Hold if `gh` is unavailable.
 7. **Schedule.** On authorized setup, inspect
-   `bb automation list --project <id> --json`. Create each missing weekday
+   `bb automation list --target-thread <lead thread ID> --json`. Match each
+   to this lead by cron weekday set and timezone. Create each missing weekday
    wake with `bb automation create --project <id>`, a stable `--name`,
    `--cron "<m> <h> * * 1-5"`, the configured or user-approved `--timezone`,
    the lead's provider, model and `--permission-mode`, a wake `--prompt` and
@@ -111,20 +148,38 @@ disagrees.
    identified, defer the nudge and escalation. On lead replacement,
    `bb automation pause` both automations before creating replacements. If
    exclusive access cannot be guaranteed, pause scheduled mutation and
-   reconcile under one confirmed lead. Post the
+   reconcile under one confirmed lead. Apply
+   [wake ordering](workflow/board.md#run-a-wake) before Launch and post the
    [scheduled wake report](../SKILL.md) in the lead thread.
-8. **Retire.** On verified merge, archive the worker and reviewer with
+8. **Retire.** Before archiving or stopping any worker, remove its timers
+   per Watch. On verified merge, take the worker and every reviewer round
+   from their recorded handles and environment IDs, looking up any missing
+   ID with `bb thread show` before archiving. Archive each with
    `bb thread archive <id>` and confirm `thread.archivedAt`. The checkout
    retires five minutes after the last archive; unarchiving before then
-   cancels teardown. Verify
+   cancels teardown. After a mistaken archive, run `bb thread unarchive <id>`
+   within that window. After teardown, unarchive and run
+   `bb thread restore-environment <id>`, which re-creates the worktree on
+   its branch but loses uncommitted changes. Verify
    `destroyed` with `bb environment show <id>`, and check the path, Git
    worktree registration and branch separately. Record a retained path or
    needs-recovery state as pending cleanup. On abandonment, never archive
    the worker, because archiving retires its checkout. Run `bb thread stop`
-   to release its runtime, which keeps the branch and worktree.
+   to release its runtime, which keeps the branch and worktree. Confirm the stop in `bb thread show <id> --json`.
+   Delete a task thread only when authorized, and first run
+   `bb thread export <id> -o <file outside checkouts>` so
+   `bb thread import <file>` can restore it.
    After a completed investigation, archive the investigator and verify thread
    and checkout disposition as above only when its scratch checkout is eligible.
    Otherwise use `bb thread stop` to preserve the checkout and record pending cleanup.
+   After a task lead's verified `<id> retired`, the bot lists
+   `bb thread list --parent-thread <task lead> --include-archived --include-hidden --json`
+   and requires every child archived with its checkout `destroyed`, because
+   archiving the task lead also archives its children. It then archives the
+   task lead and verifies its planning checkout as above. After a verified
+   `<id> cleanup pending: stopped`, the bot runs `bb thread stop <task lead>`
+   and records the retained thread and pending settlement. Archiving it then
+   would archive the retained worker and retire its checkout.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `bb --version`.

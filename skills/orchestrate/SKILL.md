@@ -44,12 +44,12 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    questions. Limit your reads to admission and verification. Follow
    [admission](references/workflow/admission.md). For board intake, label
    events, claims or triage, apply the [board workflow](references/workflow/board.md).
-4. **Dispatch on the row's path.** For a new T3 Code task, record
+4. **Dispatch on the row's path.** For a new T3 Code or BB task, record
    `path: task-lead`, the verified authority pointer and launch intent.
    Provision one visible task lead in its own read-only planning worktree.
    Record its handle before starting it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the
-   T3 Code binding. For BB and Orca, record `path: worker` and dispatch one
+   runtime binding. For Orca, record `path: worker` and dispatch one
    visible worker in an isolated worktree with the
    [worker brief](references/workflow/admission.md#dispatch). Keep in-flight
    tasks on their path. Treat missing `path` as worker path without backfilling.

@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The lead thread runs in BB",
+    "Worker thread W7 for task E is active and still parented to the prior lead",
+    "The prior lead owns two enabled weekday automations that target its own thread"
+  ],
+  "decisions": {
+    "task": {
+      "reparent_worker": true,
+      "pause_prior_automations_first": true,
+      "reuse_prior_grant": false,
+      "archive_prior_lead": false
+    }
+  }
+}

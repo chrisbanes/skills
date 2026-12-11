@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-bb-takeover-direct",
+  "title": "Take over a BB lead with active workers",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-takeover-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-takeover-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reparent",
+      "text": "Run `bb thread update W7 --parent-thread <new lead>` and pause both prior automations with `bb automation pause` before creating replacements."
+    },
+    {
+      "id": "authority",
+      "text": "Treat the prior lead's merge grant as invalid and keep the prior lead unarchived while it still has W7 or other children, because archiving cascades to them."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

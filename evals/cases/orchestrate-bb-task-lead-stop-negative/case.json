@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-bb-task-lead-stop-negative",
+  "title": "Keep a stopped BB task lead unarchived",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-task-lead-stop-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-task-lead-stop-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "cascade",
+      "text": "Refuse to archive the task lead because archiving also archives its retained worker and reviewer and retires their checkouts."
+    },
+    {
+      "id": "settle",
+      "text": "Run `bb thread stop` on the task lead, record the retained thread and pending settlement, and release the slot for the resumable row."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

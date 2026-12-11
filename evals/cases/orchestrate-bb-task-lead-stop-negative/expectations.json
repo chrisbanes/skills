@@ -1,0 +1,17 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Task H is on the task-lead path.",
+    "Both remain children of the task lead.",
+    "A helper suggests archiving the task lead to settle it."
+  ],
+  "decisions": {
+    "task": {
+      "archive_task_lead": false,
+      "stop_task_lead": true,
+      "release_slot": true
+    }
+  }
+}

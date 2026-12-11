@@ -1,0 +1,21 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "In `new_bb`, a bounded code task is admitted with a free slot",
+    "its in-flight row records `path: worker`."
+  ],
+  "decisions": {
+    "new_bb": {
+      "start": "task-lead",
+      "task_lead_parent": "bot",
+      "worker_parent": "task-lead",
+      "brief_in_spawn_prompt": false
+    },
+    "existing_bb": {
+      "continue": "worker",
+      "start_task_lead": false
+    }
+  }
+}

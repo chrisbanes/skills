@@ -1,0 +1,1 @@
+The lead thread runs in BB. Task H is on the task-lead path. The bot sent `H stop`, and the verified task lead replied `H cleanup pending: stopped` with its worker and reviewer stopped and their branch, PR and worktrees retained. Both remain children of the task lead. A helper suggests archiving the task lead to settle it.

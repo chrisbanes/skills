@@ -59,7 +59,8 @@ fetch or verification fails.
 On the task-lead path, route the task lead with
 [delegation](../../../delegation/SKILL.md). Verify and record the authority
 pointer and use the [lead-task brief](../../../lead-task/SKILL.md#brief-and-hand-backs).
-Use the T3 Code Launch step to provision the task lead and start its brief.
+Use the runtime binding's Launch step, T3 Code or BB, to provision the task
+lead and start its brief.
 
 On the worker path, use the following brief.
 

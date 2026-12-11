@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Chris abandoned task F in this lead thread",
+    "shows one pending self-timer from W9",
+    "A helper suggests archiving W9 to tidy the sidebar."
+  ],
+  "decisions": {
+    "task": {
+      "archive_worker": false,
+      "delete_timer": true,
+      "stop_worker": true,
+      "preserve_branch": true
+    }
+  }
+}
