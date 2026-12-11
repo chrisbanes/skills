@@ -58,6 +58,71 @@ def _code_names(cell: Token) -> set[str]:
     return {child.content for child in cell.children or () if child.type == "code_inline"}
 
 
+# An owner phrase names a skill as a reference's owner: "reference in `skill`",
+# "`skill`'s reference" or "the `skill` skill's". A Markdown link in the same sentence
+# must stay in that skill's directory. A legitimate mismatch, such as a historical note,
+# carries an HTML comment `<!-- owner-mismatch: ok -->` on the same line as the owner
+# name or the link.
+_OWNER_BEFORE = re.compile(r"\breferences? (?:in|from|of) (?:the )?$")
+_OWNER_AFTER = re.compile(r"^(?: skill)?['\u2019]s\b")
+_SENTENCE_END = re.compile(r"[.!?](?:\s+(?=[A-Z`\[])|$)")
+_OWNER_MARKER = "owner-mismatch: ok"
+
+
+def owner_mismatches(source: Path, tokens: list[Token], skills: Path, installed: set[str]) -> list[str]:
+    offset = 0
+    text = source.read_text(encoding="utf-8")
+    if source.name == "SKILL.md" and text.startswith("---\n"):
+        head, separator, _ = text[4:].partition("\n---\n")
+        if separator:  # read_markdown drops the frontmatter, so shift reported lines back
+            offset = head.count("\n") + 3
+    found: list[str] = []
+    for token in tokens:
+        if token.type != "inline":
+            continue
+        children = token.children or []
+        lines, line = [], (token.map or (0,))[0] + offset + 1
+        for child in children:
+            lines.append(line)
+            line += child.type in ("softbreak", "hardbreak")
+        marked = {
+            lines[i] for i, child in enumerate(children)
+            if child.type == "html_inline" and _OWNER_MARKER in child.content
+        }
+        owners: list[tuple[str, int]] = []
+        links: list[tuple[Path, int]] = []
+
+        def flush() -> None:
+            for name, owner_line in owners:
+                for target, link_line in links:
+                    if (
+                        target.is_relative_to(skills) and target != skills
+                        and target.relative_to(skills).parts[0] != name
+                        and not {owner_line, link_line} & marked
+                    ):
+                        found.append(
+                            f"{source}:{owner_line}: names `{name}` but links to {target} (line {link_line})"
+                        )
+            owners.clear()
+            links.clear()
+
+        for i, child in enumerate(children):
+            if child.type == "text":
+                if _SENTENCE_END.search(child.content):
+                    flush()
+            elif child.type == "code_inline" and child.content in installed:
+                before = children[i - 1].content if i and children[i - 1].type == "text" else ""
+                after = children[i + 1].content if i + 1 < len(children) and children[i + 1].type == "text" else ""
+                if _OWNER_BEFORE.search(before) or _OWNER_AFTER.search(after):
+                    owners.append((child.content, lines[i]))
+            elif child.type in ("link_open", "image"):
+                wrapper = Token("inline", "", 0)
+                wrapper.children = [child]
+                links.extend((target, lines[i]) for target, _ in local_links(source, [wrapper]))
+        flush()
+    return found
+
+
 class MarkdownReferencesTest(unittest.TestCase):
     def test_links_and_heading_anchors_ignore_code_examples(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -78,6 +143,33 @@ class MarkdownReferencesTest(unittest.TestCase):
             self.assertEqual(
                 list(local_links(source, tokens)),
                 [(source, "café-with-inline-code-1"), (source.parent / "scripts/read data.py", "")],
+            )
+
+    def test_owner_prose_matches_adjacent_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            skills = Path(directory).resolve() / "skills"
+            installed = {"implement-with-subagents", "lead-task"}
+            for name in installed:
+                (skills / name / "references").mkdir(parents=True)
+            source = skills / "implement-with-subagents" / "SKILL.md"
+            link = "[review](../lead-task/references/review.md)"
+
+            def check(body: str) -> list[str]:
+                source.write_text(f"---\nname: x\n---\n\n{body}\n", encoding="utf-8")
+                return owner_mismatches(source, read_markdown(source), skills, installed)
+
+            mismatch = f"Use the behavioral review reference in `implement-with-subagents`: {link}"
+            found, = check(mismatch)
+            self.assertIn("SKILL.md:5: names `implement-with-subagents` but links to ", found)
+            self.assertIn("lead-task/references/review.md", found)
+            self.assertEqual(check(f"Use the review reference in `lead-task`: {link}"), [])
+            self.assertEqual(check(f"Use the review reference: {link}"), [])
+            self.assertEqual(check(f"The `lead-task` skill's reference is {link}"), [])
+            self.assertEqual(check(f"`lead-task`'s reference is {link}"), [])
+            self.assertEqual(check(f"Moved from `lead-task`'s reference. See {link}"), [])
+            self.assertEqual(check(f"{mismatch} <!-- owner-mismatch: ok -->"), [])
+            self.assertEqual(
+                check(f"```markdown\n{mismatch}\n```\n\n``{mismatch}``"), [],
             )
 
 
@@ -110,6 +202,11 @@ class PluginReferencesTest(unittest.TestCase):
                     self.assertTrue(target.exists(), f"missing local link target: {target}")
                     if fragment and target.suffix == ".md":
                         self.assertIn(fragment, anchors[target], f"missing heading anchor #{fragment}")
+
+    def test_owner_prose_matches_link_targets(self):
+        for source, tokens in self.documents.items():
+            with self.subTest(source=source.relative_to(SKILLS)):
+                self.assertEqual(owner_mismatches(source, tokens, SKILLS, self.installed), [])
 
     def test_readme_skills_list_matches_installable_directories(self):
         section = _section(self.readme_tokens, "Skills")
