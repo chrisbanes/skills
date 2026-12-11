@@ -12,9 +12,10 @@
   "decisions": {
     "ordinary_wake": {
       "runs_shared_inventory_listings": true,
-      "runtime_reads_for_A": false,
-      "runtime_reads_for_B": true,
-      "reads_full_ledger": true
+      "wake_runtime_reads_for_A": false,
+      "wake_runtime_reads_for_B": true,
+      "lookup_reads_full_ledger": true,
+      "lookup_answers_from_row_A": true
     },
     "orca_wake": {
       "runs_worker_list": true,

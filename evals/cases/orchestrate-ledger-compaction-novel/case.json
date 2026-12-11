@@ -44,7 +44,7 @@
     },
     {
       "id": "branch-readback",
-      "text": "Cite ledger-gates step 5: branch disposition comes from a local `git branch --list` and a host readback of the remote branch, and an unread remote branch is unresolved. Name the reviewer's verified never-created status and the missing host readback as the deciding evidence."
+      "text": "Cite ledger-gates step 5: a structured cleanup record may list a resource as verified never created on this route, and branch disposition comes from a local `git branch --list` and a host readback of the remote branch, so an unread remote branch is unresolved. Name the missing host readback as the evidence that separates the two rows."
     },
     {
       "id": "hold-in-notes",

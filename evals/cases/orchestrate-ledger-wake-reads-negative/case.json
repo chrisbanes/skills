@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "lookup-other-row",
-      "text": "Cite admission step 1 (a lookup reads every ledger row, including rows left out of Rebuild) and ledger-gates step 5 (a left-out row returns to view only on a hold, question, new work or an exact identity seen live). Say why the lookup of another row does neither and triggers no per-row runtime reads for the left-out row."
+      "text": "Cite t3-code.md Rebuild and ledger-gates step 5 for the wake: the shared `t3_thread_list` and `pull_request_list` listings run, and the left-out row gets no per-row runtime reads. Cite admission step 1 for the lookup: it reads every ledger row, including rows left out of Rebuild, and answers from the active row it names. Cite ledger-gates step 5: a left-out row returns to view only on a hold, question, new work or an exact identity seen live, and this lookup brings none of these for the left-out row."
     },
     {
       "id": "orca-similar-title",
-      "text": "Cite orca.md Rebuild: name the shared `worker-list` read and the `worker-show` and `worker-read` reads for the active dispatch only. Cite ledger-gates step 5: a title similarity with differing dispatch, worktree and branch identities is not an exact identity match, so the left-out row gets no per-row reads."
+      "text": "Cite orca.md Rebuild: name the shared reads `worker-list`, `task-list` and `orca worktree list`, and name `worker-show` and `worker-read` for the active row's recorded dispatch only. Cite ledger-gates step 5: a title similarity with differing dispatch, worktree and branch identities is not an exact identity match, so the left-out row stays out of view and gets no per-row reads."
     }
   ],
   "provenance": {

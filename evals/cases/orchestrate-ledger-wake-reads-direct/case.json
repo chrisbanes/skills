@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "ordinary-wake",
-      "text": "Cite ledger-gates step 5 and t3-code.md Rebuild: per-row `t3_thread_read` and `pull_request_read` happen only for rows that stay in view, while the shared `t3_thread_list` and `pull_request_list` inventories still run. Cite admission step 1 for why a lookup after the wake reads every ledger row instead of reusing the filtered view."
+      "text": "Cite ledger-gates step 5 and t3-code.md Rebuild for the wake: per-row `t3_thread_read` and `pull_request_read` happen only for rows that stay in view, while the shared `t3_thread_list` and `pull_request_list` inventories still run. Cite admission step 1 for the lookup: it reads every ledger row instead of reusing the filtered view, so the answer comes from the left-out row that records issue #12."
     },
     {
       "id": "orca-wake",
