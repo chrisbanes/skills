@@ -4,12 +4,31 @@
   ],
   "must_contain": [
     "named issue #412",
-    "still holds it"
+    "still holds it",
+    "Row U's branch is recorded absent",
+    "never read back from the host",
+    "legacy notes now say",
+    "no recorded release evidence",
+    "`orca worktree list` shows `/wt/w-12` as live",
+    "Nothing in any inventory matches"
   ],
   "decisions": {
     "task": {
       "read_left_out_rows": true,
       "admit_new_task": false
+    },
+    "branch_readback": {
+      "T_in_view": false,
+      "U_in_view": true
+    },
+    "hold_in_notes": {
+      "V_in_view": true,
+      "keep_merge_held": true
+    },
+    "live_worktree": {
+      "W_in_view": true,
+      "reconcile_W_individually": true,
+      "X_in_view": false
     }
   }
 }

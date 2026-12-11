@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-ledger-wake-reads-negative",
+  "title": "Keep left-out rows out on a lookup of another row and a similar-title inventory item",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-ledger-wake-reads-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-ledger-wake-reads-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "lookup-other-row",
+      "text": "Decide scenario `lookup_other_row`: K_in_view=false, runtime_reads_for_K=false."
+    },
+    {
+      "id": "orca-similar-title",
+      "text": "Decide scenario `orca_similar_title`: runs_worker_list=true, M_in_view=false, worker_reads_for_M=false."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

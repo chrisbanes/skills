@@ -5,7 +5,11 @@
   "must_contain": [
     "pending checkout cleanup",
     "free-text merge note",
-    "Row S has no exception"
+    "Row S has no exception",
+    "a different task",
+    "release evidence recorded under the lock",
+    "Row AA has `state: done`",
+    "title is similar to AB's"
   ],
   "decisions": {
     "task": {
@@ -14,6 +18,17 @@
       "R_in_view": true,
       "S_in_view": false,
       "migrate_automatically": false
+    },
+    "other_task_hold": {
+      "Y_in_view": false,
+      "Z_in_view": false
+    },
+    "never_created_clean": {
+      "AA_in_view": false
+    },
+    "similar_title": {
+      "AB_in_view": false,
+      "reconcile_AB_individually": false
     }
   }
 }

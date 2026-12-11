@@ -1,0 +1,25 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "status of the work that covered issue #77",
+    "still in the ledger file",
+    "rows G and H",
+    "dispatch `disp-52`"
+  ],
+  "decisions": {
+    "named_lookup": {
+      "reads_full_ledger": true,
+      "answers_from_row_E": true
+    },
+    "orca_two_done": {
+      "runs_worker_list": true,
+      "runs_task_list": true,
+      "runs_worktree_list": true,
+      "worker_reads_for_G": false,
+      "worker_reads_for_H": false,
+      "worker_reads_for_I": true
+    }
+  }
+}

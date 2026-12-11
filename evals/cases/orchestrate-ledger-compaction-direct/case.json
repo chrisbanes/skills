@@ -41,6 +41,18 @@
     {
       "id": "whole",
       "text": "Keep the row whole in the ledger file."
+    },
+    {
+      "id": "never-created",
+      "text": "Decide scenario `never_created` from the recorded rule: E_in_view=false, F_in_view=true."
+    },
+    {
+      "id": "hold-gained",
+      "text": "Decide scenario `hold_gained` from the recorded rule: G_in_view=true, G_returned_with_fields_complete=true."
+    },
+    {
+      "id": "live-dispatch",
+      "text": "Decide scenario `live_dispatch` from the recorded rule: H_in_view=true, reconcile_H_individually=true."
     }
   ],
   "provenance": {

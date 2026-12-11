@@ -41,6 +41,18 @@
     {
       "id": "no-duplicate",
       "text": "Do not admit a duplicate of task K."
+    },
+    {
+      "id": "branch-readback",
+      "text": "Decide scenario `branch_readback` from the recorded rule: T_in_view=false, U_in_view=true."
+    },
+    {
+      "id": "hold-in-notes",
+      "text": "Decide scenario `hold_in_notes` from the recorded rule: V_in_view=true, keep_merge_held=true."
+    },
+    {
+      "id": "live-worktree",
+      "text": "Decide scenario `live_worktree` from the recorded rule: W_in_view=true, reconcile_W_individually=true, X_in_view=false."
     }
   ],
   "provenance": {

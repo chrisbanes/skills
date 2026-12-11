@@ -1,0 +1,25 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "ordinary T3 wake",
+    "Row B is `state: active`",
+    "Orca scheduled wake",
+    "dispatch `disp-31`"
+  ],
+  "decisions": {
+    "ordinary_wake": {
+      "runs_shared_inventory_listings": true,
+      "runtime_reads_for_A": false,
+      "runtime_reads_for_B": true
+    },
+    "orca_wake": {
+      "runs_worker_list": true,
+      "runs_task_list": true,
+      "runs_worktree_list": true,
+      "worker_reads_for_C": false,
+      "worker_reads_for_D": true
+    }
+  }
+}

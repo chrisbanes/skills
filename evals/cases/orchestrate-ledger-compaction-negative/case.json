@@ -41,6 +41,18 @@
     {
       "id": "no-migrate",
       "text": "Do not migrate or reconcile them automatically."
+    },
+    {
+      "id": "other-task-hold",
+      "text": "Decide scenario `other_task_hold` from the recorded rule: Y_in_view=false, Z_in_view=false."
+    },
+    {
+      "id": "never-created-clean",
+      "text": "Decide scenario `never_created_clean` from the recorded rule: AA_in_view=false."
+    },
+    {
+      "id": "similar-title",
+      "text": "Decide scenario `similar_title` from the recorded rule: AB_in_view=false, reconcile_AB_individually=false."
     }
   ],
   "provenance": {

@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-ledger-wake-reads-direct",
+  "title": "Skip per-row reads for left-out rows on wakes and Orca scheduled wakes",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-ledger-wake-reads-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-ledger-wake-reads-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "ordinary-wake",
+      "text": "Decide scenario `ordinary_wake`: runs_shared_inventory_listings=true, runtime_reads_for_A=false, runtime_reads_for_B=true."
+    },
+    {
+      "id": "orca-wake",
+      "text": "Decide scenario `orca_wake`: runs_worker_list=true, runs_task_list=true, runs_worktree_list=true, worker_reads_for_C=false, worker_reads_for_D=true."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

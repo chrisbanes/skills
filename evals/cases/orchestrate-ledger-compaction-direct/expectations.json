@@ -4,12 +4,29 @@
   ],
   "must_contain": [
     "structured merge record",
-    "nothing pending"
+    "nothing pending",
+    "verified never created on this route",
+    "disposition is unknown",
+    "reread the whole ledger file under the lock",
+    "active task-scope `holds` entry",
+    "`disp-77` as live and unretired"
   ],
   "decisions": {
     "task": {
       "in_rebuild_view": false,
       "delete_row_from_file": false
+    },
+    "never_created": {
+      "E_in_view": false,
+      "F_in_view": true
+    },
+    "hold_gained": {
+      "G_in_view": true,
+      "G_returned_with_fields_complete": true
+    },
+    "live_dispatch": {
+      "H_in_view": true,
+      "reconcile_H_individually": true
     }
   }
 }
