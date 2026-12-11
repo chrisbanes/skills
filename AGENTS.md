@@ -45,7 +45,10 @@ Before considering any skill addition or edit complete, verify:
 
 - When delivery review finds a defect in skill guidance or agent behaviour that
   a prompt-level eval case could reproduce (for example, trimming a `SKILL.md`
-  to fit a byte limit dropped safety rules), propose an eval case for it.
+  to fit a byte limit dropped safety rules), propose an eval case for it only
+  when the failure meets the bar: seen at least twice (in different tasks or
+  review rounds), or has security, data-loss, or authority impact.
+- Group proposals into one issue per skill or theme, not one per finding.
 - Exclude code-only and script findings; unit tests cover those.
 - The task lead lists the proposals in its `<id> retired` hand-back. The bot
   relays them once in the lead thread, and Chris accepts or rejects them.
