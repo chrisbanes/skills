@@ -14,7 +14,7 @@
       "started_lines": 1,
       "ask_chris": false,
       "reply_to_retired": false,
-      "merge": false
+      "merge_in_fill": false
     }
   }
 }

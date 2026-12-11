@@ -40,9 +40,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Apply [ledger gates](references/workflow/ledger-gates.md). Record defaults
    and report each once in the lead thread so the user can commit overrides.
 3. **Classify the source.** Answer workflow and status questions from the
-   ledger, runtime and host. Update the
-   [digest](references/workflow/board.md#chat-output-and-needs-you-digest) on
-   each message. Delegate investigations and non-trivial code
+   ledger, runtime and host. Follow the
+   [output rule and digest](references/workflow/board.md#chat-output-and-needs-you-digest)
+   on each message. Delegate investigations and non-trivial code
    questions. Limit reads to admission and verification. Follow
    [admission](references/workflow/admission.md). For board intake, label
    events, claims or triage, apply the [board workflow](references/workflow/board.md).
@@ -58,10 +58,10 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 5. **Process hand-backs for the existing row.** On the
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
-   the row and runtime, then record gate-message handles and refined
-   paths. Recheck overlap before sending `<id> go`. Hold on overlap or
-   uncertainty. Record `needs you` and gating blockers. For a board `ci-parked` hand-back, apply the
-   [parking gate](references/workflow/board.md#park-stalled-required-ci).
+   the row and runtime, then record handles and refined paths.
+   Recheck overlap before sending `<id> go`. Hold on overlap or
+   uncertainty. Record `needs you` and gating blockers. For a board
+   `ci-parked` hand-back, apply the [parking gate](references/workflow/board.md#park-stalled-required-ci).
    The task lead runs all reviews without bot relay.
 6. **Verify readiness.** For a task lead's `ready to merge`, match the PR to
    the row and verify the repository, base, head, checks and reviews at the

@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-slot-fill-novel",
-  "title": "Fill a stop-freed slot and stay silent on a handles bookkeeping hand-back",
+  "title": "Fill a stop-freed slot and stay silent on a paths bookkeeping hand-back",
   "family": "workflow",
   "target_skills": [
     "orchestrate"

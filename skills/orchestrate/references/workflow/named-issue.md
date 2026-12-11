@@ -85,11 +85,11 @@ its merge at the host before sending the merged hand-back.
    insufficient for issue completion. Send verified host merge evidence to
    the lead once and reconcile ambiguous deliveries by identity.
 2. Read the exact issue and acceptance evidence from the task state file and
-   the terminal tracker state afresh. Store merge, no-change evidence, closure, pending
-   operations and cleanup separately. Keep an accepted but open outcome
-   pending with its exact reason. For a required child, use its verified
-   acceptance and closure before unlocking the parent. The parent's own
-   criteria still require verification.
+   the terminal tracker state afresh. Store merge, no-change evidence,
+   closure, pending operations and cleanup separately. Keep an accepted but
+   open outcome pending with its exact reason. For a required child, use its
+   verified acceptance and closure before unlocking the parent. The parent's
+   own criteria still require verification.
 3. Reconcile native closure against the intended set. Keep a proven
    unintended close pending authorized recovery through the tracker binding.
    If the tracker close or host merge is unknown, preserve the existing

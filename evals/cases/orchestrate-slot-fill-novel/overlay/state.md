@@ -1,8 +1,8 @@
 The verified binding has a cap of three and complete identities, with no authority holds. Each snapshot is independent.
 
-## paths_handles
+## paths
 
-Task lead widgets-72 sent the single line `widgets-72 paths: src/cache/Store.kt, src/cache/Index.kt, worker thread-w72`. It is the bound task lead and the ledger has no worker handle for widgets-72 yet. The files do not overlap any active lane.
+Task lead widgets-72 sent the single line `widgets-72 paths: src/cache/Store.kt, src/cache/Index.kt`. It is the bound task lead. The files do not overlap any active lane.
 No slot is free and no other event arrived.
 
 ## stop_fill

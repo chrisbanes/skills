@@ -92,10 +92,11 @@ worker path and for investigations.
    and `startFromOrigin: false`. Verify the SHA is available in the launch
    repository or hold review. Give the reviewer its own provisioned checkout
    for read-only checks. With T3 delegation,
-   discover `orchestrator_capabilities` and use a fresh `delegate_task`, in the
-   bot thread's runtime mode, for each review round. Pass the worker's
+   discover `orchestrator_capabilities` and use a fresh `delegate_task` for
+   each review round, launched per step 2's runtime mode. Pass the worker's
    candidate worktree path for read-only checks. Retain the returned task and
-   thread handles, follow the result's continuation and read the review record with `t3_thread_read`.
+   thread handles, follow the result's continuation and read the review
+   record with `t3_thread_read`.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. When a PR opens, its owner attaches
    `watch_pull_request` with `until: merged` and ends the turn, and the bot

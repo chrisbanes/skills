@@ -168,8 +168,7 @@ never merges. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
 
 Run this same fill, without asking Chris, right after any slot release: a
-verified retirement, stop, park or no-change. Report what it started and
-never merge.
+verified retirement, stop, park or no-change. Report what it started.
 
 ## Chat output and needs-you digest
 
@@ -189,19 +188,21 @@ recorded. Verify that match before merging.
 Keep one rolling digest in the bot thread from open ledger `needs you` entries
 and the task state of active rows, with no new ledger field:
 
-- Blocking questions, each with its link and a recommended option.
+- Blocking questions, each with its link and the recommended option the task
+  lead recorded with it.
 - Decisions task leads took themselves, as recorded in their task state.
   Chris can override each.
 - Pending follow-up and eval proposals, with one accept-all or reject-all.
-  On a verified `retired` that carries proposals, open one `needs you` entry
-  for them, so the digest never depends on completed rows that Rebuild drops.
-  Chris's verified accept-all or reject-all closes it under
-  [ledger-gates step 4](ledger-gates.md).
+  On a verified `retired` that carries proposals, open the bot's own
+  `needs you` entry for them, so the digest never depends on completed rows
+  that Rebuild drops. Verify Chris's accept-all or reject-all in the bot
+  thread under [ledger-gates step 3](ledger-gates.md), not the settled
+  task-lead thread, then close the entry.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,
 overridden and settled items. Post it only when its content changes or Chris
 asks. A `needs you` event line counts as the digest update, so post one, not
-both. Never ask Chris to ping the bot.
+both.
 
 ## Triage on request
 
