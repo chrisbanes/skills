@@ -2,7 +2,7 @@ import re
 import time
 from unittest import mock
 
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from evals.tests._fixtures import GRADLE_RUN
@@ -23,7 +23,7 @@ def pre_333_redact_url_passwords(text):
     return PRE_333_URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
 
 
-URL_FRAGMENTS = st.sampled_from(("://", ":", "/", "@", " ", "\n", "\t", "\u00a0", "?", "#", "u", "x"))
+URL_FRAGMENTS = st.sampled_from(("://", ":", "/", "@", " ", "\n", "\r", "\t", "\u00a0", "?", "#", "u", "x"))
 REDACTION_FRAGMENTS = st.sampled_from((
     "password", "passwd", "token", "secret", "credential", "api", "key", "api key", "db password",
     ":", "=", '"', "'", "\\", " ", ".", "-", "_", "@", "://", "?", "#", "\n", "\r", "x",
@@ -199,6 +199,7 @@ def test_redaction_requires_balanced_quotes_on_keys():
     assert GRADLE_RUN.redact("{'token': 'CANARY'}") == "{'token': [REDACTED]"
 
 
+@settings(max_examples=300)
 @given(text=st.lists(URL_FRAGMENTS, max_size=24).map("".join))
 @example(text="://u:@")
 @example(text="://u:://v:@")
@@ -217,10 +218,10 @@ def test_url_password_pass_is_linear():
         text = "://u:" * count
         times = []
         for _ in range(3):
-            started = time.perf_counter()
-            GRADLE_RUN.redact(text)
-            times.append(time.perf_counter() - started)
+            started = time.process_time()
+            GRADLE_RUN.redact_url_passwords(text)
+            times.append(time.process_time() - started)
         return min(times)
 
     # Quadratic growth would give ~64x for 8x input; allow generous slack for noisy CI.
-    assert best(64000) < max(best(8000), 0.005) * 24
+    assert best(16000) < max(best(2000), 0.001) * 24

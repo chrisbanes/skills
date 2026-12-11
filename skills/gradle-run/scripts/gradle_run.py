@@ -120,7 +120,7 @@ def redact_strict_url_passwords(text: str) -> str:
 
 
 def redact_url_passwords(text: str) -> str:
-    # Forward-only scan: the old `[^@\s]+` regex rescanned to the end from every "://", which is quadratic.
+    # Keep this forward-only to stay linear: never rescan to the next "@" or whitespace from each "://".
     parts: list[str] = []
     end = pos = 0
     stop = -1
