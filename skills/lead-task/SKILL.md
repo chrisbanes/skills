@@ -69,13 +69,13 @@ For supplied state, answer from that evidence without executing the procedure.
    [implementation handoff](references/issue-delivery.md#hand-off-implementation).
    Include the approved plan or steps, exact
    base, allowed paths and writes, local checks, owner-started review and the
-   push hold. Report the worker handle to the bot. Verify the worker's check-in
+   push hold. Send handles per the [contract](references/task-contract.md). Verify the worker's check-in
    and let it edit only after the branch, exact base and effective model match.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
    For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
    Start a fresh independent read-only reviewer on a different model from the
    worker for every round, by visible thread or, on T3 Code,
-   a fresh `delegate_task`. Report each reviewer handle to the bot. If no reviewer
+   a fresh `delegate_task`. If no reviewer
    on a different model is reachable, hold and send `needs you`. Never ask the
    bot to relay a review. Verify the verdict in the reviewer's own thread.
    Send findings to the original worker and recheck its repairs. Ask Chris here on dispute
@@ -111,7 +111,7 @@ For supplied state, answer from that evidence without executing the procedure.
     Verify each thread and checkout's disposition. The bot settles this
     thread and retires its planning worktree after your hand-back.
 
-**Finish** with `<id> retired` after retiring all worker and reviewer resources,
+**Finish** with one `<id> retired: …` message after retiring all worker and reviewer resources,
 or send `<id> cleanup pending: <what>` and record retained handles or paths.
 
 ## Brief and hand-backs

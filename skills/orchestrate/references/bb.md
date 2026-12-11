@@ -172,7 +172,8 @@ Schedule stay with the bot.
    After a completed investigation, archive the investigator and verify thread
    and checkout disposition as above only when its scratch checkout is eligible.
    Otherwise use `bb thread stop` to preserve the checkout and record pending cleanup.
-   After a task lead's verified `<id> retired`, the bot lists
+   After a task lead's verified `<id> retired` (its single post-merge
+   message, which carries the issue outcome), the bot lists
    `bb thread list --parent-thread <task lead> --include-archived --include-hidden --json`
    and requires every child archived with its checkout `destroyed`, because
    archiving the task lead also archives its children. It then archives the

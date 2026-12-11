@@ -166,6 +166,32 @@ unlabelled Todo items without a message-admitted ledger row untouched. A wake
 never merges. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
 
+Run this same fill, without asking Chris, right after any slot release: a
+verified retirement, stop, park or no-change. Report what it started and
+never merge.
+
+## Chat output and needs-you digest
+
+Post a bot-thread line only for **started**, **merged**, **needs you**,
+**blocked** and a digest change. A verified `ready to merge` without a merge
+grant is **needs you**. Every other hand-back updates the ledger silently. One
+line per event: task ID, verb and one PR or issue link, with 7-character SHAs
+and no ledger file links, model names or worker and reviewer thread URLs. The
+scheduled wake report keeps its one-line-per-group rule in the same format.
+
+Keep one rolling digest in the bot thread, derived from ledger `needs you`
+entries and task state, with no new ledger field:
+
+- Blocking questions, each with its link and a recommended option.
+- Decisions task leads took themselves, as recorded in their task state.
+  Chris can override each.
+- Pending follow-up and eval proposals from `retired` hand-backs, with one
+  accept-all or reject-all.
+
+Reconcile it on every wake, hand-back and user message, dropping answered,
+overridden and settled items. Post it only when its content changes or Chris
+asks. Never ask Chris to ping the bot.
+
 ## Triage on request
 
 On Chris's verified triage request, use one read-only worker for the scoped

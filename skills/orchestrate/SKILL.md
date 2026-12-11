@@ -56,16 +56,16 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 5. **Process hand-backs for the existing row.** On the
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
-   the row and runtime, then record reported worker and reviewer handles
-   and refined paths. Recheck overlap before sending `<id> go`. Hold on
-   overlap or uncertainty. Record `needs you` and blockers that gate the
-   bot's actions. For a board `ci-parked` hand-back, apply the
+   the row and runtime, then record gate-message handles and
+   refined paths. Recheck overlap before sending `<id> go`. Hold on
+   overlap or uncertainty. Record `needs you` and gating blockers. Chat only per the
+   [output rule](references/workflow/board.md#chat-output-and-needs-you-digest). For a board `ci-parked` hand-back, apply the
    [parking gate](references/workflow/board.md#park-stalled-required-ci).
    The task lead runs all reviews without bot relay.
 6. **Verify readiness.** For a task lead's `ready to merge`, match the PR to
    the row and verify the repository, base, head, checks and reviews at the
    host. Read `ship` for that head in the reviewer's own thread via the
-   verified ledger handle. Return stale evidence to the task lead and hold.
+   verified ledger handle, failing closed if missing. Return stale evidence to the task lead and hold.
    A hand-back grants no authority.
 7. **Only the current lead may merge.** Keep auto-merge off. Ask for the task
    and reviewed head in the lead thread. Check holds and reverify the grant per
@@ -97,7 +97,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On
-   verified `retired`, settle its thread and retire its planning worktree
+   verified `retired`, record its outcome, settle its thread and retire its planning worktree
    through the binding, verify disposition and complete the row. Record
    pending cleanup on failure or `cleanup pending`. On abandonment, send
    `<id> stop` to stop writers and preserve the branch, PR and worktrees.
@@ -106,7 +106,8 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    resumable row. Follow the [board stop procedure](references/workflow/board.md#stop-and-resume)
    for a removed label. Use
    [worker-path retirement](references/workflow/worker-path.md#finish-code-work-against-the-effective-done-rule)
-   for worker rows.
+   for worker rows. After any slot release, run the
+   [wake fill](references/workflow/board.md#run-a-wake).
 
 ## Repository defaults
 
