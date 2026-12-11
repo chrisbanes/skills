@@ -21,6 +21,7 @@ from evals.harness.judge import (
 )
 from evals.harness.suites import ROUTER_SKILL, SUITES
 from evals.tests._fixtures import make_case, make_result
+from evals.tests.workspace_fixtures import disable_git_maintenance
 
 
 def gradle_workflow_case(root: Path):
@@ -53,13 +54,7 @@ class BlindedJudgeTest(unittest.TestCase):
     @staticmethod
     def _init_baseline(repo: Path, *init_options: str):
         subprocess.run(["git", "init", "-q", *init_options], cwd=repo, check=True)
-        # Detached maintenance can mutate the fixture during copying or cleanup.
-        for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
-            subprocess.run(["git", "config", "--local", key, value], cwd=repo, check=True)
-            actual = subprocess.check_output(
-                ["git", "config", "--local", "--get", key], cwd=repo, text=True
-            ).strip()
-            assert actual == value, f"Expected {key}={value}, got {actual!r}"
+        disable_git_maintenance(repo)
         subprocess.run(["git", "add", "."], cwd=repo, check=True)
         subprocess.run(
             [
