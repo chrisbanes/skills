@@ -92,9 +92,14 @@ worker path and for investigations.
    checks. Retain the returned task and thread handles, follow the result's
    continuation and read the review record with `t3_thread_read`.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
-   for CI and feedback. Use `watch_pull_request` with `until: merged` and end
-   the turn. If watching is unavailable, the next owner wake reads the PR and
-   routes feedback to the existing worker. Leave merging to the bot.
+   for CI and feedback. For active work, use `watch_pull_request` with
+   `until: merged` and end the turn. If watching is unavailable for active
+   work, the next owner wake reads the PR and routes feedback to the existing
+   worker. Before parking, the task lead uses `unwatch_pull_request` for each
+   exact task-owned thread and PR that could restart a writer. Verify
+   `watching: false` for each and record which watches were active. The bot
+   reads the host for recovery signals while parked. Restore those watches
+   only after verified readmission. Leave merging to the bot.
 6. **Merge.** Verify the user's grant and current gates, including the
    [closing-set gate](workflow/named-issue.md#verify-closing-references-and-merge)
    for a named issue. For an eligible GitHub PR, call `pull_request_merge`

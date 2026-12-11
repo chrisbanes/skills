@@ -135,7 +135,8 @@ review, ambiguous mutations and shared infrastructure use their own holds.
 
 Publish and refetch the parking marker with the claim and host evidence.
 Record its identity, the retained resources and the qualifying evidence in
-the ledger. Verify no active writers before freeing capacity. Keep the
+the ledger. Before freeing capacity, verify that writers are idle and that
+every task-owned PR watch that could restart one is suspended. Keep the
 claim and artifacts in place. Unverified parking retains the slot pending
 reconciliation.
 

@@ -40,9 +40,10 @@ in the runtime.
    thread. Require an original item with `createdBy: "user"` and no
    `senderThreadId`, and apply step 3's checks for text, scope and later
    revocation or limits. Verify other answers per step 3. Record the verified
-   source and outcome and close the entry. Starting authority, merge grants
-   and release of ledger `holds`
-   still require verification in the current bot thread.
+   source and outcome and close the entry. Verify starting authority for a
+   label-started row under the [board authority rule](board.md#verify-label-authority)
+   and for a message-started row in the current bot thread. Merge grants and
+   release of ledger `holds` still require verification in the current bot thread.
 5. **Leave out finished rows on reads.** Rebuild must leave a row out of its
    view when all hold: `state` is `done`; a structured merge record (merge
    commit and reviewed head) is verified at the host with tree and content

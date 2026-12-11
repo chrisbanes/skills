@@ -15,4 +15,4 @@ The previously parked #203 now has successful required checks, a current valid C
 
 ## third_round
 
-The task lead has reported the same isolated required check failing terminally at each of three verified repair rounds with no new direction. The bot verified the hand-back and quiescence, and the parking marker and claim read back against the host. No stop or recovery signal applies.
+The task lead has reported the same isolated required check failing terminally at each of three verified repair rounds with no new direction. The bot verified the hand-back, quiescence and suspension of every task-owned PR watch that could restart a writer. The parking marker and claim read back against the host. No stop or recovery signal applies.

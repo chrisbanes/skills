@@ -72,10 +72,14 @@ Apply the [board parking test](../../orchestrate/references/workflow/board.md#pa
 to required CI isolated to this issue. Confirm three terminal repair rounds
 at verified PR heads with the same sanitized failure fingerprint and no new
 diagnostic direction. Record the head and required check-run evidence for each
-round in task state, suspend further repairs and report
+round in task state and suspend further repairs. Through Watch in the T3
+binding, suspend and verify every task-owned PR watch that could restart a
+writer. Record the previously active watches and verify no writers remain
+active. Report any unresolved watch or writer so the bot keeps the slot occupied.
+Once quiescence and suspension are verified, send
 `<id> blocked: ci-parked <fingerprint>` to the bot. Keep the worker and PR
-artifacts available and verify no writers remain active. Wait for the bot
-to verify a recovery signal and readmit the claim within capacity, then
+artifacts available. Wait for the bot to verify a recovery signal and readmit
+the claim within capacity. Then restore the previously active watches and
 continue with the same owner. The bot records parking and holds the ledger.
 
 ## Hand back a stop
