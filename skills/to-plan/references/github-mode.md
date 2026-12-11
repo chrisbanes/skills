@@ -91,7 +91,8 @@ Visible superseded predecessors are valid; visibility never chooses the leaf.
 For a claimed-plan integration amendment, use the retained-owner/controller
 request checks in that reference. For a full autonomous replan from either a standalone issue
 controller or a board controller, verify its live planning grant and require
-its authenticated, runner-owned tracker request containing:
+its authenticated, runner-owned tracker request containing the legacy marker
+name below, kept for compatibility with existing records:
 
 ```html
 <!-- run-github-project:replan-request:v1 -->
