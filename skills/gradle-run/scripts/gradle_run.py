@@ -58,9 +58,13 @@ AUTHORIZATION_VALUE = re.compile(
     r"(\bauthorization\s*:\s*)(?:bearer\s+)?[^\r\n]+", re.IGNORECASE
 )
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
+# Check the vocabulary separately so overlapping key runs cannot cause backtracking on untrusted logs.
 SECRET_ASSIGNMENT = re.compile(
-    r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
-    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
+    r"""((?:(?P<quote>\\?["'])"""
+    r"(?=[\w .-]*?(?:password|passwd|token|secret|credential|api[-_. ]?key))"
+    r"[\w.-]+(?:[ ][\w.-]+)*(?P=quote)"
+    r"|(?<![\w.-])(?=[\w.-]*?(?:password|passwd|token|secret|credential|api[-_. ]?key))"
+    r"[\w.-]+(?:[ ]key)?)\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
     re.IGNORECASE,
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")

@@ -1,3 +1,6 @@
+import re
+from unittest import mock
+
 from hypothesis import example, given
 from hypothesis import strategies as st
 
@@ -5,6 +8,15 @@ from evals.tests._fixtures import GRADLE_RUN
 
 
 TEXT = st.text(alphabet=st.characters(), max_size=80)
+MAIN_SECRET_ASSIGNMENT = re.compile(
+    r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
+    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
+    re.IGNORECASE,
+)
+REDACTION_FRAGMENTS = st.sampled_from((
+    "password", "passwd", "token", "secret", "credential", "api", "key", "api key", "db password",
+    ":", "=", '"', "'", "\\", " ", ".", "-", "_", "@", "://", "?", "#", "\n", "\r", "x",
+))
 
 
 @given(text=TEXT, limit=st.integers(min_value=3, max_value=100))
@@ -56,9 +68,12 @@ def credentials(draw):
     if kind == "authorization":
         return f"🙂 Authorization: Bearer {secret}", "🙂 Authorization: [REDACTED]"
     quote = draw(st.sampled_from(("", '"', "'")))
-    key_quote = draw(st.sampled_from(("", '"', "'")))
+    key_quote = draw(st.sampled_from(("", '"', "'", r'\"', r"\'")))
     separator = draw(st.sampled_from(("=", ":")))
-    key = draw(st.sampled_from(("token", "api-key", "password", "credential")))
+    keys = ("token", "api-key", "password", "credential", "api key")
+    if key_quote:
+        keys += ("db password",)
+    key = draw(st.sampled_from(keys))
     prefix = f"🙂 {key_quote}{key}{key_quote}{separator}"
     return f"{prefix}{quote}{secret}{quote}", f"{prefix}[REDACTED]"
 
@@ -69,6 +84,9 @@ def credentials(draw):
 )
 @example(credential=('{"token":"éCANARY"}', '{"token":[REDACTED]'))
 @example(credential=('"token"=CANARY', '"token"=[REDACTED]'))
+@example(credential=('"api key": "hunter2secret"', '"api key": [REDACTED]'))
+@example(credential=("api key: hunter2secret", "api key: [REDACTED]"))
+@example(credential=(r'{\"token\": \"hunter2secret\"}', r'{\"token\": [REDACTED]'))
 @example(credential=("token='é\udcffCANARY'", "token=[REDACTED]"))
 @example(
     credential=(
@@ -109,6 +127,24 @@ def test_redact_removes_the_whole_secret_and_is_idempotent(credential):
         len(text.encode("utf-8", errors="replace")) + 2 * len("[REDACTED]")
     )
     assert GRADLE_RUN.redact(redacted) == redacted
+
+
+@given(
+    before=st.lists(REDACTION_FRAGMENTS, max_size=8).map("".join),
+    after=st.lists(REDACTION_FRAGMENTS, max_size=8).map("".join),
+)
+@example(before="password:", after="")
+@example(before='"db password": ', after="")
+@example(before=r'{\"token\": \"', after=r'\"}')
+def test_redaction_preserves_main_masking(before, after):
+    text = before[-26:] + "CANARY" + after[:26]
+    with mock.patch.object(GRADLE_RUN, "SECRET_ASSIGNMENT", MAIN_SECRET_ASSIGNMENT):
+        main_redacted = GRADLE_RUN.redact(text)
+    redacted = GRADLE_RUN.redact(text)
+    if "\\" not in text and re.search(r"[\w.-] [\w.-]", text) is None:
+        assert redacted == main_redacted
+    if "CANARY" not in main_redacted:
+        assert "CANARY" not in redacted
 
 
 @given(limit=st.integers(min_value=3, max_value=45))

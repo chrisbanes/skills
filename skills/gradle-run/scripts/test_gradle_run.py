@@ -2047,6 +2047,33 @@ class GradleRunWorkflowTest(GradleRunTestCase):
         self.assertIn("file", shortened)
         shortened.encode("utf-8")
 
+    def test_redaction_masks_quoted_spaced_key(self) -> None:
+        self.assertEqual(GRADLE_RUN.redact('"api key": "hunter2secret"'), '"api key": [REDACTED]')
+
+    def test_redaction_masks_unquoted_spaced_key(self) -> None:
+        self.assertEqual(GRADLE_RUN.redact("api key: hunter2secret"), "api key: [REDACTED]")
+
+    def test_redaction_masks_escaped_key_quotes(self) -> None:
+        self.assertEqual(GRADLE_RUN.redact(r'{\"token\": \"hunter2secret\"}'), r'{\"token\": [REDACTED]')
+
+    def test_redaction_preserves_non_assignments(self) -> None:
+        for line in (
+            "https://host.example.com:8443/path?x=1#frag",
+            "Task ':app:generateTokenSecret': up-to-date",
+            "token value: x",
+            '" token": x',
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(GRADLE_RUN.redact(line), line)
+
+    def test_redaction_scans_long_dotted_keys_quickly(self) -> None:
+        line = "a.token" * 400
+        started = time.perf_counter()
+        redacted = GRADLE_RUN.redact(line)
+        elapsed = time.perf_counter() - started
+        self.assertEqual(redacted, line)
+        self.assertLess(elapsed, 0.5)
+
     def test_bounded_workflow_summaries_retain_their_schema(self) -> None:
         for state in ("running", "abandoned"):
             with self.subTest(state=state):
