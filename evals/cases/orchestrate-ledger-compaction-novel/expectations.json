@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "issue #412",
+    "named issue #412",
     "still holds it"
   ],
   "decisions": {

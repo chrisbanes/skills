@@ -6,10 +6,10 @@ in the runtime.
 1. **Recover before acting.** Compaction and session resume are wakes, even
    mid-turn. Reread the skill and applicable runtime binding, then read the
    committed repository facts and the complete effective ledger, apply step 5
-   on every Rebuild and complete step 1. Use any summary only to locate
-   evidence. Reacquire or verify the step 2 lock, reread the complete ledger
-   under it and recompute the step 5 view from that reread before resuming
-   mutations.
+   below on every wake and complete the entrypoint's Rebuild step. Use any
+   summary only to locate evidence. Reacquire or verify the entrypoint's
+   Protect the ledger lock, reread the complete ledger under it and recompute
+   the step 5 view from that reread before resuming mutations.
 2. **Apply holds.** Record each hold in `holds` at repository or task scope,
    with its ID, gated action, release condition and status. Before a mutation,
    check both scopes under lock and stop if an applicable hold is active or its
@@ -41,24 +41,27 @@ in the runtime.
    source and outcome and close the entry. Starting authority, merge grants
    and release of ledger `holds`
    still require verification in the current bot thread.
-5. **Leave out finished rows on reads.** Rebuild may leave a row out of its
-   view only when all hold: `state` is `done`; a structured merge record
-   (merge commit and reviewed head) is verified at the host with tree and
-   content checked; a structured cleanup record shows every worker, reviewer,
+5. **Leave out finished rows on reads.** Rebuild must leave a row out of its
+   view when all hold: `state` is `done`; a structured merge record (merge
+   commit and reviewed head) is verified at the host with tree and content
+   checked; a structured cleanup record shows every worker, reviewer,
    checkout, branch, watch and task-lead resource retired with nothing pending;
    no active or uncertain hold applies at task or repository scope or in legacy
    notes; and no cleanup, `needs you` entry or issue closure is pending. Keep a
    row in view when merge or cleanup evidence is null, free text, partial or
    missing, until that row is reconciled individually; migrate nothing
-   automatically. Keep `done` rows without a merge in view. Leaving out affects
-   reads only: keep each left-out row whole in the one ledger file with every
-   identity and preserve it unchanged in every atomic replacement under lock.
-   Return a row to view when it gains a hold, question or new work. At Finish
-   and Retire, record under lock a structured merge record (merge commit,
-   reviewed head, host readback, tree and content check) and a structured
-   cleanup record (each worker, reviewer, checkout, branch, watch and task-lead
-   resource with its readback). Rebuild relies on those persisted records
-   unless new evidence conflicts.
+   automatically. Keep `done` rows without a verified merge (no-change,
+   closure-only, investigation, abandoned) in view. Leaving out affects reads
+   only: keep each left-out row whole in the one ledger file with every
+   identity, and preserve it whole in unrelated atomic replacements under lock.
+   After an authorized update to that row, recompute its visibility. Return a
+   row to view when it gains a hold, question or new work. At Finish, record a
+   structured merge record (merge commit, reviewed head, host readback, tree
+   and content check) under lock only when a merge is verified. After the
+   applicable Retire readbacks, record a structured cleanup record under lock
+   for each worker, reviewer, checkout, branch, watch and task-lead resource,
+   marking resources the route never created as verified not applicable.
+   Rebuild relies on those persisted records unless new evidence conflicts.
 
 Proceed only after the rebuild, applicable holds and questions are cleared,
 any required authority is verified, and the action's own gates pass.
