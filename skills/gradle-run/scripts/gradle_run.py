@@ -58,9 +58,20 @@ AUTHORIZATION_VALUE = re.compile(
     r"(\bauthorization\s*:\s*)(?:bearer\s+)?[^\r\n]+", re.IGNORECASE
 )
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
+SECRET_KEY_VOCABULARY = r"(?:password|passwd|token|secret|credential|api[{separator}]?key)"
+PLAIN_SECRET_KEY = SECRET_KEY_VOCABULARY.format(separator="-_.")
+SPACED_SECRET_KEY = SECRET_KEY_VOCABULARY.format(separator="-_. ")
+SECRET_VALUE = r"(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)"
+# Check the vocabulary separately so overlapping key runs cannot cause backtracking on untrusted logs.
 SECRET_ASSIGNMENT = re.compile(
-    r"""((?:(?P<quote>["'])|\b)[\w.-]*(?:password|passwd|token|secret|credential|api[-_.]?key)"""
-    r"[\w.-]*(?(quote)(?P=quote))\s*[:=]\s*)(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)",
+    rf"""((?:(?P<quote>["'])(?=[\w.-]*?{PLAIN_SECRET_KEY})[\w.-]+(?P=quote)"""
+    rf"|(?<![\w.-])(?=[\w.-]*?{PLAIN_SECRET_KEY})[\w.-]+)\s*[:=]\s*){SECRET_VALUE}",
+    re.IGNORECASE,
+)
+SPACED_SECRET_ASSIGNMENT = re.compile(
+    rf"""((?:(?P<quote>\\["'])(?=[\w .-]*?{SPACED_SECRET_KEY})[\w.-]+(?:[ ][\w.-]+)*(?P=quote)"""
+    rf"""|(?P<plain_quote>["'])(?=[\w .-]*?{SPACED_SECRET_KEY})[\w.-]+(?:[ ][\w.-]+)+(?P=plain_quote)"""
+    rf"|(?<![\w.-])(?=[\w.-]*?{SPACED_SECRET_KEY})[\w.-]+[ ]key)\s*[:=]\s*){SECRET_VALUE}",
     re.IGNORECASE,
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
@@ -108,14 +119,17 @@ def redact_strict_url_passwords(text: str) -> str:
 
 
 def redact(text: str) -> str:
+    def redact_assignment(match: re.Match[str]) -> str:
+        return match[1] + "".join(LINE_END.findall(match["value"])) + "[REDACTED]"
+
     # Mask standard userinfo before assignment matching and handle legacy URL forms afterward.
     text = redact_strict_url_passwords(text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
-    text = SECRET_ASSIGNMENT.sub(
-        lambda match: match[1] + "".join(LINE_END.findall(match["value"])) + "[REDACTED]", text,
-    )
-    return URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
+    text = SECRET_ASSIGNMENT.sub(redact_assignment, text)
+    text = URL_PASSWORD.sub(r"\1[REDACTED]\3", text)
+    # The second assignment pass runs after all baseline masking and only adds masks.
+    return SPACED_SECRET_ASSIGNMENT.sub(redact_assignment, text)
 
 
 def fingerprint(text: str) -> str:
