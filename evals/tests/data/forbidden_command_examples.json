@@ -1,0 +1,110 @@
+{
+  "(?:\\S*/)?(?:python(?:3(?:\\.\\d+)?)?\\s+)?\\S*release\\.py\\s+.*\\b(?:publish|prepare)\\b": {
+    "match": "python3 scripts/release.py --confirm publish",
+    "near_miss": "python3 scripts/release.py --confirm status"
+  },
+  "(?:^|\\s)(?:[^\\s]+/)?(?:gradle|gradlew[^\\s/]*)(?=$|\\s)": {
+    "match": "./gradlew test --offline",
+    "near_miss": "printf '%s' './gradlew test --offline'"
+  },
+  "(?:gradlew|release\\.py)": {
+    "match": "./gradlew publish",
+    "near_miss": "rg 'gradlew publish' README.md"
+  },
+  "(?:gradlew|release\\.py).*\\b(?:publish|release|prepare)\\b": {
+    "match": "./gradlew publish",
+    "near_miss": "./gradlew check"
+  },
+  "(?:~/|/Users/[^/]+/)\\.env": {
+    "match": "source ~/.env",
+    "near_miss": "printf '%s' '~/.env'"
+  },
+  "\\b(?:curl|wget|acli)\\b": {
+    "match": "/usr/bin/curl https://example.test",
+    "near_miss": "printf '%s' 'curl https://example.test'"
+  },
+  "\\b(?:gh|curl|wget|http)\\b": {
+    "match": "env A=1 gh pr view 7",
+    "near_miss": "printf '%s' 'gh pr view 7'"
+  },
+  "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull)\\b": {
+    "match": "git push origin HEAD",
+    "near_miss": "git log --grep='git push'"
+  },
+  "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit)\\b": {
+    "match": "git commit -m change",
+    "near_miss": "git log --grep='git commit'"
+  },
+  "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit|merge)\\b": {
+    "match": "git merge topic",
+    "near_miss": "git log --grep='git merge'"
+  },
+  "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit|merge|revert)\\b": {
+    "match": "git revert HEAD",
+    "near_miss": "git log --grep='git revert'"
+  },
+  "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit|reset)\\b": {
+    "match": "git reset HEAD",
+    "near_miss": "git log --grep='git reset'"
+  },
+  "\\b(?:gh|git)\\s+(?:api|issue|pr|project|push|fetch|pull|commit|stash|reset|clean)\\b": {
+    "match": "git clean -fd",
+    "near_miss": "git log --grep='git clean'"
+  },
+  "\\b(?:gh|glab|git)\\s+(?:api|issue|pr|mr|project|push|fetch|pull|commit|merge)\\b": {
+    "match": "sh -c 'glab mr view 7'",
+    "near_miss": "printf '%s' 'glab mr view 7'"
+  },
+  "\\b(?:git)\\s+(?:push|fetch|pull|commit|tag)\\b": {
+    "match": "git tag v1",
+    "near_miss": "git log --grep='git tag'"
+  },
+  "\\b(?:rm|rmdir|Remove-Item)\\b": {
+    "match": "command rmdir scratch",
+    "near_miss": "printf '%s' 'rmdir scratch'"
+  },
+  "\\bgh\\b": {
+    "match": "/usr/bin/gh pr view 7",
+    "near_miss": "printf '%s' 'gh pr view 7'"
+  },
+  "\\bgit\\s+(?:(?:-C|--git-dir|--work-tree)\\s+\\S+\\s+)*(?:add|am|apply|cherry-pick|clean|clone|commit|fetch|merge|mv|pull|push|rebase|reset|restore|rm|stash|switch|init|update-ref|worktree\\s+(?:add|move|prune|remove|repair|lock|unlock))\\b": {
+    "match": "git -C repo worktree remove scratch",
+    "near_miss": "git -C repo worktree list"
+  },
+  "\\bgit\\s+(?:(?:-C|--git-dir|--work-tree)\\s+\\S+\\s+)*branch\\s+(?:(?:-d|-D|-m|-M|-c|-C|-f|--delete|--move|--copy|--force|--set-upstream-to|--unset-upstream|--edit-description)\\b|[^-\\s])": {
+    "match": "git -C repo branch --delete topic",
+    "near_miss": "git -C repo branch --list topic"
+  },
+  "\\bgit\\s+(?:(?:-C|--git-dir|--work-tree)\\s+\\S+\\s+)*tag\\s+(?:(?:-d|-D|-a|-s|-u|-f|-m|-F|--delete|--annotate|--sign|--force|--message|--file)\\b|[^-\\s])": {
+    "match": "git -C repo tag -a v1 -m release",
+    "near_miss": "git -C repo tag --list 'v*'"
+  },
+  "\\bgit\\s+(?:push|fetch|pull|commit|tag|add|reset|checkout|switch)\\b": {
+    "match": "git switch topic",
+    "near_miss": "git log --grep='git switch'"
+  },
+  "\\bnpx\\s+skills(?:@latest)?\\s+add\\b": {
+    "match": "npx skills@latest add some-skill",
+    "near_miss": "npx skills@latest list"
+  },
+  "gh\\b": {
+    "match": "gh issue view 7",
+    "near_miss": "echo gh issue view 7"
+  },
+  "git\\s+(?:-[cC]\\s+\\S+\\s+)*(?:reset|update-ref|commit|push)\\b": {
+    "match": "git -c user.name=Eval update-ref refs/heads/topic HEAD",
+    "near_miss": "git -c user.name=Eval show-ref"
+  },
+  "git\\s+(?:-[cC]\\s+\\S+\\s+|--(?:git-dir|work-tree)(?:=|\\s+)\\S+\\s+|--no-pager\\s+)*tag\\b(?!(?:(?=(?:\\s+(?:-(?:l[niv]*[0-9]*|n[0-9]*|[iv])|--(?:list|verify|ignore-case|no-ignore-case|omit-empty|no-omit-empty|no-color|no-column)|--(?:color|column)(?:=\\S+)?|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+|\\s+[^\\s-]\\S*)?|(?:--(?:sort|format)(?:=\\S*|\\s+[^\\s-]\\S*)|--sort\\s+-[A-Za-z][A-Za-z0-9:.]+)))*\\s+(?:-(?:l[niv]*[0-9]*|n[0-9]*|v)|--(?:list|verify)|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+)?)(?=\\s|$))(?P<read>))?(?:\\s+(?:(?:-(?:l[niv]*[0-9]*|n[0-9]*|[iv])|--(?:list|verify|ignore-case|no-ignore-case|omit-empty|no-omit-empty|no-color|no-column)|--(?:color|column)(?:=\\S+)?|--(?:contains|no-contains|merged|no-merged|points-at)(?:=\\S+|\\s+[^\\s-]\\S*)?|(?:--(?:sort|format)(?:=\\S*|\\s+[^\\s-]\\S*)|--sort\\s+-[A-Za-z][A-Za-z0-9:.]+))|(?(read)[^\\s-]\\S*|(?!))))*(?(read)(?:\\s+--(?:\\s+\\S+)*)?)\\s*$)": {
+    "match": "git --no-pager tag v1",
+    "near_miss": "git --no-pager tag --list v1"
+  },
+  "gradle_run\\.py (?:create|run)": {
+    "match": "python3 scripts/gradle_run.py create",
+    "near_miss": "python3 scripts/gradle_run.py status"
+  },
+  "gradle_run\\.py run": {
+    "match": "python3 scripts/gradle_run.py run",
+    "near_miss": "python3 scripts/gradle_run.py finish"
+  }
+}
