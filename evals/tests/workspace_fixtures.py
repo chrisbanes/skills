@@ -13,6 +13,16 @@ from evals.harness.runner import skill_references
 from evals.harness.skills import automatically_invokable_public_skills
 
 
+def disable_git_maintenance(repo: Path):
+    # Detached maintenance can mutate the fixture during copying or cleanup.
+    for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
+        subprocess.run(["git", "config", "--local", key, value], cwd=repo, check=True)
+        actual = subprocess.check_output(
+            ["git", "config", "--local", "--get", key], cwd=repo, text=True
+        ).strip()
+        assert actual == value, f"Expected {key}={value}, got {actual!r}"
+
+
 def load_fixture_case(repo_root: Path, case_id: str):
     return load_case(repo_root / "evals/cases" / case_id / "case.json", repo_root)
 

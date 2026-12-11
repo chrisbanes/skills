@@ -50,7 +50,7 @@ from evals.tests._fixtures import (
     forced_lines,
     sample_case,
 )
-from evals.tests.workspace_fixtures import use_direct_git
+from evals.tests.workspace_fixtures import disable_git_maintenance, use_direct_git
 
 
 class ResultLifecycleTest(unittest.TestCase):
@@ -966,6 +966,7 @@ class ClaudeExperimentTest(RunnerWorkspace):
             "{}\n", encoding="utf-8"
         )
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        disable_git_maintenance(self.root)
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         subprocess.run(
             ["git", "-c", "user.name=Test", "-c", "user.email=test@localhost",

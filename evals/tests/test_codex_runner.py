@@ -24,6 +24,7 @@ from evals.harness.runner import (
     run_subject,
 )
 from evals.tests._fixtures import RunnerWorkspace, sample_case
+from evals.tests.workspace_fixtures import disable_git_maintenance
 
 
 class CodexRunnerTest(RunnerWorkspace):
@@ -454,6 +455,7 @@ class CodexRunnerTest(RunnerWorkspace):
             subprocess.run(["git", "-C", str(workspace), *args], check=True,
                            capture_output=True)
         git("init", "-q")
+        disable_git_maintenance(workspace)
         (workspace / "old name.txt").write_text("tracked content\n")
         git("add", ".")
         git("-c", "user.name=Test", "-c", "user.email=test@example.com",
