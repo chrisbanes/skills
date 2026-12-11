@@ -50,6 +50,26 @@ def command_event(
 
 
 class BlindedJudgeTest(unittest.TestCase):
+    @staticmethod
+    def _init_baseline(repo: Path, *init_options: str):
+        subprocess.run(["git", "init", "-q", *init_options], cwd=repo, check=True)
+        # Detached maintenance can mutate the fixture during copying or cleanup.
+        for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
+            subprocess.run(["git", "config", "--local", key, value], cwd=repo, check=True)
+            actual = subprocess.check_output(
+                ["git", "config", "--local", "--get", key], cwd=repo, text=True
+            ).strip()
+            assert actual == value, f"Expected {key}={value}, got {actual!r}"
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(
+            [
+                "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
+                "commit", "-qm", "baseline",
+            ],
+            cwd=repo,
+            check=True,
+        )
+
     @classmethod
     def setUpClass(cls):
         directory = tempfile.TemporaryDirectory()
@@ -66,16 +86,7 @@ class BlindedJudgeTest(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_NOSYSTEM": "1",
         }):
-            subprocess.run(["git", "init", "-q", "--template="], cwd=cls.template, check=True)
-            subprocess.run(["git", "add", "."], cwd=cls.template, check=True)
-            subprocess.run(
-                [
-                    "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
-                    "commit", "-qm", "baseline",
-                ],
-                cwd=cls.template,
-                check=True,
-            )
+            cls._init_baseline(cls.template, "--template=")
 
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -124,16 +135,7 @@ class BlindedJudgeTest(unittest.TestCase):
         workspace = self.root / "workspace"
         workspace.mkdir()
         (workspace / "Subject.kt").write_text("val initial = true\n", encoding="utf-8")
-        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
-        subprocess.run(["git", "add", "."], cwd=workspace, check=True)
-        subprocess.run(
-            [
-                "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
-                "commit", "-qm", "baseline",
-            ],
-            cwd=workspace,
-            check=True,
-        )
+        self._init_baseline(workspace)
         result = make_result(workspace)
         grade = ObjectiveGrade(True, False, (), (), ())
 
@@ -148,16 +150,7 @@ class BlindedJudgeTest(unittest.TestCase):
         skill.parent.mkdir(parents=True)
         skill.write_text("secret skill instructions\n", encoding="utf-8")
         (workspace / "Subject.kt").write_text("val initial = true\n", encoding="utf-8")
-        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
-        subprocess.run(["git", "add", "."], cwd=workspace, check=True)
-        subprocess.run(
-            [
-                "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
-                "commit", "-qm", "baseline",
-            ],
-            cwd=workspace,
-            check=True,
-        )
+        self._init_baseline(workspace)
 
         packet = build_judge_packet(
             case, make_result(workspace), ObjectiveGrade(True, False, (), (), ())
@@ -172,16 +165,7 @@ class BlindedJudgeTest(unittest.TestCase):
         skill.parent.mkdir(parents=True)
         skill.write_text("secret skill instructions\n", encoding="utf-8")
         (workspace / "Subject.kt").write_text("val initial = true\n", encoding="utf-8")
-        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
-        subprocess.run(["git", "add", "."], cwd=workspace, check=True)
-        subprocess.run(
-            [
-                "git", "-c", "user.name=Test", "-c", "user.email=test@localhost",
-                "commit", "-qm", "baseline",
-            ],
-            cwd=workspace,
-            check=True,
-        )
+        self._init_baseline(workspace)
 
         packet = build_judge_packet(
             make_case(self.root), make_result(workspace),
