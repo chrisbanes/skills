@@ -1,12 +1,9 @@
 import hashlib
 import json
 import subprocess
-import tempfile
 import unittest
 from dataclasses import replace
-from pathlib import Path
 
-from evals.harness.cases import EvalCase, TaskMode, Validator
 from evals.harness.codex import (
     CodexRuntime,
     build_subject_command,
@@ -19,7 +16,6 @@ from evals.harness.codex import (
 from evals.harness.experiment import write_subject_stdout_artifacts
 from evals.harness.records import ShellCommandEvent
 from evals.harness.runner import (
-    RunConfig,
     SubjectResult,
     _changed_paths,
     _workspace_diff,
@@ -27,84 +23,8 @@ from evals.harness.runner import (
     prepare_workspace,
     run_subject,
 )
-from evals.harness.suites import PUBLIC_SKILLS
+from evals.tests._fixtures import RunnerWorkspace, sample_case
 
-
-EXPLICIT_ONLY_SKILLS = (
-    "deliver-issue",
-    "implement-with-subagents",
-    "lead-task",
-    "orchestrate",
-    "run-project",
-    "sharpen",
-    "shepherd",
-    "to-plan",
-)
-
-
-def sample_case(root: Path, *, task_mode: TaskMode = "edit") -> EvalCase:
-    case_dir = root / "evals" / "cases" / "sample"
-    case_dir.mkdir(parents=True, exist_ok=True)
-    overlay = case_dir / "overlay" / "src" / "main" / "kotlin" / "example"
-    overlay.mkdir(parents=True, exist_ok=True)
-    (overlay / "Subject.kt").write_text("package example\n", encoding="utf-8")
-    return EvalCase(
-        id="sample",
-        title="Sample",
-        family="state-effects",
-        target_skills=("compose-state-and-effects",),
-        expected_skills=("compose-state-and-effects",),
-        task_mode=task_mode,
-        kind="direct",
-        fixture="compose-jvm",
-        allowed_write_paths=("src/main/kotlin/example/Subject.kt",) if task_mode == "edit" else (),
-        validators=(Validator(("python3", "checks/check.py"), 30),),
-        rubric=({"id": "correct", "text": "The result is correct"},),
-        provenance={"kind": "synthetic"},
-        prompt="Improve the subject without mentioning a skill.\n",
-        directory=case_dir,
-    )
-
-
-class RunnerWorkspace(unittest.TestCase):
-    def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.root = Path(self.temp_dir.name)
-        fixture = self.root / "evals" / "fixtures" / "compose-jvm"
-        (fixture / "src" / "main" / "kotlin" / "example").mkdir(parents=True)
-        (fixture / "src" / "main" / "kotlin" / "example" / "Base.kt").write_text(
-            "package example\n", encoding="utf-8"
-        )
-        (fixture / "gradlew").write_text("#!/bin/sh\necho real\n", encoding="utf-8")
-        (fixture / "gradlew").chmod(0o755)
-        (fixture / "subject-gradlew").write_text(
-            "#!/bin/sh\necho simulated\n", encoding="utf-8"
-        )
-        (fixture / "subject-gradlew").chmod(0o755)
-        for skill in PUBLIC_SKILLS:
-            skill_dir = self.root / "skills" / skill
-            skill_dir.mkdir(parents=True)
-            (skill_dir / "SKILL.md").write_text(f"---\nname: {skill}\n---\n", encoding="utf-8")
-        for skill in EXPLICIT_ONLY_SKILLS:
-            (self.root / "skills" / skill / "SKILL.md").write_text(
-                f"---\nname: {skill}\ndisable-model-invocation: true\n---\n",
-                encoding="utf-8",
-            )
-            if skill == "to-plan":
-                continue
-            metadata = self.root / "skills" / skill / "agents"
-            metadata.mkdir()
-            (metadata / "openai.yaml").write_text(
-                "policy:\n  allow_implicit_invocation: false\n",
-                encoding="utf-8",
-            )
-        schemas = self.root / "evals" / "schemas"
-        schemas.mkdir(parents=True)
-        (schemas / "subject-output.schema.json").write_text("{}\n", encoding="utf-8")
-        self.config = RunConfig(model="gpt-5.6-terra", reasoning="medium")
-
-    def tearDown(self):
-        self.temp_dir.cleanup()
 
 class CodexRunnerTest(RunnerWorkspace):
     def test_builds_three_explicit_and_isolated_skill_arms(self):

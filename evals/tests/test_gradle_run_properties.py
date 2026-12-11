@@ -1,17 +1,8 @@
-import importlib.util
-import sys
-from pathlib import Path
-
 from hypothesis import example, given
 from hypothesis import strategies as st
 
+from evals.tests._fixtures import GRADLE_RUN
 
-SCRIPT = Path(__file__).resolve().parents[2] / "skills/gradle-run/scripts/gradle_run.py"
-SPEC = importlib.util.spec_from_file_location("gradle_run_hypothesis", SCRIPT)
-assert SPEC and SPEC.loader
-GRADLE_RUN = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = GRADLE_RUN
-SPEC.loader.exec_module(GRADLE_RUN)
 
 TEXT = st.text(alphabet=st.characters(), max_size=80)
 

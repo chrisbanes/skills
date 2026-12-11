@@ -20,7 +20,7 @@ from evals.harness.judge import (
     run_judge,
 )
 from evals.harness.suites import ROUTER_SKILL, SUITES
-from evals.tests.test_grade import make_case, make_result
+from evals.tests._fixtures import make_case, make_result
 
 
 def gradle_workflow_case(root: Path):

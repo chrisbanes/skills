@@ -20,8 +20,8 @@ from evals.harness.grade import grade_subject
 from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.shell import is_gradle_executable
 from evals.harness.suites import COMPOSE_TOPICS
+from evals.tests._fixtures import make_result
 from evals.tests.gradle_integration import assert_gradle_fixture_outcome
-from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 
 

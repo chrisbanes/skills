@@ -4,7 +4,7 @@ from pathlib import Path
 
 from evals.harness.cases import load_case
 from evals.harness.grade import grade_subject
-from evals.tests.test_grade import make_result
+from evals.tests._fixtures import make_result
 
 
 ROOT = Path(__file__).resolve().parents[2]

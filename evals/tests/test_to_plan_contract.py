@@ -323,7 +323,7 @@ class ContractTest(unittest.TestCase):
     def test_restraint_case_can_pass_grading_without_writes(self):
         from evals.harness.cases import load_case
         from evals.harness.grade import grade_subject
-        from evals.tests.test_grade import make_result
+        from evals.tests._fixtures import make_result
         root = Path(__file__).resolve().parents[2]
         case = load_case(root / 'evals/cases/to-plan-integration-amendment-negative/case.json', root)
         with tempfile.TemporaryDirectory() as directory:

@@ -23,8 +23,8 @@ from evals.harness.proc import COMMAND_OUTPUT_TIMEOUT_SECONDS, command_output
 from evals.harness.runner import prepare_workspace, stage_workspace
 from evals.harness.score import _routing_metrics
 from evals.harness.suites import KOTLIN_GRADLE_SKILLS
+from evals.tests._fixtures import make_result
 from evals.tests.gradle_integration import assert_gradle_fixture_outcome
-from evals.tests.test_grade import make_result
 from evals.tests.validator_cli import run_fixture_validator, uses_gradle
 from evals.validators._common import mask_kotlin_comments
 
