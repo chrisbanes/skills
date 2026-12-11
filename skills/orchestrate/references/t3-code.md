@@ -6,6 +6,9 @@ worker path and for investigations.
 1. **Rebuild.** The bot verifies the current project, linked environment and repository
    before any write. Resolve [repository facts](../SKILL.md#repository-defaults)
    from the trusted default branch and the skill defaults.
+   Apply [ledger-gates step 5](workflow/ledger-gates.md) to persisted ledger
+   fields first and make per-row reads (`t3_thread_read`, `pull_request_read`)
+   only for rows that stay in view; shared inventory listings still run.
    Rebuild with paginated `t3_thread_list` (include settled threads and
    subagents when recovering handles), `t3_thread_read`, `pull_request_list`
    and `pull_request_read` for unfinished rows, pending cleanup or conflicting

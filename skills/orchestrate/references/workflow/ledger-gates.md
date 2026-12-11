@@ -69,6 +69,10 @@ in the runtime.
    disposition from a Git or host readback: local `git branch --list <branch>`
    and the remote branch on the host.
    Rebuild relies on those persisted records unless new evidence conflicts.
+   Treat the initial filter as provisional: if a shared inventory or another
+   read shows a left-out row's exact recorded identity (dispatch, thread,
+   worktree, branch, watch or PR) as live or unretired, that is conflicting
+   evidence. Return the row to view and reconcile it individually.
 
 Proceed only after the rebuild, applicable holds and questions are cleared,
 any required authority is verified, and the action's own gates pass.
