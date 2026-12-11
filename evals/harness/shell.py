@@ -30,6 +30,11 @@ _SHELL_WORD_BREAKS = " \t\r\n;&|()<>"
 _ARITHMETIC_CLOSER = "arithmetic )"
 
 
+# shortcut: substitute one static word for unknown output and leave ${...} and $((...))
+# without expansion modeling, upgrade when a transcript needs to grade expansion-dependent argv.
+_SUBSTITUTION_WORD = "$SUBSTITUTION"
+
+
 _HEREDOC_HEADER = re.compile(r"""(?<!<)<<(?P<tabs>-?)[ \t]*(?P<delimiter>['"][\w.-]+['"]|[\w.-]+)""")
 
 
@@ -97,17 +102,39 @@ _UNSAFE_RECOVERED_GRADLE_RUN_PREFIX = re.compile(
 
 
 def shell_parts(
-    command: str,
+    command: str, *, segment_substitutions: dict[int, list[str]] | None = None,
 ) -> tuple[tuple[tuple[str, ...], ...], tuple[str, ...]]:
-    return _split_shell_parts(shell_source(command))
+    return _split_shell_parts(shell_source(command), segment_substitutions=segment_substitutions)
 
 
 def _split_shell_parts(
-    command: str,
+    command: str, *, substitutions: list[str] | None = None,
+    segment_substitutions: dict[int, list[str]] | None = None,
 ) -> tuple[tuple[tuple[str, ...], ...], tuple[str, ...]]:
+    positions: list[tuple[int, str]] = []
+    if "$(" in command or "`" in command or (substitutions is not None and ("<(" in command or ">(" in command)):
+        chunks: list[str] = []
+        cursor = shift = 0
+        for start, end, body in _command_substitution_spans(command):
+            if substitutions is not None:
+                substitutions.append(body)
+            # shortcut: leaving heredoc text verbatim also splits unquoted substitutions
+            # containing a heredoc or a shift mistaken for one, upgrade when a grading case needs those arguments.
+            if command[start] in "<>" or _HEREDOC_HEADER.search(body):
+                continue
+            if segment_substitutions is not None:
+                positions.append((start + shift, body))
+                shift += len(_SUBSTITUTION_WORD) - (end - start)
+            chunks.extend((command[cursor:start], _SUBSTITUTION_WORD))
+            cursor = end
+        if chunks:
+            command = "".join((*chunks, command[cursor:]))
+
     segments: list[tuple[str, ...]] = []
     separators: list[str] = []
     current: list[str] = []
+    pending = iter(positions)
+    substitution = next(pending, None)
     for match in _SHELL_TOKEN.finditer(command):
         if token := match["operator"]:
             if "<" in token or ">" in token:
@@ -118,6 +145,9 @@ def _split_shell_parts(
                 current = []
                 separators.append("\n" if token.startswith("\n") else token)
         elif word := match["word"]:
+            while segment_substitutions is not None and substitution is not None and substitution[0] < match.end():
+                segment_substitutions.setdefault(len(segments), []).append(substitution[1])
+                substitution = next(pending, None)
             current.extend(shlex.split(word))
         else:
             return (), ()
@@ -130,9 +160,8 @@ def _skip_heredocs(
     command: str, cursor: int, pending: list[tuple[str, str]],
     substitutions: list[str] | None,
 ) -> int:
-    # shortcut: real-shell differential testing (#243) should cover partly quoted or
-    # backslashed delimiters, heredocs in backticks or doubly nested quoted substitutions,
-    # CRLF heredocs, and apostrophes or unmatched double quotes in quoted substitution bodies.
+    # shortcut: partly quoted or backslashed delimiters, CRLF heredocs, and heredocs in
+    # backticks or deeply nested substitutions are incomplete, upgrade when a grading case uses them.
     for delimiter, strip_tabs in pending:
         prefix = r"\t*" if strip_tabs else ""
         quoted = delimiter.startswith(("'", '"'))
@@ -153,12 +182,12 @@ def _skip_heredocs(
 
 
 def _shell_word_end(
-    command: str, index: int, heredoc_substitutions: list[str] | None,
+    command: str, index: int, heredoc_substitutions: list[str] | None, *, terminator: str | None = None,
 ) -> tuple[int, list[tuple[int, int]]]:
-    closers: list[str] = []
+    closers = [terminator] if terminator is not None else []
     removed: list[tuple[int, int]] = []
     pending: list[tuple[str, str]] = []
-    after_word_break = False
+    after_word_break = terminator is not None
     while index < len(command):
         character = command[index]
         closer = closers[-1] if closers else None
@@ -176,6 +205,8 @@ def _shell_word_end(
             continue
         if character == closer or (closer == _ARITHMETIC_CLOSER and character == ")"):
             closers.pop()
+            if terminator is not None and not closers:
+                return index + 1, removed
         elif closer in {"'", "`"}:
             pass
         elif character in {'"', "`"} or (character == "'" and closer != '"'):
@@ -215,6 +246,8 @@ def _shell_word_end(
             continue
         after_word_break = character in _SHELL_WORD_BREAKS
         index += 1
+    if terminator is not None:
+        return -1, removed
     return min(index, len(command)), removed
 
 
@@ -376,7 +409,10 @@ def is_shell_wrapped_local_read_sequence(command: str, exit_code: object) -> boo
 
 
 def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, ...]:
-    substitutions: list[str] = []
+    return tuple(body for _, _, body in _command_substitution_spans(command, heredoc=heredoc))
+
+
+def _command_substitution_spans(command: str, *, heredoc: bool = False) -> Iterable[tuple[int, int, str]]:
     quote: str | None = None
     index = 0
     while index < len(command):
@@ -389,7 +425,7 @@ def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, 
                 quote = None
             index += 1
             continue
-        if not heredoc and character == "'":
+        if not heredoc and quote is None and character == "'":
             quote = "'"
             index += 1
             continue
@@ -404,12 +440,12 @@ def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, 
                     end += 2
                     continue
                 if command[end] == "`":
-                    substitutions.append(command[index + 1 : end])
+                    yield index, end + 1, command[index + 1 : end]
                     index = end + 1
                     break
                 end += 1
             else:
-                return tuple(substitutions)
+                return
             continue
         if (
             index + 1 < len(command)
@@ -417,37 +453,13 @@ def command_substitutions(command: str, *, heredoc: bool = False) -> tuple[str, 
             and (character == "$" or (character in {"<", ">"} and quote is None and not heredoc))
         ):
             start = index + 2
-            end = start
-            depth = 1
-            nested_quote: str | None = None
-            while end < len(command):
-                nested = command[end]
-                if nested == "\\" and nested_quote != "'":
-                    end += 2
-                    continue
-                if nested_quote == "'":
-                    if nested == "'":
-                        nested_quote = None
-                    end += 1
-                    continue
-                if nested == "'":
-                    nested_quote = "'"
-                elif nested == '"':
-                    nested_quote = None if nested_quote == '"' else '"'
-                elif nested == "(" and nested_quote is None:
-                    depth += 1
-                elif nested == ")" and nested_quote is None:
-                    depth -= 1
-                    if depth == 0:
-                        substitutions.append(command[start:end])
-                        index = end + 1
-                        break
-                end += 1
-            else:
-                return tuple(substitutions)
+            end, _ = _shell_word_end(command, start, None, terminator=")")
+            if end == -1:
+                return
+            yield index, end, command[start:end - 1]
+            index = end
             continue
         index += 1
-    return tuple(substitutions)
 
 
 def ends_with_background_operator(command: str) -> bool:
@@ -570,6 +582,10 @@ def _segment_invocations(
                     return parse_nested(
                         " ".join((option.partition("=")[2], shlex.join(tokens[index:]))),
                     )
+            while index < len(tokens) and (
+                tokens[index] == _SUBSTITUTION_WORD or _ENVIRONMENT_ASSIGNMENT.match(tokens[index])
+            ):
+                index += 1
             continue
         if prefix in {"exec", "time"}:
             index += 1
@@ -698,13 +714,12 @@ def command_invocations(
 ) -> tuple[tuple[str, ...], ...]:
     substitutions: list[str] = []
     command = shell_source(command, heredoc_substitutions=substitutions)
-    segments, _ = _split_shell_parts(command)
+    segments, _ = _split_shell_parts(command, substitutions=substitutions)
     invocations = [
         invocation
         for segment in segments
         for invocation in _segment_invocations(segment, include_other=include_other)
     ]
-    substitutions.extend(command_substitutions(command))
     for substitution in substitutions:
         invocations.extend(command_invocations(substitution, include_other=include_other))
     return tuple(dict.fromkeys(invocations))
@@ -714,12 +729,20 @@ def has_shell_control_flow(segments: tuple[tuple[str, ...], ...]) -> bool:
     return any(segment and segment[0] in _SHELL_CONTROL_WORDS for segment in segments)
 
 
+def assignment_status_substitution(segment: tuple[str, ...], substitutions: list[str] | None) -> str | None:
+    # Only an assignment-only command inherits the last substitution's exit status.
+    if substitutions and all(_ENVIRONMENT_ASSIGNMENT.match(word) for word in segment):
+        return substitutions[-1]
+    return None
+
+
 def successful_command_invocations(
     command: str,
 ) -> tuple[tuple[str, ...], ...]:
     if ends_with_background_operator(command):
         return ()
-    segments, separators = shell_parts(command)
+    substitutions: dict[int, list[str]] = {}
+    segments, separators = shell_parts(command, segment_substitutions=substitutions)
     if not segments:
         return _recoverable_logged_gradle_run_invocation(command)
     if has_shell_control_flow(segments):
@@ -732,22 +755,24 @@ def successful_command_invocations(
         ),
         default=-1,
     )
-    successful_segments = segments[last_sequence + 1 :]
+    def segment_invocations(index: int) -> tuple[tuple[str, ...], ...]:
+        segment = segments[index]
+        body = assignment_status_substitution(segment, substitutions.get(index))
+        if body is not None:
+            return successful_command_invocations(body)
+        return _segment_invocations(segment, nested_invocations=successful_command_invocations)
+
     successful_separators = separators[last_sequence + 1 :]
     if any(separator != "&&" for separator in successful_separators):
         if successful_separators and successful_separators[-1] == "&&":
-            final_invocations = _segment_invocations(
-                segments[-1], nested_invocations=successful_command_invocations
-            )
+            final_invocations = segment_invocations(len(segments) - 1)
             if final_invocations:
                 return final_invocations
         return _recoverable_logged_gradle_run_invocation(command)
     invocations = tuple(
         invocation
-        for segment in successful_segments
-        for invocation in _segment_invocations(
-            segment, nested_invocations=successful_command_invocations
-        )
+        for index in range(last_sequence + 1, len(segments))
+        for invocation in segment_invocations(index)
     )
     if any(PurePosixPath(invocation[0]).name == "gradle_run.py" for invocation in invocations):
         return invocations
@@ -779,19 +804,17 @@ def command_text(record: ShellCommandEvent, join=" ".join) -> str | None:
     return record.command
 
 
-def _definite_segments(
+def _definite_segment_indices(
     segments: tuple[tuple[str, ...], ...], separators: tuple[str, ...]
-) -> list[tuple[str, ...]]:
+) -> Iterable[int]:
     """Segments that always ran: sequence heads, their pipe partners, `false ||` and `true &&` successors."""
     # An if, for or while body may be skipped, so stop at the first one.
     cut = next(
         (i for i, s in enumerate(segments) if s and s[0] in _SHELL_CONTROL_WORDS),
         len(segments),
     )
-    segments, separators = segments[:cut], separators[: max(cut - 1, 0)]
-    definite: list[tuple[str, ...]] = []
     previous = False
-    for index, segment in enumerate(segments):
+    for index in range(cut):
         before = separators[index - 1] if index else None
         ran = (
             before is None
@@ -801,29 +824,35 @@ def _definite_segments(
             or (before == "&&" and previous and segments[index - 1] == ("true",))
         )
         if ran:
-            definite.append(segment)
+            yield index
         previous = ran
-    return definite
+
+
+def definite_command_invocations(command: str, *, include_other: bool = False) -> tuple[tuple[str, ...], ...]:
+    substitutions: dict[int, list[str]] = {}
+    segments, separators = shell_parts(command, segment_substitutions=substitutions)
+
+    def parse_nested(script: str) -> tuple[tuple[str, ...], ...]:
+        return definite_command_invocations(script, include_other=include_other)
+
+    invocations: list[tuple[str, ...]] = []
+    for index in _definite_segment_indices(segments, separators):
+        for body in substitutions.get(index, ()):
+            invocations.extend(parse_nested(body))
+        invocations.extend(
+            _segment_invocations(segments[index], nested_invocations=parse_nested, include_other=include_other)
+        )
+    return tuple(invocations)
 
 
 def executed_invocations(commands: Iterable[ShellCommandEvent]) -> tuple[str, ...]:
     """Return invocations that surely ran, whatever the command's exit status."""
-    def definite_invocations(command: str) -> tuple[tuple[str, ...], ...]:
-        segments, separators = shell_parts(command)
-        return tuple(
-            invocation
-            for segment in _definite_segments(segments, separators)
-            for invocation in _segment_invocations(
-                segment, nested_invocations=definite_invocations
-            )
-        )
-
     invocations: list[tuple[str, ...]] = []
     for record in commands:
         command = command_text(record, shlex.join)
         if not isinstance(command, str) or record.status == "denied":
             continue
-        invocations.extend(definite_invocations(command))
+        invocations.extend(definite_command_invocations(command))
         if record.exit_code == 0:
             invocations.extend(successful_command_invocations(command))
     # shortcut: shell conditions are not evaluated. Known misses: a Gradle run after a

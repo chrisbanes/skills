@@ -28,6 +28,7 @@ from evals.harness.runner import (
 from evals.harness.shell import (
     SHELL_EXECUTABLES,
     SHELL_OPTIONS_WITH_OPERANDS,
+    assignment_status_substitution,
     command_invocations,
     command_substitutions,
     command_text,
@@ -305,6 +306,8 @@ def _path_allowed(path: str, allowed: tuple[str, ...]) -> bool:
 
 
 def _is_simple_local_read(command: str) -> bool:
+    if command_substitutions(command):
+        return False
     segments, separators = shell_parts(command)
     if len(segments) != 1 or separators:
         return False
@@ -598,15 +601,16 @@ def gradle_execution_evidence(
 
 
 def _standalone_gradle_run_invocation(command: str) -> tuple[str, ...] | None:
-    if (
-        command_substitutions(command)
-        or ends_with_background_operator(command)
-    ):
+    if ends_with_background_operator(command):
         return None
-    segments, separators = shell_parts(command)
+    substitutions: dict[int, list[str]] = {}
+    segments, separators = shell_parts(command, segment_substitutions=substitutions)
     if len(segments) != 1 or separators or has_shell_control_flow(segments):
         return None
     segment = segments[0]
+    if bodies := command_substitutions(command):
+        body = assignment_status_substitution(segment, substitutions.get(0))
+        return _standalone_gradle_run_invocation(body) if len(bodies) == 1 and body is not None else None
     executable = PurePosixPath(segment[0]).name
     if executable in SHELL_EXECUTABLES:
         index = 1
