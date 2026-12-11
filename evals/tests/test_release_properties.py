@@ -21,6 +21,8 @@ CANARY = "CANARY-Zq9x7"
 
 CHARS = st.characters(blacklist_categories=("Cs",), blacklist_characters=LINE_BREAKS)
 TEXT = st.text(CHARS, max_size=20)
+# Java .properties lines break only on \n, \r and \r\n, so the other splitlines separators are content.
+JAVA_TEXT = st.text(st.one_of(CHARS, st.sampled_from(LINE_BREAKS[2:])), max_size=20)
 KEYS = st.from_regex(r"[A-Za-z_][A-Za-z0-9_]{0,8}", fullmatch=True)
 BLANKS = st.text(" \t", max_size=3)
 EOLS = st.sampled_from(("\n", "\r\n"))
@@ -41,9 +43,17 @@ def literal(strategy):
 
 
 SINGLE = literal(value_chars(allow_space=True, allow_dollar=True, forbidden="'")).map(lambda v: f"'{v}'")
-DOUBLE = literal(value_chars(allow_space=True, allow_dollar=False, forbidden='"')).map(lambda v: f'"{v}"')
-UNQUOTED = literal(value_chars(allow_space=False, allow_dollar=False, forbidden="'\"")).filter(
-    lambda v: not v.startswith("#"))
+
+
+def no_parameter(value: str) -> bool:
+    return RELEASE.ENV_PARAMETER.search(value) is None
+
+
+# A literal "$" is fine unless it starts a parameter expansion such as $HOME or $$.
+DOUBLE = literal(value_chars(allow_space=True, allow_dollar=True, forbidden='"')).filter(no_parameter).map(
+    lambda v: f'"{v}"')
+UNQUOTED = literal(value_chars(allow_space=False, allow_dollar=True, forbidden="'\"")).filter(
+    lambda v: not v.startswith("#") and no_parameter(v))
 DOTENV_VALUES = st.one_of(SINGLE, DOUBLE, UNQUOTED)
 
 
@@ -71,6 +81,7 @@ def dotenv_files(draw):
 @given(dotenv_files())
 @example(({"A": "\\n\\\\ $HOME é🙂", "B": "x"}, "export A='\\n\\\\ $HOME é🙂'\r\nB=x"))
 @example(({"A": "a\\nb\\t", "B": "x\\ny"}, 'A="a\\nb\\t"\nB=\'x\\ny\''))
+@example(({"A": "price$", "B": "price$"}, 'A="price$"\nB=price$'))
 @example(({"A": "$HOME", "B": ""}, "# c\r\n\n A = '$HOME' \r\nB=\"\"\r\n"))
 def test_dotenv_round_trips_supported_grammar(case):
     mapping, text = case
@@ -160,8 +171,8 @@ def test_dotenv_single_quotes_keep_parameters_literal():
 def line_files(draw, key):
     """Lines (text, eol) before and after one target line, including keys that merely share its prefix."""
     neighbours = st.builds(lambda suffix, value: f"{key}{suffix}={value}",
-                           st.sampled_from(("_STAGING", "X", "2", "_")), TEXT)
-    other = st.one_of(TEXT.filter(lambda t: not t.startswith(f"{key}=")), neighbours)
+                           st.sampled_from(("_STAGING", "X", "2", "_")), JAVA_TEXT)
+    other = st.one_of(JAVA_TEXT.filter(lambda t: not t.startswith(f"{key}=")), neighbours)
     plain = st.lists(st.tuples(other, st.sampled_from(("\n", "\r\n", "\r"))), max_size=5)
     before, after = draw(plain), draw(plain)
     if after:  # the untouched final line may lack a terminator
@@ -174,7 +185,7 @@ def line_files(draw, key):
 PROPERTY_KEYS = st.sampled_from(("VERSION_NAME", "a", "A_b1"))
 
 
-@given(key=PROPERTY_KEYS, old=TEXT, new=TEXT, parts=st.data())
+@given(key=PROPERTY_KEYS, old=JAVA_TEXT, new=JAVA_TEXT, parts=st.data())
 def test_updated_property_changes_only_the_value_and_is_idempotent(key, old, new, parts):
     before, eol, after = parts.draw(line_files(key))
     head = "".join(text + e for text, e in before)
@@ -189,11 +200,12 @@ def test_updated_property_changes_only_the_value_and_is_idempotent(key, old, new
         assert RELEASE.updated_property(key, new, path) == first
 
 
-@given(key=PROPERTY_KEYS, new=TEXT, text=TEXT)
+@given(key=PROPERTY_KEYS, new=JAVA_TEXT, text=JAVA_TEXT)
+@example(key="K", new="new", text="old")  # also covers "x\x0bK=old"
 def test_updated_property_requires_exactly_one_key(key, new, text):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "gradle.properties"
-        for content in (f"x={text}\n", f"{key}=1\n{key}={text}\n"):
+        for content in (f"x={text}\n", f"x\x0b{key}={text}\n", f"{key}=1\n{key}={text}\n"):
             path.write_bytes(content.encode("utf-8"))
             with pytest.raises(ValueError):
                 RELEASE.updated_property(key, new, path)
