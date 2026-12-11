@@ -97,6 +97,7 @@ def credentials(draw):
 @example(credential=('"token"=CANARY', '"token"=[REDACTED]'))
 @example(credential=('"api key": "hunter2secret"', '"api key": [REDACTED]'))
 @example(credential=("api key: hunter2secret", "api key: [REDACTED]"))
+@example(credential=("api key.foo: x", "api key.foo: [REDACTED]"))
 @example(credential=(r'{\"token\": \"hunter2secret\"}', r'{\"token\": [REDACTED]'))
 @example(credential=("token='é\udcffCANARY'", "token=[REDACTED]"))
 @example(

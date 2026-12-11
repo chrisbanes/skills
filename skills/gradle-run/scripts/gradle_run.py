@@ -71,7 +71,7 @@ SECRET_ASSIGNMENT = re.compile(
 SPACED_SECRET_ASSIGNMENT = re.compile(
     rf"""((?:(?P<quote>\\["'])(?=[\w .-]*?{SPACED_SECRET_KEY})[\w.-]+(?:[ ][\w.-]+)*(?P=quote)"""
     rf"""|(?P<plain_quote>["'])(?=[\w .-]*?{SPACED_SECRET_KEY})[\w.-]+(?:[ ][\w.-]+)+(?P=plain_quote)"""
-    rf"|(?<![\w.-])(?=[\w.-]*?{SPACED_SECRET_KEY})[\w.-]+[ ]key)\s*[:=]\s*){SECRET_VALUE}",
+    rf"|(?<![\w.-])(?=[\w.-]*?{SPACED_SECRET_KEY})[\w.-]+[ ]key(?:[.-][\w.-]*)?)\s*[:=]\s*){SECRET_VALUE}",
     re.IGNORECASE,
 )
 STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")

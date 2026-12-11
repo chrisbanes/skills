@@ -2067,6 +2067,14 @@ class GradleRunWorkflowTest(GradleRunTestCase):
     def test_redaction_masks_unquoted_spaced_key(self) -> None:
         self.assertEqual(GRADLE_RUN.redact("api key: hunter2secret"), "api key: [REDACTED]")
 
+    def test_redaction_masks_unquoted_spaced_key_with_dotted_suffix(self) -> None:
+        self.assertEqual(GRADLE_RUN.redact("api key.foo: x"), "api key.foo: [REDACTED]")
+        self.assertEqual(GRADLE_RUN.redact("api key-foo=x"), "api key-foo=[REDACTED]")
+
+    def test_redaction_leaves_spaced_key_prose_without_separator(self) -> None:
+        for line in ("the api key.foo is here", "api key.foo", "api key-foo"):
+            self.assertEqual(GRADLE_RUN.redact(line), line)
+
     def test_redaction_masks_escaped_key_quotes(self) -> None:
         self.assertEqual(GRADLE_RUN.redact(r'{\"token\": \"hunter2secret\"}'), r'{\"token\": [REDACTED]')
 
