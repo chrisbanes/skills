@@ -91,21 +91,28 @@ and the repository bot on the worker path.
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and incremental diff.
-   A comment-only or human-doc repair may [carry `ship`](#carry-ship) instead.
+   On the task-lead path, a comment-only or doc-only repair may
+   [carry `ship`](#carry-ship) instead.
 
 ## Carry `ship`
 
 A repair needs no new review round when a deterministic check shows it changes
-only comments or human-facing docs. Run `git diff --unified=0 <ship head>..<head>`
-and check each changed path and line against this list. On any doubt, run a
-normal review round.
+only comments or docs. On any doubt, run a normal review round.
 
-- Allowed: a source file where every added and removed line is a whole-line
-  comment that is not a directive (such as `//go:build`, `# noqa`, `@Suppress`,
-  a pragma, or a lint or type directive), or a human-facing doc file no agent
-  reads (such as a README or changelog).
-- Never allowed: `skills/**`, `.agents/**`, `AGENTS.md`, `CLAUDE.md`,
-  `docs/agents/**`, agent definitions, plugin manifests or any config.
+1. Require `<ship head>` to be an ancestor of `<head>` with the same recorded
+   base.
+2. Run `git diff --no-renames --raw <ship head>..<head>`. Every entry must be
+   status `M` with an unchanged mode. Reject any add, delete, rename, copy,
+   mode or type change, and any binary change.
+3. Reject any changed path matching `skills/**`, `.agents/**`, `AGENTS.md`,
+   `CLAUDE.md`, `docs/agents/**`, an agent definition, a plugin manifest or any
+   config.
+4. Accept a modified `.md` file as a doc.
+5. In any other file, run `git diff --unified=0 <ship head>..<head>` and accept
+   only when every added and removed line is a whole-line comment that is not a
+   directive (such as `//go:build`, `# noqa`, `@Suppress`, a pragma, or a lint
+   or type directive), judged in the full file's context. Reject a line inside
+   a string, heredoc or block-comment, and any delimiter line itself.
 
 The task lead records both SHAs, the changed paths and the command in task
 state. The earlier `ship` then carries to exactly that head, and the pushed
@@ -141,10 +148,11 @@ keeps the normal rule.
    The worker owns every repair and sends a new review request for each
    repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
    for each repair request. On the task-lead path, after a repair run only the
-   [affected checks](issue-delivery.md#hand-off-implementation), plus docs checks
-   when docs changed. Run the full required checks once as the final gate on the
-   pushed head, deferring them to PR CI only as that section's step 2 allows. On the task-lead path, [escalate review
-   rounds](#escalate-review-rounds). On the worker path, follow the
+   [affected checks](issue-delivery.md#hand-off-implementation), plus docs
+   checks when docs changed. Run the full required checks once as the final
+   gate on the pushed head, deferring them to PR CI only as that section's
+   step 2 allows, and [escalate review rounds](#escalate-review-rounds). On the
+   worker path, follow the
    [worker path](../../orchestrate/references/workflow/worker-path.md).
    Keep the exact-clean-head push gate.
 
