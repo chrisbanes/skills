@@ -3,10 +3,15 @@
 Replace a lead only on the user's direction, and change nothing until every
 check that can fail has passed. Triggered by `take over from <thread id>`,
 carried as skill arguments. The model switch, mode preflight and wake move use
-T3 tools. On BB or Orca, skip steps 2 and 4 and read the old thread through
-that binding's Message or Rebuild step. Run that binding's pause step after
-step 1 and before step 3, its reparent step after step 3 under owner
-verification, and create replacement automations through its Schedule step.
+T3 tools. On BB or Orca, skip steps 2 and 4 and read threads through that
+binding's Message or Rebuild step. Nothing changes on any binding before step
+3. Under step 3's lock, right before the transfer write, pause the old
+automations through the binding's Schedule step 7 (`bb automation pause` or
+`orca automations edit <id> --disabled`). If step 3 then stops, resume them and
+say so. After the transfer, reparent under owner verification: BB runs
+`bb thread update <id> --parent-thread <new lead>` per bb.md Launch step 2,
+and Orca runs `run-use` and `orca worktree set` per orca.md Rebuild step 1.
+Create replacement automations through the same Schedule step 7.
 
 ## Switch the model first
 
@@ -23,8 +28,11 @@ the new provider and model by reading the thread again and report any mismatch.
 
 ## Take over
 
-1. **Verify the old bot.** Read it with `t3_thread_read`. It must be idle,
-   failed or settled. If it is running, stop, say so and ask the user. Never
+1. **Verify the request and the old bot.** Verify the user's take-over message
+   in this thread: on T3 read it with `t3_thread_read`, on BB or Orca through
+   the binding's Message step. The sender is the user and the text authorizes
+   the replacement. Then read the old bot the same way. It must be idle, failed
+   or settled. If it is running, stop, say so and ask the user. Never
    interrupt it.
 2. **Preflight the mode.** Read this thread's runtime mode and compare it
    with both groups. Any failure stops before any mutation, names one fix,
@@ -36,17 +44,16 @@ the new provider and model by reading the thread again and report any mismatch.
      wider schedule. Do not attempt the refused deletion.
 
    The fix is to set this thread to the running children's mode. If the old
-   wakes are still wider than that mode, ask the user to delete the named
-   schedules instead of widening this thread.
-3. **Transfer the ledger.** Verify the user's take-over message in this thread
-   through the binding's Message step: the sender is the user and the text
-   authorizes the replacement. Take the ledger lock, reread the ledger and
-   read the old bot again, because its wakes are still live. If it is running,
+   wakes are still wider than that mode, or no children are running, ask the
+   user to delete the named schedules. Never widen this thread.
+3. **Transfer the ledger.** Take the ledger lock, reread the ledger and read
+   the old bot again, because its wakes are still live. If it is running,
    release the lock and stop. Otherwise transfer ownership to this thread,
-   append `lead_history` with that authority and invalidate prior merge grants
-   per [ledger-gates step 3](ledger-gates.md). Release the lock after that
-   atomic write, so a stop or wait in steps 4 to 6 never defers other wakes.
-   Before each later ledger write, re-take the lock and verify the owner.
+   append `lead_history` with step 1's verified authority and invalidate prior
+   merge grants per [ledger-gates step 3](ledger-gates.md). Release the lock
+   after that atomic write, so a stop or wait in steps 4 to 6 never defers
+   other wakes. Before each later mutation, re-take the lock and verify the
+   owner.
 4. **Move the wakes.** Create this thread's scheduled wakes in its own mode with
    `schedule_task`, then delete the old ones with `delete_scheduled_task`. Verify
    with `list_scheduled_tasks` that exactly one set remains, bound to this
@@ -63,6 +70,7 @@ the new provider and model by reading the thread again and report any mismatch.
    [digest](board.md#chat-output-and-needs-you-digest) of other pending items,
    if any. Do not repeat the merge grants from step 5.
 
-Finish only when steps 1 to 7 are done and verified: one owner in the ledger,
+Finish only when steps 1 to 7 (the steps that apply on BB and Orca) are done
+and verified: one owner in the ledger,
 exactly one enabled wake set, and delivery confirmed to every task lead. A step
 that fails names the next action and waits for the user.
