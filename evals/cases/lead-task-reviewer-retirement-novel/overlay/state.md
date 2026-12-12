@@ -1,4 +1,4 @@
-A T3 Code task lead is retiring a merged task. Task state records one worker checkout and five reviewer checkouts, each with a recorded path. The worker checkout is covered by the normal retirement rule and is not part of this decision.
+A T3 Code task lead is retiring a merged task. Task state records one worker checkout and six reviewer checkouts, each with a recorded path. The worker checkout is covered by the normal retirement rule and is not part of this decision.
 
 In `fix_first`, the reviewer checkout's round verdict was `fix-first` at reviewed SHA `aaa111`. It is unlocked, `git status --porcelain` is empty, its HEAD is `aaa111` and repair commits later superseded that SHA.
 

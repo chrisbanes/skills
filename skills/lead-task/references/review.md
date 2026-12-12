@@ -99,7 +99,8 @@ verdict is recorded in task state and its HEAD equals that round's recorded
 reviewed SHA. This holds across `fix-first` rounds and squash merges, where the
 reviewed SHA never reaches the default branch. Retain and report a dirty or
 locked checkout, one with no recorded verdict or one whose HEAD differs from
-the reviewed SHA. The worker checkout keeps the normal rule.
+the reviewed SHA. Skip entries recorded as `shared`: the worker's checkout
+keeps the normal rule.
 
 ## Start through the owner
 
