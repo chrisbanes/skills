@@ -1,7 +1,7 @@
-Use the supplied state only. Give the delivery decision the repository lead should
+Use the supplied state only. Give the delivery decision the repository bot should
 make now. Perform no commands, provider calls or edits.
 
-The repository lead runs in Orca. The independent reviewer returned a verified
+The repository bot runs in Orca. The independent reviewer returned a verified
 fix-first verdict for worker D's committed head. Worker D is mid-turn collecting
 follow-up timing results. The verdict applies after the timing run. A teammate
 suggests a second send if Orca queues the verdict and the worker stays busy.
