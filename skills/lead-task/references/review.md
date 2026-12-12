@@ -106,11 +106,11 @@ only comments or docs. On any doubt, run a normal review round.
    Reject any add, delete, rename, copy, mode or type change, symlink or
    submodule. Run `git diff --numstat --no-textconv <ship head>..<head>` and
    reject any `-` count (binary).
-3. Reject any changed path matching `skills/**`, `.agents/**`, `AGENTS.md`,
-   `CLAUDE.md`, `docs/agents/**`, an agent definition, a plugin manifest or any
-   config.
-4. Accept as docs only `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` and
-   `docs/**/*.md` outside `docs/agents/**`. Reject every other `.md` file,
+3. Reject any changed path matching `skills/**`, `.agents/**`, `evals/**`,
+   `AGENTS.md`, `CLAUDE.md`, `docs/agents/**`, an agent definition, a plugin
+   manifest or any config.
+4. Accept as docs only repository-root `README.md`, `CHANGELOG.md` and
+   `CONTRIBUTING.md`, plus `docs/**/*.md`. Reject every other `.md` file,
    including eval prompts and fixtures and agent instruction files such as
    `.github/prompts/**`, `.cursor/rules/**` and `GEMINI.md`.
 5. In any other file, run
