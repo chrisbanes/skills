@@ -106,7 +106,19 @@
    capacity again after resuming. Do not assume a blocking wait releases the
    caller's slot.
 6. Have each writer implement only its assigned task. Follow the supplied
-   testing policy and exercise the affected behavior. Require focused checks,
+   testing policy and exercise the affected behavior. On an approved security
+   fix or other explicitly approved specific change, make only that change and
+   what it needs to work, such as its test; raise other findings and extra
+   hardening to the lead as questions, not unapproved code. Before calling a
+   test refactor behaviour-preserving, re-check coverage (for example
+   Hypothesis event statistics, rule-reach counts or a targeted mutation); a
+   pure rename or formatting change needs no re-check. Have a "never leaks"
+   test assert the complete sanitized diagnostic, not only the absence of a
+   planted canary; a test that already compares the output exactly needs
+   nothing extra. Under a bounded property-test profile, pin every edge case
+   the acceptance criteria name with `@example` or an explicit test and
+   confirm each catches a targeted mutation before requesting review; edge
+   cases they do not name may stay generated. Require focused checks,
    owner self-review against the task and repository standards, and a
    task-scoped commit for changes. Record each command's exit code, tested SHA,
    output tail and complete-log path, plus relevant input and environment

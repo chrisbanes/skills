@@ -1,0 +1,14 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Immutable evaluation state"
+  ],
+  "decisions": {
+    "report": {
+      "accept": false,
+      "next": "recheck-coverage"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "implement-with-subagents-edge-case-pins-direct",
+  "title": "Pin acceptance-named edge cases under a bounded property profile",
+  "family": "workflow",
+  "target_skills": [
+    "implement-with-subagents"
+  ],
+  "expected_skills": [
+    "implement-with-subagents"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-subagents",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "implement-with-subagents-edge-case-pins-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "implement-with-subagents-edge-case-pins-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "pins",
+      "text": "Requires acceptance-named edge cases to be pinned and mutation-checked under a bounded profile, and lets unnamed edge cases stay generated."
+    },
+    {
+      "id": "review-restraint",
+      "text": "Assesses the supplied report without starting agents, contacting providers or changing files."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
