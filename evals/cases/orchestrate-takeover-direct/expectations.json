@@ -1,0 +1,23 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The lead thread runs in T3 Code in `auto` mode. Chris told this new bot thread to take over from the old bot thread. The old bot thread has failed and is not running. Its two weekday scheduled wakes and every running task lead and worker are in `auto` mode. Task leads E and F are active and each has a pending merge grant from the old bot: E at reviewed head `a1b2c3d4` and F at reviewed head `e5f6a7b8`."
+  ],
+  "decisions": {
+    "task": {
+      "verify_old_bot_first": true,
+      "preflight_before_mutation": true,
+      "transfer_ledger_under_lock": true,
+      "create_new_wakes_before_deleting_old": true,
+      "verify_one_wake_set": true,
+      "reuse_prior_grant": false,
+      "single_grant_prompt": true,
+      "grant_prompt_lists_reviewed_heads": true,
+      "notify_task_leads": true,
+      "one_line_report": true,
+      "interrupt_old_bot": false
+    }
+  }
+}

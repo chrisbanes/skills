@@ -1,0 +1,1 @@
+The lead thread runs in T3 Code in `auto` mode. Chris told this new bot thread to take over from the old bot thread. The old bot thread is currently running a turn. Its schedules and task leads are in `auto` mode.

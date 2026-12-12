@@ -30,7 +30,8 @@ worker path and for investigations.
    `delegate_task` and including a replacement task lead, in the bot thread's
    runtime mode, because T3 blocks `t3_thread_send` from a child in another
    mode to the bot thread. Carry that mode in the task-lead brief. A
-   replacement bot thread keeps the prior mode or re-verifies each child's.
+   replacement bot thread must match each running child's mode, or stop at the
+   [take-over preflight](workflow/takeover.md).
    For the task lead, use a read-only planning worktree at the verified
    default branch. For a named issue, provision it and its worker at the
    separately verified delivery target from the brief, verifying the exact
@@ -125,8 +126,8 @@ worker path and for investigations.
    worker-path worker. Read that recipient's thread for the key before
    advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
-   gap and use manual reconciliation. Pause the two schedules on lead
-   replacement before binding replacements. If exclusive access cannot be guaranteed,
+   gap and use manual reconciliation. On lead replacement, follow the
+   [take-over procedure](workflow/takeover.md). If exclusive access cannot be guaranteed,
    disable scheduled mutation and reconcile under one confirmed lead.
    Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
    the [scheduled wake report](../SKILL.md) in the bound lead thread.
