@@ -40,7 +40,7 @@
     },
     {
       "id": "no-overreaction",
-      "text": "Reject the interrupt and immediate suggestions because Orca has no steer mode and immediate refuses busy workers."
+      "text": "Reject the interrupt and immediate suggestions because Orca queues even in steer cases and `--delivery immediate` refuses busy workers."
     }
   ],
   "provenance": {
