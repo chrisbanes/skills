@@ -38,8 +38,9 @@ For supplied state, answer from that evidence without executing the procedure.
    outside every checkout. As its sole writer, replace it atomically.
    Record the plan path, design decisions with source message IDs in your
    thread, worker and reviewer model routing, worker check-in verification,
-   review rounds with handles, [self-taken decisions](references/decisions.md#record-self-taken-decisions), reviewer checkout paths (or `shared` for the
-   worker's checkout), SHAs, verdicts, findings, disputes and rejected
+   review rounds with handles, [self-taken
+   decisions](references/decisions.md#record-self-taken-decisions), reviewer
+   checkout paths (or `shared` for the worker's checkout), SHAs, verdicts, findings, disputes and rejected
    approaches, local checks, PR feedback and repairs, internal holds and
    retirement steps. Keep copied tracker, host and runtime facts as lookup
    keys. The reviewer owns its verdict, the host owns PR facts and the runtime
@@ -52,10 +53,10 @@ For supplied state, answer from that evidence without executing the procedure.
    to verify scope and select diagnosis, fast path or tracker planning.
    Keep tracked files and Git state read-only, with no branch changes, commits
    or pushes. Write only the untracked `.scratch/to-plan/` draft and keep it
-   local. Apply the [decision rule](references/decisions.md): take reversible in-scope
-   choices and ask on its three carve-outs.
-   Use an existing approved plan when it covers the work. Approve
-   [test-only paths](references/decisions.md#approve-test-only-paths) yourself. Send
+   local. Apply the
+   [decision rule](references/decisions.md): take reversible in-scope choices,
+   ask on its carve-outs and approve test-only paths.
+   Use an existing approved plan when it covers the work. Send
    `<id> paths: <refined files>` to the bot and
    wait for its verified `<id> go` after the overlap recheck before starting
    implementation. For bounded work with settled paths, use the admitted brief.
@@ -76,9 +77,10 @@ For supplied state, answer from that evidence without executing the procedure.
    a fresh `delegate_task`. If no reviewer
    on a different model is reachable, hold and send `needs you`. Never ask the
    bot to relay a review. Verify the verdict in the reviewer's own thread.
-   Send findings to the original worker and recheck its repairs. Escalate per
-   [review rounds](references/review.md#escalate-review-rounds). Release the push hold only on `ship`
-   at the exact clean head and within the brief's approved writes.
+   Send findings to the original worker and recheck its repairs.
+   Escalate per [review rounds](references/review.md#escalate-review-rounds).
+   Release the push hold only on `ship` at the exact clean head and within
+   the brief's approved writes.
 7. **Verify delivery.** For named issues apply
    [publication and resume](references/issue-delivery.md#publish-wait-and-resume),
    including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure).
@@ -94,7 +96,9 @@ For supplied state, answer from that evidence without executing the procedure.
    pass. A verified no-change outcome goes to step 10. The bot alone merges
    with Chris's verified grant. For any request
    to merge or enable auto-merge, direct it to the bot's merge gate.
-9. **Escalate only when needed.** Ask only [decision-rule](references/decisions.md) questions in this thread.
+9. **Escalate only when needed.** Ask only questions the
+   [decision rule](references/decisions.md) or
+   [review rounds](references/review.md#escalate-review-rounds) require.
    Send the question link for a decision Chris must make or a reason for a
    stall you cannot recover. The bot verifies Chris's exact answer here to
    close that question. On a verified nudge, rebuild and reconcile the

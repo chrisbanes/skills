@@ -115,15 +115,16 @@ keeps the normal rule.
    [message delivery rule](../../orchestrate/references/workflow/message-delivery.md).
    The worker owns every repair and sends a new review request for each
    repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
-   for each repair request. Keep the owner's round limit and escalation (the
-   task-lead path: [escalate review rounds](#escalate-review-rounds); the
-   worker path: two rounds, per the orchestrate worker path) and the
-   exact-clean-head push gate.
+   for each repair request. Keep the owner's round limit and escalation and the
+   exact-clean-head push gate. On the task-lead path, [escalate review
+   rounds](#escalate-review-rounds). On the worker path, follow the
+   [worker path](../../orchestrate/references/workflow/worker-path.md).
 
 ## Escalate review rounds
 
 On the task-lead path run up to 3 review rounds without asking Chris. Ask in
-the task-lead thread (`<id> needs you: <question link>`) and hold the push:
+the task-lead thread with a [`needs you`](task-contract.md) hand-back and hold
+the push:
 
 - earlier, on a dispute: the worker or lead disagrees with an unwithdrawn
   finding;
