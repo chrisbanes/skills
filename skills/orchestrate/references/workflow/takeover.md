@@ -45,16 +45,17 @@ the new provider and model by reading the thread again and report any mismatch.
      recorded in the ledger, whether running or idle: T3 blocks
      `t3_thread_send` between threads in different modes, so any mismatch,
      broader or narrower, fails.
-   - The old bot's scheduled wakes (`list_scheduled_tasks`), if any: fail only
-     if this thread is narrower, because T3 refuses that thread's deletion of a
-     wider schedule. Do not attempt the refused deletion.
+   - The old bot's scheduled wakes (`list_scheduled_tasks`), if any: record
+     that set for step 4. Fail only if this thread is narrower, because T3
+     refuses that thread's deletion of a wider schedule. Do not attempt the
+     refused deletion.
 
    The fixes: if the unfinished task leads or workers differ in mode from this
    thread, the user switches this thread's mode to theirs. If the old wakes
    would still be wider than this thread's mode after that, or there are no
    unfinished task leads or workers and the old wakes are wider, the user
-   deletes the named schedules.
-   Never change this thread's mode yourself.
+   deletes the named schedules, and the message says the takeover will recreate
+   them in this thread's mode. Never change this thread's mode yourself.
 3. **Transfer the ledger.** Take the ledger lock, reread the ledger and read
    the old bot again, because its wakes are still live. If it is running,
    release the lock and stop. Otherwise transfer ownership to this thread,
@@ -63,13 +64,15 @@ the new provider and model by reading the thread again and report any mismatch.
    after that atomic write, so a stop or wait in steps 4 to 6 never defers
    other wakes. Before each later mutation, re-take the lock and verify the
    owner.
-4. **Move the wakes.** Only if the old bot had authorized scheduled wakes
-   (SKILL.md step 8). If it had none, create none, stay on manual
+4. **Move the wakes.** Base this on the wakes the old bot had authorized
+   (SKILL.md step 8), the set recorded in step 2, not on the schedules that
+   exist now. Schedules the user deleted as the step 2 fix still count as
+   authorized. If the old bot had none, create none, stay on manual
    reconciliation and go to step 5. Otherwise create this thread's scheduled
-   wakes in its own mode with `schedule_task`, then delete the old ones with
-   `delete_scheduled_task`. Verify with `list_scheduled_tasks` that exactly one
-   set remains, bound to this thread. On a mismatch, stop and report. Do not
-   delete the new set.
+   wakes in its own mode with `schedule_task`, recreating any the user
+   deleted, then delete any old ones that remain with `delete_scheduled_task`.
+   Verify with `list_scheduled_tasks` that exactly one set remains, bound to
+   this thread. On a mismatch, stop and report. Do not delete the new set.
 5. **Re-ask merge grants.** Record one `needs you` entry per pending task with
    its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
    message listing every pending task and its reviewed head. That message counts
