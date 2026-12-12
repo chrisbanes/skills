@@ -30,7 +30,7 @@ worker path and for investigations.
    `delegate_task` and including a replacement task lead, in the bot thread's
    runtime mode, because T3 blocks `t3_thread_send` from a child in another
    mode to the bot thread. Carry that mode in the task-lead brief. A
-   replacement bot thread must match each running child's mode, or stop at the
+   replacement bot thread must match each unfinished child's mode, or stop at the
    [take-over preflight](workflow/takeover.md).
    For the task lead, use a read-only planning worktree at the verified
    default branch. For a named issue, provision it and its worker at the
