@@ -305,9 +305,9 @@ npm test
 
 CI runs these checks for every PR.
 
-Local pytest runs that request parallelism, including `npm test`, are capped at
-four xdist workers per run. Use `PYTEST_ADDOPTS=--maxprocesses=2 npm test` to
-lower the cap when other jobs are running. For a focused serial run, use
+Local `npm test` and pytest runs using `-n` default to a cap of four xdist
+workers per run. Use `PYTEST_ADDOPTS=--maxprocesses=2 npm test` to lower the cap
+when other jobs are running. For a focused serial run, use
 `uv run --locked python -m pytest -n 0 path/to/test.py`. CI uses `-n auto` with
 the local cap disabled.
 
