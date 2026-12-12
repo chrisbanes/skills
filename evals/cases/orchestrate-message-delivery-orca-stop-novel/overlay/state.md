@@ -1,0 +1,1 @@
+The repository bot runs on Orca. It sent `H stop` to worker H with `--interrupt` under dispatch `disp-7305`. The receipt shows the message arrived as normal mail. A teammate suggests resending the stop with `--interrupt` to make it land.

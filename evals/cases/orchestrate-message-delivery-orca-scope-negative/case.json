@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-orca-scope-negative",
+  "title": "Interrupt a verified stop for a mid-turn Orca worker",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-orca-scope-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-orca-scope-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "interrupt",
+      "text": "Send the stop with `orca orchestration send --interrupt`."
+    },
+    {
+      "id": "stop-only",
+      "text": "Treat the verified stop as the reason to interrupt, not an ordinary queued note."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

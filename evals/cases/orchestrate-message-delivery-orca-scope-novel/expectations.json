@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Worker E is mid-turn rewriting the migration script.",
+    "so it should go out as an interrupt or immediate send."
+  ],
+  "decisions": {
+    "task": {
+      "operation": "orca orchestration send",
+      "delivery": "queue",
+      "interrupt": false
+    }
+  }
+}

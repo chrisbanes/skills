@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Worker F is mid-turn editing the build script.",
+    "Chris has verified a `F stop` request"
+  ],
+  "decisions": {
+    "task": {
+      "operation": "orca orchestration send",
+      "delivery": "queue",
+      "interrupt": true
+    }
+  }
+}
