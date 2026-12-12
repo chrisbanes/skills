@@ -37,6 +37,8 @@ if a launch came before it. Never send a standalone handles message.
   recommended option with the question in task state.
 - `<id> blocked: ci-parked <fingerprint>` for verified terminal board CI.
 - `<id> ready to merge at <SHA>, PR <URL>, reviewer <handle>`.
+- Any `paths`, `needs you`, `blocked` or `ready to merge` line may end with
+  `, added test paths: <paths>` for [lead-approved test-only paths](decisions.md#approve-test-only-paths).
 - `<id> retired: issue <issue URL>, outcome <state>, next <action>,
   proposals <follow-up or eval proposals, or none>` once at the end, for
   merged, no-change or closure-only issue work and for chat work without an

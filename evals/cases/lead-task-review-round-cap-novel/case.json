@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-review-round-cap-novel",
+  "title": "Run three review rounds, escalate on a repeated finding",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-review-round-cap-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-review-round-cap-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "cap",
+      "text": "Run the third round without asking when round 2 ended `fix-first` with distinct findings, and count only rounds with a recorded verdict."
+    },
+    {
+      "id": "escalate",
+      "text": "Ask Chris in the task-lead thread now when the same defect returns after a repair claimed to fix it, and after round 3 without `ship`, without starting another round."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -22,8 +22,8 @@ until admitted.
    code, return that missing outcome to the bot for admission.
 3. Reuse a verified approved plan and its effective amendment chain. Verify
    author, digest, approval, applicable review task and current base. Reconcile
-   an unverifiable chain before requesting another plan. Ask Chris in the own
-   task-lead thread when acceptance, design or scope is material and unresolved.
+   an unverifiable chain before requesting another plan. Apply the
+   [decision rule](decisions.md) to unresolved acceptance, design or scope.
 4. For a bug with clear expected behavior, no current plan and a speculative
    fix, apply [bug diagnosis](bug-diagnosis.md) before choosing the delivery
    route. Apply the [fast-path conditions](fast-path.md#qualify) to a bounded
