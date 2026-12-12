@@ -33,6 +33,8 @@ and the repository bot on the worker path.
    the owner's explicit grant for configured check skills to start their own
    subagents. Require those subagents to stay read-only, make no remote
    writes and start no further subagents. Forbid all other delegation.
+   A fast-path or test-only diff gets one reviewer with at most one or two
+   check skills.
 
 ## Run the review
 
@@ -89,6 +91,12 @@ and the repository bot on the worker path.
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and incremental diff.
+   Exception: a repair confined to code comments or non-shipped docs (README,
+   changelog) gets a deterministic diff check against the last `ship` head
+   instead, and is not a review round. Shipped agent guidance (`SKILL.md`,
+   skill references, agent definitions) is never docs-only. Record both SHAs,
+   the changed paths and the command in task state. The earlier `ship` then
+   carries to exactly that verified head, and the pushed head must equal it.
 
 ## Retire reviewer checkouts
 
@@ -115,7 +123,9 @@ keeps the normal rule.
    [message delivery rule](../../orchestrate/references/workflow/message-delivery.md).
    The worker owns every repair and sends a new review request for each
    repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
-   for each repair request. On the task-lead path, [escalate review
+   for each repair request. After a repair, run only the affected-scope checks,
+   plus docs checks when docs changed. Run the full local checks once, as the
+   final gate on the head that is pushed. On the task-lead path, [escalate review
    rounds](#escalate-review-rounds). On the worker path, follow the
    [worker path](../../orchestrate/references/workflow/worker-path.md).
    Keep the exact-clean-head push gate.

@@ -169,7 +169,9 @@ document solely to avoid a short inline detail when no suitable record exists.
 - **Further delegation.** State the lead's explicit grant or include
   “Further delegation is forbidden.”
 - Implementation only: owned files, focused validation, and escalation
-  triggers. Stop and return to the lead, keeping ownership, when the plan or
+  triggers. When the diagnosis depends on how an earlier release behaved, mark
+  that premise unverified and have the worker prove it at that release's tag
+  before coding. Stop and return to the lead, keeping ownership, when the plan or
   requirements are ambiguous, an unowned file needs changing, an interface
   outside the task must change, or an approved test seam does not fit.
 - Review only: approved source, fixed base and exact candidate head, standards,

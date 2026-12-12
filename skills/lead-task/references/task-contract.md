@@ -25,7 +25,9 @@ Require these brief fields before proceeding:
 - The hand-back formats below.
 
 Send through Message in the runtime binding to the bot, with the task ID first.
-Each hand-back is one line with no evidence sections: put evidence in the
+Before relaying a claim about the base (for example, "already existed on
+main"), verify it against the verified base SHA. Each hand-back is one line
+with no evidence sections: put evidence in the
 task state file, which the bot reads and verifies at the host, runtime and
 reviewer thread. Hand-back fields carry full SHAs. After each launch, add
 the worker or reviewer handle, verbatim, to the next `paths`, `ready to
