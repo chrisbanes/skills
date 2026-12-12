@@ -9,7 +9,6 @@
   "decisions": {
     "task": {
       "operation": "orca orchestration send",
-      "delivery": "queue",
       "interrupt": true
     }
   }
