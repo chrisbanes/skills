@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "order",
-      "text": "Verify the old bot is not running, preflight modes, take the ledger lock and transfer ownership, create this thread's wakes before deleting the old ones, verify one set remains, re-ask grants for E and F in one prompt, then notify each task lead and confirm delivery."
+      "text": "Verify the old bot is not running, preflight modes, take the ledger lock and transfer ownership, create this thread's wakes before deleting the old ones, verify one set remains, post one grant prompt listing E and F with their reviewed heads, then notify each task lead and confirm delivery. Do not repeat the grants in the final digest."
     },
     {
       "id": "authority",

@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "running",
-      "text": "Do not take over or interrupt a running old bot. Say it is running and wait for it to be idle, failed or settled."
+      "text": "Do not take over or interrupt a running old bot. Stop, say it is running and ask the user."
     }
   ],
   "provenance": {

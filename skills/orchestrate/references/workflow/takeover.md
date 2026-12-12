@@ -3,20 +3,20 @@
 Replace a lead only on the user's direction, and change nothing until every
 check that can fail has passed. Triggered by `take over from <thread id>`,
 carried as skill arguments. The model switch, mode preflight and wake move use
-T3 tools. On BB or Orca, apply take-over steps 1, 3 and 5 to 7, reading the old
-thread through that binding's Message or Rebuild step, and run that binding's
-pause and reparent steps before step 3.
+T3 tools. On BB or Orca, skip steps 2 and 4 and read the old thread through
+that binding's Message or Rebuild step. Run that binding's pause step after
+step 1 and before step 3, its reparent step after step 3 under owner
+verification, and create replacement automations through its Schedule step.
 
 ## Switch the model first
 
-Prefer keeping the old bot thread when it is stuck only on its provider or
-model (quota, outage) and the user wants to keep the thread.
+Use this only when the old bot is stuck only on its provider or model (quota,
+outage) and the user wants to keep the thread. Otherwise take over, and create
+a new thread only when the user asks for one.
 
 1. Read the old thread's provider, model and modes with `t3_thread_configure`.
 2. Set only provider, model and options. Leave permission modes unchanged. The
    thread rebuilds from the ledger on its next wake. Nothing else moves.
-3. Take over only when the old bot is stuck on something else, or when the
-   user asks for a new thread. Never create a new thread unasked.
 
 This switch is verified by reading only. It has not been exercised, so confirm
 the new provider and model by reading the thread again and report any mismatch.
@@ -27,36 +27,42 @@ the new provider and model by reading the thread again and report any mismatch.
    failed or settled. If it is running, stop, say so and ask the user. Never
    interrupt it.
 2. **Preflight the mode.** Read this thread's runtime mode and compare it
-   with both groups. Any failure stops before any mutation, names the exact
-   fix, leaves the ledger, schedules and leads untouched, and is reported once.
+   with both groups. Any failure stops before any mutation, names one fix,
+   leaves the ledger, schedules and leads untouched, and is reported once.
    - Running task leads and workers: T3 blocks `t3_thread_send` between
      threads in different modes, so any mismatch, broader or narrower, fails.
-     The fix is to set this thread to their mode.
    - The old bot's scheduled wakes (`list_scheduled_tasks`): fail only if
      this thread is narrower, because T3 refuses that thread's deletion of a
-     wider schedule. The fix is to switch this thread's mode or delete the
-     named schedules. Do not attempt the refused deletion.
-3. **Transfer the ledger.** Take the ledger lock and reread the ledger. Under
-   lock, transfer ownership to this thread, append `lead_history` and invalidate
-   prior merge grants per [ledger-gates step 3](ledger-gates.md). Release the
-   lock after that atomic write, so a stop or wait in steps 4 to 6 never defers
-   other wakes. Verify the owner under lock before each later mutation.
+     wider schedule. Do not attempt the refused deletion.
+
+   The fix is to set this thread to the running children's mode. If the old
+   wakes are still wider than that mode, ask the user to delete the named
+   schedules instead of widening this thread.
+3. **Transfer the ledger.** Verify the user's take-over message in this thread
+   through the binding's Message step: the sender is the user and the text
+   authorizes the replacement. Take the ledger lock, reread the ledger and
+   read the old bot again, because its wakes are still live. If it is running,
+   release the lock and stop. Otherwise transfer ownership to this thread,
+   append `lead_history` with that authority and invalidate prior merge grants
+   per [ledger-gates step 3](ledger-gates.md). Release the lock after that
+   atomic write, so a stop or wait in steps 4 to 6 never defers other wakes.
+   Before each later ledger write, re-take the lock and verify the owner.
 4. **Move the wakes.** Create this thread's scheduled wakes in its own mode with
    `schedule_task`, then delete the old ones with `delete_scheduled_task`. Verify
    with `list_scheduled_tasks` that exactly one set remains, bound to this
    thread. On a mismatch, stop and report. Do not delete the new set.
 5. **Re-ask merge grants.** Record one `needs you` entry per pending task with
-   its reviewed head ([ledger-gates step 4](ledger-gates.md)). Step 7's single
-   prompt lists them all. Grants stay invalid until verified in this thread.
+   its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
+   message listing every pending task and its reviewed head. That message counts
+   as the needs-you update. Grants stay invalid until verified in this thread.
 6. **Notify the leads.** Send every task lead `<id> lead replaced: <new bot
    thread>` and read each recipient thread to confirm delivery. On the worker
    path, also update each active worker with the new lead handle. Resend only
    after confirming the first send was lost.
 7. **Report.** Post one line for the takeover, then a single "needs you"
-   [digest](board.md#chat-output-and-needs-you-digest) if anything is pending.
-   The digest carries the merge-grant prompt: every pending task and its
-   reviewed head in one message, with no separate grant message.
+   [digest](board.md#chat-output-and-needs-you-digest) of other pending items,
+   if any. Do not repeat the merge grants from step 5.
 
 Finish only when steps 1 to 7 are done and verified: one owner in the ledger,
-exactly one wake set, and delivery confirmed to every task lead. A step that
-fails names the next action and waits for the user.
+exactly one enabled wake set, and delivery confirmed to every task lead. A step
+that fails names the next action and waits for the user.
