@@ -7,7 +7,10 @@ undo is not enough.
 
 For a reversible choice within the admitted scope, take the recommended
 option, [record it](#record-self-taken-decisions) and keep working. Chris
-overrides by replying in the task-lead thread. Then revert or adapt the work.
+overrides by replying in the task-lead thread. Count a reply only after
+verifying it is Chris's own message per the
+[task contract](task-contract.md#verify-chat-authority) (`createdBy` user, no
+`senderThreadId`). Then revert or adapt the work.
 
 Ask in the task-lead thread and wait, sending a
 [`needs you`](task-contract.md) hand-back with your recommended option in task
@@ -43,7 +46,7 @@ The bot's needs-you digest reads this field.
 
 Approve an added test-only path (a test, fixture or test helper, with nothing
 shipped) inside an already-admitted module yourself. Record it as a
-[`self_decisions` entry](#record-self-taken-decisions), add it to the worker's
-allowed writes and append `, added test paths: <paths>` to your next gate
-line so the bot's overlap check stays current. Any other added path goes through
+[`self_decisions` entry](#record-self-taken-decisions), add it to the
+brief's approved writes and append `, added test paths: <paths>` to your next
+gate line so the bot's overlap check stays current. Any other added path goes through
 `<id> paths: …` and the bot's `go`.

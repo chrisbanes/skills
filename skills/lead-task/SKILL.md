@@ -40,9 +40,9 @@ For supplied state, answer from that evidence without executing the procedure.
    thread, worker and reviewer model routing, worker check-in verification,
    review rounds with handles, [self-taken
    decisions](references/decisions.md#record-self-taken-decisions), reviewer
-   checkout paths (or `shared` for the worker's checkout), SHAs, verdicts, findings, disputes and rejected
-   approaches, local checks, PR feedback and repairs, internal holds and
-   retirement steps. Keep copied tracker, host and runtime facts as lookup
+   checkout paths (or `shared` for the worker's checkout), SHAs, verdicts,
+   findings, disputes and rejected approaches, local checks, PR feedback and
+   repairs, internal holds and retirement steps. Keep copied tracker, host and runtime facts as lookup
    keys. The reviewer owns its verdict, the host owns PR facts and the runtime
    owns thread facts. Grants and authorization stay with the bot and their
    runtime source. The bot may read this file for lookup. Leave the ledger to

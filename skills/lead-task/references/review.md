@@ -115,10 +115,10 @@ keeps the normal rule.
    [message delivery rule](../../orchestrate/references/workflow/message-delivery.md).
    The worker owns every repair and sends a new review request for each
    repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
-   for each repair request. Keep the owner's round limit and escalation and the
-   exact-clean-head push gate. On the task-lead path, [escalate review
+   for each repair request. On the task-lead path, [escalate review
    rounds](#escalate-review-rounds). On the worker path, follow the
    [worker path](../../orchestrate/references/workflow/worker-path.md).
+   Keep the exact-clean-head push gate.
 
 ## Escalate review rounds
 
