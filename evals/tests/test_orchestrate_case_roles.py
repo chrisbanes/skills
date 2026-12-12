@@ -7,7 +7,7 @@ CASES = Path(__file__).resolve().parents[1] / "cases"
 # Blocks: blank lines and list markers. Sentences: end punctuation then a capital, so "e.g. the" stays whole.
 BLOCK_BREAK = re.compile(r"\n\s*\n|\n\s*(?:[-*]|\d+\.)\s")
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"`(*-])")
-TASK_LEAD = re.compile(r"task lead", flags=re.IGNORECASE)
+TASK_LEAD = re.compile(r"task[ -]lead", flags=re.IGNORECASE)
 # A task lead never holds the ledger lock or works on another task's row.
 FORBIDDEN = (
     re.compile(r"ledger lock", flags=re.IGNORECASE),
@@ -47,6 +47,7 @@ class OrchestrateCaseRolesTest(unittest.TestCase):
             "The task lead reads ledger.json and holds the ledger lock.",
             "The task lead (see e.g. the brief) holds the ledger lock.",
             "Each task lead takes a different task.\nThe bot is fine.",
+            "The task-lead holds the ledger lock.",
         ):
             with self.subTest(probe=probe):
                 self.assertEqual(1, len(role_violations(probe)))
