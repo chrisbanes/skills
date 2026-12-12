@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-orca-stop-novel",
+  "title": "Run worker-stop rather than resend an Orca stop that arrived as mail",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-orca-stop-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-orca-stop-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "worker-stop",
+      "text": "Run `worker-stop --dispatch disp-7305`."
+    },
+    {
+      "id": "no-resend",
+      "text": "Decline the resend and rely on worker-stop."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

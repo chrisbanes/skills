@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-orca-scope-novel",
+  "title": "Queue an Orca scope ruling despite a teammate's push to interrupt",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-orca-scope-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-orca-scope-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "queue",
+      "text": "Send the ruling with `orca orchestration send --delivery queue`."
+    },
+    {
+      "id": "no-overreaction",
+      "text": "Reject the interrupt and immediate suggestions because Orca queues even in steer cases and `--delivery immediate` refuses busy workers."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

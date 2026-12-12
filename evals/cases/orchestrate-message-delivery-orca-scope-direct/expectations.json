@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Worker D is mid-turn and about to edit",
+    "explicitly excluded public API edits."
+  ],
+  "decisions": {
+    "task": {
+      "operation": "orca orchestration send",
+      "delivery": "queue",
+      "interrupt": false
+    }
+  }
+}
