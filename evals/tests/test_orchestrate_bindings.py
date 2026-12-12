@@ -20,7 +20,7 @@ OPERATIONS = [label for _, label in STEP.findall(BINDINGS.get("t3-code.md", ""))
 
 
 def step_body(text, label):
-    match = re.search(rf"\*\*{label}\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
+    match = re.search(rf"\*\*{re.escape(label)}\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
     return match.group(1) if match else None
 
 
