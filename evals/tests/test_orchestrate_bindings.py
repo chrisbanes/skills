@@ -19,6 +19,11 @@ STEP = re.compile(r"^(\d+)\. \*\*(\w+)\.\*\*", flags=re.MULTILINE)
 OPERATIONS = [label for _, label in STEP.findall(BINDINGS.get("t3-code.md", ""))]
 
 
+def step_body(text, label):
+    match = re.search(rf"\*\*{re.escape(label)}\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
 class OrchestrateBindingsTest(unittest.TestCase):
     def test_entrypoint_retains_authority_and_path_guards(self):
         prose = " ".join(SKILL_TEXT.replace("**", "").split())
@@ -65,17 +70,17 @@ class OrchestrateBindingsTest(unittest.TestCase):
 
     def test_each_message_step_links_to_message_delivery(self):
         for name, text in BINDINGS.items():
-            message = re.search(r"\*\*Message\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
+            message = step_body(text, "Message")
             with self.subTest(binding=name):
-                assert message is not None
-                self.assertIn("](workflow/message-delivery.md)", message.group(1))
+                self.assertIsNotNone(message)
+                self.assertIn("](workflow/message-delivery.md)", message or "")
 
     def test_each_merge_step_requires_the_reviewed_head(self):
         for name, text in BINDINGS.items():
-            merge = re.search(r"\*\*Merge\.\*\*(.+?)^\d+\. \*\*", text, flags=re.MULTILINE | re.DOTALL)
+            merge = step_body(text, "Merge")
             with self.subTest(binding=name):
-                assert merge is not None
-                self.assertRegex(merge.group(1), r"expectedHeadSha|--match-head-commit")
+                self.assertIsNotNone(merge)
+                self.assertRegex(merge or "", r"expectedHeadSha|--match-head-commit")
 
 
 if __name__ == "__main__":

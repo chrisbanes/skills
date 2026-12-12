@@ -70,11 +70,10 @@ worker path and for investigations.
    named in the pointer. Match the recorded `messageId` to an original local
    item from that thread with `createdBy: "user"` and no `senderThreadId`.
    Read the full item if truncated. Check text, scope and later revocation.
-   For every send in this binding, apply
-   [message delivery](workflow/message-delivery.md) with `t3_thread_send` and
-   explicit `mode: "queue"`, `"steer"` or `"restart"` for an interrupt,
-   excluding `"auto"`.
-   Use `t3_thread_send` for the task-lead brief, nudges and continuations.
+   For every send in this binding, including the task-lead brief, nudges and
+   continuations, apply [message delivery](workflow/message-delivery.md) with
+   `t3_thread_send` and explicit `mode`: `"restart"` for a stop or safety
+   hold, `"steer"` for a steer, otherwise `"queue"`, never `"auto"`.
    Give the worker the owner handle. Send local and PR handbacks to that owner
    via `t3_thread_send` with task ID. Verify each against
    the worker thread and checkout or PR. A lost or duplicated notification
