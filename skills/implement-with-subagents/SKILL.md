@@ -78,7 +78,8 @@ implementation owners and reuse a bounded pool of writer checkouts.
 
 Follow user and repository testing policy. Choose meaningful behavioral tests at
 established boundaries. For code with a documented `shortcut:` limit, either
-exercise the inputs the limit names or report them as uncovered. When the user or repository requires the [`tdd` skill](https://github.com/mattpocock/skills),
+exercise the inputs the limit names or report them as uncovered. When the user
+or repository requires the [`tdd` skill](https://github.com/mattpocock/skills),
 use its agreed seam and red-before-green procedure. If that provider or required
 agreement is missing, hold the affected item and report what it needs. Never
 install a provider implicitly. Use focused validation for documentation and

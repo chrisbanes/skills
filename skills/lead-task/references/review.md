@@ -33,7 +33,7 @@ and the repository bot on the worker path.
    the owner's explicit grant for configured check skills to start their own
    subagents. Require those subagents to stay read-only, make no remote
    writes and start no further subagents. Forbid all other delegation.
-   A fast-path or test-only diff gets one reviewer with at most one or two
+   A fast-path or test-only diff gets one reviewer with at most two
    check skills.
 
 ## Run the review
@@ -91,12 +91,29 @@ and the repository bot on the worker path.
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and incremental diff.
-   Exception: a repair confined to code comments or non-shipped docs (README,
-   changelog) gets a deterministic diff check against the last `ship` head
-   instead, and is not a review round. Shipped agent guidance (`SKILL.md`,
-   skill references, agent definitions) is never docs-only. Record both SHAs,
-   the changed paths and the command in task state. The earlier `ship` then
-   carries to exactly that verified head, and the pushed head must equal it.
+   A comment-only or human-doc repair may [carry `ship`](#carry-ship) instead.
+
+## Carry `ship`
+
+A repair needs no new review round when a deterministic check shows it changes
+only comments or human-facing docs. Run `git diff --unified=0 <ship head>..<head>`
+and check each changed path and line against this list. On any doubt, run a
+normal review round.
+
+- Allowed: a source file where every added and removed line is a whole-line
+  comment that is not a directive (such as `//go:build`, `# noqa`, `@Suppress`,
+  a pragma, or a lint or type directive), or a human-facing doc file no agent
+  reads (such as a README or changelog).
+- Never allowed: `skills/**`, `.agents/**`, `AGENTS.md`, `CLAUDE.md`,
+  `docs/agents/**`, agent definitions, plugin manifests or any config.
+
+The task lead records both SHAs, the changed paths and the command in task
+state. The earlier `ship` then carries to exactly that head, and the pushed
+head must equal it. Before readiness the bot reads the original `ship` for the
+earlier head in the reviewer's own thread, recomputes the diff at the host,
+classifies the paths and lines itself and fails closed on any doubt. The carried
+head becomes the reviewed head in the ledger and the head Chris's merge grant
+names. This is not a review round.
 
 ## Retire reviewer checkouts
 
@@ -123,9 +140,10 @@ keeps the normal rule.
    [message delivery rule](../../orchestrate/references/workflow/message-delivery.md).
    The worker owns every repair and sends a new review request for each
    repair commit. Follow the [recheck procedure](#record-the-verdict-and-recheck-repairs)
-   for each repair request. After a repair, run only the affected-scope checks,
-   plus docs checks when docs changed. Run the full local checks once, as the
-   final gate on the head that is pushed. On the task-lead path, [escalate review
+   for each repair request. On the task-lead path, after a repair run only the
+   [affected checks](issue-delivery.md#hand-off-implementation), plus docs checks
+   when docs changed. Run the full required checks once as the final gate on the
+   pushed head, deferring them to PR CI only as that section's step 2 allows. On the task-lead path, [escalate review
    rounds](#escalate-review-rounds). On the worker path, follow the
    [worker path](../../orchestrate/references/workflow/worker-path.md).
    Keep the exact-clean-head push gate.

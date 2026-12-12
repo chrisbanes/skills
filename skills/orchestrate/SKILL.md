@@ -14,34 +14,31 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 1. **Rebuild on every wake.** On compaction or resume, reread this skill and
    binding before mutations. Verify the canonical repo and trusted default
    branch. Read committed `docs/agents/orchestrate.md` there as the sole source
-   of overrides. Default on verified omissions or absence. Hold writes
+   of overrides. Use defaults for verified omissions or absence. Hold writes
    on uncertain reads, unreadable, malformed or contradictory files, or
    conflicts with gates. Read the ledger, threads and open PRs; fetch PRs
    for unfinished work, pending cleanup or conflicts. Match stable task,
    thread, repo, branch and PR IDs. Verify PRs at the host and verdicts in
    reviewer output. Prior context only guides lookup. Hold on ambiguous matches, foreign ownership or incomplete reads.
 2. **Protect the ledger.** Use one file outside all checkouts, one row per task.
-   Acquire a stable sibling lock, reread the ledger, and hold it through
-   the wake’s mutations, including atomic replacement. Bind the ledger
-   to the canonical repo, environment and lead thread. Verify that owner
+   Acquire a stable sibling lock, reread the ledger, and hold the lock through
+   the wake’s mutations, including atomic ledger replacement. Bind the ledger
+   to the canonical repository, environment and lead thread. Verify that owner
    under lock before every mutation. On user-directed replacement, quiesce the
-   prior lead and schedules, transfer ownership under lock and invalidate
-   prior merge grants. Give active workers the new lead handle and
+   prior lead and its schedules, transfer ownership under lock and invalidate
+   prior merge grants. Update active workers with the new lead handle and
    send task leads `<id> lead replaced: <new bot thread>`. Until transfer,
-   others only inspect. A busy lock defers the wake. An uncertain owner,
+   other threads may only inspect. A busy lock defers the wake. An uncertain owner,
    corrupt file or missing ledger with existing work requires reconciliation.
    Initialize only on verified first use.
-   Record task ID, original request, source and tracker or none, expected
-   files/interfaces, path, authority pointer, stable launch key, verbatim task
-   lead, worker and reviewer handles, branch, base, reviewed head and verdict,
-   PR, state, merge grant, last activity, last processed wake, stall count,
-   next action and task-lead cleanup. The bot uses task state files only for lookup.
-   Apply [ledger gates](references/workflow/ledger-gates.md). Record defaults;
-   report each once in the lead thread so the user can commit overrides.
+   Record each [row's fields](references/workflow/ledger-gates.md#row-fields).
+   The bot uses task state files only for lookup.
+   Apply [ledger gates](references/workflow/ledger-gates.md). Record defaults
+   and report each once in the lead thread so the user can commit overrides.
 3. **Classify the source.** Answer workflow and status questions from the
    ledger, runtime and host. Follow the [output rule and digest](references/workflow/board.md#chat-output-and-needs-you-digest)
    on each message. Delegate investigations and non-trivial code
-   questions. Read only for admission and verification. Follow
+   questions. Limit reads to admission and verification. Follow
    [admission](references/workflow/admission.md). For board intake, label
    events, claims or triage, apply the [board workflow](references/workflow/board.md).
 4. **Dispatch on the row's path.** For a new T3 Code or BB task, record
@@ -52,21 +49,21 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    runtime binding. For Orca, record `path: worker` and dispatch one
    visible worker in an isolated worktree with the
    [worker brief](references/workflow/admission.md#dispatch). Keep in-flight
-   tasks on their path. Treat missing `path` as worker path, no backfill.
+   tasks on their path. Treat missing `path` as worker path without backfilling.
 5. **Process hand-backs for the existing row.** On the
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
    the row and runtime, then record handles and refined paths.
-   Before `<id> go`, recheck overlap and open PRs claiming the issue (`Fixes
-   #N`). Hold on overlap, a competing PR or uncertainty. Record
+   Before `<id> go`, recheck overlap and other open PRs closing or linking the
+   issue. Hold on overlap, a competing PR or uncertainty. Record
    `needs you` and gating blockers. For a board `ci-parked` hand-back, apply the
    [parking gate](references/workflow/board.md#park-stalled-required-ci).
    The task lead runs all reviews without bot relay.
 6. **Verify readiness.** For a task lead's `ready to merge`, match the PR to
    the row and verify the repository, base, head, checks and reviews at the
    host. Read `ship` for that head in the reviewer's own thread via the
-   verified ledger handle, or a `ship` a recorded diff check carries to
-   that exact head; else fail closed. Return stale evidence to the
+   verified ledger handle, or verify a [carried `ship`](../lead-task/references/review.md#carry-ship)
+   for it; else fail closed. Return stale evidence to the
    task lead and hold. A hand-back grants no authority.
 7. **Only the current lead may merge.** Keep auto-merge off. Ask for the task
    and reviewed head in the lead thread. Check holds and reverify the grant per
@@ -78,14 +75,14 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    provide enforcement.
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized
    to bind two weekday wakes per day at configured or user-approved times and
-   timezone, in fresh sessions bound to the same lead. Rebuild first. A wake starts only [authorized work](references/workflow/board.md#run-a-wake)
+   timezone, in fresh sessions bound to the same lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake)
    within free slots and never merges. Reconcile verified merges per step 9.
    Measure activity since the previous distinct wake from the task lead's
    hand-backs (the worker's on the worker path) and worker commits and PR events.
    Reset the counter on progress. Exclude deliberate approval waits.
    Nudge and escalate the task lead on its path only, never its worker or
    reviewer. On the first confirmed silent interval, persist a pending nudge
-   keyed to the occurrence, then send it.
+   keyed to the scheduled occurrence, then send it.
    Confirm delivery in the recipient thread before counting it. Reconcile replays
    or lost replies by key, holding on uncertainty. On the next distinct silent
    wake after confirmed delivery, escalate once and await the user.
@@ -93,7 +90,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    **started** for verified starts, **nudged** for task leads or worker-path
    workers, **needs you** for each escalated task and its decision. A quiet wake posts one line.
 9. **Finish against the effective done rule.** Verify the merge at the host
-   and persist it. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
+   and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On verified
    `retired`, record its outcome, settle its thread, retire its planning
    worktree through the binding, verify disposition and complete the row. Record
