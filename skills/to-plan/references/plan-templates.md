@@ -231,7 +231,10 @@ Copy this task into the selected template. Fill in the task IDs and any
 applicable review contracts. Keep the method link retrievable from the draft
 or published plan. It points to the existing
 [Behavioral review and repair](../../lead-task/references/behavioral-review.md)
-reference in `lead-task`. The reviewer route uses
+reference in `lead-task`. For the carry-ship link, use a URL that readers
+can open from the plan to reach
+[Carry `ship`](../../lead-task/references/review.md#carry-ship) in `lead-task`.
+The reviewer route uses
 [`delegation`](../../delegation/SKILL.md).
 
 ```markdown
@@ -249,12 +252,12 @@ coverage tied to the reviewed SHA.
 Apply the method's `rethink` and escalation rules, renew affected checks after
 repairs, and resume the same reviewer with the diff since the last reviewed
 head. The only exception to that recheck is a task-lead verified
-[carried `ship`](../../lead-task/references/review.md#carry-ship), which is not
+[carried `ship`](<retrievable carry-ship link>), which is not
 a review round. After two rounds without `ship`, return the work to the plan
 owner.
 **Pass condition:** `ship` at the exact final clean `HEAD`. Require a current
 verdict if the head changes. The only exception is a task-lead verified
-carried `ship`, with no review bypass. Fail closed on doubt.
+carried `ship`, only when every Carry `ship` check passes. Fail closed on doubt.
 **Blocks:** Any push, publication of the implemented change, or final acceptance
 depends on this task passing.
 ```

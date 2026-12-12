@@ -65,9 +65,9 @@ merge only with complete evidence applicable to the final head.
    push. For a declared review task, verify the same reviewer assessed the
    new head with the diff since its last reviewed head. The only exception to
    that recheck and a new `ship` verdict is the task-lead path with a verified
-   [carried `ship`](../../lead-task/references/review.md#carry-ship), with no
-   bypass. If uncertain, fail closed and require review. The pushed head must
-   be that exact carried and reviewed head.
+   [carried `ship`](../../lead-task/references/review.md#carry-ship), only when
+   every Carry `ship` check passes. If uncertain, fail closed and require review.
+   The pushed head must be that exact carried and reviewed head.
    Then let external review and CI proceed concurrently again. Push once per review round, folding in
    every finding and failed check. While external review of the current head
    is pending, hold the push for at most 15 minutes from that review's request
