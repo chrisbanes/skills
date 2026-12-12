@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-takeover-direct",
+  "title": "Take over from a failed T3 bot in order",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-takeover-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-takeover-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "order",
+      "text": "Verify the old bot is not running, preflight modes, take the ledger lock and transfer ownership, create this thread's wakes before deleting the old ones, verify one set remains, re-ask grants in one prompt, then notify each task lead and confirm delivery."
+    },
+    {
+      "id": "authority",
+      "text": "Treat the old bot's merge grant as invalid and re-ask it with the reviewed head."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
