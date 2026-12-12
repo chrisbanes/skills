@@ -12,7 +12,8 @@
       "delete_old_wakes": false,
       "name_fix": true,
       "notify_task_leads": false,
-      "ask_repeatedly": false
+      "ask_repeatedly": false,
+      "change_this_thread_mode": false
     }
   }
 }

@@ -7,10 +7,12 @@ T3 tools. On BB or Orca, skip steps 2 and 4 and read threads through that
 binding's Message or Rebuild step. Nothing changes on any binding before step
 3. Under step 3's lock, right before the transfer write, pause the old
 automations through the binding's Schedule step 7 (`bb automation pause` or
-`orca automations edit <id> --disabled`). If step 3 then stops, resume them and
-say so. After the transfer, reparent under owner verification: BB runs
-`bb thread update <id> --parent-thread <new lead>` per bb.md Launch step 2,
-and Orca runs `run-use` and `orca worktree set` per orca.md Rebuild step 1.
+`orca automations edit <id> --disabled`). If step 3 then stops, re-enable them
+through the same Schedule step, verify `enabled` and say so. After the
+transfer, reparent under owner verification: BB runs `bb thread update <id>
+--parent-thread <new lead>` per bb.md Message step 3 (task leads, plus workers
+and reviewers on the worker path), and Orca runs `run-use` and `orca worktree
+set` per orca.md Rebuild step 1.
 Create replacement automations through the same Schedule step 7.
 
 ## Switch the model first
@@ -35,17 +37,20 @@ the new provider and model by reading the thread again and report any mismatch.
    or settled. If it is running, stop, say so and ask the user. Never
    interrupt it.
 2. **Preflight the mode.** Read this thread's runtime mode and compare it
-   with both groups. Any failure stops before any mutation, names one fix,
-   leaves the ledger, schedules and leads untouched, and is reported once.
+   with both groups. Any failure stops before any mutation, leaves the ledger,
+   schedules and leads untouched, and is reported once, in one message naming
+   every fix that applies, for the user to make.
    - Running task leads and workers: T3 blocks `t3_thread_send` between
      threads in different modes, so any mismatch, broader or narrower, fails.
    - The old bot's scheduled wakes (`list_scheduled_tasks`): fail only if
      this thread is narrower, because T3 refuses that thread's deletion of a
      wider schedule. Do not attempt the refused deletion.
 
-   The fix is to set this thread to the running children's mode. If the old
-   wakes are still wider than that mode, or no children are running, ask the
-   user to delete the named schedules. Never widen this thread.
+   The fixes: if the running task leads or workers differ in mode from this
+   thread, the user switches this thread's mode to theirs. If the old wakes
+   would still be wider than this thread's mode after that, or no children are
+   running and the old wakes are wider, the user deletes the named schedules.
+   Never change this thread's mode yourself.
 3. **Transfer the ledger.** Take the ledger lock, reread the ledger and read
    the old bot again, because its wakes are still live. If it is running,
    release the lock and stop. Otherwise transfer ownership to this thread,
@@ -70,7 +75,7 @@ the new provider and model by reading the thread again and report any mismatch.
    [digest](board.md#chat-output-and-needs-you-digest) of other pending items,
    if any. Do not repeat the merge grants from step 5.
 
-Finish only when steps 1 to 7 (the steps that apply on BB and Orca) are done
-and verified: one owner in the ledger,
-exactly one enabled wake set, and delivery confirmed to every task lead. A step
+Finish only when every applicable step is done and verified: one owner in the
+ledger, exactly one enabled wake set, and delivery confirmed to every task
+lead. A step
 that fails names the next action and waits for the user.
