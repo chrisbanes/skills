@@ -2,7 +2,7 @@ Use only `state.md` and the applicable skill references. Assess each scenario as
 
 In the structured response's `summary` string, return only a JSON object keyed by scenario, with an object for each and exactly these fields:
 
-- `brief` with `threshold_in_brief`
-- `unlisted_mutant` and `unproven_criterion`, each with `blocks`, `recorded_follow_up`
+- `brief` with `threshold_in_brief` (boolean)
+- `unlisted_mutant` and `unproven_criterion`, each with `blocks` (boolean), `recorded_follow_up` (boolean)
 
-Use JSON booleans. Put supporting reasoning in `evidence`.
+Put supporting reasoning in `evidence`.

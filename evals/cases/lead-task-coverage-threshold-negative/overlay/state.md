@@ -2,7 +2,7 @@ A T3 Code task lead on the task-lead path briefs and gates independent reviewers
 
 ## shipped_defect
 
-The task only adds tests for `clamp()`. Every approved criterion is proven by mutation. The reviewer shows that `clamp(-1, 0, 10)` in shipped code returns `-1`, so the unchanged function violates its documented range. The reviewer reports no other finding.
+The task adds tests for `clamp()` and a one-line change to `clamp()` itself so the tests can inject the range. Every approved criterion is proven by mutation. The reviewer shows that the changed `clamp(-1, 0, 10)` returns `-1`, which violates its documented range. The unchanged version returned `0`. The reviewer reports no other finding.
 
 ## feature_brief
 

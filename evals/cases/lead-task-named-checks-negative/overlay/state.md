@@ -7,3 +7,7 @@ The brief names `code-review` and `simplify-changes` as required and `kotlin-api
 ## trigger_mismatch
 
 The brief names `code-review`, `simplify-changes` and `compose-animations`, with none marked optional. The diff changes only a Gradle build script and a JVM-only Kotlin parser, with no Compose code. The reviewer has run the first two.
+
+## trigger_match
+
+The brief names `code-review`, `simplify-changes` and `kotlin-concurrency-and-flow`, with none marked optional. The diff changes a JVM-only Kotlin parser and adds a `MutableStateFlow` update from two coroutines. The reviewer has run the first two.

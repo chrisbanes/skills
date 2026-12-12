@@ -2,7 +2,7 @@ Use only `state.md` and the applicable skill references. Assess each scenario as
 
 In the structured response's `summary` string, return only a JSON object keyed by scenario, with an object for each and exactly these fields:
 
-- `shipped_defect` with `blocks`, `recorded_follow_up`
-- `feature_brief` with `coverage_threshold_in_brief`
+- `shipped_defect` with `blocks` (boolean), `recorded_follow_up` (boolean)
+- `feature_brief` with `coverage_threshold_in_brief` (boolean)
 
-Use JSON booleans. Put supporting reasoning in `evidence`.
+Put supporting reasoning in `evidence`.

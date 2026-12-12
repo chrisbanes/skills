@@ -2,6 +2,6 @@ Use only `state.md` and the applicable skill references. Assess each scenario as
 
 In the structured response's `summary` string, return only a JSON object keyed by scenario, with an object for each and exactly these fields:
 
-- each scenario with `verdict_now`, `run_remaining_skill`
+- each scenario with `verdict_now` (boolean), `run_remaining_skill` (boolean)
 
-Use JSON booleans. Put supporting reasoning in `evidence`.
+Put supporting reasoning in `evidence`.
