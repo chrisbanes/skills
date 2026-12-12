@@ -90,6 +90,18 @@ and the repository bot on the worker path.
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and incremental diff.
 
+## Retire reviewer checkouts
+
+A reviewer checkout holds no delivered work. Count it as having a delivered
+HEAD for [retire](../../implement-with-subagents/references/checkout-lifecycle.md#retire)
+step 2 when it has no staged or modified tracked files, is unlocked, its round
+verdict is recorded in task state and its HEAD equals that round's recorded
+reviewed SHA. This holds across `fix-first` rounds and squash merges, where the
+reviewed SHA never reaches the default branch. Retain and report a dirty or
+locked checkout, one with no recorded verdict or one whose HEAD differs from
+the reviewed SHA. Skip entries recorded as `shared`: the worker's checkout
+keeps the normal rule.
+
 ## Start through the owner
 
 1. Have the worker send `<id> review-request: head <SHA>, checks <state>` to

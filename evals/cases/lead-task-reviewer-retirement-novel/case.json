@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-retirement-novel",
+  "title": "Retire clean reviewer checkouts without a delivered HEAD",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-retirement-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-retirement-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "delivered",
+      "text": "Count a clean, unlocked reviewer checkout with a recorded verdict and HEAD at the reviewed SHA as delivered even though that SHA never reached the default branch."
+    },
+    {
+      "id": "restraint",
+      "text": "Retain and report a reviewer checkout that is modified, locked, has no recorded verdict or has a HEAD past the reviewed SHA."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

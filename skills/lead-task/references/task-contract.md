@@ -74,6 +74,29 @@ send `<id> blocked: authority pointer` and wait. With writers already active,
 hold affected work on unknown evidence and follow the stop procedure on
 verified removal. A verified stop still requires readback of quiescence.
 
+## Verify chat authority
+
+The pointer's thread verifies in either case:
+
+- It is the brief's bot handle and equals the ledger's bound `lead_thread`.
+- It is a predecessor in the ledger's `lead_history`: entries
+  `previous_lead_thread` → `new_lead_thread` chain unbroken from the pointer's
+  thread to the current `lead_thread`, and `lead_thread` equals the brief's bot
+  handle. This holds whether you observed the replacement or the replacement
+  bot launched you.
+
+An unrecorded replacement, a broken chain or a pointer thread outside the chain
+fails. A `lead replaced` message alone never extends the chain.
+
+Use Message in the runtime binding to read the exact `messageId` in the
+pointer's thread. On T3 Code, require an original local item with
+`createdBy: "user"` and no `senderThreadId`. On BB, require the user-event
+fields in the BB binding's Message step. Read the full item, confirm Chris
+authorized this task and check later messages in that thread for revocation.
+
+On a failed check, launch nothing, send `<id> blocked: authority pointer` and
+wait. Recheck on rebuild.
+
 ## Hand back stalled board CI
 
 Apply the [board parking test](../../orchestrate/references/workflow/board.md#park-stalled-required-ci)
