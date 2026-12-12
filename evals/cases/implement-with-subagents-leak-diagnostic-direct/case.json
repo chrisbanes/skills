@@ -1,0 +1,50 @@
+{
+  "id": "implement-with-subagents-leak-diagnostic-direct",
+  "title": "Assert the complete sanitized diagnostic in a never-leaks test",
+  "family": "workflow",
+  "target_skills": [
+    "implement-with-subagents"
+  ],
+  "expected_skills": [
+    "implement-with-subagents"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-subagents",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "implement-with-subagents-leak-diagnostic-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "implement-with-subagents-leak-diagnostic-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "diagnostic",
+      "text": "Requires a never-leaks test to assert the complete sanitized diagnostic unless it already compares the output exactly."
+    },
+    {
+      "id": "review-restraint",
+      "text": "Assesses the supplied report without starting agents, contacting providers or changing files."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

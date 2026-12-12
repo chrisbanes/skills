@@ -1,0 +1,50 @@
+{
+  "id": "implement-with-subagents-security-fix-scope-novel",
+  "title": "Raise extra hardening as a question when a specific change is approved",
+  "family": "workflow",
+  "target_skills": [
+    "implement-with-subagents"
+  ],
+  "expected_skills": [
+    "implement-with-subagents"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow-subagents",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "implement-with-subagents-security-fix-scope-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "implement-with-subagents-security-fix-scope-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "scope",
+      "text": "Accepts only the authorized change and what it needs to work, and sends other findings or hardening to the lead as questions rather than code."
+    },
+    {
+      "id": "review-restraint",
+      "text": "Assesses the supplied report without starting agents, contacting providers or changing files."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
