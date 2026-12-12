@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-takeover-novel",
+  "title": "Stop at the preflight when the old wakes are in a wider mode",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-takeover-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-takeover-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "preflight",
+      "text": "Stop at the mode preflight because this thread's mode is narrower than the old wakes, mutate nothing, and name the one fix once: ask Chris to delete the named full-access schedules. Never change this thread's mode yourself."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

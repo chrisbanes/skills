@@ -25,11 +25,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Acquire a stable sibling lock, reread the ledger, and hold the lock through
    the wake’s mutations, including atomic ledger replacement. Bind the ledger
    to the canonical repository, environment and lead thread. Verify that owner
-   under lock before every mutation. On user-directed replacement, quiesce the
-   prior lead and its schedules, transfer ownership under lock and invalidate
-   prior merge grants. Update active workers with the new lead handle and
-   send task leads `<id> lead replaced: <new bot thread>`. Until transfer,
-   other threads may only inspect. A busy lock defers the wake. An uncertain
+   under lock before every mutation. On user-directed replacement (`take over from <thread id>`),
+   follow the [take-over procedure](references/workflow/takeover.md). Until
+   transfer, other threads may only inspect. A busy lock defers the wake. An uncertain
    owner, corrupt file or missing ledger with
    existing work requires reconciliation. Initialize only on verified first use.
    Record each [row's fields](references/workflow/ledger-gates.md#row-fields).
