@@ -537,7 +537,6 @@ class PayloadDigestTest(unittest.TestCase):
     def test_eval_case_overlays_match_expected_digests(self):
         cases = {
             'to-plan-payload-digest-direct': ('readback.json', 'Digest'),
-            'run-github-project-payload-digest-novel': ('predecessor.json', 'Predecessor-digest'),
             'to-plan-payload-digest-restraint-negative': ('active-leaf.json', 'Digest'),
         }
         for case_id, (name, field) in cases.items():
@@ -547,11 +546,6 @@ class PayloadDigestTest(unittest.TestCase):
                 rules = json.loads((directory / 'expectations.json').read_text(encoding='utf-8'))
                 patterns = rules['file_globs'][0]['must_match']
                 self.assertIn(f'^{re.escape(field)}: {payload_digest(body)}$', patterns)
-        novel = self.root / 'evals/cases/run-github-project-payload-digest-novel/overlay'
-        report = json.loads((novel / 'replan-request.json').read_text(encoding='utf-8'))['body']
-        recorded = json.loads(report.split('```json\n')[1].split('\n```')[0])['previousPlanDigest']
-        predecessor = json.loads((novel / 'predecessor.json').read_text(encoding='utf-8'))['body']
-        self.assertEqual(recorded, payload_digest(predecessor))
         negative = self.root / 'evals/cases/to-plan-payload-digest-restraint-negative/overlay'
         draft = (negative / '.scratch/plan-draft.md').read_text(encoding='utf-8')
         leaf = json.loads((negative / 'active-leaf.json').read_text(encoding='utf-8'))['body']

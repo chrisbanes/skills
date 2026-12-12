@@ -43,7 +43,7 @@ question about how they relate does not resolve source selection.
 For a verified named-issue T3 task-lead handoff, use the bot's verified
 [tracker and target binding](../orchestrate/references/provider-bindings.md#resolve-bindings)
 and recheck the scoped authority and holds. For other selected items, resolve
-[shared tracker settings](../deliver-issue/references/provider-bindings.md#shared-repository-configuration)
+[shared tracker settings](../orchestrate/references/provider-bindings.md#shared-repository-configuration)
 and applicable holds for standalone planning. For a board handoff, reuse its
 validated tracker and role settings. Resolve a short issue number against the
 trusted tracker repository. Use the checkout only as the GitHub fallback when

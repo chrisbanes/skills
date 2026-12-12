@@ -84,11 +84,11 @@ class EvaluationCliTest(unittest.TestCase):
 
         plan = json.loads(output)
         self.assertEqual(0, status)
-        self.assertEqual(67, plan["case_count"])
-        self.assertEqual(162, plan["condition_count"])
-        self.assertEqual(486, plan["subject_calls"])
-        self.assertEqual(486, plan["judge_calls"])
-        self.assertEqual(972, plan["total_calls"])
+        self.assertEqual(44, plan["case_count"])
+        self.assertEqual(116, plan["condition_count"])
+        self.assertEqual(348, plan["subject_calls"])
+        self.assertEqual(348, plan["judge_calls"])
+        self.assertEqual(696, plan["total_calls"])
 
     def test_filters_case_skill_and_arm_before_counting_calls(self):
         status, output = self.invoke(

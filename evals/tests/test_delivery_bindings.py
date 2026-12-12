@@ -16,11 +16,10 @@ from evals.validators.pr_review_decisions import validate_decisions
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = (
-    "deliver-spec-provider-closure-direct",
-    "deliver-spec-provider-closure-novel",
-    "deliver-spec-provider-closure-negative",
+    "orchestrate-provider-closure-direct",
+    "orchestrate-provider-closure-novel",
+    "orchestrate-provider-closure-negative",
     "lead-task-no-change-closure-negative",
-    "run-github-project-worktree-retirement-direct",
     "jira-board-scope-direct",
     "jira-direct-closure-novel",
     "gitlab-code-host-delivery-direct",

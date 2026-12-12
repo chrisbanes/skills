@@ -4,8 +4,8 @@ This directory contains a reproducible, advisory evaluator with a shared core
 and suite-specific catalogs, fixtures, coverage rules, and safety policies. It
 tests concrete scenarios modelled on real-world coding work, with expected
 outcomes, allowed-write boundaries, and no-change controls. The committed suites
-cover six Compose skills, four Kotlin/Gradle skills, and fourteen workflow/writing
-skills: `android-benchmark-comparison`, `deliver-issue`, `orchestrate`, `lead-task`, `run-project`, `grounded-writing`,
+cover six Compose skills, four Kotlin/Gradle skills, and twelve workflow/writing
+skills: `android-benchmark-comparison`, `orchestrate`, `lead-task`, `grounded-writing`,
 `implement-with-subagents`, `delegation`, `changelog`, `release-kotlin-library`,
 `sharpen`, `shepherd`, `simplify-changes`, and `to-plan`. It is designed to answer three separate questions:
 
@@ -27,47 +27,6 @@ usage is kept in separate evaluator diagnostics because it
 measures evaluation overhead, not skill efficiency. Wall-clock results are
 environment-sensitive, so compare runs only when model, reasoning, machine,
 corpus, and execution conditions are held constant.
-
-The delivery calibration cases cover revision-isolated evidence and controller
-preservation checks, validation provenance/invalidation,
-retained integration work, reviewer packets, strict selected-provider
-invocation, and asynchronous or persistent qualification. The qualification
-cases require an offline harness for applicable capabilities before live
-qualification, using isolated production-store instances for persistent paths
-and a fake runtime for asynchronous paths. They cover missing actions, delayed
-or archived execution reconciliation, active execution assertion failures,
-persisted shutdown and recovery outcomes, no duplicate dispatch, bounded
-safe-stop handoff, unchanged allowances through routine repairs, and
-capability-specific restraint for async-only and synchronous-persistent jobs.
-They also distinguish implementation approval from standalone and Project
-GitHub plan publication/readback gates. Their deterministic validator checks
-immutable fixture integrity; semantic rubrics require a separately authorised
-model run and are not proven by corpus validation.
-
-The preparation-admission calibration cases additionally validate bounded
-decision artifacts for independent preparation, genuine behavioral dependencies
-and uncertain shared-seam overlap. Deterministic tests accept the expected
-decisions and reject widened scope or bypassed gates; they do not establish
-live model behavior or recoverable dependency-wait time.
-
-The derived-handoff calibration case covers a verified plan waiting in Todo,
-slot admission, invalid-chain restraint, and the separate Wayfinder route.
-
-The task-delivery contract calibration cases cover opaque item and blocker
-references, binding-supplied status or label claim markers, and parked-item
-restraint across execution, triage, epic and human-work lanes. Their decision
-artifacts have deterministic validation; live model behavior is unmeasured.
-
-The optional-binding calibration cases cover fresh no-file Project defaults,
-trusted partial overrides, pinned identity drift and every ambiguous lookup.
-They retain runtime fingerprints through recovery without a phantom file digest;
-missing/duplicate columns, multi-label roles and unresolved scopes fail closed.
-Deterministic validation checks decision artifacts, not live model behavior.
-
-The migration calibration cases cover a read-only dry run, explicit approval
-and journaled apply, declined/silent approval, partial/unknown writes and
-concurrent-change-safe rollback. They use immutable legacy state and the
-existing offline decision validator; they never migrate a live board.
 
 The writing calibration cases extend the rendering-documentation regressions
 with short review replies, nontechnical email (file edits and response-only
@@ -111,10 +70,8 @@ suite-wide aggregate.
 | `kotlin-control-flow` | 33.3% | 100.0% | 100.0% |
 | `android-benchmark-comparison` | 33.3% | 100.0% | 100.0% |
 | `changelog` | — | — | — |
-| `deliver-issue` | — | — | — |
 | `orchestrate` | — | — | — |
 | `lead-task` | — | — | — |
-| `run-project` | — | — | — |
 | `grounded-writing` | 0.0% | 100.0% | 100.0% |
 | `implement-with-subagents` | — | — | 100.0% |
 | `release-kotlin-library` | 0.0% | 100.0% | 100.0% |
@@ -183,10 +140,8 @@ recorded result. Run provenance and scorecards are in the
 | `kotlin-control-flow` | 61.1% | 94.4% | 100.0% |
 | `android-benchmark-comparison` | 33.3% | 100.0% | 100.0% |
 | `changelog` | — | — | — |
-| `deliver-issue` | — | — | — |
 | `orchestrate` | — | — | — |
 | `lead-task` | — | — | — |
-| `run-project` | — | — | — |
 | `grounded-writing` | 0.0% | 100.0% | 100.0% |
 | `implement-with-subagents` | — | — | 100.0% |
 | `release-kotlin-library` | 16.7% | 100.0% | 100.0% |
@@ -236,8 +191,8 @@ Each eligible `case × arm` condition runs three times by default. A case that
 targets no implicitly invokable skill is excluded from the automatic arm before
 execution. The 39-case Compose suite schedules 351 subject calls and 351
 blinded judge calls. The 29-case Kotlin/Gradle suite schedules 261 subject calls
-and 261 blinded judge calls. The 67-case workflows/writing suite schedules 486
-subject calls and 486 blinded judge calls.
+and 261 blinded judge calls. The 44-case workflows/writing suite schedules 348
+subject calls and 348 blinded judge calls.
 
 Codex subject and judge processes use `--ignore-user-config`, explicit
 `skills.config` entries, network-disabled sandboxes, disabled hosted web search,
@@ -366,10 +321,10 @@ The Kotlin/Gradle benchmark contains 29 scored cases:
 - three immutable public-source snapshots across API, Flow, and control-flow
   concerns.
 
-The workflows/writing benchmark contains 67 scored cases: direct, novel, and
-no-change coverage for each of its fourteen skills, plus additional workflow
-scenarios. The surrounding corpus also contains the two calibration-only
-missing-provider challenges described above.
+The workflows/writing benchmark contains 44 scored cases: direct, novel, and
+no-change coverage for each of its twelve skills, plus additional workflow
+scenarios. The surrounding corpus also contains the calibration-only
+missing-provider challenge described above.
 The three `sharpen` cases cover deepening a summary-driven investigation with primary data and an outside judge, raising altitude and method-based range without persona roleplay while naming missing prerequisites, and leaving an already-sharp, reproducer-backed bug fix unchanged.
 The `delegation` Codex and Claude benchmark triads—and the
 calibration-only Antigravity triad—cover assignment-level model
@@ -397,22 +352,18 @@ dependency. Its missing-provider challenge checks both a ticket that explicitly
 requires `tdd` and one that can proceed with repository testing.
 
 The workflows/writing corpus includes calibration-only cases covering
-the two missing-provider challenges. Select them
+the missing-provider challenge. Select them
 explicitly with `--case`; they do not change the published benchmark or its
 default call count. They cover authorized local planning, prior confirmation,
-checkpoint batching and justified interruptions, scoped repair evidence reuse,
-broad invalidation and explicit full-check requirements, plan validation placement
-and unchanged-plan restraint, two-round external-review convergence with same-owner consolidated repairs,
-related retention/pagination cases, review coverage and browser diagnostics,
+plan validation placement and unchanged-plan restraint,
 early consequential boundary validation and restraint on unchanged evidence,
 unresolved decisions, label-free GitHub readiness with retained contract gates,
-shared tracker configuration for standalone planning and delivery, mapped Jira
+shared tracker configuration for standalone planning, mapped Jira
 label stops, isolated delivery checkouts and verified CI deferral,
 proof-gated report publication, implementation-plan specificity for complex work with a one-function counterexample, and verification
 evidence reuse versus missing, stale, failed, or explicitly required fresh
-evidence. Six additional cases cover accessible context-pointer handoffs and
-optional shared discovery, including bounded evidence reuse, capacity and
-restraint. The local-planning cases check the generated plan artifact. The scored orchestration
+evidence. Three additional cases cover accessible context-pointer handoffs,
+including bounded evidence reuse, capacity and restraint. The local-planning cases check the generated plan artifact. The scored orchestration
 triad exercises a ready fork/join, a solo serial dependency chain, and restraint for
 a cyclic or incomplete graph, unsafe shared-file overlap, and validation
 invalidated at an integrated head. Additional orchestration calibrations cover
@@ -443,51 +394,19 @@ supplied state without live execution.
 Three auto-merge calibrations check sole-writer arming, disarming for a
 batched repair with post-merge recovery, and holding a ready fix while review
 of the current head is pending.
-Three delivery calibrations compare manual and Project delegation, safe fork/join
-execution under caller capacity, temporary capacity versus absent worker
-capability, and the trivial-edit exception versus useful overlap and retained
-repair ownership and the clean-checkout preflight. They assess immutable state
-without live execution.
-Deterministic coverage checks the shared executor handoff for standalone and
-board delivery, a missing executor before implementation, pending PR checks,
-and resuming the original owner after CI feedback.
-Three Project-delivery calibrations cover automatic `deliver-issue` handoff,
-one startup merge question with a 60-second default-no deadline, explicit
-instructions, nonblocking fallback, late replies and invocation expiry,
-ticket-local authority pauses with continued board progress, durable resumption,
-and restraint for retired flags, absent grants, read-only modes and stale
-final-head review. They use immutable synthetic state and have no live-provider
-or model-run evidence.
-Five watcher calibrations cover the `drain` project watcher: staying alive and
-launching it at a human frontier, refreshing before acting on a board-change
-wake, `next` returning without one, no watcher when only an agent notification
-is due, and retaining one watcher across unrelated reads and empty bounded
-host waits with prompt failure delivery. They use immutable synthetic state.
-Fourteen small-ticket calibrations cover the planning-free fast path in
-standalone and Project delivery with escalation, lease revocation and
-small-looking risky counterexamples; drain slot release for reviewed PRs
-waiting on CI, including restart, waiting-cap and global-failure restraint;
-CI-supplied full-suite evidence versus explicit local rules and checks CI
-cannot run; and `to-plan` baselines proven from green CI on the exact base SHA
-while keeping focused checks CI cannot answer. They use immutable synthetic
-state.
+Three CI-baseline calibrations cover `to-plan` baselines proven from green CI
+on the exact base SHA while keeping focused checks CI cannot answer. They use
+immutable synthetic state.
 Three direct-delivery diagnosis calibrations cover diagnosis before planning,
 fast-path requalification, local fallback, equivalent causal evidence, blocked
 reproduction and restraint when an existing plan or verified outcome applies.
-Three nested-agent calibrations check that a delegated owner waits for its
-own reviewer, helpers and slice workers before returning, keeps independent
-launches parallel, and that the top-level controller keeps background launches.
-Three payload-digest calibrations check readback verification, a wrapped CRLF
-predecessor bound to a replan report, and a no-op republish whose draft differs
-only in revision metadata and trailing newlines. They grade decision artifacts
-offline and do not prove live subagent execution.
+The payload-digest calibrations check readback verification and a no-op
+republish whose draft differs only in revision metadata and trailing newlines.
+They grade decision artifacts offline and do not prove live subagent execution.
 
-Three PR-review timing calibrations grade offline decision artifacts for draft
-review during pending CI, earlier readiness when draft support is absent or
-unknown, failed/unknown CI merge refusal, changed-head evidence invalidation,
-compatible evidence retention, stricter repository sequencing, and verified
-host auto-merge enforcement, ready-only CI with supported draft review, and
-missing independent-review evidence, absent/optional/required external-review
+A PR-review timing calibration grades offline decision artifacts for
+failed/unknown CI merge refusal, stricter repository sequencing, verified
+host auto-merge enforcement, and missing independent-review evidence, absent/optional/required external-review
 capabilities, and review initiation without a repair in polling and host setup.
 Full-grader integration tests verify that
 correct decision artifacts pass without weakening unchanged-workspace controls.
@@ -737,10 +656,6 @@ Analysis-only cases may opt into `allow_skill_reference_reads` alongside
 their reachable Markdown references in forced and automatic arms. Without this
 option, Codex forced runs allow one `cat` command for the target skill
 entrypoints. Other commands, paths and workflow actions remain forbidden.
-
-The `run-project` triad checks scoped planning/delivery, unknown pause
-publication with independent progress through deterministic decision artifacts,
-and unlabelled Todo and label-stop restraint through no-change assessments.
 
 The `orchestrate` board calibrations cover exact label attribution, stop and
 resume, Status and claim binding, wake order and capacity, issue trees and scope,

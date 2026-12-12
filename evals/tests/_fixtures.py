@@ -52,11 +52,9 @@ def make_result(
 
 
 EXPLICIT_ONLY_SKILLS = (
-    "deliver-issue",
     "implement-with-subagents",
     "lead-task",
     "orchestrate",
-    "run-project",
     "sharpen",
     "shepherd",
     "to-plan",

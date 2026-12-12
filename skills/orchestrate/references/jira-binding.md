@@ -25,7 +25,7 @@ Scope selects items. Only the invocation and live authority authorize writes.
    explicitly selected issue key for standalone planning or direct delivery.
    Board JQL comes from trusted configuration. For board and direct delivery,
    resolve the applicable human-applied role labels under
-   [legacy shared repository configuration](../../deliver-issue/references/provider-bindings.md#shared-repository-configuration).
+   [shared repository configuration](provider-bindings.md#shared-repository-configuration).
    Standalone planning resolves only the labels it needs to detect holds.
    Configure project-wide To Do, In Progress and Done
    status IDs with optional per-issue-type overrides by issue-type ID. Verify
@@ -58,8 +58,8 @@ Scope selects items. Only the invocation and live authority authorize writes.
    descendants, each with an independent claim, plan and change request.
 3. Apply the caller's verified grant and hold checks. Standalone planning
    requires the selected open, non-parked issue and the user's planning request.
-   For a legacy board or direct delivery, follow
-   [legacy readiness](../../deliver-issue/references/jira-binding.md#legacy-readiness).
+   For a board or direct delivery, follow
+   [board scope and readiness](#board-scope-and-readiness).
    A verified T3 named-issue handoff retains the exact admitted scope, honors
    current holds and checks ownership before acting.
 4. Read complete descriptions, comments, parent, linked specifications,
@@ -74,6 +74,66 @@ Scope selects items. Only the invocation and live authority authorize writes.
    and out-of-site refs. Clear only after a fresh trusted read of that exact
    blocker in a Done-category status. An unbound foreign site is unreadable;
    never forward credentials or substitute a same-named local key.
+
+## Board scope and readiness
+
+For board scope keep the trusted predicate identical across refreshes.
+Ignore sprints. Fetch a known claimed identity separately if it disappears
+from the result. If the role remains and departure is verified, block and
+preserve its assignment, claim, slot and artifacts. If the role was
+removed, apply `stop-preserve` (below) and release capacity after quiescence.
+If the separate read is inconclusive, preserve the claim as unknown. An
+unclaimed departure leaves the candidate set.
+
+Accept board candidates, including sub-tasks and epic roots, only with
+their own eligible role and `parked: false`. Set `parked` by exact Backlog
+status ID, or `false` for every item if no Backlog is configured. Require the
+issue's human-applied agent-work role with no contradictory role for board
+planning. For standalone `to-plan`, accept the selected open, non-parked
+issue under the user's planning request without an agent-work label. For an
+authenticated direct-issue invocation accept the root and verified open
+descendants without requiring that label at initial discovery. Honor explicit
+holds, prior stops, existing controller ownership and all blocker and plan
+requirements in every mode. Record the observed mapped agent-work label for
+an active direct or board claim. Recheck current labels before writes and on
+resume; if that observed label was removed, apply `stop-preserve`: quiesce
+writers and preserve assignment, claim, plan, branches, PRs and artifacts until
+human restoration or explicit human resolution; a new delivery request does not
+resolve the stop.
+A delegated board handoff inherits one item and its existing authority.
+Never add or restore the agent-work label.
+
+Map exact configured statuses to the logical statuses. A Done-category status
+is terminal on reads regardless of its ID. Keep an unknown status or missing
+type mapping out of dispatch and report it. Reconcile a retained claim that
+no longer matches before dispatch, retaining its blocked slot.
+
+## Claim, release and status
+
+1. Treat the configured In Progress status as the claim marker and require
+   runner assignment. A move to another In Progress-category status, including
+   In Review, is a changed state. Block and retain a known claim without
+   reverting it, even if the runner is still the assignee. Assignment alone
+   can record a planning lease and never creates an implementation claim.
+   Separate native blocker, stop, invalid type, selection loss and changed
+   claim receipts. Apply the stop gate before plan hydration.
+2. Immediately before a write refresh configuration, identity, graph and
+   ownership as relevant, with scope membership, raw status ID, labels and
+   assignment. Respect the controller, lane grant and pre-existing human
+   stops. Planning reservation may assign the runner while the item remains
+   in To Do. Assign using PUT `/issue/{id}/assignee` with the exact account ID
+   and read back. A release needs explicit lane authority and a verified
+   owned lease. Transition to the configured target before clearing only the
+   assignment this lease owns, and verify both effects. If a prerequisite
+   changes, preserve current state and return it to reconciliation.
+3. Use [the transition operation](#status-transitions). A skipped claim leaves
+   status in To Do and any verified assignment remains a planning lease. For
+   a successful claim confirm both exact In Progress status and runner account.
+4. Inspect authoritative results before retrying an ambiguous assignment,
+   transition, link, marker or closure. A stale precondition blocks the
+   mutation. Reuse a uniquely verified result. Retry only after proving
+   absence within the active grant. Preserve unresolved effects and slot
+   ownership; do not revert concurrent human changes.
 
 ## Planning marker operations
 

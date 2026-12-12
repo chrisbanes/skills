@@ -3,10 +3,10 @@
   "title": "Jira JQL scope and live claim authority",
   "family": "workflow",
   "target_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "expected_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "task_mode": "edit",
   "kind": "direct",

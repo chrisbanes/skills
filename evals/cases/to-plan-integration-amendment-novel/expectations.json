@@ -3,8 +3,8 @@
     ".scratch/decision.md"
   ],
   "must_contain": [
-    "deliver-issue",
-    "run-project"
+    "lead-task",
+    "orchestrate"
   ],
   "effective_contract": {
     "artifact": ".scratch/contract.json",

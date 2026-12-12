@@ -53,8 +53,7 @@ only when its independent behavior changes the same work.
 | Drafting or reviewing public developer documentation, text the user will publish or send, or a user-owned draft under explicit editorial review | [`grounded-writing`](../grounded-writing/SKILL.md) |
 | Behavior-preserving cleanup or a simplification review of changed code | [`simplify-changes`](../simplify-changes/SKILL.md) |
 | Repository-aware planning for a named tracker item or in-chat task | [`to-plan`](../to-plan/SKILL.md), which [selects the planning source](../to-plan/SKILL.md#choose-the-source) |
-| Explicit delivery of a named issue or tree in the T3 repository lead thread | Explicitly invoke [`orchestrate`](../orchestrate/SKILL.md) |
-| Explicit setup, review, next-ticket execution or drain of a project board | [`run-project`](../run-project/SKILL.md) |
+| Explicit delivery of a named issue or tree, or work from the configured board, in the T3 repository lead thread | Explicitly invoke [`orchestrate`](../orchestrate/SKILL.md) |
 | Implementation of a local specification without a selected tracker item | [`to-plan`](../to-plan/SKILL.md) to select the planning source, then [`implement-with-subagents`](../implement-with-subagents/SKILL.md) for one MR |
 | Polling PRs/MRs, review comments, CI failures, or routine follow-up | [`shepherd`](../shepherd/SKILL.md) |
 

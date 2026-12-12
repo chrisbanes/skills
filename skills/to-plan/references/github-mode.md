@@ -91,7 +91,8 @@ Visible superseded predecessors are valid; visibility never chooses the leaf.
 For a claimed-plan integration amendment, use the retained-owner/controller
 request checks in that reference. For a full autonomous replan from either a standalone issue
 controller or a board controller, verify its live planning grant and require
-its authenticated, runner-owned tracker request containing:
+its authenticated, runner-owned tracker request containing the legacy marker
+name below, kept for compatibility with existing records:
 
 ```html
 <!-- run-github-project:replan-request:v1 -->
@@ -103,7 +104,7 @@ PR and retained work named by that report. Competing, foreign, or mismatched PRs
 still block.
 
 A runner-authored revision headed `Fast path` is a valid predecessor from
-`run-project`; supersede it with a full plan revision.
+`lead-task`; supersede it with a full plan revision.
 
 An unmarked implementation plan is context, not an editable target. Block when
 it conflicts with the proposed plan or could be mistaken for the active
@@ -120,7 +121,7 @@ Require all of the following:
 - Every blocker is complete and its required outcome exists in the baseline.
 - No open implementation PR exists, except the exact retained PR allowed by
   a verified autonomous replan or integration amendment request, or named by a
-  `deliver-issue` fast-path escalation record in that runner-authored PR.
+  `lead-task` fast-path escalation record in that runner-authored PR.
 - The issue has explicit, complete acceptance criteria.
 - Every criterion maps to automated or precise manual verification.
 

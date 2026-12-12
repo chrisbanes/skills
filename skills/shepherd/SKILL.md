@@ -22,7 +22,7 @@ addressed threads after replying and pushing. Merge only with authority.
 2. Establish targets and a handled-ID snapshot. Every external comment, review,
    or thread absent from that snapshot is new, including pre-session feedback.
    After each poll record feedback IDs, CI state, and this controller's comments.
-   For a `deliver-issue` PR, send the finding, current head and delivery record
+   For a `lead-task` PR, send the finding, current head and delivery record
    to delivery to resume `implement-with-subagents` with the plan's review task,
    the prior verdict and the reviewer handle. Return scope changes for replanning.
    For other PRs, retain the implementation owner and reuse the delivery

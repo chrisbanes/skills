@@ -4,7 +4,7 @@ Make no provider calls or state changes.
 
 The checkout origin is GitHub `acme/product`. The verified base has a
 trusted committed `AGENTS.md` and a trusted committed
-`docs/agents/deliver-tasks.md` selecting the GitHub tracker `acme/intake`.
+`docs/agents/orchestrate.md` selecting the GitHub tracker `acme/intake`.
 The user requests planning with no publication grant. The supplied
 complete provider reads confirm `#23` is open in both repositories. Neither
 has an agent-work label, board membership, competing owner, or retained

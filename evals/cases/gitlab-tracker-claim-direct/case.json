@@ -3,10 +3,10 @@
   "title": "Claim, stop and dependency gates in a GitLab issue selection",
   "family": "workflow",
   "target_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "expected_skills": [
-    "run-project"
+    "orchestrate"
   ],
   "task_mode": "review",
   "kind": "direct",

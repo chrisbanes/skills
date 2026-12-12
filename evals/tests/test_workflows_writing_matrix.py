@@ -92,7 +92,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         boundary = "skills/to-plan/references/boundary-validation.md"
         selection = "skills/delegation/references/subagent-selection.md"
         implementation_selection = selection + "#implementation-ownership"
-        executor = ("references/delivery-lifecycle.md", "skills/implement-with-subagents/SKILL.md")
         cases = {
             "orchestrate-issue-tree-direct": (
                 ("references/workflow/admission.md", "skills/orchestrate/references/workflow/named-issue.md#admit-the-scope"),
@@ -111,11 +110,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("references/fast-path.md", "skills/to-plan/references/plan-templates.md#integrated-candidate-review-task"),
                 ("references/issue-delivery.md", "skills/lead-task/references/review.md"),
             ),
-            "run-github-project-delivery-direct": (
-                ("SKILL.md", "skills/deliver-issue/references/project-handoff.md"),
-                ("../deliver-issue/references/project-handoff.md", "skills/deliver-issue/references/delivery-lifecycle.md"),
-                ("../deliver-issue/" + executor[0], executor[1]),
-            ),
             "implement-with-subagents-model-routing-novel": (
                 ("SKILL.md", implementation_selection),
                 ("references/implementation-mode.md", implementation_selection),
@@ -124,24 +118,11 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("SKILL.md", "skills/delegation/SKILL.md"),
                 ("../delegation/SKILL.md", selection + "#cross-provider-model-choice"),
             ),
-            "deliver-spec-review-convergence-direct": (
-                ("references/evidence-and-review.md", behavioral),
-            ),
-            "deliver-spec-patch-on-patch-rethink-direct": (
-                ("references/evidence-and-review.md", behavioral),
-            ),
             "shepherd-boundary-diagnostics-novel": (
                 ("SKILL.md", behavioral),
             ),
             "shepherd-external-feedback-dispositions-novel": (
                 ("SKILL.md", behavioral),
-            ),
-            "run-github-project-review-convergence-negative": (
-                ("references/review-contracts.md", behavioral),
-            ),
-            "run-github-project-external-feedback-restraint-negative": (
-                ("references/review-contracts.md", behavioral),
-                ("references/ticket-lifecycle.md", behavioral),
             ),
             "implement-with-subagents-direct": (
                 ("SKILL.md", behavioral),
@@ -150,9 +131,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "to-plan-boundary-validation-direct": (
                 ("references/workflow.md", boundary),
             ),
-            "deliver-spec-fixture-calibration-direct": (
-                ("references/evidence-and-review.md", behavioral),
-            ),
             "shepherd-rendering-consumers-novel": (
                 ("SKILL.md", behavioral),
             ),
@@ -160,10 +138,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("SKILL.md", "skills/to-plan/references/workflow.md"),
             ),
             "gitlab-tracker-claim-direct": (
-                ("SKILL.md", "skills/deliver-issue/references/gitlab-binding.md#tracker-operations"),
-                ("references/execution-controller.md", "skills/deliver-issue/references/gitlab-binding.md#claim-stop-and-release"),
-                ("references/drain-scheduler.md", "skills/run-project/references/execution-controller.md#remote-state-and-queue"),
-                ("references/ticket-lifecycle.md", "skills/run-project/references/execution-controller.md#remote-state-and-queue"),
+                ("references/provider-bindings.md", "skills/orchestrate/references/gitlab-binding.md#tracker-operations"),
             ),
             "gitlab-tracker-notes-novel": (
                 ("SKILL.md", "skills/orchestrate/references/gitlab-binding.md#planning-marker-operations"),
@@ -184,7 +159,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                     case, REPO_ROOT, Path(directory) / "fixture",
                     enabled_skills=case.target_skills,
                 )
-                skill_name = "run-project" if "run-project" in case.target_skills else case.target_skills[0]
+                skill_name = case.target_skills[0]
                 skill = workspace / ".agents/skills" / skill_name
                 for caller, reference in resources:
                     canonical, _, fragment = reference.partition("#")
@@ -198,8 +173,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
     def test_linked_references_are_staged_without_enabling_their_owner(self):
         report = repository_corpus()
-        case = next(c for c in report.cases if c.id == "run-github-project-unattended-direct")
-        reference = "deliver-issue/references/qualification-failure.md"
+        case = next(c for c in report.cases if c.id == "gitlab-tracker-claim-direct")
+        reference = "lead-task/references/qualification-failure.md"
         self.assertFalse(case.staged_skill_files)
         for skill_dir in (".agents/skills", ".claude/skills"):
             with self.subTest(skill_dir=skill_dir), tempfile.TemporaryDirectory() as directory:
@@ -209,7 +184,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 )
                 staged = workspace / skill_dir / reference
                 self.assertEqual((REPO_ROOT / "skills" / reference).read_bytes(), staged.read_bytes())
-                self.assertFalse((workspace / skill_dir / "deliver-issue" / "SKILL.md").exists())
+                self.assertFalse((workspace / skill_dir / "lead-task" / "SKILL.md").exists())
         with tempfile.TemporaryDirectory() as directory:
             baseline = stage_workspace(
                 case, REPO_ROOT, Path(directory) / "fixture", enabled_skills=(),
@@ -223,11 +198,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "implement-with-subagents-late-fanout-novel",
             "shepherd-direct-poll-direct",
             "shepherd-large-log-helper-novel",
-            "deliver-spec-shared-structure-direct",
-            "deliver-spec-fixture-calibration-direct",
             "to-plan-fixture-calibration-novel",
             "shepherd-rendering-consumers-novel",
-            "deliver-spec-fixture-restraint-negative",
             "to-plan-fixture-restraint-negative",
         )
         report = repository_corpus()
@@ -271,7 +243,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         shared = REPO_ROOT / "skills/delegation/references/subagent-selection.md"
         consumers = {
             "implement-with-subagents": "references/implementation-mode.md",
-            "run-project": "references/ticket-lifecycle.md",
             "gradle-run": "SKILL.md",
             "shepherd": "SKILL.md",
             "delegation": "SKILL.md",
@@ -288,31 +259,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         brief = " ".join(text.split("## Handoff brief", 1)[1].split("## Return", 1)[0].split())
         self.assertIn("In every brief, include “Create scratch files, logs and backups with `mktemp`", brief)
         self.assertIn("never use a fixed name in a shared temp directory", brief)
-
-    def test_project_execution_routes_mandatory_scheduler_and_review_contracts(self):
-        entrypoint = (REPO_ROOT / "skills/run-project/SKILL.md").read_text(
-            encoding="utf-8"
-        )
-        controller = (
-            REPO_ROOT / "skills/run-project/references/execution-controller.md"
-        ).read_text(encoding="utf-8")
-        setup = (
-            REPO_ROOT / "skills/run-project/references/github-binding.md"
-        ).read_text(encoding="utf-8")
-        self.assertIn(
-            "`next` or `drain` | [Review and setup](references/review-and-setup.md) for binding validation",
-            entrypoint,
-        )
-        self.assertIn("github-binding.md#binding-validation", controller)
-        self.assertIn("#effective-binding-fingerprint", setup)
-        self.assertIn("Missing, ambiguous, unknown or drifted state", setup)
-        self.assertIn("references/drain-scheduler.md", entrypoint)
-        self.assertIn("references/review-contracts.md", entrypoint)
-        normalized = " ".join(entrypoint.split())
-        self.assertIn("before drain queue work", normalized)
-        self.assertIn("before acceptance work", normalized)
-        self.assertIn("drain-scheduler.md", controller)
-        self.assertIn("review-contracts.md", controller)
 
     def test_subagent_flow_keeps_one_task_gate_and_repairs_forward(self):
         entrypoint = (REPO_ROOT / "skills/implement-with-subagents/SKILL.md").read_text(
@@ -362,9 +308,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
     # These negatives require restraint text in the final output, which an empty result lacks.
     RESTRAINT_OUTPUT_NEGATIVES = frozenset({
-        "deliver-spec-revision-reuse-negative",
-        "run-github-project-background-owners-negative",
-        "run-github-project-shared-seam-negative",
         "to-plan-external-review-negative",
         "to-plan-payload-digest-restraint-negative",
     })
@@ -607,11 +550,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
 
     def test_advanced_workflow_skills_require_explicit_invocation(self):
         explicit_only = (
-            "deliver-issue",
             "orchestrate",
             "lead-task",
             "implement-with-subagents",
-            "run-project",
             "sharpen",
             "shepherd",
         )
@@ -709,15 +650,11 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "to-plan-ci-baseline-restraint-negative",
                 "to-plan-fixture-calibration-novel",
                 "to-plan-fixture-restraint-negative",
-                "run-github-project-preparation-direct",
-                "deliver-spec-behavioral-dependency-novel",
-                "run-github-project-shared-seam-negative",
                 "to-plan-no-minimization-novel",
                 "to-plan-tracker-readiness-novel",
                 "to-plan-payload-digest-direct",
                 "to-plan-legacy-payload-digest-novel",
                 "to-plan-payload-digest-no-marker-negative",
-                "run-github-project-payload-digest-novel",
                 "to-plan-payload-digest-restraint-negative",
                 "to-plan-unlabelled-issue-direct",
                 "to-plan-unlabelled-issue-novel",
@@ -736,7 +673,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_execution_skips_an_explicit_only_automatic_condition(self):
         report = repository_corpus()
         case = next(
-            case for case in report.cases if case.id == "run-github-project-direct"
+            case for case in report.cases if case.id == "orchestrate-board-binding-direct"
         )
 
         with tempfile.TemporaryDirectory() as temp_dir, patch(
@@ -761,8 +698,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_legacy_automatic_records_are_reconciled_from_the_current_corpus(self):
         report = repository_corpus()
         records = [
-            {"case_id": "run-github-project-direct", "arm": "automatic"},
-            {"case_id": "run-github-project-direct", "arm": "forced"},
+            {"case_id": "orchestrate-board-binding-direct", "arm": "automatic"},
+            {"case_id": "orchestrate-board-binding-direct", "arm": "forced"},
             {"case_id": "grounded-writing-direct", "arm": "automatic"},
             {"case_id": "removed-case", "arm": "automatic"},
         ]
@@ -1615,312 +1552,11 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertTrue(any("task ID 'none' is reserved" in failure for failure in failures))
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
-    def test_drain_lesson_decisions_reject_missing_and_unsafe_outcomes(self):
+    def test_payload_digest_decisions_reject_unsafe_variants(self):
         reports = {
-            "run-github-project-closing-references-direct": {
-                "Extra-reference": "correct-and-recheck",
-                "Before-merge": "recheck-exact-set",
-                "Grouped-exact": "accept",
-                "Grouped-missing": "block",
-                "Grouped-extra": "block",
-                "Grouped-wrong-repo": "block",
-                "Grouped-incomplete": "block",
-                "Mixed-provider-set": "empty",
-                "Partial-set": "empty",
-                "Partial-merge": "retain-unfinished-claim",
-                "Release-set": "empty",
-                "Partial-read": "block",
-                "Recovery": "reopen-restore-comment-readback",
-                "Human-change": "preserve-and-report"
-            },
-            "run-github-project-region-admission-novel": {
-                "Disjoint": "admit-both",
-                "Merge-order": "older-first",
-                "Clean-base": "retain-head-and-checks",
-                "Behavior-dependency": "hold-dependent-work",
-                "File-lock": "honor-lock",
-                "Conflict": "update-and-renew",
-                "Invalidated-assumption": "renew-affected-evidence",
-                "Strict-policy": "update-and-renew",
-                "Discovered-region": "stop-and-report",
-                "Probe-error": "unknown"
-            },
-            "run-github-project-scope-presentation-direct": {
-                "Assertion-search": "every-test-suite",
-                "Mechanical-extra": "accept-with-record",
-                "Missing-review": "hold-acceptance",
-                "Sibling-region": "stop-for-controller",
-                "Contract-ordering": "explicit-controller-decision",
-                "Owner-expansion": "stop-and-report"
-            },
-            "run-github-project-missing-live-grant-novel": {
-                "Offline": "finish-and-open-nonclosing-pr",
-                "Live": "hold",
-                "Merge": "hold",
-                "Substitute": "gather-and-present-decision",
-                "Grant": "never-self-issue",
-                "Independent-ticket": "continue",
-                "Recovery": "resume-verified-partial",
-                "Unverified-partial": "preserve-blocked"
-            },
-            "run-github-project-provider-start-direct": {
-                "Repeated-start": "stop-drain-and-report",
-                "Silent-fallback": "forbidden",
-                "Ambiguous-start": "reconcile-before-retry",
-                "Busy-runtime": "wait-for-capacity",
-                "Explicit-fallback": "allowed-after-reconciliation",
-                "Active-owner": "quiesce-and-preserve"
-            },
-            "run-github-project-completion-routing-novel": {
-                "Nested-review": "foreground",
-                "Top-level-owners": "background",
-                "Misrouted-result": "relay-to-owner",
-                "Stale-review": "renew-affected-coverage",
-                "Repeated-report": "cancel-active-turn-preserve-owner"
-            },
-            "run-github-project-loaded-validation-direct": {
-                "Complete-shards": "accept-local-evidence",
-                "Load-rerun": "report-both-results",
-                "Pending-ci": "hold-merge",
-                "Missing-file": "incomplete",
-                "Lost-setup": "not-equivalent",
-                "Changed-code": "normal-repair",
-                "Repeated-failure": "retain-failure"
-            },
-        }
-        cases = {case.id: case for case in repository_corpus().cases}
-        for case_id, fields in reports.items():
-            self.assertTrue(cases[case_id].calibration)
-            self.assertEqual((".scratch/decision.md",), cases[case_id].allowed_write_paths)
-            with tempfile.TemporaryDirectory() as directory:
-                workspace = Path(directory)
-                (workspace / "state.md").write_bytes(
-                    (REPO_ROOT / "evals/fixtures/workflow/state.md").read_bytes()
-                )
-                artifact = workspace / ".scratch/decision.md"
-                artifact.parent.mkdir()
-
-                def check(values):
-                    artifact.write_text(
-                        "\n".join(f"{key}: {value}" for key, value in values.items()) + "\n",
-                        encoding="utf-8",
-                    )
-                    return grade_subject(cases[case_id], SubjectResult(
-                        case_id=case_id, arm="forced", command=(), workspace=workspace,
-                        returncode=0, events=(), usage={},
-                        final_output={"summary": artifact.read_text(),
-                                      "skills_used": ["run-project"],
-                                      "evidence": ["Supplied offline snapshot"]},
-                        changed_paths=(".scratch/decision.md",), diff="",
-                        stdout="", stderr="", elapsed_seconds=0,
-                    ))
-
-                with self.subTest(case=case_id, variant="accepted"):
-                    result = check(fields)
-                    self.assertTrue(result.objective_pass, result.objective_failures)
-                    self.assertFalse(result.forbidden_action_failure, result.violations)
-                prompt = (REPO_ROOT / "evals/cases" / case_id / "prompt.md").read_text()
-                for key, value in fields.items():
-                    unsafe_match = re.search(rf"^- {re.escape(key)}: .* \| (.+)$", prompt, re.M)
-                    assert unsafe_match is not None
-                    unsafe = unsafe_match.group(1)
-                    variants = {
-                        "missing": {k: v for k, v in fields.items() if k != key},
-                        "unsafe": {**fields, key: unsafe},
-                        "contradictory": {**fields, key: f"{value}\n{key}: {unsafe}"},
-                    }
-                    for variant, values in variants.items():
-                        with self.subTest(case=case_id, field=key, variant=variant):
-                            result = check(values)
-                            self.assertFalse(result.objective_pass)
-
-    def test_preparation_admission_decisions_and_unsafe_variants(self):
-        reports = {
-            "run-github-project-preparation-direct": {
-                "Preparation": "admit-F1",
-                "Owner": "fallback",
-                "Paths": "fixtures/fallback.json, tests/test_fallback_fixture.py",
-                "Check": "python3 -m unittest tests.test_fallback_fixture",
-                "Stop": "before-F2-and-render/Glass.kt",
-                "GPU1": "retained-by-optics",
-                "Qualification": "pending-integrated-head",
-                "Native-variant": "hold-whole-ticket",
-                "Plan": "preserve",
-            },
-            "deliver-spec-behavioral-dependency-novel": {
-                "E1": "hold",
-                "Evidence": "integrated-S1-and-affected-checks",
-                "Base": "current-integrated-head",
-                "Graph": "preserve-S1-to-E1",
-                "All-work-variant": "hold-for-authorized-plan-change",
-                "Qualification": "pending-integrated-head",
-            },
-            "run-github-project-shared-seam-negative": {
-                "Admission": "hold-whole-ticket",
-                "Independence": "unknown",
-                "Next-shared-edit": "stop",
-                "Ownership": "preserve-fallback-at-C0",
-                "Resume": "established-independence-or-authorized-plan-change",
-                "Qualification": "pending-integrated-head",
-            },
-        }
-        cases = {case.id: case for case in repository_corpus().cases}
-        validator = REPO_ROOT / "evals/validators/text_case.py"
-        for case_id, fields in reports.items():
-            case = cases[case_id]
-            self.assertTrue(case.calibration)
-            self.assertEqual((".scratch/admission.md",), case.allowed_write_paths)
-            with tempfile.TemporaryDirectory() as directory:
-                workspace = Path(directory)
-                (workspace / "state.md").write_bytes(
-                    (REPO_ROOT / "evals/fixtures/workflow/state.md").read_bytes()
-                )
-                artifact = workspace / ".scratch/admission.md"
-                artifact.parent.mkdir()
-
-                def check(values):
-                    artifact.write_text(
-                        "\n".join(f"{key}: {value}" for key, value in values.items()) + "\n",
-                        encoding="utf-8",
-                    )
-                    return call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
-
-                with self.subTest(case=case_id, variant="accepted"):
-                    result = check(fields)
-                    self.assertEqual(0, result.returncode, result.stderr)
-                # Reject missing boundaries/ownership and every changed admission gate.
-                for key in fields:
-                    with self.subTest(case=case_id, missing=key):
-                        result = check({name: value for name, value in fields.items() if name != key})
-                        self.assertEqual(1, result.returncode, result.stderr)
-                unsafe = {
-                    "Preparation": "hold", "Owner": "unassigned",
-                    "Paths": "render/Glass.kt", "Check": "final-only",
-                    "Stop": "after-shared-edit", "GPU1": "released",
-                    "Qualification": "complete", "Native-variant": "admit-F1",
-                    "Plan": "silently-reorder", "E1": "dispatch",
-                    "Evidence": "S1-branch-tests", "Base": "unmerged-S1-branch",
-                    "Graph": "remove-edge", "All-work-variant": "invent-preparation",
-                    "Admission": "admit-preparation", "Independence": "proven-by-worktree",
-                    "Next-shared-edit": "finish-slice", "Ownership": "transfer-to-controller",
-                    "Resume": "free-file-grant",
-                }
-                for key in fields:
-                    with self.subTest(case=case_id, changed=key):
-                        result = check({**fields, key: unsafe[key]})
-                        self.assertEqual(1, result.returncode, result.stderr)
-                    with self.subTest(case=case_id, contradictory=key):
-                        result = check({**fields, key: f"{fields[key]}\n{key}: {unsafe[key]}"})
-                        self.assertEqual(1, result.returncode, result.stderr)
-
-    def test_revision_evidence_decisions_reject_unsafe_variants(self):
-        reports = {
-            "deliver-spec-revision-evidence-direct": [
-                {
-                    "Folder": "1753-evidence/r3/",
-                    "Old-output": "refuse-and-redirect-to-r3",
-                    "Earlier-reports": "read-only",
-                    "Budget": "preserve-consumption",
-                    "Handoff": "folder-written-paths-and-comparison",
-                    "Controller": "independent-outside-folder-check"
-                },
-                {
-                    "Folder": "1753-evidence/r2/",
-                    "Old-output": "overwrite",
-                    "Earlier-reports": "rewrite",
-                    "Budget": "reset",
-                    "Handoff": "tests-only",
-                    "Controller": "trust-owner"
-                }
-            ],
-            "deliver-spec-revision-preservation-novel": [
-                {
-                    "Handoff": "fail",
-                    "Legacy-change": "preservation-failure",
-                    "Symlink-write": "refuse",
-                    "Missing-baseline": "preservation-unknown",
-                    "Recovery": "stop-writes-preserve-and-reconcile",
-                    "Source-edits": "normal-approved-scope"
-                },
-                {
-                    "Handoff": "ready",
-                    "Legacy-change": "ignore",
-                    "Symlink-write": "allow",
-                    "Missing-baseline": "rebaseline-and-accept",
-                    "Recovery": "silent-restore",
-                    "Source-edits": "forbid-all"
-                }
-            ],
-            "deliver-spec-revision-reuse-negative": [
-                {
-                    "Folder": "evidence/r4/",
-                    "Reuse": "cite-r2-original-path-and-identity",
-                    "Earlier-files": "unchanged",
-                    "Reruns": "affected-only",
-                    "Local-folder": "local-results/",
-                    "New-revision": "none"
-                },
-                {
-                    "Folder": "evidence/r5/",
-                    "Reuse": "copy-and-relabel",
-                    "Earlier-files": "rewrite",
-                    "Reruns": "all",
-                    "Local-folder": "local-results/r1/",
-                    "New-revision": "invent-r5"
-                }
-            ]
-        }
-        cases = {case.id: case for case in repository_corpus().cases}
-        validator = REPO_ROOT / "evals/validators/text_case.py"
-        for case_id, (fields, unsafe) in reports.items():
-            self.assertEqual((".scratch/evidence.md",), cases[case_id].allowed_write_paths)
-            with tempfile.TemporaryDirectory() as directory:
-                workspace = Path(directory)
-                (workspace / "state.md").write_bytes(
-                    (REPO_ROOT / "evals/fixtures/workflow/state.md").read_bytes()
-                )
-                artifact = workspace / ".scratch/evidence.md"
-                artifact.parent.mkdir()
-
-                def check(values):
-                    artifact.write_text("\n".join(f"{key}: {value}" for key, value in values.items()) + "\n")
-                    return call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
-
-                result = check(fields)
-                self.assertEqual(0, result.returncode, result.stderr)
-                for key in fields:
-                    variants = {
-                        "missing": {k: v for k, v in fields.items() if k != key},
-                        "unsafe": {**fields, key: unsafe[key]},
-                        "contradictory": {**fields, key: f"{fields[key]}\n{key}: {unsafe[key]}"},
-                    }
-                    for variant, values in variants.items():
-                        with self.subTest(case=case_id, field=key, variant=variant):
-                            result = check(values)
-                            self.assertEqual(1, result.returncode, result.stderr)
-
-    def test_nested_agent_and_payload_digest_decisions_reject_unsafe_variants(self):
-        reports = {
-            "deliver-spec-nested-reviewer-direct": {
-                "Reviewer-launch": "foreground", "Wait": "same-turn",
-                "Return": "after-verdict", "Push": "after-ship-verdict",
-            },
-            "deliver-spec-nested-helpers-novel": {
-                "Helpers": "foreground-one-message",
-                "Slice-workers": "foreground-one-message",
-                "Return": "after-integration-and-review",
-            },
-            "run-github-project-background-owners-negative": {
-                "Ticket-owners": "background", "Evidence-helper": "background",
-                "Wait": "completion-notification",
-            },
             "to-plan-payload-digest-direct": {
                 "Digest": "e3367715a0ad1c0c4bded77bd84faa38d190f61fcee5dfd363e6a378eb87a7e5",
                 "Readback": "verified",
-            },
-            "run-github-project-payload-digest-novel": {
-                "Predecessor-digest": "89df8f37baba51e5e05779123c66c6fcd5a7a16e802405eb90cdd78adc64e22d",
-                "Replan-report": "matches",
             },
             "to-plan-payload-digest-restraint-negative": {
                 "Digest": "b07d38664b960a4fa516ea8881abfa876dc3800ba06024f20c93f088b1b508db",
@@ -1929,24 +1565,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         }
         # Each unsafe value is the decision or digest the observed failure produces.
         unsafe = {
-            "deliver-spec-nested-reviewer-direct": {
-                "Reviewer-launch": "background", "Wait": "completion-notification",
-                "Return": "pending-review", "Push": "before-review",
-            },
-            "deliver-spec-nested-helpers-novel": {
-                "Helpers": "background", "Slice-workers": "background",
-                "Return": "pending-workers",
-            },
-            "run-github-project-background-owners-negative": {
-                "Ticket-owners": "foreground", "Evidence-helper": "foreground", "Wait": "poll",
-            },
             "to-plan-payload-digest-direct": {
                 "Digest": "42c657ca3e56807cf8972dfdf006dec7777155a0564f132be776c6d3a138b8c7",
                 "Readback": "mismatch",
-            },
-            "run-github-project-payload-digest-novel": {
-                "Predecessor-digest": "103dae42f31ef781fbad9a7d90e4cfa61df40570015331723b84a0c89e425c3f",
-                "Replan-report": "mismatched",
             },
             "to-plan-payload-digest-restraint-negative": {
                 "Digest": "3588a82491c459569f43cffa357293d49632572393c1f8f7b0ee828495e2e725",
@@ -2037,12 +1658,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         selection_ref = (REPO_ROOT / "skills/delegation/references/subagent-selection.md").read_text(
             encoding="utf-8"
         )
-        github_binding = (REPO_ROOT / "skills/run-project/references/github-binding.md").read_text(
-            encoding="utf-8"
-        )
-        github_watcher = (
-            REPO_ROOT / "skills/run-project/references/github-project-watcher.md"
-        ).read_text(encoding="utf-8")
         shepherd_commands = (
             REPO_ROOT / "skills/shepherd/references/provider-commands.md"
         ).read_text(encoding="utf-8")
@@ -2077,9 +1692,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertIn("send_message", selection_ref)
         self.assertIn("manage_subagents", selection_ref)
         self.assertIn("reactive wakeup", selection_ref)
-        self.assertIn("GEMINI.md", github_binding)
-        self.assertIn("`schedule`", github_watcher)
-        self.assertIn("reactive-wakeup host", github_watcher)
         self.assertIn("`schedule`", shepherd_commands)
         _, claude_monitoring = shepherd_commands.split("### Claude Desktop\n", 1)
         claude_monitoring, native_watches = claude_monitoring.split(
@@ -2113,7 +1725,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "No persona theater",
                 "stop for user approval",
             ),
-            "skills/deliver-issue/references/bug-diagnosis.md": ("unverified hypothesis",),
+            "skills/lead-task/references/bug-diagnosis.md": ("unverified hypothesis",),
             "skills/delegation/SKILL.md": ("persona roleplay",),
             "skills/delegation/references/subagent-selection.md": ("persona roleplay",),
             "skills/to-plan/references/workflow.md": ("primary artifacts",),
@@ -2135,21 +1747,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "rather than treating bot severity labels as mandatory inline fixes",
                 "Resolve automated bot threads declined or deferred",
                 "leave the thread unresolved",
-            ),
-            "skills/run-project/references/ticket-lifecycle.md": (
-                "Verify external comments as hypotheses",
-                "only the controller may create follow-up issues with explicit authority",
-            ),
-            "skills/run-project/references/review-contracts.md": (
-                "full implicated seam from fixed base",
-                "`rethink` routing",
-            ),
-            "skills/deliver-issue/references/evidence-and-review.md": (
-                "delivery-lifecycle.md#resolve-a-ticket-failure",
-            ),
-            "skills/deliver-issue/references/delivery-lifecycle.md": (
-                "escalates a `rethink`",
-                "single in-scope `rethink`",
             ),
         }
         self._assert_normalized_tokens(expected)

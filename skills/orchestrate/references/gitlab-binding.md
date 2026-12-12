@@ -90,8 +90,8 @@ planning resolve a canonical issue URL or qualified reference against the
 trusted tracker identity. Resolve a bare IID only against the bound tracker
 project. Keep scope, claim and role names beside IDs. Apply the project drift
 rules above to the tracker independently of the checkout. For controller runs,
-resolve the `Triage` and `Work Roles` names under
-[legacy shared repository configuration](../../deliver-issue/references/provider-bindings.md#shared-repository-configuration).
+resolve the triage label names under
+[shared repository configuration](provider-bindings.md#shared-repository-configuration).
 Fall back to the conventional names for undeclared roles. Record the effective
 tracker identity, selection, resolved labels and account ID in the binding
 fingerprint used by leases. Standalone `to-plan` uses the exact issue and any
@@ -167,10 +167,55 @@ the run. Omit GitHub Project fields and workflow settings for this tracker.
    textual blockers as additional constraints.
 4. Verify the caller's live grant, holds and ownership. Standalone planning
    requires a user-selected open issue with verified dependencies. A T3
-   named-issue handoff retains its exact admitted scope. Legacy callers apply
-   [legacy readiness](../../deliver-issue/references/gitlab-binding.md#legacy-readiness)
-   and [controller ranking](../../deliver-issue/references/gitlab-binding.md#controller-ranking)
-   when applicable.
+   named-issue handoff retains its exact admitted scope. Board and direct
+   callers apply [board readiness](#board-readiness).
+
+### Board readiness
+
+Apply the holds, ownership, graph and plan checks. For standalone `to-plan`,
+accept the selected open issue under the user's planning request without
+requiring an agent-work label. Board planning requires the open issue's own
+human-applied agent-work role and no contradictory role. A direct-issue
+controller may accept the named open root and verified scope without an
+initial agent-work label if its invocation grants that branch. Preserve
+explicit stops in every mode and observed role removals for controller-owned
+work. A handoff inherits exactly one claim and its grant. Neither planner
+nor controller adds or restores the agent-work role. An open issue without a
+claim label is Todo, including an assignment-only planning lease. An open
+issue with the claim label requires exclusive runner assignment for In
+Progress; a foreign or non-exclusive assignment blocks the claim. Keep
+unknown-graph items out of dispatch while counting their retained claims
+against capacity and preserving them in reconciliation.
+
+### Claim, stop and release
+
+1. Before any material write or recovery, refresh the bound configuration,
+   exact issue, graph, scope membership, state, labels, account/assignees and
+   applicable grant. For an owned claim that disappears from selection, read
+   the exact issue separately. Loss of the claim label on an owned open
+   implementation issue or loss of its required agent-work role is
+   `stop-preserve`: stop writers before releasing capacity, preserve the
+   assignment, plan and all artifacts, and keep a durable stop receipt.
+   Never recreate the claim or restore the role to continue. A verified
+   scope departure with both labels intact, changed assignment or unknown
+   read blocks and preserves the claim and slot. Check stops before hydrating
+   plans or interpreting assignment as a new lease.
+2. Within the controller's serialized claim lane, require open state,
+   complete graph, applicable role/plan gates, an absent claim label and
+   either no assignee or exactly the runner under its verified lease.
+   Use one `PUT projects/:id/issues/:issue_iid` with `add_labels` set to
+   the verified claim name and `assignee_ids: [<runner ID>]`. A planning
+   reservation uses only the assignment under its separate grant. Refetch
+   the exact issue and verify the intended label and exclusive assignment
+   before dispatch. GitLab does not offer a conditional assignment update
+   here. Refuse a stale or conflicting snapshot; if a concurrent change or
+   partial effect is observed, preserve it and reconcile before dispatch.
+3. For an explicitly authorized release of a verified, still-owned lease,
+   remove only its claim label with `remove_labels` and clear only the
+   verified exclusive assignment owned by the lease using `assignee_ids: []`.
+   Never run release as a response to a human stop. Verify the resulting state;
+   retained planning assignments need their own disposition. Reconcile
+   ambiguous effects through a fresh issue read before any retry.
 
 ### Planning marker operations
 
@@ -379,18 +424,6 @@ is the merge request IID.
     evidence to the tracker binding for terminal readback or authorized
     `close-after-merge`. GitLab may delete the source branch on merge; treat a missing
     source branch after verified merge as cleaned up.
-13. **Linked merge requests for the board ranker:** Discover open requests in
-    the project whose description contains the exact canonical tracker URL, or
-    whose source branch is the recorded task branch. Normalize each into the
-    ranker's existing `openPullRequests` entry: `number` = `iid`, `url` =
-    `web_url`, `author` = the ranker's current-user identity when the MR
-    author's account ID equals the verified runner account from `GET user`,
-    otherwise `gitlab:<username>` so it never matches a tracker login,
-    `headRepository` and
-    `baseRepository` = project path, `headRefName`, `headSha`, `baseRefName`,
-    `isDraft`, and `closesIssue` from the verified effective set for the
-    exact tracker item. Set `linksIssue` from the exact canonical URL or a
-    verified delivery record binding this task branch to the exact item.
 
 ## Unavailable operations
 

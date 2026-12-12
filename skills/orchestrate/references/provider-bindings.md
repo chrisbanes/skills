@@ -13,8 +13,8 @@ capabilities. The code host reports the merge. The tracker reports closure.
    origin supplies the GitHub tracker default when no distinct tracker was
    selected. Resolve the code host and repository from the verified checkout
    origin and trusted facts. Reject conflicting, missing or unsupported
-   identities. Legacy callers and standalone planning retain their
-   [shared configuration and overrides](../../deliver-issue/references/provider-bindings.md#shared-repository-configuration).
+   identities. Standalone planning and direct-issue callers resolve their
+   settings under [shared repository configuration](#shared-repository-configuration).
 2. Select the operation and authenticate against the exact provider identity.
    Use [GitHub](github-delivery.md#delivery-operations) for the selected GitHub
    role, [Jira Cloud](jira-binding.md) for Jira tracker operations, and
@@ -34,6 +34,61 @@ capabilities. The code host reports the merge. The tracker reports closure.
    unavailable or ambiguous operation pending with the exact missing evidence.
    Use authoritative resulting state to reconcile ambiguous writes before
    retry. Preserve any existing owner and artifacts pending reconciliation.
+
+## Local sources
+
+For a spec without a tracker item, skip tracker lookup and issue creation.
+Return the route and stop. The route starts with `to-plan` in conversation
+mode, then uses `implement-with-subagents`. When already in `to-plan`, stay in
+conversation mode and hand off one validated plan to `implement-with-subagents`.
+The caller opens one MR from the executor's verified integration branch when
+authorized.
+
+## Shared repository configuration
+
+For tracker planning, resolve the committed `docs/agents/orchestrate.md`
+settings first. Its values are the explicitly configured values compared below.
+
+1. Read the closest trusted repository instructions on the verified base.
+   Use `docs/agents/issue-tracker.md` for the tracker provider and repository,
+   and `docs/agents/triage-labels.md` for the tracker labels mapped to
+   `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+   and `wontfix`, when those instructions reference the exact files. Use only
+   applicable files and their committed contents. A referenced file that is
+   missing, invalid or has uncommitted edits blocks dependent work. A file
+   without a trusted reference supplies no settings. These docs are optional
+   for existing bindings and repositories without Matt Pocock's setup.
+2. Read the declared tracker provider and explicit tracker repository from
+   the tracker guide and the actual tracker label strings from the triage
+   table's local-label column. Resolve only fields the current operation
+   uses. Bind the labels to the resolved tracker repository or project.
+   Leave code host, provider-specific IDs and credentials, board scope,
+   Status, Priority, epic, claim and merge policy to the existing provider
+   binding. A shared guide's prose supplies no operation grant or alternate
+   provider implementation.
+3. Compare shared values with explicitly configured values for the same
+   tracker or role. Accept matching declarations as one setting and retain
+   any ID pins. Use a lone declaration when the other source omits it, and
+   existing defaults when neither declares it. Resolve tracker repository
+   names to the same provider-qualified identity. If a declared value is
+   ambiguous, unsupported or conflicts, name the affected field and both
+   sources and stop before dependent work. Never choose one source or fall
+   back to defaults to bypass a conflict.
+4. Verify the resolved tracker and role identities through the selected
+   provider binding. Compare effective values and IDs on refresh and
+   recovery as usual. Keep the existing digest when its file and effective
+   binding are unchanged. Include shared values used for delivery in the
+   existing fields of the resolved snapshot or fingerprint, without hashing
+   the shared Markdown or recording its path as a new identity input. A
+   prose-only edit that leaves these values unchanged does not invalidate a
+   claim. Use the existing binding drift and lease rules for any effective
+   change.
+
+Use the provider binding's normal blocked result for affected operations.
+Finish configuration validation only after the sources agree and live
+identity checks pass. Standalone tracker planning uses the selected issue and
+applicable holds. It requires no board role mapping or agent-work label.
+Direct issue delivery retains its scoped readiness rules.
 
 ## Verified no-change closure
 
