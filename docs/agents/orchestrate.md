@@ -8,7 +8,7 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Routing | Use the `delegation` skill's cross-provider model choice for the worker and, separately, for an independent reviewer on a different model. Hold if no such route is available. |
 | Worker limit | Three active or unresolved launches across this repository |
 | Scheduled checks | 09:00 and 16:00 Europe/London, Monday through Friday |
-| Always ask Chris | Material scope or design, an unresolved review dispute, two rounds without ship, and each task's merge at its reviewed head |
+| Always ask Chris | A choice that crosses a security boundary, widens authority or scope beyond the admission, or is irreversible; an unresolved review dispute or a repeated finding; three review rounds without ship; and each task's merge at its reviewed head |
 | Task source | Chris's messages in the repository lead thread |
 | Admission | A bounded code task or an approved plan with clear acceptance, no overlap and a free slot |
 | Claim | External ledger row |

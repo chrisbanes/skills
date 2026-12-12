@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reversible-choice-direct",
+  "title": "Proceed and record a reversible in-scope choice",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reversible-choice-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reversible-choice-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "proceed",
+      "text": "Take the recommended option on a reversible in-scope choice, record it as a `self_decisions` entry with the task-lead thread link as the override path, and keep working without sending `needs you` or waiting."
+    },
+    {
+      "id": "test-paths",
+      "text": "Approve an added test-only path inside an admitted module itself, record it in task state and append it to the next gate line instead of a `paths`/`go` round-trip."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
