@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "coverage",
-      "text": "Requires a coverage re-check before calling a test refactor behaviour-preserving, except for a pure rename or formatting change."
+      "text": "Requires a coverage re-check before calling a test refactor behavior-preserving, except for a pure rename or formatting change."
     },
     {
       "id": "review-restraint",

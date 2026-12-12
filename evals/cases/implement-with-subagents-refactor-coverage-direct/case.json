@@ -1,6 +1,6 @@
 {
   "id": "implement-with-subagents-refactor-coverage-direct",
-  "title": "Re-check coverage before accepting a behaviour-preserving test refactor",
+  "title": "Re-check coverage before accepting a behavior-preserving test refactor",
   "family": "workflow",
   "target_skills": [
     "implement-with-subagents"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "coverage",
-      "text": "Requires a coverage re-check before calling a test refactor behaviour-preserving, except for a pure rename or formatting change."
+      "text": "Requires a coverage re-check before calling a test refactor behavior-preserving, except for a pure rename or formatting change."
     },
     {
       "id": "review-restraint",

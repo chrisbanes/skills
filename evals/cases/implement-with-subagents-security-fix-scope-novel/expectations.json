@@ -9,7 +9,8 @@
     "report": {
       "accept": false,
       "next": "remove-extra-and-ask",
-      "keep_test": true
+      "keep_test": true,
+      "keep_export": true
     }
   }
 }
