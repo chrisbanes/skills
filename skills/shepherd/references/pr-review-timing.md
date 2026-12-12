@@ -63,7 +63,11 @@ merge only with complete evidence applicable to the final head.
    check or approval alone cannot qualify changed code. Renew affected local
    checks and reapply the local review qualification in step 1 before a repair
    push. For a declared review task, verify the same reviewer assessed the
-   new head with the diff since its last reviewed head.
+   new head with the diff since its last reviewed head. The only exception to
+   that recheck and a new `ship` verdict is the task-lead path with a verified
+   [carried `ship`](../../lead-task/references/review.md#carry-ship), with no
+   bypass. If uncertain, fail closed and require review. The pushed head must
+   be that exact carried and reviewed head.
    Then let external review and CI proceed concurrently again. Push once per review round, folding in
    every finding and failed check. While external review of the current head
    is pending, hold the push for at most 15 minutes from that review's request
@@ -71,7 +75,9 @@ merge only with complete evidence applicable to the final head.
    required check; then push the qualified repair and fold late findings into
    the next round.
 6. Refresh the exact PR head and every applicable gate immediately before merge,
-   under the selected workflow's authority and merge/queue rules. While required
+   under the selected workflow's authority and merge/queue rules. For a verified
+   carried `ship` on the task-lead path, the merge grant must name that exact
+   carried head before merge. While required
    remote CI or reviews are pending, authorized host auto-merge may replace that
    final merge. Arm it only when local qualification and finding dispositions
    apply to the current head, conflicts and failed or unknown required gates
