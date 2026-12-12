@@ -1059,8 +1059,10 @@ class GradleRunStatusTest(GradleRunTestCase):
         self.addCleanup(self.release_run, wrapper, release)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
-            if ready.exists() and self.status(workflow)["state"] == "running":
-                return wrapper, release
+            if ready.exists():
+                status = self.status(workflow)
+                if status["state"] == "running" and status["run"]["child_pid"] is not None:
+                    return wrapper, release
             time.sleep(0.01)
         self.fail("active identity was not persisted")
 
