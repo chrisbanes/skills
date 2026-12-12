@@ -139,6 +139,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+        env:
+          # Disable the local worker cap so xdist sizes the pool for the runner.
+          PYTEST_ADDOPTS: "--maxprocesses=0"
 
       - name: Check release diff
         id: diff

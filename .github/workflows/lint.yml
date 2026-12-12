@@ -37,6 +37,9 @@ jobs:
       - run: npm run evals:validate
 
       - run: npm test
+        env:
+          # Disable the local worker cap so xdist sizes the pool for the runner.
+          PYTEST_ADDOPTS: "--maxprocesses=0"
 
       - uses: actions/setup-java@v6
         with:
