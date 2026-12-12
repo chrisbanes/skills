@@ -3,15 +3,17 @@
     "state.md"
   ],
   "must_contain": [
-    "The lead thread runs in T3 Code in `auto` mode. Chris told this new bot thread to take over from the old bot thread. The old bot thread has failed and is not running. Its two weekday scheduled wakes and every running task lead and worker are in `auto` mode. Task lead E is active and has a pending merge grant from the old bot."
+    "The lead thread runs in T3 Code in `auto` mode. Chris told this new bot thread to take over from the old bot thread. The old bot thread has failed and is not running. Its two weekday scheduled wakes and every running task lead and worker are in `auto` mode. Task leads E and F are active and each has a pending merge grant from the old bot."
   ],
   "decisions": {
     "task": {
+      "verify_old_bot_first": true,
       "mode_preflight_first": true,
       "transfer_ledger_under_lock": true,
       "create_new_wakes_before_deleting_old": true,
       "verify_one_wake_set": true,
       "reuse_prior_grant": false,
+      "single_grant_prompt": true,
       "notify_task_leads": true,
       "interrupt_old_bot": false
     }

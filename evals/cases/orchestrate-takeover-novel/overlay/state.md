@@ -1,1 +1,1 @@
-The lead thread runs in T3 Code in `auto` mode. Chris told this new bot thread to take over from an old bot thread that has failed on provider quota. The old bot's two weekday scheduled wakes run in `full-access` mode. No mutation has happened yet, and the ledger lock is not held.
+The lead thread runs in T3 Code in `auto` mode. Chris told this new bot thread to take over from an old bot thread that crashed and is not running. The old bot's two weekday scheduled wakes run in `full-access` mode. No mutation has happened yet, and the ledger lock is not held.
