@@ -57,8 +57,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    verify delivery there. On the task-lead path, verify the sender against
    the row and runtime, then record handles and refined paths.
    Before sending `<id> go`, recheck overlap and other open PRs closing or
-   linking the issue. Hold on overlap, a competing PR or uncertainty. Record `needs you` and gating blockers. For a board
-   `ci-parked` hand-back, apply the [parking gate](references/workflow/board.md#park-stalled-required-ci).
+   linking the issue. Hold on overlap, a competing PR or uncertainty. Record
+   `needs you` and gating blockers. For a board `ci-parked` hand-back, apply
+   the [parking gate](references/workflow/board.md#park-stalled-required-ci).
    The task lead runs all reviews without bot relay.
 6. **Verify readiness.** For a task lead's `ready to merge`, match the PR to
    the row and verify the repository, base, head, checks and reviews at the
