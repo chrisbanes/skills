@@ -248,9 +248,13 @@ coverage tied to the reviewed SHA.
 **Findings and rounds:** Return findings to the owner of each affected task.
 Apply the method's `rethink` and escalation rules, renew affected checks after
 repairs, and resume the same reviewer with the diff since the last reviewed
-head. After two rounds without `ship`, return the work to the plan owner.
+head. The only exception to that recheck is a task-lead verified
+[carried `ship`](../../lead-task/references/review.md#carry-ship), which is not
+a review round. After two rounds without `ship`, return the work to the plan
+owner.
 **Pass condition:** `ship` at the exact final clean `HEAD`. Require a current
-verdict if the head changes.
+verdict if the head changes. The only exception is a task-lead verified
+carried `ship`, with no review bypass. Fail closed on doubt.
 **Blocks:** Any push, publication of the implemented change, or final acceptance
 depends on this task passing.
 ```

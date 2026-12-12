@@ -52,11 +52,14 @@ existing task-lead push gate. Record issue completion separately from delivery.
    coverage and dispositions to the review. Return missing or stale evidence
    for the same task. Send findings to the original worker. Start a fresh
    independent reviewer on each repair round with the prior findings and
-   affected diff.
-3. Verify the reviewer's own `ship` for the clean candidate and require all
-   applicable pre-push validation before release. Preserve compatible prior
-   coverage as evidence in its own right. Renew affected validation after
-   drift and keep outstanding CI and external review distinct from readiness.
+   affected diff. A task-lead verified [carried `ship`](review.md#carry-ship)
+   is not a new round.
+3. Verify either the reviewer's own `ship` for the clean candidate or a
+   task-lead verified [carried `ship`](review.md#carry-ship), failing closed on
+   doubt, and require all applicable pre-push validation before release.
+   Preserve compatible prior coverage as evidence in its own right. Renew
+   affected validation after drift and keep outstanding CI and external review
+   distinct from readiness.
 
 ## Resolve a ticket failure
 
