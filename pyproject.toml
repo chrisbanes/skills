@@ -42,6 +42,6 @@ pythonPlatform = "All"
 executionEnvironments = [{ root = "skills", pythonVersion = "3.9" }]
 
 [tool.pytest.ini_options]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "--maxprocesses=4"]
 testpaths = ["scripts", "skills", "evals/tests"]
 markers = ["integration: runs the real Gradle fixture validators"]
