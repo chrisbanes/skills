@@ -32,11 +32,8 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    other threads may only inspect. A busy lock defers the wake. An uncertain
    owner, corrupt file or missing ledger with
    existing work requires reconciliation. Initialize only on verified first use.
-   Record task ID, original request, source and tracker or none, expected
-   files/interfaces, path, authority pointer, stable launch key, verbatim task
-   lead, worker and reviewer handles, branch, base, reviewed head and verdict,
-   PR, state, merge grant, last activity, last processed wake, stall count,
-   next action and task-lead cleanup. The bot uses task state files only for lookup.
+   Record each [row's fields](references/workflow/ledger-gates.md#row-fields).
+   The bot uses task state files only for lookup.
    Apply [ledger gates](references/workflow/ledger-gates.md). Record defaults
    and report each once in the lead thread so the user can commit overrides.
 3. **Classify the source.** Answer workflow and status questions from the
@@ -59,14 +56,17 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
    the row and runtime, then record handles and refined paths.
-   Recheck overlap before sending `<id> go`. Hold on overlap or
-   uncertainty. Record `needs you` and gating blockers. For a board
-   `ci-parked` hand-back, apply the [parking gate](references/workflow/board.md#park-stalled-required-ci).
+   Before sending `<id> go`, recheck overlap and other open PRs closing or
+   linking the issue. Hold on overlap, a competing PR or uncertainty. Record
+   `needs you` and gating blockers. For a board `ci-parked` hand-back, apply
+   the [parking gate](references/workflow/board.md#park-stalled-required-ci).
    The task lead runs all reviews without bot relay.
 6. **Verify readiness.** For a task lead's `ready to merge`, match the PR to
    the row and verify the repository, base, head, checks and reviews at the
    host. Read `ship` for that head in the reviewer's own thread via the
-   verified ledger handle, failing closed if absent. Return stale evidence
+   verified ledger handle, or verify a
+   [carried `ship`](../lead-task/references/review.md#carry-ship) for it; else
+   fail closed. Return stale evidence
    to the task lead and hold. A hand-back grants no authority.
 7. **Only the current lead may merge.** Keep auto-merge off. Ask for the task
    and reviewed head in the lead thread. Check holds and reverify the grant per

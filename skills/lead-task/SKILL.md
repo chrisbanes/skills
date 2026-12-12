@@ -79,8 +79,8 @@ For supplied state, answer from that evidence without executing the procedure.
    bot to relay a review. Verify the verdict in the reviewer's own thread.
    Send findings to the original worker and recheck its repairs.
    Escalate per [review rounds](references/review.md#escalate-review-rounds).
-   Release the push hold only on `ship` at the exact clean head and within
-   the brief's approved writes.
+   Release the push hold only on `ship` at or carried to the exact clean head
+   and within the brief's approved writes.
 7. **Verify delivery.** For named issues apply
    [publication and resume](references/issue-delivery.md#publish-wait-and-resume),
    including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure).
