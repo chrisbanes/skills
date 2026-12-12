@@ -89,7 +89,11 @@ establish correctness coverage.
      forbids it. Reply with exact code, test or contract proof and make no code
      change.
    - **Defer** when a verified finding is pre-existing on base, already tracked
-     on another ticket or requires out-of-scope API/architecture changes. For a
+     on another ticket or requires out-of-scope API/architecture changes. Before
+     calling a behaviour pre-existing or "baseline", show base (`main`) output
+     for the same input, per the base-claim rule in the
+     [task contract](task-contract.md). Evidence the issue already records
+     against the base SHA needs no re-run. For a
      newly introduced in-PR finding, autonomous deferral is permitted only when
      all four hold: it is not a regression against base, it is not a crash,
      security/privacy or data-integrity defect, it does not violate an explicit

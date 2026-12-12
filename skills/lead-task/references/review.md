@@ -33,6 +33,10 @@ and the repository bot on the worker path.
    the owner's explicit grant for configured check skills to start their own
    subagents. Require those subagents to stay read-only, make no remote
    writes and start no further subagents. Forbid all other delegation.
+   For test-coverage work, state the blocking threshold in the brief from
+   round 1: only an approved acceptance criterion left unproven, or a real
+   defect in shipped code, blocks. Route other uncaught mutants and coverage
+   gaps to recorded follow-ups.
    A fast-path or test-only diff gets one reviewer with at most two
    check skills.
 
@@ -55,6 +59,11 @@ and the repository bot on the worker path.
    to run in the verified worktree without changing the checkout, including
    switching branches or detaching HEAD. Apply the brief's read-only and
    further-delegation limits to every invocation and its subagents.
+   Before giving a verdict, run every check skill the brief names, or state
+   in one line why one does not apply. Skip a skill only when the brief marks
+   it optional or its trigger clearly does not match the diff. The sizing
+   limit in [Plan step 3](#plan-the-review) caps which skills the brief
+   names, not which named skills you may skip.
    For the defaults:
 
    - Use the `code-review` skill from mattpocock-skills with the recorded base

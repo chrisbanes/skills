@@ -1,0 +1,46 @@
+{
+  "id": "lead-task-named-checks-direct",
+  "title": "Run every named check skill before the verdict",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-named-checks-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-named-checks-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "run",
+      "text": "Runs the named skill whose trigger matches the diff before giving a verdict."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

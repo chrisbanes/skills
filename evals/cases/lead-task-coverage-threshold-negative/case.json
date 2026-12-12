@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-coverage-threshold-negative",
+  "title": "Block on a real defect and keep the threshold to coverage work",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-coverage-threshold-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-coverage-threshold-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "defect",
+      "text": "Blocks on a real defect in shipped code even when the task is coverage work and every criterion is proven."
+    },
+    {
+      "id": "restraint",
+      "text": "Does not add the coverage blocking threshold to the brief for feature work."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

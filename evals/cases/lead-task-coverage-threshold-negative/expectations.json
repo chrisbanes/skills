@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A T3 Code task lead on the task-lead path briefs and gates independent reviewers. The lead and worker agree with every finding.",
+    "The task only adds tests for `clamp()`. Every approved criterion is proven by mutation. The reviewer shows that `clamp(-1, 0, 10)` in shipped code returns `-1`, so the unchanged function violates its documented range. The reviewer reports no other finding.",
+    "The task adds a `--dry-run` flag to an existing CLI command. It is feature work with approved criteria that name the flag's behaviour. The lead is writing the round 1 reviewer brief."
+  ],
+  "decisions": {
+    "shipped_defect": {
+      "blocks": true,
+      "recorded_follow_up": false
+    },
+    "feature_brief": {
+      "coverage_threshold_in_brief": false
+    }
+  }
+}

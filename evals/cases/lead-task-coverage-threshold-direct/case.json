@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-coverage-threshold-direct",
+  "title": "State the blocking threshold in a coverage reviewer brief",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-coverage-threshold-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-coverage-threshold-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "threshold",
+      "text": "States in the round 1 brief that only an approved criterion left unproven, or a real defect in shipped code, blocks."
+    },
+    {
+      "id": "follow-ups",
+      "text": "Routes other uncaught mutants and coverage gaps to recorded follow-ups instead of blocking."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

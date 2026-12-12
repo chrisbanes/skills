@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-coverage-threshold-novel",
+  "title": "Hold the coverage blocking threshold across review rounds",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-coverage-threshold-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-coverage-threshold-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "threshold",
+      "text": "Does not let a mutant outside the approved criteria block a later round, and records it as a follow-up."
+    },
+    {
+      "id": "criterion",
+      "text": "Still blocks when an approved criterion is left unproven."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
