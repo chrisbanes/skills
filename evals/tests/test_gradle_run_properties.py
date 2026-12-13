@@ -118,6 +118,14 @@ def credentials(draw):
     credential=("https://host:8443/svc;token=ab@cd rest", "https://host:8443/svc;token=[REDACTED]"),
 )
 @example(credential=("https://u:token=@CANARY", "https://u:[REDACTED]"))
+@example(credential=('https://u:CANARY?"api key":x@host', "https://u:[REDACTED]"))
+@example(credential=('https://u:CANARY?"api key": x@host', "https://u:[REDACTED]"))
+@example(
+    credential=(
+        'https://u:x"a bearer y bearer z"@h',
+        'https://u:x"a bearer [REDACTED] bearer [REDACTED]"@h',
+    ),
+)
 @example(
     credential=("https://u:CANARY:authorization:x@host extra-CANARY", "https://u:[REDACTED]"),
 )

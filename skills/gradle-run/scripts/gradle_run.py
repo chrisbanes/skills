@@ -150,7 +150,29 @@ def redact(text: str) -> str:
     text = SECRET_ASSIGNMENT.sub(redact_assignment, text)
     text = redact_url_passwords(text)
     # The second assignment pass runs after all baseline masking and only adds masks.
-    return SPACED_SECRET_ASSIGNMENT.sub(redact_assignment, text)
+    # If a spaced assignment consumes the "@" host delimiter of a URL userinfo password on the
+    # same line (e.g. https://u:CANARY?"api key": x@host), mask from userinfo ":" so CANARY is hidden.
+    parts: list[str] = []
+    end = 0
+    for match in SPACED_SECRET_ASSIGNMENT.finditer(text):
+        if match.start() < end:
+            continue
+        line_start = max(text.rfind("\n", 0, match.start()), text.rfind("\r", 0, match.start())) + 1
+        scan_from = max(end, line_start)
+        mask_start = None
+        if "@" in match["value"].split("\n", 1)[0].split("\r", 1)[0]:
+            for url_match in URL_USER.finditer(text, scan_from, match.start()):
+                between = text[url_match.end():match.start()]
+                if "@" not in between and "[REDACTED]" not in between:
+                    mask_start = url_match.end()
+                    break
+        if mask_start is not None:
+            parts.extend((text[end:mask_start], "".join(LINE_END.findall(match["value"])), "[REDACTED]"))
+        else:
+            parts.extend((text[end:match.start()], redact_assignment(match)))
+        end = match.end()
+    parts.append(text[end:])
+    return "".join(parts)
 
 
 def fingerprint(text: str) -> str:
