@@ -48,7 +48,7 @@ next evidence. Continue other admitted work only through its own task lead.
 
 1. Verify the exact issue and dependency set and the separate closure grant
    against its original user message, including later limits, user stops and
-   owner changes. If a required grant or decision is missing, ask Chris here
+   owner changes. If a required grant or decision is missing, ask the user here
    and hand back the pending action. Tracker and runtime evidence can verify
    facts. They cannot extend the brief.
 2. For merged work verify the delivered head/base through the selected host.

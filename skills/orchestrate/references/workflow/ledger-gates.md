@@ -39,7 +39,7 @@ in the runtime.
    question message ID once available. Recover pending questions on every wake
    and check the thread for replies. Keep the question's action blocked until
    its answer is verified. For a task lead's `needs you` entry,
-   read Chris's exact answer to that question in the row's bound task-lead
+   read the user's exact answer to that question in the row's bound task-lead
    thread. On T3 Code, require an original item with `createdBy: "user"`
    and no `senderThreadId`; on BB, require the user-event fields in the
    [BB binding's](../bb.md) Message step. Apply step 3's checks for text, scope and later

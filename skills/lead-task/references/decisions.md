@@ -1,14 +1,14 @@
 # Decisions
 
-Keep work moving on choices Chris can cheaply undo. Stop only where an
+Keep work moving on choices the user can cheaply undo. Stop only where an
 undo is not enough.
 
 ## Take reversible choices
 
 For a reversible choice within the admitted scope, take the recommended
-option, [record it](#record-self-taken-decisions) and keep working. Chris
+option, [record it](#record-self-taken-decisions) and keep working. The user
 overrides by replying in the task-lead thread. Count it only after verifying
-the reply's message item as Chris's own, as in
+the reply's message item as the user's own, as in
 [verify chat authority](task-contract.md#verify-chat-authority): on T3 Code
 `createdBy: "user"` with no `senderThreadId`; on BB, the user-event fields in
 the BB binding's Message step. Then revert or adapt the work.
@@ -26,7 +26,7 @@ state, when the choice:
 
 When you cannot tell whether a choice is reversible or in scope, ask. A choice
 that decides nothing new needs no record. Merge stays outside this rule: it
-always keeps Chris's grant at the reviewed head.
+always keeps the user's grant at the reviewed head.
 
 ## Record self-taken decisions
 
@@ -36,10 +36,10 @@ without asking. `self_decisions` is an array of objects:
 - `choice`: the question decided.
 - `option_taken`: the option you took.
 - `alternatives`: the options you did not take.
-- `override`: the task-lead thread link, where Chris replies to override.
+- `override`: the task-lead thread link, where the user replies to override.
 - `recorded_at`: the time you recorded it.
-- `overridden_by`: the message ID of Chris's override. Add it only when
-  Chris overrides, and record the revert or adaptation beside it.
+- `overridden_by`: the message ID of the user's override. Add it only when
+  the user overrides, and record the revert or adaptation beside it.
 
 The bot's needs-you digest reads this field.
 

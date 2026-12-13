@@ -93,7 +93,7 @@ persistent write did not happen.
    to repairs and replans. Neither operation replenishes live attempts or
    grants. A compatible environment fix needs no new approval. A change to the
    qualification contract or live allowance requires one recorded decision
-   from Chris in the task-lead thread.
+   from the user in the task-lead thread.
    Keep the affected stage stopped until its prerequisites and allowance are verified.
 
 ## Finish gate

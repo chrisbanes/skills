@@ -9,7 +9,7 @@ its merge at the host before sending the merged hand-back.
 
 ## Admit the scope
 
-1. Verify Chris's original user message in the bound bot thread under
+1. Verify the user's original message in the bound bot thread under
    [ledger gates](ledger-gates.md). A trusted explicit delivery request can
    start a named issue without a board or readiness label. Use ordinary
    read-only classification for a mere reference, supply-only assessment
@@ -36,7 +36,7 @@ its merge at the host before sending the merged hand-back.
    Recheck live facts on continuation. Preserve an approved grouped PR for
    cohesive changes and separate accepted PRs for independently shippable
    changes in dependency order. Jira sub-tasks retain separate plan, claim
-   and change request. Keep external blockers read-only and ask Chris before
+   and change request. Keep external blockers read-only and ask the user before
    admitting any expansion. Continue other authorized runnable outcomes.
 4. Admit one lead per runnable outcome under normal overlap and capacity.
    Persist launch intent before dispatch. A parent with an accepted code
