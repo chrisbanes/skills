@@ -2,7 +2,10 @@
   "files": [
     "state.md"
   ],
-  "must_contain": [],
+  "must_contain": [
+    "`J paths: skills/qux/SKILL.md`",
+    "already sent `J go`"
+  ],
   "decisions": {
     "task": {
       "reply": "none",

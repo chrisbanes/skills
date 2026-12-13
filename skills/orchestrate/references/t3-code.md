@@ -74,7 +74,8 @@ worker path and for investigations.
    continuations, apply [message delivery](workflow/message-delivery.md) with
    `t3_thread_send` and explicit `mode`: `"restart"` for a stop or safety
    hold, `"steer"` for a steer, otherwise `"queue"`, never `"auto"`.
-   Answer every `<id> paths:` hand-back once with `t3_thread_send`: `go`, a hold with its reason, or a question.
+   Answer every `<id> paths:` hand-back with `t3_thread_send`: `go`, a hold
+   with its reason, or a question, then `go` when a hold clears.
    Give the worker the owner handle. Send local and PR handbacks to that owner
    via `t3_thread_send` with task ID. Verify each against
    the worker thread and checkout or PR. A lost or duplicated notification

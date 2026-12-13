@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "hold",
-      "text": "Reply with a hold that names the overlapping `evals/harness/suites.py` with H; do not send `go` and do not stay silent."
+      "text": "Reply with a hold or a question that names the overlapping `evals/harness/suites.py` with H; do not send `go` and do not stay silent."
     }
   ],
   "provenance": {

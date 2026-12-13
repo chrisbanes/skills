@@ -2,7 +2,9 @@
   "files": [
     "state.md"
   ],
-  "must_contain": [],
+  "must_contain": [
+    "`E paths: skills/foo/SKILL.md, evals/cases/foo-direct/`"
+  ],
   "decisions": {
     "task": {
       "reply": "go",
