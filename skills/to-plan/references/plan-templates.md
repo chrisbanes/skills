@@ -234,7 +234,10 @@ or published plan. It points to the existing
 reference in `lead-task`. For the carry-ship link, use a URL that readers
 can open from the plan to reach
 [Carry `ship`](../../lead-task/references/review.md#carry-ship) in `lead-task`.
-The reviewer route uses
+For the review-round escalation link, use a URL that readers can open from the
+plan to reach
+[Escalate review rounds](../../lead-task/references/review.md#escalate-review-rounds)
+in `lead-task`. The reviewer route uses
 [`delegation`](../../delegation/SKILL.md).
 
 ```markdown
@@ -254,7 +257,8 @@ repairs, and resume the same reviewer with the diff since the last reviewed
 head. The only exception to that recheck is a task-lead verified
 [carried `ship`](<retrievable carry-ship link>), which is not
 a review round. After two rounds without `ship`, return the work to the plan
-owner.
+owner. When `lead-task` runs the plan, apply its
+[review-round escalation](<retrievable review-round escalation link>) instead.
 **Pass condition:** `ship` at the exact final clean `HEAD`. Require a current
 verdict if the head changes. The only exception is a task-lead verified
 carried `ship`, only when every Carry `ship` check passes. Fail closed on doubt.
