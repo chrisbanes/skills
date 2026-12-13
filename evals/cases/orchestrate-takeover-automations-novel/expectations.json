@@ -1,0 +1,20 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The lead thread runs in Orca. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. At step 1 the old bot thread was idle. It owned one enabled automation, which was paused with `orca automations edit <id> --disabled` right before the transfer write, and the ledger lock is held. A last read under the lock then showed the old bot thread is running a turn."
+  ],
+  "decisions": {
+    "task": {
+      "release_lock": true,
+      "transfer_ledger": false,
+      "re_enable_paused_automation_through_schedule_step": true,
+      "verify_enabled": true,
+      "report_automation_re_enabled": true,
+      "create_replacement_automations": false,
+      "reparent": false,
+      "interrupt_old_bot": false
+    }
+  }
+}

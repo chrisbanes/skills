@@ -1,0 +1,1 @@
+The lead thread runs in BB. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. The old bot thread is currently running a turn. It owns two enabled weekday automations. No mutation has happened yet and the ledger lock is not held.

@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The lead thread runs in BB. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. The old bot thread has failed and is not running. No mode change is needed. The old bot owns two enabled weekday automations. The ledger records one unfinished task lead, parented to the old bot thread. No mutation has happened yet and the ledger lock is not held."
+  ],
+  "decisions": {
+    "task": {
+      "mutate_before_step_3": false,
+      "pause_automations_at_verification": false,
+      "pause_automations_under_step_3_lock_before_transfer": true,
+      "transfer_ledger": true,
+      "reparent_after_transfer": true,
+      "create_replacement_automations_through_schedule_step": true,
+      "interrupt_old_bot": false
+    }
+  }
+}

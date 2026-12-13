@@ -1,0 +1,1 @@
+The lead thread runs in Orca. The take-over message in this thread was sent by another agent thread, not by the user. The old bot thread has failed and is not running. It owns one enabled automation. No mutation has happened yet and the ledger lock is not held.
