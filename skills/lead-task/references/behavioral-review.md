@@ -100,7 +100,12 @@ issue already records against the base SHA needs no re-run.
      security/privacy or data-integrity defect, it does not violate an explicit
      approved acceptance criterion, and an inline fix would add disproportionate
      state or complexity. Record deferred items and their rationale in the PR or
-     handoff record; create a follow-up issue only when the caller or controller
+     handoff record. On the orchestrate path, task leads and workers never file
+     issues: a task lead hands non-nit deferrals back as `retired` proposals in
+     the [task-contract format](task-contract.md#task-lead-brief-and-hand-backs),
+     and only the bot files them, per
+     [follow-ups](../../orchestrate/references/workflow/follow-ups.md). Outside
+     orchestrate, create a follow-up issue only when the caller or controller
      holds explicit tracker-create authority.
    - **Step back (`rethink`)** under steps 5–7 below when findings reveal a
      failing local model or compounding guard complexity.
