@@ -61,9 +61,12 @@ grant. Work through the ordered steps; the finish gate is at the end.
    starting bot-filed follow-ups. It is the queued row's single
    `Authority:` pointer. Queue `ready-for-agent` follow-ups as class 4 of the
    [wake fill](board.md#run-a-wake), first in first out by filing time, under
-   the existing capacity and overlap rules. If no verified message authorizes
-   starting them, list them in the digest only. This adds or changes no start
-   or merge grant.
+   the existing capacity and overlap rules. Queue only a follow-up whose
+   `ready-for-agent` label is the bot's own step 7 write of a step 5 label or
+   the result of the user's verified step 6 accept; handle any other label
+   under [Verify label authority](board.md#verify-label-authority). If no
+   verified message authorizes starting them, list them in the digest only.
+   This adds or changes no start or merge grant.
 9. **Report.** The wake report and the digest carry a **filed** group, one line
    each: `<source task> filed <issue link>, <label>, depth <n>`. List an
    open-match duplicate in it, marked `duplicate`.
