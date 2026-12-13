@@ -196,25 +196,26 @@ from the last `ship`. A round started after a `ship` (PR or bot feedback, a
 rebase onto a moved base) counts toward the same cap. A [carried
 `ship`](#carry-ship) is not a round; neither is the convergence audit.
 
-Run the convergence audit before the tie-break. When a round finds a defect
-inside code the previous repair introduced, it is a patch-on-patch defect under
-[behavioral review](behavioral-review.md#procedure) step 5, and each review
-round counts as a completed round there. Hold the next repair and run the step 6
-audit first:
+When a round finds a defect inside code an earlier repair introduced, it is a
+patch-on-patch defect under [behavioral review](behavioral-review.md#procedure)
+step 5, and each review round counts as a completed round there. Hold the next
+repair and run the step 6 audit before the next repair or tie-break:
 
 - `fix-first`: send its one consolidated batch to the worker; the following
   review is a counted round.
 - `ship`: continue with the next counted round.
 - `rethink`, or the audit finds the rule the repairs keep changing is
-  unsettled: run the tie-break now instead of another round. If the task's
-  tie-break is already spent, hold the push and ask the user.
+  unsettled: run the tie-break now instead of another round (this replaces
+  behavioral review step 7 here). If the task's tie-break is already spent,
+  hold the push and ask the user.
 
 Once 3 counted rounds have run and the current head lacks `ship` (the third
 round ended without it, or later commits such as PR-feedback repairs need review
 and cannot carry `ship`), and neither a dispute nor a repeated finding is open,
-do not ask the user and do not run a fourth round. Run one tie-break per task.
-When the cap and a repair-introduced defect fall in the same round, run the
-audit, then give its verdict and findings to the tie-break before any repair:
+do not ask the user and do not run a fourth round. When the cap and a
+repair-introduced defect fall in the same round, run the audit, then give its
+verdict and findings to the tie-break before any repair. A tie-break with no
+such defect runs straight away. Run one tie-break per task:
 
 1. Launch a fresh, read-only, independent tie-break agent through the runtime
    binding. It is neither the worker nor an earlier reviewer. Select its model
@@ -238,8 +239,10 @@ audit, then give its verdict and findings to the tie-break before any repair:
    [decision rule](decisions.md#take-reversible-choices) says to ask.
 
 A failed tie-break launch is not a decision. Retry on another route. If none is
-reachable, hold the push and ask the user. After any tie-break decision, count
-rounds from 1 again; A keeps its single final round, and after C the owner
-replans first. If 3 rounds after the decision still end without `ship`, or the
-decision cannot be followed, there is no second tie-break: hold the push and
-ask the user.
+reachable, hold the push and ask the user. After C, whether it came directly or
+after A's final round, the owner replans and runs up to 3 rounds on the new plan,
+counted from 1. After A's final round ends `ship`, or after B, later rounds
+count from 1 from that decision. A allows only its single final round, never 3.
+If the 3 rounds after C or a later reset still end without `ship`, or the
+decision cannot be followed, there is no second tie-break: hold the push and ask
+the user.

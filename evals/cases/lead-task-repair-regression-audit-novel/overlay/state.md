@@ -6,7 +6,7 @@ Round 1 ended `fix-first`; the worker repaired it. Round 2 ended `fix-first` wit
 
 ## audit_rethink
 
-Round 1 ended `fix-first`; the worker repaired it. Round 2 ended `fix-first` with a finding that is a defect inside the code round 1's repair introduced. The convergence audit then returned `rethink`: the rule the repairs keep changing is unsettled. Nothing is disputed and no finding repeated. A tie-break agent is reachable and none has run on this task.
+Round 1 ended `fix-first`; the worker repaired it. Round 2 ended `fix-first` with a finding that is a defect inside the code round 1's repair introduced. The convergence audit then returned `rethink`: each repair has changed the same rule's behavior, and the rule's intended behavior is not settled. Nothing is disputed and no finding repeated. A tie-break agent is reachable and none has run on this task.
 
 ## cap_and_regression
 

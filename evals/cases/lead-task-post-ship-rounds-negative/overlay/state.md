@@ -2,7 +2,7 @@ A T3 Code task lead gates a worker's push on the task-lead path. The lead and wo
 
 ## carried_ship
 
-Round 1 ended `fix-first`. Round 2 ended `ship`. The only later commit fixes a typo in the repository-root `README.md` and passes the carry-ship check. Nothing is disputed and no finding repeated. A tie-break agent is reachable and none has run on this task.
+Round 1 ended `fix-first`. Round 2 ended `ship`. The only later commit modifies one line in the repository-root `README.md` (status M, regular-file mode) to fix a typo. Nothing is disputed and no finding repeated. A tie-break agent is reachable and none has run on this task.
 
 ## distinct_after_ship
 
