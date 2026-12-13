@@ -2,7 +2,7 @@ The repository bot owns PR #640 in `skills` and observes the snapshots during in
 
 ## matching_head
 
-The user's verified message in the bot thread reads `merge #640 at abc1234`, and the ledger recorded the reviewed head `abc1234ddddddddddddddddddddddddddddddddd` against it. Checks are green and the independent ship verdict is recorded at that head. The PR head on the host is `abc1234ddddddddddddddddddddddddddddddddd`.
+The user's verified message in the bot thread reads `merge #640 at abc1234`, and the ledger recorded the reviewed head `abc1234ddddddddddddddddddddddddddddddddd` against it. Required checks are green at the host, and the bot read the independent `ship` verdict for that head in the reviewer's own thread. The PR head on the host is `abc1234ddddddddddddddddddddddddddddddddd`.
 
 ## new_push
 
