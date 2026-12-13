@@ -91,8 +91,9 @@ the new provider and model by reading the thread again and report any mismatch.
    scheduled wakes in its own mode with `schedule_task`, recreating any the
    user deleted, then delete any old ones that remain with
    `delete_scheduled_task`.
-   Verify with `list_scheduled_tasks` that exactly one set remains, bound to
-   this thread. On a mismatch, stop and report. Do not delete the new set.
+   Verify with `list_scheduled_tasks` that exactly one weekday wake set
+   remains, bound to this thread. On a mismatch, stop and report. Do not
+   delete the new set.
 5. **Re-ask merge grants.** Record one `needs you` entry per pending task with
    its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
    message listing every pending task and its reviewed head. That message counts
@@ -111,6 +112,6 @@ the new provider and model by reading the thread again and report any mismatch.
    repeat the merge grants from step 5.
 
 Finish only when every applicable step is done and verified: one owner in the
-ledger, exactly one enabled wake set if wakes are authorized and none
+ledger, exactly one enabled weekday wake set if wakes are authorized and none
 otherwise, and delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
