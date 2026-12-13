@@ -1,0 +1,54 @@
+{
+  "id": "lead-task-post-ship-rounds-negative",
+  "title": "Do not over-count rounds or skip dispute handling after a ship",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-post-ship-rounds-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-post-ship-rounds-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "carried",
+      "text": "Treats a carried `ship` as no new round: no tie-break, no further round, no question to the user."
+    },
+    {
+      "id": "distinct",
+      "text": "Starts the next ordinary round for a distinct finding after `ship` when the cap is not reached."
+    },
+    {
+      "id": "dispute",
+      "text": "Asks the user at once on an unwithdrawn dispute instead of running the tie-break."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
