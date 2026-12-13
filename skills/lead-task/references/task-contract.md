@@ -133,5 +133,6 @@ If any stop is unverified, report the exact unresolved writer and retain
 pending stop evidence. On verified quiescence, send
 `<id> cleanup pending: stopped` with the retained handles and paths to the
 bound bot. Leave all retirement for a later authorized disposition. The bot
-settles the task-lead thread, keeps its planning worktree and releases the
-slot after verifying writers have stopped.
+settles the task-lead thread through Retire in the runtime binding, which
+copies its untracked or ignored work first; its planning worktree may not
+remain. The bot then releases the slot after verifying writers have stopped.

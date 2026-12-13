@@ -149,9 +149,7 @@ worker path and for investigations.
    the checkout root and outside every checkout, and records the copied paths
    in the row (bot) or task state (task lead). It also saves uncommitted tracked
    changes there as a `git diff` patch. A checkout with no untracked or ignored
-   work and no uncommitted tracked changes needs no copy. Apply the
-   [checkout-lifecycle](../../implement-with-subagents/references/checkout-lifecycle.md#retire)
-   retain rules for tracked changes and locks.
+   work and no uncommitted tracked changes needs no copy.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
    worktree list can omit detached checkouts. Record a host-cleanup handoff

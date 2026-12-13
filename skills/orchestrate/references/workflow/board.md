@@ -120,10 +120,11 @@ worker-path row use the existing abandonment route.
 Verify `<id> cleanup pending: stopped` from the bound task lead and read back
 that its worker and reviewer have stopped. Through Retire, settle the task
 lead; its planning worktree may not remain, and the copied paths stay in the
-row. Keep the branch, PR, worktrees and retained handles in the resumable row. Persist any pending settlement,
-release the slot once writers are verified stopped, and sync the stop through
-[the claim procedure](#admit-and-sync) when board writes are available. Reconcile unknown stop delivery or
-writer state before releasing capacity.
+row. Keep the branch, PR, worktrees and retained handles in the resumable
+row. Persist any pending settlement, release the slot once writers are
+verified stopped, and sync the stop through
+[the claim procedure](#admit-and-sync) when board writes are available.
+Reconcile unknown stop delivery or writer state before releasing capacity.
 
 Resume the same row through ordinary admission only after the user re-adds
 the label in a new qualifying event, or gives a new verified instruction in
