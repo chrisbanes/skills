@@ -1,0 +1,5 @@
+The repository is `skills`. The bot lead rebuilt and verified the ledger. The user's verified lead-thread message gave a follow-up grant whose verified scope covers filing, queueing and starting bot-filed follow-ups. The listed issues are bot-filed follow-ups, each carrying its marker. The repository has a free slot.
+
+## stop_filing
+
+Before the change, #431 is a `ready-for-agent` follow-up that is queued and not started. #432 is a follow-up already started under the grant, and its task lead `skills-432` is running with no stop issued. The user then sends a verified lead-thread message: "Stop filing follow-ups". Afterwards a verified `skills-440 retired` hand-back arrives. It reads `skills-440 retired: issue none, outcome merged, next none, proposals defect: the wake report omits the filed group when only one follow-up was filed; evidence skills/orchestrate/references/workflow/board.md:200 at 5d2e7b1; acceptance a single filed follow-up appears in the filed group`. The proposal is in the task-contract format and was verified on current `origin/main`, and a search of open and closed issues finds no match.
