@@ -15,10 +15,10 @@ Only the reviewer may withdraw its finding.
 Send repairs to the original worker and follow the planned review route for
 rechecks. Apply the
 [review-round rule](../../../lead-task/references/review.md#escalate-review-rounds)
-with the bot as owner: escalate disputes and repeated findings, and run the
-tie-break after round 3 without ship. The bot records the tie-break decision
-in the task's ledger row and files any follow-up issue itself. Require ship on
-the exact clean head before every push.
+with the bot as owner. The bot records the tie-break decision in the task's
+ledger row. It files a follow-up issue only where it has tracker-create
+authority, otherwise it records the findings in the ledger row and reports them
+to the user. Require ship on the exact clean head before every push.
 
 ## Verify delivery
 

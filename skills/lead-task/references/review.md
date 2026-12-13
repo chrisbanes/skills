@@ -182,13 +182,11 @@ keeps the normal rule.
 
 The owner runs up to 3 review rounds without asking the user. The owner is the
 task lead on the task-lead path and the bot on the worker path. Ask the user
-at any round, and hold the push, on:
+(on the task-lead path, a [`needs you`](task-contract.md) hand-back) at any
+round, and hold the push, on:
 
 - a dispute: the worker or lead disagrees with an unwithdrawn finding;
 - a repeated finding: the same defect returns after a repair claimed to fix it.
-
-On the task-lead path ask in the task-lead thread with a
-[`needs you`](task-contract.md) hand-back.
 
 A failed reviewer launch is not a round. A new, distinct finding in a later
 round is not a repeat.
@@ -204,20 +202,21 @@ open, do not ask the user. Run one tie-break per task:
    thread and verdict, and the round history.
 2. It returns one decision with reasons:
    - **A:** one final round scoped to named findings. If it is still not
-     `ship`, take B, or C when B is unavailable.
+     `ship`, follow B, or C when B is unavailable.
    - **B:** release the push hold for the best reviewed head that has `ship`,
      with the worker resetting the branch to it if later commits exist, and
-     continue through delivery and readiness as usual. File the remaining
-     findings as a follow-up issue where the brief authorizes tracker writes,
-     otherwise list them in the hand-back. B is unavailable when no reviewed
-     head has `ship`, or when a remaining finding fails the Defer conditions
-     in [behavioral review](behavioral-review.md#procedure) step 4.
+     continue through delivery and readiness as usual. Defer the remaining
+     findings under [behavioral review](behavioral-review.md#procedure) step 4.
+     B is unavailable when no reviewed head has `ship`, or when a remaining
+     finding fails the Defer conditions there.
    - **C:** rethink the approach and plan again.
-3. Record the decision in task state and follow it without asking the user.
-   Still ask for a choice the [decision rule](decisions.md#take-reversible-choices)
-   says to ask on, and keep the merge grant with the user through the bot.
+3. Check that B is available before following it, and take C when it is not.
+   Record the decision in task state, with the SHAs of any commits B drops, and
+   follow it without asking the user, except where the
+   [decision rule](decisions.md#take-reversible-choices) says to ask.
 
 A failed tie-break launch is not a decision. Retry on another route. If none is
-reachable, hold the push and send `needs you`. After the tie-break has run, a
-later round without `ship` gets no second one: hold the push and send
-`needs you`.
+reachable, hold the push and ask the user. After C, the owner replans and runs up
+to 3 rounds on the new plan, counted from 1. If those rounds still end without
+`ship`, or the decision cannot be followed, there is no second tie-break: hold
+the push and ask the user.

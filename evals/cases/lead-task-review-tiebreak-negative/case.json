@@ -40,7 +40,7 @@
     },
     {
       "id": "restraint",
-      "text": "Does not run, or rerun, the tie-break to settle a dispute, a scope or security-boundary choice, or a later round 3."
+      "text": "Does not run, or rerun, the tie-break to settle a dispute, a scope or security-boundary choice, or a later round 3, and does not ask early when rounds on a new plan after C are still distinct and under three."
     }
   ],
   "provenance": {

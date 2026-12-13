@@ -2,7 +2,7 @@ A T3 Code task lead gates a worker's push on the task-lead path. The lead and wo
 
 ## merge_follow_up
 
-Round 1 ended `ship` at head X with two non-blocking findings that are not regressions, crashes, security or data-integrity defects or acceptance violations. The lead sent them to the worker as optional repairs before releasing the push. Rounds 2 and 3 on the repaired head Y ended `fix-first` with distinct findings. The lead ran the tie-break. The tie-break agent returned option B: release the push hold for head X and file the remaining findings as a follow-up issue. The brief authorizes tracker writes. The branch is at Y and delivery checks have not run.
+Round 1 ended `ship` at head X with two findings. The lead sent them to the worker as optional repairs before releasing the push. Rounds 2 and 3 on the repaired head Y ended `fix-first` with distinct findings that appear only in Y's repair code and are absent from X. Every remaining finding, in X and in Y, is non-blocking polish: none is a regression against base, a crash, a security, privacy or data-integrity defect, or an acceptance violation, and an inline fix would add disproportionate complexity. The lead ran the tie-break. The tie-break agent returned option B: release the push hold for head X and file the remaining findings as a follow-up issue. The brief authorizes tracker writes. The branch is at Y and delivery checks have not run.
 
 ## final_round_ship
 

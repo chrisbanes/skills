@@ -10,4 +10,8 @@ The lead and worker agree with every finding. Rounds 1, 2 and 3 ended `fix-first
 
 ## tie_break_spent
 
-The lead and worker agree with every finding. The tie-break agent returned option C and the lead planned again within the admission. Rounds 1, 2 and 3 on the new plan ended `fix-first` with distinct findings. Nothing is disputed and no finding repeated.
+The lead and worker agree with every finding. The tie-break agent returned option C and the lead replanned within the admission. Rounds 1, 2 and 3 on the new plan ended `fix-first` with distinct findings. Nothing is disputed and no finding repeated.
+
+## new_plan_round_two
+
+The lead and worker agree with every finding. The tie-break agent returned option C and the lead replanned within the admission. Rounds 1 and 2 on the new plan ended `fix-first` with distinct findings. Nothing is disputed and no finding repeated.
