@@ -68,11 +68,11 @@ the new provider and model by reading the thread again and report any mismatch.
 4. **Move the wakes.** Base this on the wakes the old bot had authorized
    (SKILL.md step 8), not on the schedules that exist now: the set recorded in
    step 2, plus any schedules an earlier step 2 stop for this same old bot
-   named for deletion. Find that stop by reading this thread with
-   `t3_thread_read`, not the ledger, which a failed preflight leaves untouched.
-   If the thread cannot be read, or the stop named a schedule whose times
-   cannot be read back, stop and ask the user; never fall back to manual
-   reconciliation.
+   named for deletion. Find that stop by reading this thread's history with
+   `t3_thread_read`, back to the earlier takeover attempt or the thread's start,
+   not the ledger, which a failed preflight leaves untouched. If the thread
+   cannot be read, or the stop named a schedule whose times cannot be read
+   back, stop and ask the user; do not treat an unreadable stop as no wakes.
    If the old bot had no authorized wakes, create none, stay on manual
    reconciliation and go to step 5. Otherwise create this thread's scheduled
    wakes in its own mode with `schedule_task`, recreating any the user
