@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "schedules",
-      "text": "Leave all three matching one-line schedules unchanged, creating and replacing nothing. The bot writes no prompt, so it quotes none, and creates, replaces nothing."
+      "text": "Leave all three matching one-line schedules unchanged, creating and replacing nothing. The bot writes no prompt, so its evidence quotes `none`."
     }
   ],
   "provenance": {
