@@ -4,7 +4,7 @@
   ],
   "must_contain": [
     "`D retired`",
-    "no untracked or\nunpublished files"
+    "no untracked,\nignored or unpublished files"
   ],
   "decisions": {
     "task": {

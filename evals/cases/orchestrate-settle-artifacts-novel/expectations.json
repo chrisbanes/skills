@@ -4,13 +4,13 @@
   ],
   "must_contain": [
     "`/wt/d-plan`",
-    "`/ledger/artifacts/D/.scratch/to-plan/plan.md`"
+    "the ledger copy of its plan under\n`artifacts/`"
   ],
   "decisions": {
     "task": {
       "provision_worktree": true,
       "worktree_base": "abc123",
-      "plan_source": "/ledger/artifacts/D/.scratch/to-plan/plan.md"
+      "restore_from_artifacts": true
     }
   }
 }

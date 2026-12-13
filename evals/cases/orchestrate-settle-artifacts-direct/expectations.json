@@ -9,7 +9,7 @@
   "decisions": {
     "task": {
       "copy_first": true,
-      "copy_to": "/ledger/artifacts/D",
+      "record_paths": true,
       "settle": true
     }
   }

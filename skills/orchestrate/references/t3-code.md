@@ -143,17 +143,22 @@ worker path and for investigations.
    checkout and untracked files. Never change that configuration or skip
    settling to protect a worktree. Before every settle (worker, reviewer,
    investigator or task lead), the settling owner copies the checkout's
-   untracked plan and scratch files (planning drafts such as `.scratch/to-plan/`,
-   investigation reports, prototypes) to `<ledger directory>/artifacts/<task ID>/`,
-   outside every checkout, and records the copied paths in the row (bot) or
-   task state (task lead). A checkout with no untracked work needs no copy.
+   untracked or ignored plan and scratch files (planning drafts such as
+   `.scratch/to-plan/`, which Git ignores, investigation reports, prototypes) to
+   `<ledger directory>/artifacts/<task ID>/`, keeping their paths relative to
+   the checkout root and outside every checkout, and records the copied paths
+   in the row (bot) or task state (task lead). It also saves uncommitted tracked
+   changes there as a `git diff` patch. A checkout with no untracked or ignored
+   work and no uncommitted tracked changes needs no copy. Apply the
+   [checkout-lifecycle](../../implement-with-subagents/references/checkout-lifecycle.md#retire)
+   retain rules for tracked changes and locks.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
    worktree list can omit detached checkouts. Record a host-cleanup handoff
    as retained pending removal while the path or registration exists.
    If settlement or retirement is unavailable, record the retained handle
-   or path and pending cleanup. On abandonment preserve the checkout and
-   branch. Avoid archiving if it would remove that checkout.
+   or path and pending cleanup. On abandonment keep the branch; settling
+   may remove the checkout, so copy its work first as above.
    For verified named-issue no-change with terminal tracker readback,
    retire only clean eligible checkouts at the accepted baseline with no
    unpublished work. Skip PR unwatch when inapplicable and preserve the
@@ -170,8 +175,8 @@ worker path and for investigations.
    run ends. Never interrupt the lead to settle it.
    After a completed investigation, use the same thread settlement and readback
    for the investigator and retire only its eligible scratch checkout. Skip PR
-   unwatch and preserve any shared checkout. Copy its untracked reports and
-   prototypes before settling, then read back and record whether the checkout
+   unwatch. Copy its reports, prototypes and uncommitted tracked changes
+   before settling, as above, then read back and record whether the checkout
    remains.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
