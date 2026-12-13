@@ -2078,6 +2078,17 @@ class GradleRunWorkflowTest(GradleRunTestCase):
             with self.subTest(line=line):
                 self.assertEqual(GRADLE_RUN.redact(line), expected)
 
+    def test_redaction_masks_next_line_secret_after_authorization(self) -> None:
+        cases = {
+            '{"authorization": "Basic x", "password":\n"hunter2"}': '{"authorization": [REDACTED]\n[REDACTED]',
+            "authorization=x token:\nsecretvalue": "authorization=[REDACTED]\n[REDACTED]",
+            "authorization: x api key:\nsecretvalue": "authorization: [REDACTED]\n[REDACTED]",
+            "authorization: x token=\nsecretvalue": "authorization: [REDACTED]\n[REDACTED]",
+        }
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                self.assertEqual(GRADLE_RUN.redact(line), expected)
+
     def test_redaction_masks_quoted_spaced_key(self) -> None:
         self.assertEqual(GRADLE_RUN.redact('"api key": "hunter2secret"'), '"api key": [REDACTED]')
 
