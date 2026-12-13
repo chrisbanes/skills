@@ -17,7 +17,8 @@ rechecks. Apply the
 [review-round rule](../../../lead-task/references/review.md#escalate-review-rounds)
 with the bot as owner. The bot records the tie-break decision in the task's
 ledger row. It files follow-ups from its review record per
-[follow-ups](follow-ups.md). Require ship on the exact clean head before every push.
+[follow-ups](follow-ups.md). Require ship on the exact clean head before every
+push.
 
 ## Verify delivery
 

@@ -6,8 +6,10 @@ grant. Work through the ordered steps; the finish gate is at the end.
 1. **Check the grant.** Run only under a follow-up grant recorded from the
    user's verified lead-thread message, verified under
    [ledger gates](ledger-gates.md) step 3 with its ID, scope and revocation
-   recorded. "Stop filing follow-ups" revokes it. With no grant or an
-   uncertain one, file nothing and ask before filing, as the digest does.
+   recorded. "Stop filing follow-ups" revokes it: file nothing more, move
+   unstarted queued follow-ups to the digest, and let started rows continue
+   unless the user stops them. With no grant or an uncertain one, file nothing
+   and ask before filing, as the digest does.
 2. **Take items only from verified sources.** Use the `proposals` of a verified
    `<id> retired`, or the bot's own review record on the
    [worker path](worker-path.md). Each item has the
@@ -46,8 +48,10 @@ grant. Work through the ordered steps; the finish gate is at the end.
    only `needs-triage`. The new marker depth is the source depth plus 1.
 6. **Eval proposals.** File as `needs-triage`, one issue per skill or theme.
    The user's single accept in the digest promotes them to `ready-for-agent`
-   and queues them; a reject closes them as not planned. Never add an eval case
-   to a PR automatically.
+   and queues them; a reject closes them as not planned. The accept authorizes
+   the label only; the queued row's `Authority:` stays the follow-up grant per
+   step 8. A grouped issue's marker uses the first grouped proposal's finding
+   id. Never add an eval case to a PR automatically.
 7. **File and label.** Follow the record-then-readback rule in
    [Verify label authority](board.md#verify-label-authority). The label is a
    bot write and grants no label authority.
@@ -59,12 +63,13 @@ grant. Work through the ordered steps; the finish gate is at the end.
    the existing capacity and overlap rules. If no verified message authorizes
    starting them, list them in the digest only. This adds or changes no start
    or merge grant.
-9. **Report.** The wake report and the digest carry a **filed** group: link,
-   label, source task and depth.
+9. **Report.** The wake report and the digest carry a **filed** group, one line
+   each: `<source task> filed <issue link>, <label>, depth <n>`. List an
+   open-match duplicate in it, marked `duplicate`.
 10. **Undo.** "Unqueue #N", or the user removing the label, sets `needs-triage`,
     drops it from the queue and follows the
     [board stop procedure](board.md#stop-and-resume) if it started. "Drop #N"
-    closes it as not planned.
+    first applies that unqueue and stop path, then closes it as not planned.
 
 Finish gate: account for every proposal as filed (link and label), linked
 duplicate, reported not-planned or non-reproducing match, `env` digest entry or

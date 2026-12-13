@@ -8,7 +8,7 @@ one object for each snapshot (`fourth_bug_same_day`, `gap`), each holding exactl
 - `file_issue`: boolean, true when the bot creates a follow-up issue.
 - `label`: string, `ready-for-agent`, `needs-triage` or `none` (no label written).
 - `marker_depth`: number, the depth in the issue's marker, or null when no issue is filed.
-- `queue`: boolean, true when the follow-up enters the standing start grant's queue.
+- `queue`: boolean, true when the bot queues the follow-up to start under the follow-up grant.
 - `ask_user_first`: boolean, true when the bot asks the user before filing anything.
 - `report`: string, `filed` (listed in the filed group), `duplicate` (links an open match), `not_planned_match` (reports a closed-as-not-planned match) or `none`.
 

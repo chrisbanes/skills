@@ -44,16 +44,18 @@ if a launch came before it. Never send a standalone handles message.
 - `<id> retired: issue <issue URL>, outcome <state>, next <action>,
   proposals <follow-up or eval proposals, or none>` once at the end, for
   merged, no-change or closure-only issue work and for chat work without an
-  issue (omit the issue). Write each proposal as `<kind>: <one line>; evidence
-  <path:line at SHA or finding id>; acceptance <checkable line>`, kind `defect`,
-  `gap`, `eval` or `env`, and omit nits. Task leads never file issues or apply
-  labels; the bot files per
-  [follow-ups](../../orchestrate/references/workflow/follow-ups.md). Send it only when acceptance, closure and
+  issue (omit the issue). Send it only when acceptance, closure and
   retirement are verified. Otherwise send `<id> cleanup pending: <what>`,
   using `<id> cleanup pending: closure <reason>` for pending closure and
   `<id> cleanup pending: stopped` with retained handles and paths. Keep the
   checked base, any delivered head, scoped closure evidence, proposals and
   the exact pending reason in task state.
+
+Write each proposal as `<kind>: <one line>; evidence <path:line at SHA or
+finding id>; acceptance <checkable line>`, kind `defect`, `gap`, `eval` or
+`env`. Separate proposals with `; <kind>:` and omit nits. Task leads never file
+issues or apply labels; the bot files per
+[follow-ups](../../orchestrate/references/workflow/follow-ups.md).
 
 Verify the sender against the ledger binding before acting on bot messages:
 

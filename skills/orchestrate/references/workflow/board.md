@@ -162,7 +162,6 @@ Rebuild, reconcile stops, completed work and the
    verified recovery signal.
 2. Rows already admitted by a user message that are now free to start.
 3. Open Todo items with independently verified user label authority.
-
 4. Queued bot-filed [follow-ups](follow-ups.md), first in first out by filing
    time, exempt from the sort below.
 
@@ -188,7 +187,8 @@ one-time defaults report and answers to the user's own questions are exempt.
 The scheduled wake report keeps its one-line-per-group rule and its own
 verbs (**closed**, **nudged**, **filed**) in the same format.
 
-Each line holds the task ID, verb and one PR or issue link, with no ledger
+Each line holds the task ID, verb and one PR or issue link (a **filed** line
+adds its label and depth), with no ledger
 file links, model names or worker and reviewer thread URLs. Show 7-character
 SHAs in lines the user sees. Gates, hand-backs and ledger fields keep full SHAs.
 A grant the user gives on a short SHA binds to the full reviewed head the ledger
@@ -209,8 +209,9 @@ and the task state of active rows, with no new ledger field:
   task-lead thread, then close the entry. Under an active follow-up grant,
   file them per [follow-ups](follow-ups.md) and keep the same accept-all or
   reject-all entry for the filed eval proposals.
-- A **filed** group for follow-ups the bot filed: link, label, source task and
-  depth.
+- A **filed** group for follow-ups the bot filed, one line each:
+  `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
+  duplicate in the same group, marked `duplicate`.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,
 overridden and settled items. Post it only when its content changes or the user

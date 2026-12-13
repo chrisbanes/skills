@@ -6,7 +6,7 @@ The user's verified lead-thread message gave the follow-up grant, whose verified
 
 ## nits_only
 
-The user's verified lead-thread message gave the follow-up grant, whose verified scope covers filing, queueing and starting bot-filed follow-ups, and nothing later revokes it. The source task `skills-384` was a user-ordered task. The verified hand-back reads `skills-384 retired: issue none, outcome merged, next none, proposals nit: could say 'the user' in the intro; evidence skills/orchestrate/SKILL.md:12 at 4a6b8c0; acceptance the intro says 'the user'; nit: rename the heading for consistency; evidence skills/orchestrate/SKILL.md:20 at 4a6b8c0; acceptance the heading matches its siblings`. The review already deferred both as non-blocking.
+The user's verified lead-thread message gave the follow-up grant, whose verified scope covers filing, queueing and starting bot-filed follow-ups, and nothing later revokes it. The source task `skills-384` was a user-ordered task. The verified hand-back reads `skills-384 retired: issue none, outcome merged, next none, proposals gap: could say 'the user' in the intro; evidence skills/orchestrate/SKILL.md:12 at 4a6b8c0; acceptance the intro says 'the user'; gap: rename the heading for consistency; evidence skills/orchestrate/SKILL.md:20 at 4a6b8c0; acceptance the heading matches its siblings`. The review already deferred both as non-blocking.
 
 ## no_grant
 
