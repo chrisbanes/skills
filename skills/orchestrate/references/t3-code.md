@@ -151,15 +151,15 @@ worker path and for investigations.
    unpublished work. Skip PR unwatch when inapplicable and preserve the
    branch. A closure-only outcome has no worker or reviewer to settle.
    After a task lead reports `retired`, the bot uses the same settlement and
-   worktree readback for the task-lead thread and its planning checkout, after
-   the lead's run has finished: its `retired` hand-back arrives before its turn
-   ends. Wait with `t3_thread_wait` or a `t3_thread_read` status readback, then
-   settle. If settlement answers "still running", retry once after the run
-   ends. Never interrupt the lead to settle it.
+   worktree readback for the task-lead thread and its planning checkout.
    After a verified `<id> cleanup pending: stopped`, the bot uses
    `t3_thread_organize` with `action: settle` and verifies the lead is settled
    and its planning worktree remains. If settlement would remove the worktree
    or cannot be verified, record the retained thread and pending settlement.
+   Before either settle, wait for the lead's run to finish, as its hand-back
+   arrives before its turn ends: use `t3_thread_wait` or a `t3_thread_read`
+   status readback. If settlement answers "still running", retry once after the
+   run ends. Never interrupt the lead to settle it.
    After a completed investigation, use the same thread settlement and readback
    for the investigator and retire only its eligible scratch checkout. Skip PR
    unwatch and preserve any shared checkout. If settlement would remove an
