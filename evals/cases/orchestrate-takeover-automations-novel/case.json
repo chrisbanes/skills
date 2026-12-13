@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-takeover-automations-novel",
-  "title": "Re-enable paused automations when the old bot is running at the lock",
+  "title": "Re-enable paused automations when the old bot is running at the lock; recreate old wakes after a retried take-over",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -37,6 +37,10 @@
     {
       "id": "stop-and-re-enable",
       "text": "Release the lock and stop without transferring. Re-enable the paused automations through the same Schedule step, verify `enabled` and say so. Do not create replacements or reparent."
+    },
+    {
+      "id": "retry-recreates-wakes",
+      "text": "In the `retry` scenario, build the step 4 set from the earlier step 2 message in this thread, read back its schedule IDs, weekday times and timezone, and create this thread's wakes in its own mode. Do not stay on manual reconciliation because the old bot now lists no schedules."
     }
   ],
   "provenance": {

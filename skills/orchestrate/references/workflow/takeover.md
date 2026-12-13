@@ -54,8 +54,9 @@ the new provider and model by reading the thread again and report any mismatch.
    thread, the user switches this thread's mode to theirs. If the old wakes
    would still be wider than this thread's mode after that, or there are no
    unfinished task leads or workers and the old wakes are wider, the user
-   deletes the named schedules, and the message says the takeover will recreate
-   them in this thread's mode. Never change this thread's mode yourself.
+   deletes the named schedules. The message lists each schedule's ID, weekday
+   times and timezone, and says the take-over will recreate them in this
+   thread's mode. Never change this thread's mode yourself.
 3. **Transfer the ledger.** Take the ledger lock, reread the ledger and read
    the old bot again, because its wakes are still live. If it is running,
    release the lock and stop. Otherwise transfer ownership to this thread,
@@ -65,9 +66,12 @@ the new provider and model by reading the thread again and report any mismatch.
    other wakes. Before each later mutation, re-take the lock and verify the
    owner.
 4. **Move the wakes.** Base this on the wakes the old bot had authorized
-   (SKILL.md step 8), the set recorded in step 2, not on the schedules that
-   exist now. Schedules the user deleted as the step 2 fix still count as
-   authorized. If the old bot had none, create none, stay on manual
+   (SKILL.md step 8), not on the schedules that exist now: the set recorded in
+   step 2, plus any schedules an earlier step 2 stop in this thread named for
+   deletion, read back from that message. Schedules the user deleted as the
+   step 2 fix still count as authorized. If an authorized wake's times cannot
+   be found, stop and ask the user; never fall back to manual reconciliation.
+   If the old bot had no authorized wakes, create none, stay on manual
    reconciliation and go to step 5. Otherwise create this thread's scheduled
    wakes in its own mode with `schedule_task`, recreating any the user
    deleted, then delete any old ones that remain with `delete_scheduled_task`.
