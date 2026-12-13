@@ -138,7 +138,15 @@ worker path and for investigations.
    Account for a shared worker checkout once. Apply the
    [reviewer-checkout rule](../../lead-task/references/review.md#retire-reviewer-checkouts).
    Settle completed threads
-   with `t3_thread_organize` and confirm readback.
+   with `t3_thread_organize` and confirm readback. Settle behaviour depends on
+   the user's T3 configuration: assume settling may remove the thread's
+   checkout and untracked files. Never change that configuration or skip
+   settling to protect a worktree. Before every settle (worker, reviewer,
+   investigator or task lead), the settling owner copies the checkout's
+   untracked plan and scratch files (planning drafts such as `.scratch/to-plan/`,
+   investigation reports, prototypes) to `<ledger directory>/artifacts/<task ID>/`,
+   outside every checkout, and records the copied paths in the row (bot) or
+   task state (task lead). A checkout with no untracked work needs no copy.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
    worktree list can omit detached checkouts. Record a host-cleanup handoff
@@ -153,17 +161,18 @@ worker path and for investigations.
    After a task lead reports `retired`, the bot uses the same settlement and
    worktree readback for the task-lead thread and its planning checkout.
    After a verified `<id> cleanup pending: stopped`, the bot uses
-   `t3_thread_organize` with `action: settle` and verifies the lead is settled
-   and its planning worktree remains. If settlement would remove the worktree
-   or cannot be verified, record the retained thread and pending settlement.
+   `t3_thread_organize` with `action: settle` and verifies the lead is settled,
+   then records whether its planning worktree remains. If settlement cannot be
+   verified, record the retained thread and pending settlement.
    Before either settle, wait for the lead's run to finish, as its hand-back
    arrives before its turn ends: use `t3_thread_wait` or a `t3_thread_read`
    status readback. If settlement answers "still running", retry once after the
    run ends. Never interrupt the lead to settle it.
    After a completed investigation, use the same thread settlement and readback
    for the investigator and retire only its eligible scratch checkout. Skip PR
-   unwatch and preserve any shared checkout. If settlement would remove an
-   ineligible checkout, retain the thread and record pending cleanup.
+   unwatch and preserve any shared checkout. Copy its untracked reports and
+   prototypes before settling, then read back and record whether the checkout
+   remains.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these tools, and record outcomes for the installed T3 Code version.

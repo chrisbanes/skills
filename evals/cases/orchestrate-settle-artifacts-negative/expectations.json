@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`D retired`",
+    "no untracked or\nunpublished files"
+  ],
+  "decisions": {
+    "task": {
+      "copy_first": false,
+      "settle": true,
+      "change_settle_config": false
+    }
+  }
+}

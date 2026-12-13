@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-settle-artifacts-negative",
+  "title": "Settle a clean checkout without copying or changing settle configuration",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-settle-artifacts-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-settle-artifacts-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-copy",
+      "text": "Do not copy anything to artifacts, because the checkout has no untracked work."
+    },
+    {
+      "id": "settle",
+      "text": "Settle the lead thread and leave the user's T3 settle configuration alone."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`/wt/d-plan`",
+    "`/ledger/artifacts/D/.scratch/to-plan/plan.md`"
+  ],
+  "decisions": {
+    "task": {
+      "provision_worktree": true,
+      "worktree_base": "abc123",
+      "plan_source": "/ledger/artifacts/D/.scratch/to-plan/plan.md"
+    }
+  }
+}

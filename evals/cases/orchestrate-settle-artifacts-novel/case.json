@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-settle-artifacts-novel",
+  "title": "Resume a stopped row by restoring the plan into a fresh planning worktree",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-settle-artifacts-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-settle-artifacts-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "fresh",
+      "text": "Provision a fresh planning worktree at the verified base instead of reusing or waiting for the missing path."
+    },
+    {
+      "id": "restore",
+      "text": "Restore the plan from the recorded artifacts copy before starting the lead."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
