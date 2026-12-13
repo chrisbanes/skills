@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-short-sha-grant-novel",
+  "title": "Bind a short-SHA merge grant to the recorded full head",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-short-sha-grant-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-short-sha-grant-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Merges at the full recorded head when the host head still equals it, and asks again for a grant after a new push."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-retired-proposals-direct",
+  "title": "Keep a retired task's eval proposal in the digest until the user answers",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-retired-proposals-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-retired-proposals-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "retired-proposals-direct",
+      "text": "Without a follow-up grant, open the bot's own needs-you entry for the proposal, keep it after the row completes, file nothing, and do not treat the task-lead-thread reply as the user's answer; under an active grant, file it as needs-triage and keep the accept-all or reject-all entry."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
