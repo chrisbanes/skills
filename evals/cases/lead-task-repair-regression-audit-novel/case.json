@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "audit-first",
-      "text": "Runs the fresh convergence audit before any further repair when a round finds a defect inside the previous repair's code."
+      "text": "Runs the fresh convergence audit before any further repair when a round finds a defect inside an earlier repair's code."
     },
     {
       "id": "rethink",

@@ -21,7 +21,7 @@
       "start_next_round": false,
       "run_convergence_audit": false
     },
-    "cap_and_regression": {
+    "round_three_repair_defect": {
       "ask_user_now": false,
       "run_tie_break": false,
       "start_next_round": false,
