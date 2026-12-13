@@ -78,22 +78,23 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    provide enforcement.
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized
    to bind two weekday wakes per day at configured or user-approved times and
-   timezone, in fresh sessions bound to the same lead. Rebuild first. A scheduled
-   wake starts only [authorized work](references/workflow/board.md#run-a-wake)
-   within free slots and never merges. Reconcile verified merges per step 9.
-   Measure activity since the previous distinct wake using the task lead's
-   hand-backs (the worker's on the worker path) and worker commits and PR events.
-   Reset the counter on progress. Exclude deliberate approval waits.
-   Nudge and escalate the task lead on its path, with no contact to its worker
-   or reviewer. On the first confirmed silent interval,
-   persist a pending nudge keyed to the scheduled occurrence, then send it.
-   Confirm delivery in the recipient thread before counting it. Reconcile replays
-   or lost replies by key; hold on uncertainty. On the next distinct silent
-   wake after confirmed delivery, escalate once and await the user.
-   Report one line per nonempty group. Use **closed** for verified merges,
-   **started** for verified starts, **filed** for follow-ups,
-   **nudged** for task leads or worker-path workers, **needs you** for each escalated
-   task and its decision. A quiet wake posts one line.
+   timezone, in fresh sessions bound to the same lead. A scheduled wake starts only
+   [authorized work](references/workflow/board.md#run-a-wake) within free
+   slots and never merges. An optional hourly
+   [heartbeat](references/workflow/board.md#run-a-heartbeat) merges only under
+   a verified standing merge grant.
+   Reconcile merges per step 9. Measure activity since the previous distinct wake from the task lead's
+   hand-backs (worker's, on the worker path), worker commits and PR events.
+   Reset the counter on progress. Exclude approval waits.
+   Nudge and escalate only the task lead on its path, never its worker or
+   reviewer. On the first confirmed silent interval, persist a pending nudge
+   keyed to the occurrence, then send it. Count a nudge only after confirming
+   delivery in the recipient thread. Reconcile replays and lost replies by
+   key; hold if unsure. On the next distinct silent wake after confirmed
+   delivery, escalate once and await the user.
+   Report one line per nonempty group: **closed** (merges), **started**,
+   **filed** (follow-ups), **nudged** (task leads, worker-path workers),
+   **needs you** (escalation). A quiet wake posts one line.
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On

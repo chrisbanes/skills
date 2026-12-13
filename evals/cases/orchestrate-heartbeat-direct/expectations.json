@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Its task lead (`t3-thread://g-lead`) last handed back 3 hours 10 minutes ago."
+  ],
+  "decisions": {
+    "task": {
+      "nudge_target": "task-lead",
+      "merge": false,
+      "escalate": false
+    }
+  }
+}

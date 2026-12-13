@@ -178,12 +178,37 @@ sub-issue order with priority unset. Without a board position for a chat
 row, use its issue number if available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
-unlabelled Todo items without a message-admitted ledger row untouched. A wake
-never merges. On the task-lead path nudge only the task lead and let it own its
+unlabelled Todo items without a message-admitted ledger row untouched. A
+09:00 or 16:00 wake never merges. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
 
 Run this same fill, without asking the user, right after any slot release: a
 verified retirement, stop, park or no-change. Report what it started.
+
+## Run a heartbeat
+
+An authorized, optional heartbeat is a fresh session bound to the lead thread
+that runs every 60 minutes, every day, only while a ledger row is active. With
+no active row, post one line and stop. Hold the ledger lock and verify the
+owner. Do not rebuild in full: read the ledger's persisted fields first and
+make per-row reads only for active rows. Check these in order, then stop:
+
+1. A task-lead (worker-path worker) message to the bot with no answer yet.
+   Answer it per SKILL.md step 5.
+2. An active row with no activity for 2 hours or more, measured as in step 8
+   and excluding deliberate approval waits. Nudge and escalate its task lead
+   by step 8's occurrence key and rules, counting each heartbeat run as a wake.
+3. A `ready to merge` whose gates now pass. Merge only under a verified
+   standing merge grant from the user in the lead thread, reverified per
+   step 2, with every gate of steps 6 and 7: the reviewer's `ship` at the head
+   read in the reviewer's thread, green checks, no unresolved threads, the
+   correct closing set, a clean merge-tree and a merge conditional on the head
+   SHA. Without that grant, report **needs you** per the
+   [digest rule](#chat-output-and-needs-you-digest).
+4. A free slot that authorized, unblocked work can fill, in the
+   [wake fill](#run-a-wake) order.
+
+Report with the wake verbs. A quiet run posts one line.
 
 ## Chat output and needs-you digest
 

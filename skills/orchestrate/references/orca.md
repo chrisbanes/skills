@@ -111,7 +111,10 @@ permission prompt also needs the user; refuse one only with
    `orca orchestration send --delivery queue --to run:<runId> --subject "wake <stable name>"`.
    Verify `enabled`, `timezone` and `nextRunAt` with `orca automations show`,
    because a disabled automation still reports `nextRunAt`. Record both IDs.
-   Then `orca automations run <id>` once and confirm the wake mail in
+   Create the optional [heartbeat](workflow/board.md#run-a-heartbeat) the same
+   way only if `orca automations create --help` offers an hourly interval for
+   every day; otherwise report the gap and use the weekday wakes. Then
+   `orca automations run <id>` once and confirm the wake mail in
    `inbox --terminal run:<runId>`. A run's status is not evidence: Orca can
    record `dispatch_failed` for a run whose agent waited at a first-run
    screen and sent the mail later. Until a wake arrives, use manual

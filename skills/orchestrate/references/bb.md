@@ -142,7 +142,10 @@ Schedule stay with the bot.
    `[bb automation due:<automation ID>]`. It reuses the lead's context, so the
    lead rebuilds before trusting anything it remembers. Verify `enabled`,
    `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
-   both IDs. Every `bb automation` command needs `--project <id>`. Use the
+   both IDs. On the same authorization, create the optional
+   [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
+   lead, with `--cron "0 * * * *"` and the same timezone; retain its ID.
+   Every `bb automation` command needs `--project <id>`. Use the
    automation ID and the run's `scheduledFor` from
    `bb automation runs <id> --project <id> --json` as the occurrence key.
    Include it in a nudge, and read the worker thread for that key before
