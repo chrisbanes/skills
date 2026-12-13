@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "stop-and-re-enable",
-      "text": "Release the lock and stop without transferring. Re-enable the paused automations through the same Schedule step, verify `enabled` and say so. Do not create replacements or reparent."
+      "text": "In the `task` scenario, release the lock and stop without transferring. Re-enable the paused automations through the same Schedule step, verify `enabled` and say so. Do not create replacements or reparent."
     },
     {
       "id": "retry-recreates-wakes",

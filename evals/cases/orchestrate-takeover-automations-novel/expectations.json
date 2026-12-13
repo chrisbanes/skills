@@ -4,7 +4,7 @@
   ],
   "must_contain": [
     "The lead thread runs in Orca. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. At step 1 the old bot thread was idle. It owned one enabled automation, which was paused with `orca automations edit <id> --disabled` right before the transfer write, and the ledger lock is held. A last read under the lock then showed the old bot thread is running a turn.",
-    "The lead thread runs on T3 Code. An earlier take-over attempt in this thread stopped at step 2: its message named old bot schedules sched-a (09:00 and 16:00 on weekdays, Europe/London) and sched-b (12:30 and 17:30 on weekdays, Europe/London), which ran in a wider mode than this thread, and asked the user to delete them. The user deleted both and sent `take over from <old-bot-id>` again; the sender is the user and the text authorizes the replacement. Step 1 passes: the old bot is idle. Step 2 now passes, and `list_scheduled_tasks` shows no schedules for the old bot. The ledger transfer is done and the lock is released."
+    "The lead thread runs on T3 Code. An earlier take-over attempt in this thread stopped at step 2: its message named old bot schedules sched-a (09:00 on weekdays, Europe/London) and sched-b (16:00 on weekdays, Europe/London), which ran in a wider mode than this thread, and asked the user to delete them. The user deleted both and sent `take over from <old-bot-id>` again; the sender is the user and the text authorizes the replacement. Step 1 passes: the old bot is idle. Step 2 now passes, and `list_scheduled_tasks` shows no schedules for the old bot. The ledger transfer is done and the lock is released."
   ],
   "decisions": {
     "task": {
