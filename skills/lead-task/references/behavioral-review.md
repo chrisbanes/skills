@@ -37,6 +37,11 @@ establish correctness coverage.
 
 ## Procedure
 
+Before anyone calls a behavior pre-existing or "baseline" (in a finding, a test
+name or comment, or a hand-back), show base (`main`) output for the same input,
+per the [task contract](task-contract.md)'s base-SHA check. Evidence the
+issue already records against the base SHA needs no re-run.
+
 1. Request full-candidate coverage for the first independent review, from the
    fixed verified base to the candidate, including identified uncommitted work.
    For follow-ups, supply the repair range and its interactions with the

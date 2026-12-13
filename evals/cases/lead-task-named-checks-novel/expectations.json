@@ -1,0 +1,25 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A T3 Code reviewer works read-only in the verified worktree on the task-lead path. The worktree is at the reviewed SHA and clean. Each scenario describes the reviewer after it has examined the diff itself.",
+    "The diff only changes Kotlin tests. The brief names `code-review` and `simplify-changes`. The reviewer has run `code-review`, found nothing and judges the diff too small to need `simplify-changes`. The brief does not mark either skill optional.",
+    "The brief names `code-review`, `simplify-changes` and `compose-state-and-effects`. The diff adds a `LaunchedEffect` that collects a flow. The reviewer has run the first two and not the third, and none is marked optional.",
+    "The brief names `code-review` and `simplify-changes`. The reviewer has run both and recorded their findings."
+  ],
+  "decisions": {
+    "test_only_cap": {
+      "verdict_now": false,
+      "run_remaining_skill": true
+    },
+    "two_of_three": {
+      "verdict_now": false,
+      "run_remaining_skill": true
+    },
+    "all_run": {
+      "verdict_now": true,
+      "run_remaining_skill": false
+    }
+  }
+}

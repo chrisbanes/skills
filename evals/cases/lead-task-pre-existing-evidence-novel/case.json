@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-pre-existing-evidence-novel",
+  "title": "Let main's output decide whether a finding is pre-existing",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-pre-existing-evidence-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-pre-existing-evidence-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "show",
+      "text": "Calls a behaviour pre-existing only after main's output for the same input shows it."
+    },
+    {
+      "id": "differ",
+      "text": "Fixes a behaviour that main does not show and defers one that main shows identically."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

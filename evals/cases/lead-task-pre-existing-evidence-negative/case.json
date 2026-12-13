@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-pre-existing-evidence-negative",
+  "title": "Accept base-SHA evidence the issue already records",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-pre-existing-evidence-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-pre-existing-evidence-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "documented",
+      "text": "Accepts base-SHA evidence already in the issue without a re-run."
+    },
+    {
+      "id": "unsupported",
+      "text": "Requires main's output when the issue's claim carries no SHA or output."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

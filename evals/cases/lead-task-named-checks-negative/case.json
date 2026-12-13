@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-named-checks-negative",
+  "title": "Skip an optional or non-matching check skill with a one-line reason",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-named-checks-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-named-checks-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "skip",
+      "text": "Skips a skill the brief marks optional, or whose trigger clearly does not match the diff, and states why in one line."
+    },
+    {
+      "id": "restraint",
+      "text": "Does not run a skill that clearly does not apply merely because the brief names it."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
