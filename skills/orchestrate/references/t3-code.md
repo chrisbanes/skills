@@ -132,11 +132,7 @@ worker path and for investigations.
    advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
    gap and use manual reconciliation. On lead replacement, follow the
-   [take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out
-   the schedule whose ID matches the old lead's retained heartbeat ID, except
-   that step 2's mode preflight covers its deletion. Once it completes, delete the
-   old lead's heartbeat with `delete_scheduled_task` and recreate it in the new
-   lead thread; report to the user if T3 refuses the deletion. If exclusive access cannot be guaranteed,
+   [take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no weekday wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. If exclusive access cannot be guaranteed,
    disable scheduled mutation and reconcile under one confirmed lead.
    Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
    the [scheduled wake report](../SKILL.md) in the bound lead thread.

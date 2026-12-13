@@ -180,7 +180,9 @@ Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
 unlabelled Todo items without a message-admitted ledger row untouched. A
 09:00 or 16:00 wake never merges and skips step 8's nudge and escalation while the
-heartbeat is enabled. On the task-lead path nudge only the task lead and let it own its
+heartbeat is enabled; with it off, a heartbeat nudge already sent counts as step
+8's nudge and is escalated only after 2 hours with no activity following its
+confirmed delivery. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
 
 Run this same fill, without asking the user, right after any slot release: a
@@ -206,10 +208,7 @@ bound. Check these in order, then stop:
    nudge's confirmed delivery clears it, and no run repeats a nudge or
    escalation for the same silence. While the heartbeat is enabled, it alone
    nudges and escalates: the 09:00 and 16:00 wakes skip step 8's nudge and
-   escalation but still rebuild, fill slots and report. With the heartbeat off,
-   the wakes keep step 8's behaviour; a heartbeat nudge already sent counts as
-   step 8's nudge, and a wake escalates it only after 2 hours with no activity
-   following its confirmed delivery.
+   escalation but still rebuild, fill slots and report.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
    standing merge grant from the user in the lead thread. Record it per
    [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs
