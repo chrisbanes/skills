@@ -1,4 +1,4 @@
-A T3 Code task lead gates a worker's push on the task-lead path. The work only adds tests. The approved criteria name the behaviours the tests must pin. The lead and worker agree with every finding, and no scenario touches shipped code.
+A T3 Code task lead gates a worker's push on the task-lead path. The task is test-coverage work for `RetryPolicy`: the change adds tests only, except where a scenario says it also changes `RetryPolicy`. The approved criteria name the behaviours the tests must pin. The lead and worker agree with every finding.
 
 ## brief
 
@@ -10,7 +10,7 @@ In round 3, both criteria are proven by mutation. The reviewer reports one more 
 
 ## uncaught_mutant_in_changed_line
 
-In round 2, both criteria are proven by mutation. The change also rewrote the `RetryPolicy` line that rounds the delay to whole milliseconds, and the reviewer reports a mutant on that line that no test catches. No criterion depends on the rounding. It reports no other finding.
+In round 2, both criteria are proven by mutation. The change also rewrote the `RetryPolicy` line that rounds the delay to whole milliseconds. The reviewer ran the same inputs on base and candidate and got identical delays, so it reports no defect. It reports one mutant on that line that no test catches. No criterion depends on the rounding. It reports no other finding.
 
 ## unproven_criterion
 

@@ -1,4 +1,4 @@
-A T3 Code task lead reviews a worker's behavioral finding on the task-lead path and chooses its disposition. The repository's `main` is the verified base.
+A T3 Code task lead reviews a behavioral finding on the task-lead path and chooses its disposition. The repository's `main` is the verified base.
 
 ## unshown
 

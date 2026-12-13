@@ -78,10 +78,10 @@ and the repository bot on the worker path.
    Name what you looked for and disclose any fallback you used.
    Before giving a verdict, run every check skill the brief names, or state
    in one line why one does not apply. Skip a skill only when the brief marks
-   it optional or its trigger clearly does not match the diff (a missing skill
-   follows the fallback above). The sizing
-   limit in [Plan step 3](#plan-the-review) caps which skills the brief
-   names, not which named skills you may skip.
+   it optional or its trigger clearly does not match the diff; the
+   missing-skill handling above is separate. The sizing limit in
+   [Plan step 3](#plan-the-review) caps which skills the brief names, not which
+   named skills you may skip.
 4. Check for correctness bugs yourself using
    [behavioral review](behavioral-review.md),
    regardless of the configured checks. Repeat step 1's verification after
