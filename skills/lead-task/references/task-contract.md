@@ -134,5 +134,6 @@ pending stop evidence. On verified quiescence, send
 `<id> cleanup pending: stopped` with the retained handles and paths to the
 bound bot. Leave all retirement for a later authorized disposition. The bot
 settles the task-lead thread through Retire in the runtime binding, where
-the binding copies its untracked or ignored work first; its planning worktree may not
-remain. The bot then releases the slot after verifying writers have stopped.
+the binding copies its untracked or ignored work first; its planning worktree
+may not remain. The bot then releases the slot after verifying writers have
+stopped.

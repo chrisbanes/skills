@@ -38,4 +38,6 @@ Verify merge at the host,
 persist the outcome, settle worker and reviewer and apply
 [checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire).
 Verify disposition in the runtime inventory. Keep cleanup pending on failure.
-On abandonment settle both threads while preserving the branch and worktree.
+On abandonment keep the branch and settle both threads; settling may remove the
+worktree, so copy its work first through Retire in the runtime binding, where
+the binding copies.

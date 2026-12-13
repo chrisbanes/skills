@@ -148,8 +148,8 @@ worker path and for investigations.
    `<ledger directory>/artifacts/<task ID>/`, keeping their paths relative to
    the checkout root and outside every checkout, and records the copied paths
    in the row (bot) or task state (task lead). It also saves uncommitted tracked
-   changes there as a `git diff HEAD --binary` patch. A checkout with no untracked or ignored
-   work and no uncommitted tracked changes needs no copy.
+   changes there as a `git diff HEAD --binary` patch. A checkout with no
+   untracked or ignored work and no uncommitted tracked changes needs no copy.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
    worktree list can omit detached checkouts. Record a host-cleanup handoff

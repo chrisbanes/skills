@@ -128,10 +128,10 @@ Reconcile unknown stop delivery or writer state before releasing capacity.
 
 Resume the same row through ordinary admission only after the user re-adds
 the label in a new qualifying event, or gives a new verified instruction in
-the bot thread. Reconcile retained work before starting a writer. When the
-recorded planning worktree is gone or lacks any recorded path, provision a fresh planning worktree at the
-verified base and restore the paths recorded in the row from `artifacts/` to
-their original relative paths in it before starting the lead.
+the bot thread. Reconcile retained work before starting a writer. Before
+starting the lead, restore the paths recorded in the row from `artifacts/` to
+their original relative paths, into the recorded planning worktree or, when it
+is gone, a fresh one at the verified base.
 
 ## Park stalled required CI
 
