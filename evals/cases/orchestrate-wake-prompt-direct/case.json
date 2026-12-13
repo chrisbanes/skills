@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "schedules",
-      "text": "Create the two weekday wakes and the hourly heartbeat, each with a prompt that only invokes the orchestrate skill and states none of its rules, replacing and leaving alone nothing."
+      "text": "Create the two weekday wakes and the hourly heartbeat, each with a prompt that only invokes the orchestrate skill and states none of its rules, replacing and leaving alone nothing. The quoted prompt of every schedule created must be a single line that invokes the skill and states no rules."
     }
   ],
   "provenance": {

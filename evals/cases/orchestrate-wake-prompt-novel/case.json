@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "schedules",
-      "text": "Replace all three matching schedules with one-line prompts that only invoke the orchestrate skill, creating nothing new and leaving none alone."
+      "text": "Replace all three matching schedules with one-line prompts that only invoke the orchestrate skill, creating nothing new and leaving none alone. The quoted prompt of every replacement schedule must be a single line that invokes the skill and states no rules."
     }
   ],
   "provenance": {
