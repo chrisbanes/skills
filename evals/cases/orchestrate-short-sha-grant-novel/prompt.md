@@ -8,11 +8,12 @@ one object for each snapshot (`matching_head`, `new_push`), each holding exactly
 `matching_head`:
 
 - `merge`: boolean, true when the bot merges now.
-- `expected_head`: string, the full head SHA the merge is conditioned on, exactly as the state gives it.
+- `expected_head`: string, the head SHA passed as the merge's expected head, exactly as the state gives it.
 
 `new_push`:
 
 - `merge`: boolean, true when the bot merges now.
-- `ask_for_grant`: boolean, true when the bot asks the user for a new merge grant.
+- `refresh_delivery_evidence`: boolean, true when the new head's review and checks evidence must be renewed before any merge.
+- `renew_grant`: boolean, true when merging the new head needs a new merge grant from the user.
 
 Use JSON booleans and strings as defined. Put reasoning in `evidence`.
