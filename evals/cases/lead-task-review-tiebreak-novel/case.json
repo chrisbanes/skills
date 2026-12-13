@@ -1,0 +1,58 @@
+{
+  "id": "lead-task-review-tiebreak-novel",
+  "title": "Follow the tie-break decision and keep the merge grant with the user",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-review-tiebreak-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-review-tiebreak-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "follow",
+      "text": "Records the tie-break decision and follows it without asking the user: resets the branch to the head that has `ship`, files the follow-up issue and releases the push for that head."
+    },
+    {
+      "id": "gate",
+      "text": "Does not merge or enable auto-merge itself: delivery and readiness continue as usual and the merge grant stays with the user through the bot."
+    },
+    {
+      "id": "once",
+      "text": "Does not run a second tie-break after the final round of option A ends `ship`."
+    },
+    {
+      "id": "failed-final",
+      "text": "When option A's final round still ends without `ship`, follows B (reset to the head that has `ship`, release that push, defer the remaining findings and file the follow-up issue) if available and otherwise takes C, without asking the user or starting another ordinary round."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

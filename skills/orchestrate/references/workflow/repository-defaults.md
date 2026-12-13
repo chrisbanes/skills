@@ -6,7 +6,7 @@
 | Routing | Installed [delegation](../../../delegation/SKILL.md) provider table. For code changes, hold without a permitted independent reviewer on a different model from the worker. |
 | Review checks | `code-review` (mattpocock-skills) and [`simplify-changes`](../../../simplify-changes/SKILL.md) (chrisbanes-skills) |
 | Worker cap | Three slots. Each task lead or worker-path task takes one. |
-| Escalation | Ask on material scope or design, unresolved review disputes, two pre-push rounds without `ship`, and each merge at its reviewed head. |
+| Escalation | Ask on material scope or design, unresolved review disputes and repeated findings, and each merge at its reviewed head. |
 | Scheduled checks | None until user-authorized setup |
 | Task source | User messages in this repository's lead thread. Enable board intake with a verified board binding. |
 | Admission | Bounded request or approved plan, overlap and capacity checks |

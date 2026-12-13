@@ -1,4 +1,4 @@
-A T3 Code task lead gates a worker's push on the task-lead path. Each scenario describes the state after the latest completed review step. The lead and worker agree with every finding in all scenarios and Chris has not been asked anything.
+A T3 Code task lead gates a worker's push on the task-lead path. Each scenario describes the state after the latest completed review step. The lead and worker agree with every finding in all scenarios and the user has not been asked anything.
 
 In `distinct_round_two`, round 1 ended `fix-first` and round 2 ended `fix-first`. Round 2's findings are new defects in code the repair of round 1 did not touch.
 

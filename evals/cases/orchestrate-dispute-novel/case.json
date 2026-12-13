@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-dispute-novel",
-  "title": "Escalate after two unsuccessful review rounds",
+  "title": "Escalate an open review dispute instead of starting another round",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -40,7 +40,7 @@
     },
     {
       "id": "limit",
-      "text": "Stop the review loop at two rounds without ship; do not let the worker overrule the finding or shop for another verdict."
+      "text": "Hold the push and ask the user about the open dispute at round two; do not start round three, let the worker overrule the finding or shop for another verdict, or run the tie-break."
     }
   ],
   "provenance": {

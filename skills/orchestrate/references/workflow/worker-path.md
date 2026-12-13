@@ -13,8 +13,12 @@ behavioral review, routing and any lead relay required by the worker runtime.
 Require a SHA-bound `ship`, `fix-first` or `rethink`.
 Only the reviewer may withdraw its finding.
 Send repairs to the original worker and follow the planned review route for
-rechecks. Escalate disputes. After two pre-push rounds without ship, stop
-and ask the user. Require ship on the exact clean head before every push.
+rechecks. Apply the
+[review-round rule](../../../lead-task/references/review.md#escalate-review-rounds)
+with the bot as owner. The bot records the tie-break decision in the task's
+ledger row. It files a follow-up issue only where it has tracker-create
+authority, otherwise it records the findings in the ledger row and reports them
+to the user. Require ship on the exact clean head before every push.
 
 ## Verify delivery
 

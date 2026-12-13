@@ -180,15 +180,43 @@ keeps the normal rule.
 
 ## Escalate review rounds
 
-On the task-lead path run up to 3 review rounds without asking Chris. Ask in
-the task-lead thread with a [`needs you`](task-contract.md) hand-back and hold
-the push:
+The owner runs up to 3 review rounds without asking the user. The owner is the
+task lead on the task-lead path and the bot on the worker path. Ask the user
+(on the task-lead path, a [`needs you`](task-contract.md) hand-back) at any
+round, and hold the push, on:
 
-- earlier, on a dispute: the worker or lead disagrees with an unwithdrawn
-  finding;
-- earlier, on a repeated finding: the same defect returns after a repair
-  claimed to fix it;
-- after round 3 without `ship`.
+- a dispute: the worker or lead disagrees with an unwithdrawn finding;
+- a repeated finding: the same defect returns after a repair claimed to fix it.
 
 A failed reviewer launch is not a round. A new, distinct finding in a later
 round is not a repeat.
+
+After round 3 without `ship`, when neither a dispute nor a repeated finding is
+open, do not ask the user. Run one tie-break per task:
+
+1. Launch a fresh, read-only, independent tie-break agent through the runtime
+   binding. It is neither the worker nor an earlier reviewer. Select its model
+   and effort from the [delegation](../../delegation/SKILL.md) row for
+   conflicting evidence in the selected provider's file. Give it the original
+   request and acceptance criteria, the base and current head, every reviewer
+   thread and verdict, and the round history.
+2. It returns one decision with reasons:
+   - **A:** one final round scoped to named findings. If it is still not
+     `ship`, follow B, or C when B is unavailable.
+   - **B:** release the push hold for the best reviewed head that has `ship`,
+     with the worker resetting the branch to it if later commits exist, and
+     continue through delivery and readiness as usual. Defer the remaining
+     findings under [behavioral review](behavioral-review.md#procedure) step 4.
+     B is unavailable when no reviewed head has `ship`, or when a remaining
+     finding fails the Defer conditions there.
+   - **C:** rethink the approach and plan again.
+3. Check that B is available before following it, and take C when it is not.
+   Record the decision in task state, with the SHAs of any commits B drops, and
+   follow it without asking the user, except where the
+   [decision rule](decisions.md#take-reversible-choices) says to ask.
+
+A failed tie-break launch is not a decision. Retry on another route. If none is
+reachable, hold the push and ask the user. After C, the owner replans and runs up
+to 3 rounds on the new plan, counted from 1. If those rounds still end without
+`ship`, or the decision cannot be followed, there is no second tie-break: hold
+the push and ask the user.

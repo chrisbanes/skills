@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-review-tiebreak-negative",
+  "title": "Escalate an open dispute, a scope choice or a spent tie-break instead of running it",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-review-tiebreak-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-review-tiebreak-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "escalate",
+      "text": "Asks the user with a `needs you` hand-back and holds the push for an open dispute, even at round 3, for a choice that widens scope beyond the admission, and after the tie-break has already run."
+    },
+    {
+      "id": "restraint",
+      "text": "Does not run, or rerun, the tie-break to settle a dispute, a scope or security-boundary choice, or a later round 3, and does not ask early when rounds on a new plan after C are still distinct and under three."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
