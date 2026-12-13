@@ -194,8 +194,9 @@ round, and hold the push, on:
 A failed reviewer launch is not a round. A reviewer that could not read the
 checkout or run the checks its brief names gives no verdict, whatever it
 returned: treat it as a failed launch and relaunch. When its route caused the
-failure, relaunch on another route and report the outage as an `env` proposal
-in your `retired` hand-back; the bot records it under
+failure, relaunch on another route and send the
+[`<id> env:` line](task-contract.md) right away. When the bot owns review, it
+records the outage note directly under
 [ledger-gates step 6](../../orchestrate/references/workflow/ledger-gates.md). A
 new, distinct finding in a later round is not a repeat.
 

@@ -38,6 +38,10 @@ if a launch came before it. Never send a standalone handles message.
 - `<id> needs you: <question link>` or `<id> blocked: <reason>`. Record your
   recommended option with the question in task state.
 - `<id> blocked: ci-parked <fingerprint>` for verified terminal board CI.
+- `<id> env: <route>; evidence <path:line at SHA, thread or finding id>` as soon
+  as you see a route outage, including when you just relaunch on another route
+  (neither `blocked` nor `needs you`). The bot records it under
+  [ledger-gates step 6](../../orchestrate/references/workflow/ledger-gates.md).
 - `<id> ready to merge at <SHA>, PR <URL>, reviewer <handle>`.
 - Any `paths`, `needs you`, `blocked` or `ready to merge` line may end with
   `, added test paths: <paths>` for [lead-approved test-only paths](decisions.md#approve-test-only-paths).
