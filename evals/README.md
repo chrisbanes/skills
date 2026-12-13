@@ -458,6 +458,10 @@ npm run evals:validate
 npm test
 ```
 
+Validation also requires each `decisions` field in `expectations.json` to be
+named in the case's `prompt.md` (see the
+[eval case self-check](../AGENTS.md#eval-case-self-check)).
+
 ### Models
 
 The published results use:

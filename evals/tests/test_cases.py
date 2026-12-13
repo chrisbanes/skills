@@ -206,6 +206,18 @@ class CaseContractTest(unittest.TestCase):
         (case_dir / "expectations.json").write_text("{}", encoding="utf-8")
         self.assertEqual(1, validate_corpus(self.root, allow_incomplete=True).case_count)
 
+    def test_requires_decision_fields_to_be_named_in_prompt(self):
+        source = self.write_case(valid_manifest()) / "expectations.json"
+        source.write_text('{"decisions": {"s1": {"action": "stop", "lanes": "blocked"}}}', encoding="utf-8")
+        prompt = source.parent / "prompt.md"
+        prompt.write_text("Report `action` for each scenario.\n", encoding="utf-8")
+
+        with self.assertRaisesRegex(CaseValidationError, r"expectations\.json.*decision fields: lanes"):
+            validate_corpus(self.root, allow_incomplete=True)
+
+        prompt.write_text("Report `action` and `lanes` for each scenario.\n", encoding="utf-8")
+        self.assertEqual(1, validate_corpus(self.root, allow_incomplete=True).case_count)
+
     def test_rejects_invalid_expectations_even_with_incomplete_corpus_allowed(self):
         source = self.write_case(valid_manifest()) / "expectations.json"
         for payload, message in (

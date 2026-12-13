@@ -5,7 +5,7 @@ Instructions for AI agents (Claude Code, etc.) working in this repo.
 ## When adding, renaming, or removing a skill
 
 1. **Update `README.md`** — keep the "Skills" list in sync. Each entry links to the skill's `SKILL.md` and summarises what it covers. If you add a skill and don't update the README, the change is incomplete.
-2. **Add evaluation coverage** — add the new skill to the relevant evaluation suite, with direct, novel, and no-change cases that exercise its expected behavior and restraint. Keep those cases in `evals/`, with deterministic validation where applicable; runtime `SKILL.md` files do not carry RED/GREEN scenario sections. A new skill is incomplete without evaluation coverage.
+2. **Add evaluation coverage** — add the new skill to the relevant evaluation suite, with direct, novel, and no-change cases that exercise its expected behavior and restraint. Keep those cases in `evals/`, with deterministic validation where applicable; runtime `SKILL.md` files do not carry RED/GREEN scenario sections. A new skill is incomplete without evaluation coverage. Self-check each case per [Eval case self-check](#eval-case-self-check).
 3. **Do not update plugin or skill versions unless explicitly asked.** If the user asks for a release/version bump, use the release system below.
 
 Skills under `.agents/skills/` that set `metadata.internal: true` and are
@@ -19,9 +19,20 @@ Before considering any skill addition or edit complete, verify:
 2. The body states one core principle and gives ordered, imperative steps.
 3. Tables support rather than replace the procedure; failed checks specify the next action, and the procedure has an explicit finish gate.
 4. Examples are minimal and behavior-preserving; exceptions and non-applicable cases are explicit.
-5. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application.
+5. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application, and each case passes the [eval case self-check](#eval-case-self-check).
 6. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
 7. README and router integration are updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
+
+## Eval case self-check
+
+For every new or changed eval case, verify:
+
+1. The setup holds for every scenario in the case.
+2. A rule-correct answer passes every rubric item and structured field, and the targeted failure fails at least one.
+3. Every structured field's format is defined in `prompt.md`.
+4. The prompt does not hand over the answer.
+
+`npm run evals:validate` enforces the deterministic part: each `decisions` field is named in `prompt.md`.
 
 ## Evaluation result documentation
 

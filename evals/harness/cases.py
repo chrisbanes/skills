@@ -414,6 +414,16 @@ def validate_corpus(
             trusted = (case_root / expectations["effective_contract"]["trusted"]).resolve()
             if not trusted.is_relative_to(case_root) or not trusted.is_file():
                 raise CaseValidationError(f"{source}: missing trusted expectation file: {trusted}")
+        prompt_path = source.parent / "prompt.md"
+        if isinstance(expectations, dict) and "decisions" in expectations and prompt_path.is_file():
+            prompt = prompt_path.read_text(encoding="utf-8")
+            fields = {name for decision in expectations["decisions"].values() for name in decision}
+            missing = sorted(
+                name for name in fields
+                if not re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", prompt)
+            )
+            if missing:
+                raise CaseValidationError(f"{source}: prompt.md does not name decision fields: {', '.join(missing)}")
     manifest_paths = sorted(cases_root.glob("*/case.json"))
     cases = [load_case(path, repo_root) for path in manifest_paths]
     ids = [case.id for case in cases]
