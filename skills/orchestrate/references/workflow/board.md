@@ -11,7 +11,7 @@ facts and use the [GitHub board operations](../github-board.md) to resolve the
 board, labels and live items. Hold affected board starts and writes on incomplete,
 conflicting or unknown facts. A legacy five-column Status schema or committed
 `docs/agents/run-github-project.md` holds board starts and writes. Report that
-The user must migrate the schema. Reconcile independent non-board work normally
+the user must migrate the schema. Reconcile independent non-board work normally
 and still stop writers when label removal is verified.
 
 ## Verify label authority
@@ -191,7 +191,7 @@ and the task state of active rows, with no new ledger field:
 - Blocking questions, each with its link and the recommended option the task
   lead recorded with it.
 - Decisions task leads took themselves, as recorded in their task state.
-  the user can override each.
+  The user can override each.
 - Pending follow-up and eval proposals, with one accept-all or reject-all.
   On a verified `retired` that carries proposals, open the bot's own
   `needs you` entry for them, so the digest never depends on completed rows

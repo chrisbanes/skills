@@ -20,7 +20,7 @@ Before considering any skill addition or edit complete, verify:
 3. Tables support rather than replace the procedure; failed checks specify the next action, and the procedure has an explicit finish gate.
 4. Examples are minimal and behavior-preserving; exceptions and non-applicable cases are explicit.
 5. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application.
-6. Shipped skill text refers to "the user", never to the repository owner by name, and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
+6. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
 7. README and router integration are updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
 
 ## Evaluation result documentation

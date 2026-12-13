@@ -23,7 +23,7 @@ For supplied state, answer from that evidence without executing the procedure.
    runtime binding, committed facts at the verified default branch, the task
    state file, the ledger row read-only, and the task's threads and PR. Match
    task, repository, checkout, thread and PR identities. Verify the task-lead
-   handle is yours. Adopt the worker and reviewer by their recorded handles
+   handle is yours. Adopt the worker and reviewer by recorded handles
    and check live activity, the reviewer's own verdict and host PR state.
    On verified first use, initialize the state file in step 3. Reconcile
    missing state on an in-flight task before resuming.
@@ -32,7 +32,7 @@ For supplied state, answer from that evidence without executing the procedure.
    against that binding and its sender before changing the hand-back target.
    Keep the existing worker and reviewer on replacement. Verify the original
    authority pointer by its step 1 check and check for revocation with the bound
-   bot as well.
+   bot.
    Hold affected actions on missing or contradictory evidence.
 3. **Keep the task state file.** Use `<ledger directory>/tasks/<task ID>.json`
    outside every checkout. As its sole writer, replace it atomically.
@@ -99,8 +99,8 @@ For supplied state, answer from that evidence without executing the procedure.
 9. **Escalate only when needed.** Ask only questions the
    [decision rule](references/decisions.md) or
    [review rounds](references/review.md#escalate-review-rounds) require.
-   Send the question link for a decision the user must make or an
-   unrecoverable stall. The bot verifies the user's exact answer here to
+   Send the question link for a decision the user must make or a reason for a
+   stall you cannot recover. The bot verifies the user's exact answer here to
    close that question. On a verified nudge, rebuild and reconcile the
    existing work by handle. On a verified stop, stop writers and send
    [`<id> cleanup pending: stopped`](references/task-contract.md#hand-back-a-stop).

@@ -31,7 +31,7 @@ examples use verified values for the shell variables.
    scope. Resolve the authenticated bot's account with `gh api user --jq .login`
    or the equivalent authenticated identity operation. For parent scope
    skip the Project Status and Priority fields and use native issue order.
-   Resolve the user's login from trusted repository facts.
+   Resolve the user's configured GitHub login from trusted repository facts.
 
 ## Read label authority
 

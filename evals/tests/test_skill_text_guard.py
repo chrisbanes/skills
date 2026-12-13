@@ -1,9 +1,11 @@
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 
-SKILLS = Path(__file__).resolve().parents[2] / "skills"
+ROOT = Path(__file__).resolve().parents[2]
 OWNER = re.compile(r"\bChris(?:'s|’s)?\b")
 MODEL = re.compile(
     r"\b(?:fable|astra|opus|sonnet|haiku|gemini-[\w.-]+|gpt-[\w.-]+)\b",
@@ -18,10 +20,17 @@ def violations(text, pattern):
     ]
 
 
-def scan(root, pattern, exclude):
+def tracked_files():
+    out = subprocess.check_output(
+        ["git", "ls-files", "-z", "skills"], cwd=ROOT, text=True
+    )
+    return [ROOT / name for name in out.split("\0") if name]
+
+
+def scan(root, paths, pattern, exclude):
     found = []
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        rel = path.relative_to(root)
+    for path in sorted(paths):
+        rel = path.relative_to(root / "skills")
         if rel.parts[0] in exclude:
             continue
         try:
@@ -36,10 +45,10 @@ def scan(root, pattern, exclude):
 
 class SkillTextGuardTest(unittest.TestCase):
     def test_no_owner_name_in_shipped_skill_text(self):
-        self.assertEqual([], scan(SKILLS, OWNER, {"grounded-writing"}))
+        self.assertEqual([], scan(ROOT, tracked_files(), OWNER, {"grounded-writing"}))
 
     def test_no_model_names_outside_delegation(self):
-        self.assertEqual([], scan(SKILLS, MODEL, {"delegation"}))
+        self.assertEqual([], scan(ROOT, tracked_files(), MODEL, {"delegation"}))
 
     def test_owner_detector_flags_planted_names(self):
         for planted in (
@@ -74,20 +83,32 @@ class SkillTextGuardTest(unittest.TestCase):
             with self.subTest(probe=probe):
                 self.assertEqual([], violations(probe, MODEL))
 
-    def test_scan_reports_path_and_line_for_a_planted_file(self):
-        import tempfile
-
+    def test_scan_reports_path_and_line_and_honours_exclusions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "x").mkdir()
-            (root / "x" / "SKILL.md").write_text("fine\nAsk Chris.\n", encoding="utf-8")
-            (root / "delegation").mkdir()
-            (root / "delegation" / "a.md").write_text("Chris opus\n", encoding="utf-8")
+            files = {
+                "skills/x/SKILL.md": "fine\nAsk Chris.\nuse opus\n",
+                "skills/delegation/a.md": "Chris opus\n",
+                "skills/grounded-writing/a.md": "Chris opus\n",
+            }
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            paths = [root / name for name in files]
             self.assertEqual(
-                ["skills/x/SKILL.md:2: Ask Chris."],
-                scan(root, OWNER, {"grounded-writing", "delegation"}),
+                [
+                    "skills/delegation/a.md:1: Chris opus",
+                    "skills/x/SKILL.md:2: Ask Chris.",
+                ],
+                scan(root, paths, OWNER, {"grounded-writing"}),
             )
-            self.assertEqual([], scan(root, MODEL, {"delegation"}))
+            self.assertEqual(
+                [
+                    "skills/grounded-writing/a.md:1: Chris opus",
+                    "skills/x/SKILL.md:3: use opus",
+                ],
+                scan(root, paths, MODEL, {"delegation"}),
+            )
 
 
 if __name__ == "__main__":
