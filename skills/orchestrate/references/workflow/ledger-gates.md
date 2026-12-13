@@ -107,4 +107,5 @@ Record task ID, original request, source and tracker or none, expected
 files/interfaces, path, authority pointer, stable launch key, verbatim task
 lead, worker and reviewer handles, branch, base, reviewed head and verdict,
 PR, state, merge grant, last activity, last processed wake, stall count,
-next action and task-lead cleanup.
+next action, task-lead cleanup, and the copied artifact paths and any patch
+path that Retire records.

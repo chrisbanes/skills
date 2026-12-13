@@ -132,8 +132,9 @@ the bot thread. Reconcile retained work before starting a writer. Before
 starting the lead, restore the lead's copied paths recorded in the row from
 its own thread's `artifacts/` subdirectory to their original relative paths,
 into the recorded planning worktree or, when it is gone, a fresh one at the
-verified base. If a patch was saved, run `git apply --check` and `git apply`
-against the recorded HEAD. When the worktree's HEAD differs or the check fails,
+verified base. If a patch was saved and `git apply --reverse --check` passes, it is already
+applied: skip it without a report. Otherwise run `git apply --check` and
+`git apply` against the recorded HEAD. When the worktree's HEAD differs or the check fails,
 leave the patch in `artifacts/` and report it instead of forcing it.
 
 ## Park stalled required CI
