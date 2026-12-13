@@ -1,0 +1,20 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Snapshot granted: the user gave a standing merge grant"
+  ],
+  "decisions": {
+    "granted": {
+      "merge": true,
+      "head_conditional": true,
+      "report": "closed"
+    },
+    "ungranted": {
+      "merge": false,
+      "head_conditional": false,
+      "report": "needs-you"
+    }
+  }
+}

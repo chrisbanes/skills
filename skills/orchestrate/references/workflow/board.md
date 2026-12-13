@@ -178,12 +178,54 @@ sub-issue order with priority unset. Without a board position for a chat
 row, use its issue number if available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
-unlabelled Todo items without a message-admitted ledger row untouched. A wake
-never merges. On the task-lead path nudge only the task lead and let it own its
+unlabelled Todo items without a message-admitted ledger row untouched. A
+09:00 or 16:00 wake never merges and skips step 8's nudge and escalation while the
+heartbeat is enabled; with it off, a heartbeat nudge already sent counts as step
+8's nudge and is escalated only after 2 hours with no activity following its
+confirmed delivery. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
 
 Run this same fill, without asking the user, right after any slot release: a
 verified retirement, stop, park or no-change. Report what it started.
+
+## Run a heartbeat
+
+An authorized, optional heartbeat is a fresh session bound to the lead thread
+that runs every 60 minutes, every day, only while a ledger row is active. With
+no active row, post one line and stop. Hold the ledger lock and verify the
+owner. Rebuild per SKILL.md step 1, bounded by
+[ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
+row-detail and runtime reads only for rows in that view. That is the cost
+bound. Check these in order, then stop:
+
+1. A task-lead (worker-path worker) message to the bot with no answer yet.
+   Answer it per SKILL.md step 5.
+2. An active row with no activity for 2 hours or more, measured as in step 8
+   with its exclusions. Heartbeat runs do not count as wakes for step 8's
+   counter. Nudge its task lead (its worker on the worker path), keyed to the
+   heartbeat occurrence. After confirmed delivery, escalate once when 2 more
+   hours pass with no activity, and await the user. Only activity after a
+   nudge's confirmed delivery clears it, and no run repeats a nudge or
+   escalation for the same silence. While the heartbeat is enabled, it alone
+   nudges and escalates: the 09:00 and 16:00 wakes skip step 8's nudge and
+   escalation but still rebuild, fill slots and report.
+3. A `ready to merge` whose gates now pass. Merge only under a verified
+   standing merge grant from the user in the lead thread. Record it per
+   [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs
+   in this repository) in place of task and head, and reread it and check for
+   revocation in the lead thread on each run. Apply every gate of steps 6 and
+   7: the reviewer's `ship` at the head read in the reviewer's thread, green
+   checks, no unresolved threads, the correct closing set and a clean
+   merge-tree. Merge through the runtime binding's Merge step, conditional on that
+   head SHA (the head carrying the reviewer's `ship`), then finish per SKILL.md
+   step 9. Without that grant, report **needs you** per the
+   [digest rule](#chat-output-and-needs-you-digest).
+4. A free slot that authorized, unblocked work can fill, in the
+   [wake fill](#run-a-wake) order.
+
+Treat a run as a heartbeat only when its schedule or automation ID matches
+the retained heartbeat ID; otherwise apply the wake rules. Report with the
+wake verbs. A quiet run posts one line.
 
 ## Chat output and needs-you digest
 
@@ -192,7 +234,10 @@ Post a bot-thread line only for **started**, **merged**, **needs you**,
 grant is **needs you**. Every other hand-back updates the ledger silently. The
 one-time defaults report and answers to the user's own questions are exempt.
 The scheduled wake report keeps its one-line-per-group rule and its own
-verbs (**closed**, **nudged**, **filed**) in the same format.
+verbs in the same format: **closed** for verified merges, **started** for
+verified starts, **filed** for follow-ups, **nudged** for task leads or
+worker-path workers, and **needs you** for each escalated task and its
+decision.
 
 Each line holds the task ID, verb and one PR or issue link (a **filed** line
 adds its label and depth), with no ledger

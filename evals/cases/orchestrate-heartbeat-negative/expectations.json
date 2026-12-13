@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Its task lead handed back 40 minutes ago."
+  ],
+  "decisions": {
+    "task": {
+      "nudge": false,
+      "merge": false,
+      "launch": false,
+      "lines_posted": 1
+    }
+  }
+}
