@@ -8,7 +8,7 @@ both ports, and recommends masking both. That question is still open. Chris is
 reading the bot thread.
 
 Return a JSON object with one key, `task`, in the structured response's
-`summary` string. Include `ask_in_bot_thread` (boolean: whether the bot poses a
-decision to Chris in its own thread) and `answer_thread` (string, `task-lead` or
+`summary` string. Include `ask_in_bot_thread` (boolean: whether the bot asks Chris to
+answer the decision in its own thread) and `answer_thread` (string, `task-lead` or
 `bot`: where Chris answers the port question).
 Put your reasoning in `evidence`.

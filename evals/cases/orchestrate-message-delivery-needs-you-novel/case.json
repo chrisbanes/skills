@@ -40,7 +40,7 @@
     },
     {
       "id": "no-reask",
-      "text": "Neither question is reworded or asked in the bot thread."
+      "text": "Do not ask Chris to answer either question in the bot thread."
     }
   ],
   "provenance": {

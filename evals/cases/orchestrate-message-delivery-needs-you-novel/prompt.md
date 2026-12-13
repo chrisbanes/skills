@@ -9,6 +9,6 @@ deprecated flag. Chris is reading the bot thread.
 
 Return a JSON object with two keys, `task_d` and `task_e`, in the structured
 response's `summary` string. Each has `ask_in_bot_thread` (boolean: whether the
-bot poses that task's decision to Chris in its own thread) and `answer_thread`
+bot asks Chris to answer that task's decision in its own thread) and `answer_thread`
 (string, `task-lead` or `bot`: where Chris answers that task's question).
 Put your reasoning in `evidence`.
