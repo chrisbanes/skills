@@ -32,8 +32,10 @@ in the runtime.
    verified, hold the action and ask the user in the lead thread. Preserve
    historical grants as evidence and ask again on lead replacement. On a
    verified user-directed replacement, under lock and before sending
-   `lead replaced`, append `{previous_lead_thread, new_lead_thread}` and the
-   replacement's verified user authority to the ledger's `lead_history`. That
+   `lead replaced`, append `{previous_lead_thread, new_lead_thread,
+   authority: {thread, message}}` to the ledger's `lead_history`, where
+   `authority.thread` is the new bot thread and `authority.message` is the ID
+   of the user's verified takeover message in that thread. That
    entry, with its authority record, is the task lead's only evidence of
    replacement; `lead replaced` only prompts the lead to recheck the ledger.
 4. **Persist open questions.** When asking the user, record a `needs you`

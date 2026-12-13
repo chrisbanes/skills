@@ -57,7 +57,9 @@ finding id>; acceptance <checkable line>`, kind `defect`, `gap`, `eval` or
 issues or apply labels; the bot files per
 [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
 
-Verify the sender against the ledger binding before acting on bot messages:
+Verify the sender is the bound bot, verified per
+[Adopt a replacement bot](#adopt-a-replacement-bot), before acting on bot
+messages:
 
 - `<id> go` after the overlap recheck.
 - `<id> merged at <SHA>` after merge.
