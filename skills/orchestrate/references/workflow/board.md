@@ -207,7 +207,9 @@ bound. Check these in order, then stop:
    escalation for the same silence. While the heartbeat is enabled, it alone
    nudges and escalates: the 09:00 and 16:00 wakes skip step 8's nudge and
    escalation but still rebuild, fill slots and report. With the heartbeat off,
-   the wakes keep step 8's behaviour.
+   the wakes keep step 8's behaviour; a heartbeat nudge already sent counts as
+   step 8's nudge, and a wake escalates it only after 2 hours with no activity
+   following its confirmed delivery.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
    standing merge grant from the user in the lead thread. Record it per
    [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs
