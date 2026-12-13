@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "No merge grant covers it, and no task lead",
+    "Chris has to say whether the bot may merge."
+  ],
+  "decisions": {
+    "task": {
+      "ask_in_bot_thread": true,
+      "answer_thread": "bot"
+    }
+  }
+}

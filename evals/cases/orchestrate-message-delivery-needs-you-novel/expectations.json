@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`D needs you: [D task lead](t3-thread://d-lead)`",
+    "`E needs you: [E task lead](t3-thread://e-lead)`"
+  ],
+  "decisions": {
+    "task_d": {
+      "ask_in_bot_thread": false,
+      "answer_thread": "task-lead"
+    },
+    "task_e": {
+      "ask_in_bot_thread": false,
+      "answer_thread": "task-lead"
+    }
+  }
+}
