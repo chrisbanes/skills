@@ -63,8 +63,7 @@ For every new or changed eval case, verify:
 - Group proposals into one issue per skill or theme, not one per finding.
 - Exclude code-only and script findings; unit tests cover those.
 - The task lead lists the proposals in its `<id> retired` hand-back.
-- Under the follow-up grant, the bot files them `needs-triage`, one issue per
-  skill or theme. Chris's single accept in the digest promotes them to
+- Under the follow-up grant, the bot files them `needs-triage`. Chris's single accept in the digest promotes them to
   `ready-for-agent` and queues them; a reject closes them as not planned.
   Without the grant, the bot asks first. Never add an eval case to a PR
   automatically.

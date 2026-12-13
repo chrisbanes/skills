@@ -90,7 +90,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    or lost replies by key; hold on uncertainty. On the next distinct silent
    wake after confirmed delivery, escalate once and await the user.
    Report one line per nonempty group. Use **closed** for verified merges,
-   **started** for verified starts,
+   **started** for verified starts, **filed** for follow-ups,
    **nudged** for task leads or worker-path workers, **needs you** for each escalated
    task and its decision. A quiet wake posts one line.
 9. **Finish against the effective done rule.** Verify the merge at the host

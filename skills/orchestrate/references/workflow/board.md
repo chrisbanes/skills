@@ -110,6 +110,10 @@ Check current label membership and timeline on rebuild, board changes and
 before recovery or material writes for label-authorized work, including
 CI-parked and waiting rows. A verified later removal stops that work even if
 the label is now present again. Unknown evidence holds affected writes.
+Apply the same check to a queued or started bot-filed follow-up's
+`ready-for-agent` label: a removal verified as the user's, with the actor and
+app checks of [Verify label authority](#verify-label-authority), routes to the
+[follow-ups undo](follow-ups.md).
 Record the stop and send the verified task lead `<id> stop` once. For a
 worker-path row use the existing abandonment route.
 
@@ -156,11 +160,13 @@ Rebuild, reconcile stops, completed work and the
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
-2. Rows already admitted by a user message that are now free to start, then
-   queued [follow-ups](follow-ups.md), first in first out.
+2. Rows already admitted by a user message that are now free to start.
 3. Open Todo items with independently verified user label authority.
 
-Within each class use the Project's live Priority option order, with unset
+4. Queued bot-filed [follow-ups](follow-ups.md), first in first out by filing
+   time, exempt from the sort below.
+
+Within classes 1 to 3 use the Project's live Priority option order, with unset
 last, then board position, then issue number. Under parent scope use native
 sub-issue order with priority unset. Without a board position for a chat
 row, use its issue number if available and preserve ledger order for the rest.
@@ -180,7 +186,7 @@ Post a bot-thread line only for **started**, **merged**, **needs you**,
 grant is **needs you**. Every other hand-back updates the ledger silently. The
 one-time defaults report and answers to the user's own questions are exempt.
 The scheduled wake report keeps its one-line-per-group rule and its own
-verbs (**closed**, **nudged**) in the same format.
+verbs (**closed**, **nudged**, **filed**) in the same format.
 
 Each line holds the task ID, verb and one PR or issue link, with no ledger
 file links, model names or worker and reviewer thread URLs. Show 7-character
@@ -201,7 +207,8 @@ and the task state of active rows, with no new ledger field:
   that Rebuild drops. Verify the user's accept-all or reject-all in the bot
   thread under [ledger-gates step 3](ledger-gates.md), not the settled
   task-lead thread, then close the entry. Under an active follow-up grant,
-  file them per [follow-ups](follow-ups.md) instead.
+  file them per [follow-ups](follow-ups.md) and keep the same accept-all or
+  reject-all entry for the filed eval proposals.
 - A **filed** group for follow-ups the bot filed: link, label, source task and
   depth.
 
@@ -216,8 +223,7 @@ On the user's verified triage request, use one read-only worker for the scoped
 board review. Have it return evidence and proposed dispositions. The bot
 applies and refetches authorized `needs-triage`, `needs-info`,
 `ready-for-human`, `wontfix` or category labels using the configured mappings.
-For a `ready-for-agent` recommendation, ask the user to apply the label,
-except for the bot's own follow-ups under a follow-up grant.
+For a `ready-for-agent` recommendation, ask the user to apply the label.
 Keep claims, starts and merges outside the triage action.
 
 ## Finish gate

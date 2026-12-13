@@ -12,6 +12,6 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Task source | Chris's messages in the repository lead thread |
 | Admission | A bounded code task or an approved plan with clear acceptance, no overlap and a free slot |
 | Claim | External ledger row |
-| Follow-ups | On once the bot records Chris's follow-up grant from the lead thread. Severity rule, no count cap, depth limit 1. See `follow-ups.md` in the orchestrate skill. |
+| Follow-ups | On once the bot records Chris's follow-up grant from the lead thread. Severity rule, no count cap. A follow-up from a source at depth 1 or more files bugs `needs-triage` only. See `follow-ups.md` in the orchestrate skill. |
 | Done | PR verified merged on GitHub |
 | Reconciliation authority | GitHub for PR facts, runtime for thread state, reviewer for findings, Chris in the current lead thread for authority |
