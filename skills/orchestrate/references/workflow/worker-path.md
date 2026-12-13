@@ -16,8 +16,9 @@ Send repairs to the original worker and follow the planned review route for
 rechecks. Apply the
 [review-round rule](../../../lead-task/references/review.md#escalate-review-rounds)
 with the bot as owner: escalate disputes and repeated findings, and run the
-tie-break after round 3 without ship. Require ship on the exact clean head
-before every push.
+tie-break after round 3 without ship. The bot records the tie-break decision
+in the task's ledger row and files any follow-up issue itself. Require ship on
+the exact clean head before every push.
 
 ## Verify delivery
 

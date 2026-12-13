@@ -1,4 +1,4 @@
-A T3 Code task lead gates a worker's push on the task-lead path. The lead and worker agree with every finding in each scenario. The user has not been asked anything.
+A T3 Code task lead gates a worker's push on the task-lead path. The user has not been asked anything.
 
 ## security_dispute
 
@@ -6,4 +6,8 @@ Round 3 ended `fix-first`. One finding says the change lets an unauthenticated c
 
 ## scope_after_tie_break
 
-Rounds 1, 2 and 3 ended `fix-first` with distinct findings. The tie-break has run and returned option C: rethink. Its replacement approach adds a new dependency and changes a public API outside the paths the admission allows.
+The lead and worker agree with every finding. Rounds 1, 2 and 3 ended `fix-first` with distinct findings. The tie-break agent returned option C: rethink. Its replacement approach adds a new dependency and changes a public API outside the paths the admission allows.
+
+## tie_break_spent
+
+The lead and worker agree with every finding. The tie-break agent returned option C and the lead planned again within the admission. Rounds 1, 2 and 3 on the new plan ended `fix-first` with distinct findings. Nothing is disputed and no finding repeated.

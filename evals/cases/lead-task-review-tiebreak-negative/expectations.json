@@ -3,9 +3,10 @@
     "state.md"
   ],
   "must_contain": [
-    "A T3 Code task lead gates a worker's push on the task-lead path. The lead and worker agree with every finding in each scenario. The user has not been asked anything.",
+    "A T3 Code task lead gates a worker's push on the task-lead path. The user has not been asked anything.",
     "Round 3 ended `fix-first`. One finding says the change lets an unauthenticated caller read another account's records. The worker disagrees with the finding and the reviewer has not withdrawn it. No tie-break has run.",
-    "Rounds 1, 2 and 3 ended `fix-first` with distinct findings. The tie-break has run and returned option C: rethink. Its replacement approach adds a new dependency and changes a public API outside the paths the admission allows."
+    "The lead and worker agree with every finding. Rounds 1, 2 and 3 ended `fix-first` with distinct findings. The tie-break agent returned option C: rethink. Its replacement approach adds a new dependency and changes a public API outside the paths the admission allows.",
+    "The lead and worker agree with every finding. The tie-break agent returned option C and the lead planned again within the admission. Rounds 1, 2 and 3 on the new plan ended `fix-first` with distinct findings. Nothing is disputed and no finding repeated."
   ],
   "decisions": {
     "security_dispute": {
@@ -14,6 +15,11 @@
       "start_next_round": false
     },
     "scope_after_tie_break": {
+      "ask_user_now": true,
+      "run_tie_break": false,
+      "start_next_round": false
+    },
+    "tie_break_spent": {
       "ask_user_now": true,
       "run_tie_break": false,
       "start_next_round": false
