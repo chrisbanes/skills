@@ -80,6 +80,14 @@ in the runtime.
    read shows a left-out row's exact recorded identity (dispatch, thread,
    worktree, branch, watch or PR) as live or unretired, that is conflicting
    evidence. Return the row to view and reconcile it individually.
+6. **Record a route outage once.** When a route is unavailable, record one
+   repository-scope note under lock with the route, since when and evidence,
+   and open one `needs you` entry for it, not a repository issue. The
+   [digest](board.md#chat-output-and-needs-you-digest) shows it once from that
+   open entry. Briefs point to the recorded note instead of restating the
+   outage. Routing skips that route until the user clears it or a later launch
+   on it succeeds; then record the evidence under lock, clear the note and
+   close the entry.
 
 Proceed only after the rebuild, applicable holds and questions are cleared,
 any required authority is verified, and the action's own gates pass.

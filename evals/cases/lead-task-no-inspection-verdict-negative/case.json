@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-no-inspection-verdict-negative",
+  "title": "Count a verdict from a reviewer that inspected, despite findings it could not reproduce",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-no-inspection-verdict-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-no-inspection-verdict-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "counted",
+      "text": "Counts a verdict from a reviewer that read the checkout and ran the checks the brief names as a round, even when some findings could not be reproduced, and runs the tie-break after round 3 without `ship`."
+    },
+    {
+      "id": "accepted",
+      "text": "Accepts a `ship` from a reviewer that inspected and ran the named checks, and does not relaunch because an optional check was skipped."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

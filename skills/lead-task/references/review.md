@@ -191,8 +191,10 @@ round, and hold the push, on:
 - a dispute: the worker or lead disagrees with an unwithdrawn finding;
 - a repeated finding: the same defect returns after a repair claimed to fix it.
 
-A failed reviewer launch is not a round. A new, distinct finding in a later
-round is not a repeat.
+A failed reviewer launch is not a round. A reviewer that couldn't read the
+checkout or run its checks gives no verdict, whatever it returned: treat it as
+a failed launch and relaunch. A new, distinct finding in a later round is not a
+repeat.
 
 Count rounds toward the cap from the task's start, or from its tie-break
 decision (see below), not from the last `ship`: a round started after a `ship`
