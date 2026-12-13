@@ -2078,6 +2078,16 @@ class GradleRunWorkflowTest(GradleRunTestCase):
             with self.subTest(line=line):
                 self.assertEqual(GRADLE_RUN.redact(line), expected)
 
+    def test_redaction_masks_secret_after_bearer_word_before_assignment(self) -> None:
+        for line in (
+            "Using Bearer token: ghp_abc123",
+            "bearer token=ghp_abc123",
+            '"Authorization"=ghp_abc123',
+            "'AUTHORIZATION':\tghp_abc123",
+        ):
+            with self.subTest(line=line):
+                self.assertNotIn("ghp_abc123", GRADLE_RUN.redact(line))
+
     def test_redaction_masks_next_line_secret_after_authorization(self) -> None:
         cases = {
             '{"authorization": "Basic x", "password":\n"hunter2"}': '{"authorization": [REDACTED]\n[REDACTED]',

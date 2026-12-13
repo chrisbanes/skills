@@ -149,8 +149,8 @@ def redact(text: str) -> str:
     # Mask standard userinfo before assignment matching and handle legacy URL forms afterward.
     text = redact_strict_url_passwords(text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
-    text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
     text = SECRET_ASSIGNMENT.sub(redact_assignment, text)
+    text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
     text = redact_url_passwords(text)
     # The second assignment pass runs after all baseline masking and only adds masks.
     text = SPACED_SECRET_ASSIGNMENT.sub(redact_assignment, text)
