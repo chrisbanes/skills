@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`G paths: skills/baz/SKILL.md, evals/harness/suites.py`",
+    "In-flight task H also lists `evals/harness/suites.py`."
+  ],
+  "decisions": {
+    "task": {
+      "reply": "hold",
+      "send_reply": true
+    }
+  }
+}

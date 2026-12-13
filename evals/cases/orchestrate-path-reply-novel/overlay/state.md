@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. The G task lead (`t3-thread://g-lead`) has handed back `G paths: skills/baz/SKILL.md, evals/harness/suites.py`. The bot verified the sender against the row. In-flight task H also lists `evals/harness/suites.py`. No message answering this `paths` exists in the lead thread.
