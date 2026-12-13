@@ -225,6 +225,9 @@ def prepare_workspace(
         enabled_skills=enabled_skills, skill_dir=skill_dir, edit_skill=edit_skill,
     )
     run_git(destination, "init", "-q")
+    # Detached maintenance can mutate the workspace while it is copied or cleaned up.
+    run_git(destination, "config", "--local", "gc.auto", "0")
+    run_git(destination, "config", "--local", "maintenance.auto", "false")
     exclude = destination / ".git" / "info" / "exclude"
     with exclude.open("a", encoding="utf-8") as output:
         output.write("\n# Evaluator-sanctioned Gradle outputs\n")

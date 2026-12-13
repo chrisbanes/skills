@@ -41,7 +41,11 @@ from evals.tests._fixtures import (
     sample_case,
     write_fake_claude,
 )
-from evals.tests.workspace_fixtures import reuse_skill_references, use_direct_git
+from evals.tests.workspace_fixtures import (
+    disable_git_maintenance,
+    reuse_skill_references,
+    use_direct_git,
+)
 
 
 class ClaudeBuiltinCompatibilityTest(unittest.TestCase):
@@ -244,6 +248,19 @@ class ClaudeRunnerTest(RunnerWorkspace):
             (workspace / ".claude/skills/compose-state-and-effects/SKILL.md").is_file()
         )
         self.assertFalse((workspace / ".agents").exists())
+
+    def test_disables_git_maintenance_in_prepared_workspace(self):
+        case = sample_case(self.root)
+        workspace = prepare_workspace(
+            case, self.root, self.root / "workspace",
+            enabled_skills=case.target_skills, skill_dir=ClaudeRuntime.skill_dir,
+        )
+
+        for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
+            actual = subprocess.check_output(
+                ["git", "config", "--local", "--get", key], cwd=workspace, text=True
+            ).strip()
+            self.assertEqual(value, actual)
 
 
 def fixture_stdout(lines=None):
@@ -805,6 +822,7 @@ class ClaudeForcedIntegrityTest(RunnerWorkspace):
         worktree = (self.root / "wt").resolve()
         git = ["git", "-c", "user.name=t", "-c", "user.email=t@t"]
         subprocess.run([*git, "init", "-q", str(primary)], check=True)
+        disable_git_maintenance(primary)
         subprocess.run([*git, "-C", str(primary), "commit", "-q", "--allow-empty", "-m", "x"], check=True)
         subprocess.run([*git, "-C", str(primary), "worktree", "add", "-q", str(worktree)], check=True)
         other = (self.root / "other").resolve()
