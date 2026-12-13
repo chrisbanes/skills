@@ -36,13 +36,13 @@ grant. Work through the ordered steps; the finish gate is at the end.
 
    Write the marker into the new issue's body. Reconcile an unknown create by
    marker before any retry.
-5. **Choose the label.** `ready-for-agent` only when all hold: verified on
-   current `origin/main` with file:line evidence; bounded, with checkable
-   acceptance; no open design choice; not an eval proposal; nothing on the
-   needs-the-user list; source depth 0. Otherwise `needs-triage`. Always use
-   `needs-triage` for the needs-the-user list: a security boundary crossing;
-   widened scope or authority, or a changed approval, grant or merge rule; an
-   irreversible operation; a public API change, removal or rename.
+5. **Choose the label.** `ready-for-agent` only when all hold: Bug severity;
+   verified on current `origin/main` with file:line evidence; bounded, with
+   checkable acceptance; no open design choice; not an eval proposal; nothing
+   on the needs-the-user list; source depth 0. Otherwise `needs-triage`.
+   Always use `needs-triage` for the needs-the-user list: a security boundary
+   crossing; widened scope or authority, or a changed approval, grant or merge
+   rule; an irreversible operation; a public API change, removal or rename.
    Depth: a source with no marker has depth 0. When the source task was itself
    an auto-filed follow-up (marker depth at least 1), a bug is still filed but
    only `needs-triage`. The new marker depth is the source depth plus 1.
