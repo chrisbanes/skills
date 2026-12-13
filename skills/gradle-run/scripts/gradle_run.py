@@ -54,14 +54,14 @@ SOURCE_FAILURE = re.compile(
     re.IGNORECASE,
 )
 FAILURE = re.compile(r"^FAILURE:|^\* What went wrong:", re.IGNORECASE)
-AUTHORIZATION_VALUE = re.compile(
-    r"(\bauthorization(?:\\?[\"'])?\s*[:=]\s*)(?:bearer\s+)?[^\r\n]+", re.IGNORECASE
-)
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_KEY_VOCABULARY = r"(?:password|passwd|token|secret|credential|api[{separator}]?key)"
 PLAIN_SECRET_KEY = SECRET_KEY_VOCABULARY.format(separator="-_.")
 SPACED_SECRET_KEY = SECRET_KEY_VOCABULARY.format(separator="-_. ")
 SECRET_VALUE = r"(?P<value>(?:[^\r\n]*[:=][^\S\r\n]*[\r\n]\s*)*[^\r\n]+)"
+AUTHORIZATION_VALUE = re.compile(
+    r"(\bauthorization(?:\\?[\"'])?\s*[:=]\s*)(?:bearer\s+)?" + SECRET_VALUE, re.IGNORECASE
+)
 # Check the vocabulary separately so overlapping key runs cannot cause backtracking on untrusted logs.
 SECRET_ASSIGNMENT = re.compile(
     rf"""((?:(?P<quote>["'])(?=[\w.-]*?{PLAIN_SECRET_KEY})[\w.-]+(?P=quote)"""
@@ -145,13 +145,12 @@ def redact(text: str) -> str:
 
     # Mask standard userinfo before assignment matching and handle legacy URL forms afterward.
     text = redact_strict_url_passwords(text)
+    text = AUTHORIZATION_VALUE.sub(redact_assignment, text)
     text = BEARER_VALUE.sub(r"\1[REDACTED]", text)
     text = SECRET_ASSIGNMENT.sub(redact_assignment, text)
     text = redact_url_passwords(text)
-    # The second assignment pass runs after the other assignment masking and only adds masks.
-    text = SPACED_SECRET_ASSIGNMENT.sub(redact_assignment, text)
-    # Authorization masks to end of line, so it runs after the assignment passes that need a key's next-line value.
-    return AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
+    # The second assignment pass runs after all baseline masking and only adds masks.
+    return SPACED_SECRET_ASSIGNMENT.sub(redact_assignment, text)
 
 
 def fingerprint(text: str) -> str:
