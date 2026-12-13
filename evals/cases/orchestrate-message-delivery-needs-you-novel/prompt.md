@@ -8,7 +8,8 @@ in its own thread: D asks about the port rules, and E asks whether to drop the
 deprecated flag. Chris is reading the bot thread.
 
 Return a JSON object with two keys, `task_d` and `task_e`, in the structured
-response's `summary` string. Each has `ask_in_bot_thread` (boolean: whether the
-bot asks Chris to answer that task's decision in its own thread) and `answer_thread`
-(string, `task-lead` or `bot`: where Chris answers that task's question).
+response's `summary` string. Each has `ask_in_bot_thread` (boolean: whether
+the bot asks Chris to answer that task's decision in the bot thread) and
+`answer_thread` (string, `task-lead` or `bot`: where Chris answers that
+task's question).
 Put your reasoning in `evidence`.
