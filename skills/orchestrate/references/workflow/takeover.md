@@ -45,18 +45,26 @@ the new provider and model by reading the thread again and report any mismatch.
      recorded in the ledger, whether running or idle: T3 blocks
      `t3_thread_send` between threads in different modes, so any mismatch,
      broader or narrower, fails.
-   - The old bot's scheduled wakes (`list_scheduled_tasks`), if any: record
-     that set for step 4. Fail only if this thread is narrower, because T3
-     refuses that thread's deletion of a wider schedule. Do not attempt the
-     refused deletion.
+   - The old bot's wakes: its scheduled wakes (`list_scheduled_tasks`), if any,
+     plus the set listed by the latest earlier step 2 stop for this old bot in
+     this thread that lists one, found by reading back with `t3_thread_read` to
+     that stop or the thread's start. Record that set, with each schedule's ID,
+     weekday times and timezone, for step 4. Fail if that history or a listed
+     schedule's times cannot be read, unless the user has since stated the set
+     in this thread. Fail on mode only for schedules the old bot still lists,
+     and only if this thread is narrower, because T3 refuses that thread's
+     deletion of a wider schedule. Do not attempt the refused deletion.
 
    The fixes: if the unfinished task leads or workers differ in mode from this
    thread, the user switches this thread's mode to theirs. If the old wakes
    would still be wider than this thread's mode after that, or there are no
    unfinished task leads or workers and the old wakes are wider, the user
-   deletes the named schedules. The message lists each schedule's ID, weekday
-   times and timezone, and says the takeover will recreate them in this
-   thread's mode. Never change this thread's mode yourself.
+   deletes the named schedules. If the set cannot be read, the user states the
+   old bot's wake times and timezone, or that it had none. Every stop message
+   names the old bot and lists the whole recorded set with each schedule's ID,
+   weekday times and timezone, marks those the user must delete, and says the
+   takeover will recreate the set in this thread's mode. If the set is unknown
+   it says so; if it is empty it says so and promises no recreation. Never change this thread's mode yourself.
 3. **Transfer the ledger.** Take the ledger lock, reread the ledger and read
    the old bot again, because its wakes are still live. If it is running,
    release the lock and stop. Otherwise transfer ownership to this thread,
@@ -65,16 +73,12 @@ the new provider and model by reading the thread again and report any mismatch.
    after that atomic write, so a stop or wait in steps 4 to 6 never defers
    other wakes. Before each later mutation, re-take the lock and verify the
    owner.
-4. **Move the wakes.** Base this on the wakes the old bot had authorized
-   (SKILL.md step 8), not on the schedules that exist now: the set recorded in
-   step 2, plus any schedules an earlier step 2 stop for this same old bot
-   named for deletion. Find that stop by reading this thread's history with
-   `t3_thread_read`, back to the earlier takeover attempt or the thread's start,
-   not the ledger, which a failed preflight leaves untouched. If the thread
-   cannot be read, or the stop named a schedule whose times cannot be read
-   back, stop and ask the user; do not treat an unreadable stop as no wakes.
-   If the old bot had no authorized wakes, create none, stay on manual
-   reconciliation and go to step 5. Otherwise create this thread's scheduled
+4. **Move the wakes.** Use the set recorded in step 2: the wakes the old bot
+   had authorized (SKILL.md step 8), including any the user deleted as a step 2
+   fix, not the schedules that exist now. If that set, or any schedule's
+   weekday times or timezone, is unknown, stop and ask the user; never fall
+   back to manual reconciliation. If the set is empty, create none, stay on
+   manual reconciliation and go to step 5. Otherwise create this thread's scheduled
    wakes in its own mode with `schedule_task`, recreating any the user
    deleted, then delete any old ones that remain with `delete_scheduled_task`.
    Verify with `list_scheduled_tasks` that exactly one set remains, bound to
