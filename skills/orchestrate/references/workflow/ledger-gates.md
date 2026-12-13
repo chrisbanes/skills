@@ -82,12 +82,11 @@ in the runtime.
    evidence. Return the row to view and reconcile it individually.
 6. **Record a route outage once.** The bot records an unavailable route
    under lock as one repository-scope note with the route, since when and
-   evidence, and opens one `needs you` entry for it, not a repository issue. The entry's
-   question is whether to clear or keep the outage and its blocked action is
-   launches on that route.
-   An `env` proposal that reports a route outage records or updates this note
-   and its entry; it opens no other entry. The
-   [digest](board.md#chat-output-and-needs-you-digest) shows it once from that
+   evidence, and opens one `needs you` entry for it, not a repository issue.
+   The entry's question is whether to clear or keep the outage and its blocked
+   action is launches on that route. An `env` proposal that reports a route
+   outage records or updates this note and its entry; it opens no other entry.
+   The [digest](board.md#chat-output-and-needs-you-digest) shows it once from that
    open entry. Briefs point to the recorded note instead of restating the
    outage. Routing skips that route until the user clears it, or a launch on
    it that the user directs or that was already in flight succeeds; then

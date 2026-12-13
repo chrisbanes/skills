@@ -204,10 +204,11 @@ and the task state of active rows, with no new ledger field:
 - Pending follow-up and eval proposals, with one accept-all or reject-all.
   On a verified `retired` that carries proposals, open the bot's own
   `needs you` entry for them (a route-outage `env` proposal uses the
-  [route-outage note](ledger-gates.md) and its single entry instead), so the digest never depends on completed rows
-  that Rebuild drops. Verify the user's accept-all or reject-all in the bot
-  thread under [ledger-gates step 3](ledger-gates.md), not the settled
-  task-lead thread, then close the entry. Under an active follow-up grant,
+  [route-outage note](ledger-gates.md) and its single entry instead), so the
+  digest never depends on completed rows that Rebuild drops. Verify the user's
+  accept-all or reject-all in the bot thread under
+  [ledger-gates step 3](ledger-gates.md), not the settled task-lead thread,
+  then close the entry. Under an active follow-up grant,
   file them per [follow-ups](follow-ups.md) and keep the same accept-all or
   reject-all entry for the filed eval proposals.
 - A **filed** group for follow-ups the bot filed, one line each:
