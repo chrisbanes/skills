@@ -179,7 +179,8 @@ row, use its issue number if available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
 unlabelled Todo items without a message-admitted ledger row untouched. A
-09:00 or 16:00 wake never merges. On the task-lead path nudge only the task lead and let it own its
+09:00 or 16:00 wake never merges and skips step 8's nudge and escalation while the
+heartbeat is enabled. On the task-lead path nudge only the task lead and let it own its
 worker and reviewer.
 
 Run this same fill, without asking the user, right after any slot release: a
@@ -199,13 +200,14 @@ bound. Check these in order, then stop:
    Answer it per SKILL.md step 5.
 2. An active row with no activity for 2 hours or more, measured as in step 8
    with its exclusions. Heartbeat runs do not count as wakes for step 8's
-   counter. Nudge its task lead, keyed to the heartbeat occurrence. After
-   confirmed delivery, escalate once when 2 more hours pass with no activity,
-   and await the user. Only activity after a nudge's confirmed delivery clears
-   it. Wakes and heartbeat runs share the row's stall count and nudge and
-   escalation state; neither repeats a nudge or escalation already recorded
-   for the same silence. The 09:00 and 16:00 wake rules otherwise stay
-   unchanged.
+   counter. Nudge its task lead (its worker on the worker path), keyed to the
+   heartbeat occurrence. After confirmed delivery, escalate once when 2 more
+   hours pass with no activity, and await the user. Only activity after a
+   nudge's confirmed delivery clears it, and no run repeats a nudge or
+   escalation for the same silence. While the heartbeat is enabled, it alone
+   nudges and escalates: the 09:00 and 16:00 wakes skip step 8's nudge and
+   escalation but still rebuild, fill slots and report. With the heartbeat off,
+   the wakes keep step 8's behaviour.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
    standing merge grant from the user in the lead thread. Record it per
    [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs

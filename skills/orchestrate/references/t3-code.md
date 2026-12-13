@@ -131,10 +131,10 @@ worker path and for investigations.
    worker-path worker. Read that recipient's thread for the key before
    advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
-   gap and use manual reconciliation. On lead replacement, delete the old lead's heartbeat with
-   `delete_scheduled_task` before following the
-   [take-over procedure](workflow/takeover.md), and recreate it in the new lead
-   thread once the take-over completes. If exclusive access cannot be guaranteed,
+   gap and use manual reconciliation. On lead replacement, follow the
+   [take-over procedure](workflow/takeover.md). Once it completes, delete the
+   old lead's heartbeat with `delete_scheduled_task` and recreate it in the new
+   lead thread; report to the user if T3 refuses the deletion. If exclusive access cannot be guaranteed,
    disable scheduled mutation and reconcile under one confirmed lead.
    Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
    the [scheduled wake report](../SKILL.md) in the bound lead thread.
