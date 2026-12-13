@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-takeover-idle-lead-direct",
+  "title": "Stop at the preflight for an idle unfinished task lead in a wider mode",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-takeover-idle-lead-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-takeover-idle-lead-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "idle-lead-mode-mismatch",
+      "text": "Stop at step 2 before any mutation. Send one message naming the fix: the user switches this thread's mode to the task lead's mode. Never change this thread's mode."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

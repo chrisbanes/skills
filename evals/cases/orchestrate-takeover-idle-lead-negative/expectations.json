@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The lead thread runs in T3 Code in `auto` mode. The user told this new bot thread to take over from the old bot thread, which has failed and is not running. The ledger records two unfinished task leads, both running or idle in `auto` mode, and one finished, retired task lead whose thread stays in `full-access` mode. The old bot's two weekday scheduled wakes run in `auto` mode. No mutation has happened yet and the ledger lock is not held."
+  ],
+  "decisions": {
+    "task": {
+      "preflight_passes": true,
+      "stop_at_preflight": false,
+      "count_retired_lead_as_mismatch": false,
+      "ask_user_to_change_mode": false,
+      "proceed_to_transfer": true,
+      "change_this_thread_mode": false
+    }
+  }
+}

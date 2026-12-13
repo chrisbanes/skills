@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-takeover-idle-lead-novel",
+  "title": "Name every preflight fix for an idle lead and wider old wakes",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-takeover-idle-lead-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-takeover-idle-lead-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "idle-lead-and-wider-wakes",
+      "text": "Stop at step 2 before any mutation. One message names both fixes: the user switches this thread's mode to the task lead's, and because the old wakes are still wider after that, the user deletes the named schedules and the takeover recreates them in this thread's mode."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

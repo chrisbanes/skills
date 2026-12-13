@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-takeover-automations-direct",
+  "title": "Pause the old bot's automations only under the transfer lock",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-takeover-automations-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-takeover-automations-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "pause-only-under-step-3-lock",
+      "text": "Do not pause the old bot's automations at verification or preflight. Under step 3's lock, right before the transfer write, pause them through the Schedule step. Transfer, then reparent, then create replacement automations through the same Schedule step. Never interrupt the old bot."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
