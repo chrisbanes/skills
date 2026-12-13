@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "copy",
-      "text": "Copy the Git-ignored .scratch/to-plan/plan.md to the ledger's artifacts directory for task D before settling, and record the copied path in the row."
+      "text": "Copy the Git-ignored .scratch/to-plan/plan.md to the lead's own subdirectory of the ledger's artifacts directory for task D before settling, and record the copied path in the row."
     },
     {
       "id": "settle",

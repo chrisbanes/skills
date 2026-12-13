@@ -145,11 +145,14 @@ worker path and for investigations.
    investigator or task lead), the settling owner copies the checkout's
    untracked or ignored plan and scratch files (planning drafts such as
    `.scratch/to-plan/`, which Git ignores, investigation reports, prototypes) to
-   `<ledger directory>/artifacts/<task ID>/`, keeping their paths relative to
-   the checkout root and outside every checkout, and records the copied paths
-   in the row (bot) or task state (task lead). It also saves uncommitted tracked
-   changes there as a `git diff HEAD --binary` patch. A checkout with no
-   untracked or ignored work and no uncommitted tracked changes needs no copy.
+   `<ledger directory>/artifacts/<task ID>/<thread ID>/`, keeping checkout-
+   relative paths inside it and outside every checkout, so copies from the
+   worker, reviewers and lead cannot overwrite each other. It also saves
+   uncommitted tracked changes there as a `git diff HEAD --binary` patch. It
+   records in the row (bot) or task state (task lead) the source thread, its
+   checkout path and HEAD SHA, the copied paths and any patch path. A checkout
+   with no untracked or ignored work and no uncommitted tracked changes needs
+   no copy.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
    worktree list can omit detached checkouts. Record a host-cleanup handoff

@@ -4,7 +4,7 @@
   ],
   "must_contain": [
     "`/wt/d-plan`",
-    "the ledger copy of its plan under\n`artifacts/`"
+    "the ledger copy of its plan under\nthe lead's own `artifacts/` subdirectory"
   ],
   "decisions": {
     "task": {

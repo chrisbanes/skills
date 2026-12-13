@@ -129,9 +129,12 @@ Reconcile unknown stop delivery or writer state before releasing capacity.
 Resume the same row through ordinary admission only after the user re-adds
 the label in a new qualifying event, or gives a new verified instruction in
 the bot thread. Reconcile retained work before starting a writer. Before
-starting the lead, restore the paths recorded in the row from `artifacts/` to
-their original relative paths, into the recorded planning worktree or, when it
-is gone, a fresh one at the verified base.
+starting the lead, restore the lead's copied paths recorded in the row from
+its own thread's `artifacts/` subdirectory to their original relative paths,
+into the recorded planning worktree or, when it is gone, a fresh one at the
+verified base. If a patch was saved, run `git apply --check` and `git apply`
+against the recorded HEAD. When the worktree's HEAD differs or the check fails,
+leave the patch in `artifacts/` and report it instead of forcing it.
 
 ## Park stalled required CI
 
