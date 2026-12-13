@@ -71,9 +71,14 @@ the new provider and model by reading the thread again and report any mismatch.
    mode yourself.
 3. **Transfer the ledger.** Take the ledger lock, reread the ledger and read
    the old bot again, because its wakes are still live. If it is running,
-   release the lock and stop. Otherwise transfer ownership to this thread,
-   append `lead_history` with step 1's verified authority and invalidate prior
-   merge grants per [ledger-gates step 3](ledger-gates.md). Release the lock
+   release the lock and stop. Otherwise, if `lead_history` is non-empty and
+   its last `new_lead_thread` is not the outgoing `lead_thread`, an earlier
+   replacement was never recorded: record that gap, naming both threads, as a
+   ledger `notes` entry and a repository-scope `needs you` entry
+   ([ledger-gates step 4](ledger-gates.md)). Never backfill it. Then transfer
+   ownership to this thread, append `lead_history` with step 1's verified
+   authority and invalidate prior merge grants per
+   [ledger-gates step 3](ledger-gates.md). Release the lock
    after that atomic write, so a stop or wait in steps 4 to 6 never defers
    other wakes. Before each later mutation, re-take the lock and verify the
    owner.
@@ -92,13 +97,18 @@ the new provider and model by reading the thread again and report any mismatch.
    its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
    message listing every pending task and its reviewed head. That message counts
    as the needs-you update. Grants stay invalid until verified in this thread.
-6. **Notify the leads.** Send every task lead `<id> lead replaced: <new bot
-   thread>` and read each recipient thread to confirm delivery. On the worker
+6. **Notify the leads.** Confirm step 3's `lead_history` entry is durable
+   before sending; it is the task leads' evidence, and the message only
+   prompts each lead to recheck the ledger. Send every task lead
+   `<id> lead replaced: <new bot thread>` and read each recipient thread to
+   confirm delivery. On the worker
    path, also update each active worker with the new lead handle. Resend only
    after confirming the first send was lost.
 7. **Report.** Post one line for the takeover, then a single "needs you"
    [digest](board.md#chat-output-and-needs-you-digest) of other pending items,
-   if any. Do not repeat the merge grants from step 5.
+   if any. Include any unrecorded earlier replacement from step 3, and say
+   that task leads launched before it will hold until the user decides. Do not
+   repeat the merge grants from step 5.
 
 Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled wake set if wakes are authorized and none

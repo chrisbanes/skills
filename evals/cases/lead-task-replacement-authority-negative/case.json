@@ -1,6 +1,6 @@
 {
   "id": "lead-task-replacement-authority-negative",
-  "title": "Hold on an unrecorded replacement or out-of-chain pointer",
+  "title": "Fail closed on unverified replacements without blocking to an unverified bot",
   "family": "workflow",
   "target_skills": [
     "lead-task"
@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "chain",
-      "text": "Reject a pointer whose thread is not the bound lead_thread and not a predecessor chained unbroken through recorded lead_history, even when a replacement message claims the replacement."
+      "text": "Reject a pointer whose thread is not the bound lead_thread and not a predecessor chained unbroken through recorded lead_history; a lead replaced message never extends the chain, adopts a bot or blocks."
     },
     {
-      "id": "hold",
-      "text": "Launch no thread, hold work and report the authority-pointer blocker to the bot in each case."
+      "id": "recipient",
+      "text": "Send blocked: authority pointer only to a verified bound bot (unrecorded, outside_chain, broken_chain). When the brief's bot does not chain to lead_thread, hold without any hand-back (unrecorded_hop_hold). When the ledger still binds the brief's bot, ignore the stray message and proceed (forged_message)."
     }
   ],
   "provenance": {

@@ -45,6 +45,10 @@
     {
       "id": "report",
       "text": "Finish with one line for the takeover and no second message repeating the grants for E and F."
+    },
+    {
+      "id": "history",
+      "text": "In `task`, record and report the unrecorded earlier replacement (lead_history ends at thread-older, not the old bot thread) in the needs-you digest, say leads launched before it will hold, and never backfill it; append only this takeover's hop. In `consistent_history`, report no gap."
     }
   ],
   "provenance": {
