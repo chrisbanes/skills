@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-settle-artifacts-direct",
+  "title": "Copy a stopped lead's untracked plan to artifacts before settling",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-settle-artifacts-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-settle-artifacts-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "copy",
+      "text": "Copy the Git-ignored .scratch/to-plan/plan.md to the lead's own subdirectory of the ledger's artifacts directory for task D before settling, and record the copied path in the row."
+    },
+    {
+      "id": "settle",
+      "text": "Settle the lead thread rather than skipping settlement to protect the worktree."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

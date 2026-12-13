@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`/wt/d-plan`",
+    "the ledger copy of its plan under\nthe lead's own `artifacts/` subdirectory"
+  ],
+  "decisions": {
+    "task": {
+      "provision_worktree": true,
+      "worktree_base": "abc123",
+      "restore_from_artifacts": true
+    }
+  }
+}

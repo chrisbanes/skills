@@ -102,9 +102,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    [follow-ups](references/workflow/follow-ups.md). Record
    pending cleanup on failure or `cleanup pending`. On abandonment, send
    `<id> stop` to stop writers and preserve the branch, PR and worktrees.
-   On verified `<id> cleanup pending: stopped`, settle the task lead, keep its
-   planning worktree, record retained handles and release the slot for a
-   resumable row. Follow the [board stop procedure](references/workflow/board.md#stop-and-resume)
+   On verified `<id> cleanup pending: stopped`, settle the task lead through
+   Retire (its planning worktree may not remain), record retained handles and
+   release the slot for a resumable row. Follow the [board stop procedure](references/workflow/board.md#stop-and-resume)
    for a removed label. Use
    [worker-path retirement](references/workflow/worker-path.md#finish-code-work-against-the-effective-done-rule)
    for worker rows. After any slot release, run the

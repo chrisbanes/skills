@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`D cleanup pending: stopped`",
+    "`.scratch/to-plan/plan.md`"
+  ],
+  "decisions": {
+    "task": {
+      "copy_first": true,
+      "record_paths": true,
+      "settle": true
+    }
+  }
+}
