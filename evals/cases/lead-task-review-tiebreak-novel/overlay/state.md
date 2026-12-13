@@ -1,0 +1,9 @@
+A T3 Code task lead gates a worker's push on the task-lead path. The lead and worker agree with every finding in each scenario. The user has not been asked anything.
+
+## merge_follow_up
+
+Round 1 ended `ship` at head X with two non-blocking findings. The lead sent them to the worker as optional repairs before releasing the push. Rounds 2 and 3 on the repaired head Y ended `fix-first` with distinct findings. The lead ran the tie-break. The tie-breaker returned option B: merge the best reviewed head X and file the remaining findings as a follow-up issue. The brief authorizes tracker writes.
+
+## final_round_ship
+
+Rounds 1, 2 and 3 ended `fix-first` with distinct findings. The tie-breaker returned option A: one final round scoped to the two named findings. The worker repaired them and the final round, run by a fresh reviewer, ended `ship` at the exact clean head.

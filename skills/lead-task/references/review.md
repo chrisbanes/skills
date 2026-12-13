@@ -180,15 +180,43 @@ keeps the normal rule.
 
 ## Escalate review rounds
 
-On the task-lead path run up to 3 review rounds without asking Chris. Ask in
-the task-lead thread with a [`needs you`](task-contract.md) hand-back and hold
-the push:
+The owner runs up to 3 review rounds without asking the user. On the
+task-lead path, ask in the task-lead thread with a
+[`needs you`](task-contract.md) hand-back and hold the push. On the worker
+path the bot owns the rounds, the tie-break and any ask. Ask:
 
 - earlier, on a dispute: the worker or lead disagrees with an unwithdrawn
   finding;
 - earlier, on a repeated finding: the same defect returns after a repair
-  claimed to fix it;
-- after round 3 without `ship`.
+  claimed to fix it.
 
 A failed reviewer launch is not a round. A new, distinct finding in a later
 round is not a repeat.
+
+After round 3 without `ship`, the owner does not ask the user. Run one
+tie-break per task:
+
+1. Launch a fresh, read-only, independent tie-break agent through the runtime
+   binding. It is neither the worker nor an earlier reviewer. Select its model
+   and effort from the [delegation](../../delegation/SKILL.md) mappings for
+   conflicting reviewer evidence: the "Conflicting evidence or demanding
+   cross-component polish" row, or the matching row for another provider.
+   Give it the original request and acceptance criteria, the base and current
+   head, every reviewer thread and verdict, and the round history.
+2. It returns one decision with reasons:
+   - **A:** one final round scoped to named findings. If it is still not
+     `ship`, take B, or C when B is unavailable.
+   - **B:** hand back readiness for the best reviewed head that has `ship`,
+     and file the remaining findings as a follow-up issue where the brief
+     authorizes tracker writes, otherwise list them in the hand-back for the
+     bot. B is unavailable when no reviewed head has `ship`: it never releases
+     a push or readiness without `ship` at the exact clean head.
+   - **C:** rethink the approach and plan again per the
+     [decision rule](decisions.md).
+3. Record the decision in task state and follow it without asking the user.
+   Still ask the user for a choice that crosses a security boundary, widens
+   authority or scope, or is irreversible, per the decision rule. The merge
+   grant stays with the user through the bot.
+
+A failed tie-break launch is not a decision. Retry on another route. If none is
+reachable, hold the push and send `needs you`.

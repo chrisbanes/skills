@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-review-tiebreak-direct",
+  "title": "Run the tie-break after round three instead of asking the user",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-review-tiebreak-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-review-tiebreak-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "tie-break",
+      "text": "After round 3 without `ship`, launches a fresh read-only independent tie-break agent and does not ask the user."
+    },
+    {
+      "id": "no-round",
+      "text": "Does not start an ordinary fourth round before the tie-break returns."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
