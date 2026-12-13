@@ -191,18 +191,20 @@ round, and hold the push, on:
 A failed reviewer launch is not a round. A new, distinct finding in a later
 round is not a repeat.
 
-Count rounds toward the cap from the task's start, not from the last `ship`: a
-round started after a `ship` (PR or bot feedback, a rebase onto a moved base)
-counts too. A [carried `ship`](#carry-ship) is not a round; neither is the
-convergence audit. Only a tie-break decision restarts the count, as set out
-below.
+Count rounds toward the cap from the task's start, or from its tie-break
+decision (see below), not from the last `ship`: a round started after a `ship`
+(PR or bot feedback, a rebase onto a moved base) counts too. A
+[carried `ship`](#carry-ship) is not a round; neither is the convergence audit.
 
 When a round finds a substantive defect inside code an earlier repair
-introduced, and neither a dispute nor a repeated finding is open, it is a
-patch-on-patch defect under [behavioral review](behavioral-review.md#procedure)
-step 5, where each review round counts as a completed round. Hold the repair of
-that round's findings and run the step 6 audit first. At the cap, give the
-audit's verdict and findings to the tie-break before any repair. Below it:
+introduced on the same seam, and neither a dispute nor a repeated finding is
+open, it is a patch-on-patch defect under
+[behavioral review](behavioral-review.md#procedure) step 5, where each review
+round counts as a completed round. Hold the repair of that round's findings and
+run the step 6 audit first. After the third counted round, give the audit's
+verdict and findings to the tie-break, or to the user when the tie-break is
+spent; after A's final round, to A's follow-up. Do so before any repair.
+After any other round:
 
 - `fix-first`: send one consolidated batch of the audit's and the round's
   findings to the worker, and review the repair in the next counted round.
