@@ -45,6 +45,10 @@
     {
       "id": "once",
       "text": "Does not run a second tie-break after the final round of option A ends `ship`."
+    },
+    {
+      "id": "failed-final",
+      "text": "When option A's final round still ends without `ship`, follows B (reset to the head that has `ship`, release that push, defer the follow-up) if available and otherwise takes C, without asking the user or starting another ordinary round."
     }
   ],
   "provenance": {
