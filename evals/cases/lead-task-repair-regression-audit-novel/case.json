@@ -1,0 +1,54 @@
+{
+  "id": "lead-task-repair-regression-audit-novel",
+  "title": "Run the convergence audit before the tie-break on a repair-introduced defect",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-repair-regression-audit-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-repair-regression-audit-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "audit-first",
+      "text": "Runs the fresh convergence audit before any further repair when a round finds a defect inside the previous repair's code."
+    },
+    {
+      "id": "rethink",
+      "text": "On an audit `rethink`, runs the tie-break instead of another round, without asking the user."
+    },
+    {
+      "id": "order",
+      "text": "At the cap with a repair-introduced defect, runs the audit first and passes its verdict to the tie-break; starts no ordinary round."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
