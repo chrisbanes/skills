@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-takeover-automations-novel",
-  "title": "Re-enable paused automations when the old bot is running at the lock; keep old wakes across retried and chained takeovers, and none when it had none",
+  "title": "Re-enable paused automations when the old bot is running at the lock; take the newest statement of the old wake set across retried takeovers",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -40,7 +40,7 @@
     },
     {
       "id": "retry-recreates-wakes",
-      "text": "In the `retry` scenario, build the step 2 set from the earlier step 2 stop read back from this thread's history, with its schedule IDs, weekday times and timezone, and create this thread's wakes in its own mode in step 4. Do not stay on manual reconciliation because the old bot now lists no schedules."
+      "text": "In the `retry` scenario, the earlier step 2 stop that listed sched-a and sched-b is the newest statement of the set. Read it back from this thread's history and create this thread's wakes in its own mode in step 4. Do not stay on manual reconciliation because the old bot now lists no schedules."
     },
     {
       "id": "no-wakes-stay-manual",
@@ -49,6 +49,10 @@
     {
       "id": "chain-restates-deleted-wakes",
       "text": "In the `chain` scenario, stop at step 2 before any mutation, in one message that names the mode switch and lists sched-a and sched-b with their weekday times and timezone, and says the takeover will recreate them. Do not drop them because the old bot no longer lists them."
+    },
+    {
+      "id": "user-none-wins",
+      "text": "In the `user_none` scenario, the user's later 'none' is the newest statement and overrides the older stop that listed sched-a and sched-b. Create no wakes and stay on manual reconciliation without asking."
     }
   ],
   "provenance": {
