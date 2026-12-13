@@ -151,21 +151,35 @@ def redact(text: str) -> str:
     text = redact_url_passwords(text)
     # The second assignment pass runs after all baseline masking and only adds masks.
     # If a spaced assignment consumes the "@" host delimiter of a URL userinfo password on the
-    # same line (e.g. https://u:CANARY?"api key": x@host), mask from userinfo ":" so CANARY is hidden.
+    # same line (e.g. https://u:CANARY?"api key": x@host), mask from userinfo ":" so CANARY is
+    # hidden. All scans are bounded by the forward-only cursor `end` to stay O(N).
+    bearer_mask = re.compile(r"bearer[ \t]+\[REDACTED\]", re.IGNORECASE)
     parts: list[str] = []
     end = 0
     for match in SPACED_SECRET_ASSIGNMENT.finditer(text):
         if match.start() < end:
             continue
-        line_start = max(text.rfind("\n", 0, match.start()), text.rfind("\r", 0, match.start())) + 1
-        scan_from = max(end, line_start)
+        first_line_end = min(
+            (i for i in (text.find("\n", match.start(), match.end()), text.find("\r", match.start(), match.end())) if i != -1),
+            default=match.end(),
+        )
         mask_start = None
-        if "@" in match["value"].split("\n", 1)[0].split("\r", 1)[0]:
-            for url_match in URL_USER.finditer(text, scan_from, match.start()):
+        if "@" in text[match.start("value"):first_line_end]:
+            # Bound backward line/@ search to [end, match.start()) so total work is linear.
+            bound = max(
+                end,
+                text.rfind("\n", end, match.start()) + 1,
+                text.rfind("\r", end, match.start()) + 1,
+                text.rfind("@", end, match.start()) + 1,
+            )
+            url_match = URL_USER.search(text, bound, match.start())
+            if url_match is not None:
                 between = text[url_match.end():match.start()]
-                if "@" not in between and "[REDACTED]" not in between:
+                # Require the URL userinfo and assignment to belong to the same password:
+                # only allow whitespace that belonged to a prior `bearer [REDACTED]` mask.
+                cleaned = bearer_mask.sub("", between)
+                if not any(ch.isspace() for ch in cleaned):
                     mask_start = url_match.end()
-                    break
         if mask_start is not None:
             parts.extend((text[end:mask_start], "".join(LINE_END.findall(match["value"])), "[REDACTED]"))
         else:

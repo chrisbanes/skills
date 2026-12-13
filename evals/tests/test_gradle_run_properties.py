@@ -120,6 +120,13 @@ def credentials(draw):
 @example(credential=("https://u:token=@CANARY", "https://u:[REDACTED]"))
 @example(credential=('https://u:CANARY?"api key":x@host', "https://u:[REDACTED]"))
 @example(credential=('https://u:CANARY?"api key": x@host', "https://u:[REDACTED]"))
+@example(credential=('https://u:CANARY?bearer abc"api key":x@host', "https://u:[REDACTED]"))
+@example(
+    credential=(
+        'https://host:8443/path failed; "api key": x@y',
+        'https://host:8443/path failed; "api key": [REDACTED]',
+    ),
+)
 @example(
     credential=(
         'https://u:x"a bearer y bearer z"@h',
@@ -234,3 +241,14 @@ def test_url_password_pass_is_linear():
 
     # Quadratic growth would give ~64x for 8x input; allow generous slack for noisy CI.
     assert best(16000) < max(best(2000), 0.001) * 24
+
+    def best_spaced_redact(count):
+        text = "https://u:@ " * count + '"api key":x@y'
+        times = []
+        for _ in range(3):
+            started = time.process_time()
+            GRADLE_RUN.redact(text)
+            times.append(time.process_time() - started)
+        return min(times)
+
+    assert best_spaced_redact(8000) < max(best_spaced_redact(1000), 0.001) * 24
