@@ -94,13 +94,13 @@ For supplied state, answer from that evidence without executing the procedure.
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when delivery checks and the matching verdict
    pass. A verified no-change outcome goes to step 10. The bot alone merges
-   with Chris's verified grant. For any request
+   with the user's verified grant. For any request
    to merge or enable auto-merge, direct it to the bot's merge gate.
 9. **Escalate only when needed.** Ask only questions the
    [decision rule](references/decisions.md) or
    [review rounds](references/review.md#escalate-review-rounds) require.
-   Send the question link for a decision Chris must make or a reason for a
-   stall you cannot recover. The bot verifies Chris's exact answer here to
+   Send the question link for a decision the user must make or an
+   unrecoverable stall. The bot verifies the user's exact answer here to
    close that question. On a verified nudge, rebuild and reconcile the
    existing work by handle. On a verified stop, stop writers and send
    [`<id> cleanup pending: stopped`](references/task-contract.md#hand-back-a-stop).

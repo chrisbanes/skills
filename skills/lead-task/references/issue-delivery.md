@@ -80,7 +80,7 @@ existing task-lead push gate. Record issue completion separately from delivery.
    [behavioral review method](behavioral-review.md)
    escalates, or the proposed fix changes the accepted contract. A verified
    alternative keeping outcome, criteria, policy and risk is eligible for a
-   contract-preserving replan. Ask Chris and require the authoritative source
+   contract-preserving replan. Ask the user and require the authoritative source
    update for changes to those terms, permissions or compatibility.
 4. For an authorized full replan with retained work, verify the effective
    predecessor plan and digest, source, base, owner, branch, exact retained PR

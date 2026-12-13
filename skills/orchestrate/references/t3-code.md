@@ -100,7 +100,7 @@ worker path and for investigations.
 5. **Watch.** The worker follows [Shepherd’s native PR watch procedure](../../shepherd/references/provider-commands.md#other-hosts-with-native-pr-watches)
    for CI and feedback. When a PR opens, its owner attaches
    `watch_pull_request` with `until: merged` and ends the turn, and the bot
-   never asks Chris to ping it. If watching is unavailable for active
+   never asks the user to ping it. If watching is unavailable for active
    work, the next owner wake reads the PR and routes feedback to the existing
    worker. Before parking, the task lead uses `unwatch_pull_request` for each
    exact task-owned thread and PR that could restart a writer. Verify

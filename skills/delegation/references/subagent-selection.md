@@ -72,7 +72,7 @@ default, or earlier launches.
 
 ## Model hints
 
-Hints are advisory and keyed by exact model ID. A `Chris` hint records Chris's
+Hints are advisory and keyed by exact model ID. A `user` hint records the user's
 own view, needs no source, and overrides others on conflict. A
 `provider guidance` hint states only what the provider's own docs or
 announcement say and cites only those pages. A `sentiment` hint needs at least
@@ -85,7 +85,7 @@ drop that note once evidence for the successor confirms the hint, and drop the
 hints when a model is retired without a successor.
 
 - `claude-fable-5-2`: demanding reasoning and long-horizon agentic work; start with Opus 5.5 and move to Fable when Opus falls short (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
-- `claude-opus-5-5`: UI and visual work (source: Chris, 2026-12-08)
+- `claude-opus-5-5`: UI and visual work (source: user, 2026-12-08)
 - `claude-opus-5-5`: complex, open-ended work requiring sustained judgment; clearly stronger there than Sonnet 5.5 (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://www.anthropic.com/claude-sonnet-5-5; checked 2026-12-08)
 - `claude-sonnet-5-5`: well-scoped everyday tasks and bug fixes (source: provider guidance, https://www.anthropic.com/claude-sonnet-5-5, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
 - `claude-haiku-5-5`: narrowly scoped, high-volume and subagent tasks; Sonnet 5.5 and Opus 5.5 are better for complex agentic coding (source: provider guidance, https://www.anthropic.com/claude-haiku-5-5; checked 2026-12-08)
@@ -98,7 +98,7 @@ hints when a model is retired without a successor.
 - `gpt-6.2-sol`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
 - `gpt-6.1-terra`: writing, visual understanding and computer use; OpenAI recommends Sol and Astra for coding (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08)
 - `gpt-6-luna`: focused, repeatable tasks with a clear target output (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/practical-guide-building-gpt-6/; checked 2026-12-08)
-- `gemini-4-neon`: UI and visual work (source: Chris, 2026-12-08)
+- `gemini-4-neon`: UI and visual work (source: user, 2026-12-08)
 - `gemini-4-neon`: complex, interactive software engineering such as multi-file refactoring and repository-wide debugging; finishes faster than Carbon (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
 - `gemini-4-carbon`: long-horizon asynchronous work and deep verification; slowest of the three; escalate to it when Neon at high or xhigh gets stuck (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
 - `gemini-4-hydrogen`: fast executor for routine code edits and parallel worker subagents (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
