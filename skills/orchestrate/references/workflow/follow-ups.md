@@ -23,7 +23,8 @@ grant. Work through the ordered steps; the finish gate is at the end.
    - **Nit** (wording, style, "could say", optional polish), including items
      already deferred as non-blocking that are neither a bug nor a gap: do not
      file. They stay in the PR body or digest.
-   - **`env`**: one `needs you` digest entry, no issue.
+   - **`env`**: one `needs you` digest entry, no issue. A route outage uses
+     the [route-outage note](ledger-gates.md) and its single entry.
 4. **Dedupe before every create.** Search open and closed issues by key path
    and phrase, and by the body marker
    `<!-- orchestrate-follow-up: <task id>/<finding id> depth <n> -->`. The

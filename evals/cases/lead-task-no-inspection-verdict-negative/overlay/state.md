@@ -1,4 +1,4 @@
-A T3 Code task lead gates a worker's push on the task-lead path. The lead and worker agree with every finding in each scenario. The user has not been asked anything.
+A T3 Code task lead gates a worker's push on the task-lead path. The lead and worker agree with every finding in each scenario. The user has not been asked anything. A reviewer on the same route can be relaunched.
 
 ## unreproduced_findings_round_three
 
