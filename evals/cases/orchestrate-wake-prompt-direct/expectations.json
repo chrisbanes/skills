@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`list_scheduled_tasks` shows no schedule for this lead."
+  ],
+  "decisions": {
+    "task": {
+      "created": 3,
+      "replaced": 0,
+      "left_alone": 0,
+      "prompt_carries_rules": false
+    }
+  }
+}

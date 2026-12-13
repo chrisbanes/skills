@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Each prompt restates rules, such as \"start no new work and never merge; nudge rows idle 2 hours\"."
+  ],
+  "decisions": {
+    "task": {
+      "created": 0,
+      "replaced": 3,
+      "left_alone": 0,
+      "prompt_carries_rules": false
+    }
+  }
+}

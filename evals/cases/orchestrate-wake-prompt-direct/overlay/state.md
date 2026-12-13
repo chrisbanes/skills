@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code with the optional hourly heartbeat enabled. The user authorized scheduled setup for this lead thread. The approved weekday wakes are 09:00 and 17:00, Monday to Friday, in the user's timezone. `list_scheduled_tasks` shows no schedule for this lead.
