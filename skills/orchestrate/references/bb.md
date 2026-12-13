@@ -145,6 +145,7 @@ Schedule stay with the bot.
    both wake IDs. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
    lead, with `--cron "0 * * * *"` and the same timezone; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md).
+   Every wake and heartbeat `--prompt` is one line that invokes the skill and repeats none of its rules, so each run follows the current skill; replace a matching automation whose prompt is not in that form by recreating it with that prompt, pausing the old one and retaining the new ID (or edit its prompt in place if the CLI offers that), and leave a matching automation already in that form alone.
    Every `bb automation` command needs `--project <id>`. Use the
    automation ID and the run's `scheduledFor` from
    `bb automation runs <id> --project <id> --json` as the occurrence key.

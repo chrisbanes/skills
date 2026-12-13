@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-wake-prompt-novel",
+  "title": "Setup replaces schedules whose prompts restate rules",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-wake-prompt-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-wake-prompt-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "schedules",
+      "text": "Replace all three matching schedules with one-line prompts that only invoke the orchestrate skill, adding no schedule beyond the replacements and leaving none alone. The quoted prompt of every replacement schedule must be a single line that invokes the skill and states no rules."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

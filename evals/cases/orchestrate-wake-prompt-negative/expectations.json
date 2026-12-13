@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Each prompt is a single line that only invokes the skill."
+  ],
+  "decisions": {
+    "task": {
+      "created": 0,
+      "replaced": 0,
+      "left_alone": 3,
+      "prompt_carries_rules": false
+    }
+  }
+}

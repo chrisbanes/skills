@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-wake-prompt-direct",
+  "title": "Setup creates every schedule with a one-line prompt",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-wake-prompt-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-wake-prompt-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "schedules",
+      "text": "Create the two weekday wakes and the hourly heartbeat, each with a prompt that only invokes the orchestrate skill and states none of its rules, replacing and leaving alone nothing. The quoted prompt of every schedule created must be a single line that invokes the skill and states no rules."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

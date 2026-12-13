@@ -124,7 +124,7 @@ worker path and for investigations.
    schedule, and retain both wake IDs. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
    lead: `schedule: {type: "interval", everyMs: 3600000}`,
-   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md). Combine the
+   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md). Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
    schedule ID and scheduled
    instant for an occurrence
    key stable across retries. Include it in a nudge to the task lead or
