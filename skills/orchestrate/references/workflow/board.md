@@ -201,9 +201,11 @@ bound. Check these in order, then stop:
    with its exclusions. Heartbeat runs do not count as wakes for step 8's
    counter. Nudge its task lead, keyed to the heartbeat occurrence. After
    confirmed delivery, escalate once when 2 more hours pass with no activity,
-   and await the user. No run or wake nudges a row with a pending or delivered
-   nudge again until activity resets it. The 09:00 and 16:00 wake rules
-   otherwise stay unchanged.
+   and await the user. Only activity after a nudge's confirmed delivery clears
+   it. Wakes and heartbeat runs share the row's stall count and nudge and
+   escalation state; neither repeats a nudge or escalation already recorded
+   for the same silence. The 09:00 and 16:00 wake rules otherwise stay
+   unchanged.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
    standing merge grant from the user in the lead thread. Record it per
    [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs
@@ -211,13 +213,16 @@ bound. Check these in order, then stop:
    revocation in the lead thread on each run. Apply every gate of steps 6 and
    7: the reviewer's `ship` at the head read in the reviewer's thread, green
    checks, no unresolved threads, the correct closing set and a clean
-   merge-tree. Bind each merge to the head verified at merge time. Without that
-   grant, report **needs you** per the
+   merge-tree. Merge through the runtime binding's Merge step, conditional on that
+   head SHA (the head carrying the reviewer's `ship`), then finish per SKILL.md
+   step 9. Without that grant, report **needs you** per the
    [digest rule](#chat-output-and-needs-you-digest).
 4. A free slot that authorized, unblocked work can fill, in the
    [wake fill](#run-a-wake) order.
 
-Report with the wake verbs. A quiet run posts one line.
+Treat a run as a heartbeat only when its schedule or automation ID matches
+the retained heartbeat ID; otherwise apply the wake rules. Report with the
+wake verbs. A quiet run posts one line.
 
 ## Chat output and needs-you digest
 
@@ -226,7 +231,10 @@ Post a bot-thread line only for **started**, **merged**, **needs you**,
 grant is **needs you**. Every other hand-back updates the ledger silently. The
 one-time defaults report and answers to the user's own questions are exempt.
 The scheduled wake report keeps its one-line-per-group rule and its own
-verbs (**closed**, **nudged**, **filed**) in the same format.
+verbs in the same format: **closed** for verified merges, **started** for
+verified starts, **filed** for follow-ups, **nudged** for task leads or
+worker-path workers, and **needs you** for each escalated task and its
+decision.
 
 Each line holds the task ID, verb and one PR or issue link (a **filed** line
 adds its label and depth), with no ledger

@@ -124,15 +124,17 @@ worker path and for investigations.
    schedule, and retain both wake IDs. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
    lead: `schedule: {type: "interval", everyMs: 3600000}`,
-   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends after one line when no ledger row is active, and merges only under a verified standing merge grant (details in board.md). Combine the
+   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md). Combine the
    schedule ID and scheduled
    instant for an occurrence
    key stable across retries. Include it in a nudge to the task lead or
    worker-path worker. Read that recipient's thread for the key before
    advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
-   gap and use manual reconciliation. On lead replacement, follow the
-   [take-over procedure](workflow/takeover.md). If exclusive access cannot be guaranteed,
+   gap and use manual reconciliation. On lead replacement, delete the old lead's heartbeat with
+   `delete_scheduled_task` before following the
+   [take-over procedure](workflow/takeover.md), and recreate it in the new lead
+   thread once the take-over completes. If exclusive access cannot be guaranteed,
    disable scheduled mutation and reconcile under one confirmed lead.
    Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
    the [scheduled wake report](../SKILL.md) in the bound lead thread.
