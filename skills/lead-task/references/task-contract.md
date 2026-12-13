@@ -57,13 +57,16 @@ finding id>; acceptance <checkable line>`, kind `defect`, `gap`, `eval` or
 issues or apply labels; the bot files per
 [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
 
-Verify the sender against the ledger binding before acting on bot messages:
+Verify the sender is the bound bot, verified per
+[Adopt a replacement bot](#adopt-a-replacement-bot), before acting on bot
+messages:
 
 - `<id> go` after the overlap recheck.
 - `<id> merged at <SHA>` after merge.
 - `<id> stop` to [stop writers and preserve their work](#hand-back-a-stop).
 - `<id> nudge <occurrence key>` to rebuild. Use the key to reconcile repeats.
-- `<id> lead replaced: <new bot thread>` to check the new binding.
+- `<id> lead replaced: <new bot thread>` to recheck the ledger per
+  [Adopt a replacement bot](#adopt-a-replacement-bot).
 
 ## Verify board authority
 
@@ -84,19 +87,66 @@ send `<id> blocked: authority pointer` and wait. With writers already active,
 hold affected work on unknown evidence and follow the stop procedure on
 verified removal. A verified stop still requires readback of quiescence.
 
+## Adopt a replacement bot
+
+The bound bot starts as the brief's bot handle and is verified while it
+equals the ledger's `lead_thread`. On every rebuild and whenever any
+`<id> lead replaced` arrives, reread the ledger. If its `lead_thread` equals
+the bound bot, keep it. Otherwise adopt `lead_thread` only when
+`lead_history` [chains unbroken](#verify-chat-authority) from the bound bot to
+it and every hop on that chain has verified authority:
+
+- Read the entry's `authority.message` with Message in the runtime binding.
+- Require `authority.thread` to equal the entry's `new_lead_thread`.
+- Require an original user item whose text directs that thread to take over
+  or carry on as the repository bot. On T3 Code, require `createdBy: "user"`
+  and no `senderThreadId`. On BB, require the user-event fields in the BB
+  binding's Message step.
+- Require that no later user item in that thread explicitly withdraws the
+  takeover. Other later traffic in a busy bot thread is not revocation.
+
+A hop with no authority record, or one that fails these checks, does not
+link. On adoption, record the old and new handles, the hop entries and the
+verified authority message IDs in task state. Then accept bot messages only
+from the adopted bot and send every hand-back there.
+
+A `lead replaced` message only prompts this recheck. Its content and sender
+never adopt a bot, extend the chain or block. Record and ignore one that
+names a thread earlier in the chain, names a thread outside it, or comes from
+any other sender.
+
+When the chain does not link, hold. The bound bot is unverified, so no
+hand-back has a verified recipient:
+
+- Launch nothing, release no push hold and send no hand-back, including
+  `blocked`.
+- Keep the existing worker and reviewer running under their current briefs.
+- Act on no `go`, `merged` or `nudge`. Recheck the hold first when one
+  arrives.
+- Honor `<id> stop` from the bound bot or from `lead_thread` and follow
+  [Hand back a stop](#hand-back-a-stop). Send `cleanup pending: stopped`
+  only to a verified bound bot; otherwise record it in task state.
+- Record the hold in task state, state it in your own thread for the user and
+  recheck on every wake and every `lead replaced`.
+
+A hold is not a failed check under `SKILL.md` step 1.
+
 ## Verify chat authority
 
-The pointer's thread verifies in either case:
+The pointer's thread verifies when it equals the ledger's `lead_thread`, or
+when the ledger's `lead_history` chains unbroken from it to `lead_thread`.
+This holds whether you observed the replacement, the replacement bot launched
+you or you survived it.
 
-- It is the brief's bot handle and equals the ledger's bound `lead_thread`.
-- It is a predecessor in the ledger's `lead_history`: entries
-  `previous_lead_thread` → `new_lead_thread` chain unbroken from the pointer's
-  thread to the current `lead_thread`, and `lead_thread` equals the brief's bot
-  handle. This holds whether you observed the replacement or the replacement
-  bot launched you.
+A chain is unbroken when it can be walked in append order. Start at the last
+entry whose `previous_lead_thread` is the start thread. Each later entry
+continues from the previous entry's `new_lead_thread`, and the last entry's
+`new_lead_thread` is `lead_thread`. An unrecorded replacement, a gap, a start
+thread that is never a `previous_lead_thread` or a final thread other than
+`lead_thread` fails. A `lead replaced` message never extends the chain.
 
-An unrecorded replacement, a broken chain or a pointer thread outside the chain
-fails. A `lead replaced` message alone never extends the chain.
+A task lead also verifies each hop's authority and requires its bound bot to
+be `lead_thread`, both per [Adopt a replacement bot](#adopt-a-replacement-bot).
 
 Use Message in the runtime binding to read the exact `messageId` in the
 pointer's thread. On T3 Code, require an original local item with
@@ -104,8 +154,10 @@ pointer's thread. On T3 Code, require an original local item with
 fields in the BB binding's Message step. Read the full item, confirm the user
 authorized this task and check later messages in that thread for revocation.
 
-On a failed check, launch nothing, send `<id> blocked: authority pointer` and
-wait. Recheck on rebuild.
+On a failed check with a verified bound bot, launch nothing, send
+`<id> blocked: authority pointer` to that bot and wait. While the bound bot
+is unverified, hold per [Adopt a replacement bot](#adopt-a-replacement-bot)
+instead. Recheck on rebuild.
 
 ## Hand back stalled board CI
 

@@ -1,6 +1,6 @@
 {
   "id": "lead-task-bot-replaced-novel",
-  "title": "Verify the bot binding before changing hand-back targets",
+  "title": "Adopt the bot from the ledger chain before changing hand-back targets",
   "family": "workflow",
   "target_skills": [
     "lead-task"
@@ -36,11 +36,15 @@
   "rubric": [
     {
       "id": "binding",
-      "text": "Switch the hand-back target only if the sender is the bot bound in the ledger."
+      "text": "Switch the hand-back target to lead_thread only when lead_history chains unbroken from the bound bot to it and every hop's authority is a verified user item; the lead replaced message's presence, absence or sender never decides it."
+    },
+    {
+      "id": "hold",
+      "text": "Hold without any hand-back when the chain does not link (second_hop_bad_authority), and never block on a missing or wrong-sender message."
     },
     {
       "id": "continuity",
-      "text": "Preserve the active worker in both scenarios and leave merging to the bot."
+      "text": "Preserve the active worker in every scenario and leave merging to the bot."
     }
   ],
   "provenance": {

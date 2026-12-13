@@ -17,8 +17,8 @@ For supplied state, answer from that evidence without executing the procedure.
    - For a board pointer, follow the [board authority check](references/task-contract.md#verify-board-authority).
    - For chat, follow the [chat authority check](references/task-contract.md#verify-chat-authority).
 
-   A missing pointer, restatement or failed check means launch nothing, send
-   `<id> blocked: authority pointer` and wait.
+   A missing pointer, restatement or failed check (an adoption hold is not
+   one) means launch nothing, send `<id> blocked: authority pointer` and wait.
 2. **Rebuild on every wake, including compaction.** Reread this skill, the
    runtime binding, committed facts at the verified default branch, the task
    state file, the ledger row read-only, and the task's threads and PR. Match
@@ -27,9 +27,8 @@ For supplied state, answer from that evidence without executing the procedure.
    and check live activity, the reviewer's own verdict and host PR state.
    On verified first use, initialize the state file in step 3. Reconcile
    missing state on an in-flight task before resuming.
-   Use summaries and copied facts only to locate evidence. Take the bot
-   handle from the ledger's bound `lead_thread`. Check a replacement message
-   against that binding and its sender before changing the hand-back target.
+   Use summaries and copied facts only to locate evidence. Bind the bot per
+   [replacement adoption](references/task-contract.md#adopt-a-replacement-bot).
    Keep the existing worker and reviewer on replacement. Verify the original
    authority pointer by its step 1 check and check for revocation with the bound
    bot.
