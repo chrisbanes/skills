@@ -2063,6 +2063,21 @@ class GradleRunWorkflowTest(GradleRunTestCase):
         self.assertIn("file", shortened)
         shortened.encode("utf-8")
 
+    def test_redaction_masks_authorization_key_and_separator_forms(self) -> None:
+        cases = {
+            "Authorization: Bearer canary": "Authorization: [REDACTED]",
+            "AUTHORIZATION:\tBasic canary": "AUTHORIZATION:\t[REDACTED]",
+            '{"authorization": "Basic dXNlcjpwYXNz"}': '{"authorization": [REDACTED]',
+            "{'authorization': 'Bearer canary'}": "{'authorization': [REDACTED]",
+            r'{\"Authorization\": \"Basic canary\"}': r'{\"Authorization\": [REDACTED]',
+            "authorization = Basic dXNlcjpwYXNz": "authorization = [REDACTED]",
+            "authorization=Bearer canary": "authorization=[REDACTED]",
+            '"authorization"=Basic canary': '"authorization"=[REDACTED]',
+        }
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                self.assertEqual(GRADLE_RUN.redact(line), expected)
+
     def test_redaction_masks_quoted_spaced_key(self) -> None:
         self.assertEqual(GRADLE_RUN.redact('"api key": "hunter2secret"'), '"api key": [REDACTED]')
 

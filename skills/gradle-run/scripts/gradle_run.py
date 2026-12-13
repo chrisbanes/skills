@@ -55,7 +55,7 @@ SOURCE_FAILURE = re.compile(
 )
 FAILURE = re.compile(r"^FAILURE:|^\* What went wrong:", re.IGNORECASE)
 AUTHORIZATION_VALUE = re.compile(
-    r"(\bauthorization\s*:\s*)(?:bearer\s+)?[^\r\n]+", re.IGNORECASE
+    r"(\bauthorization(?:\\?[\"'])?\s*[:=]\s*)(?:bearer\s+)?[^\r\n]+", re.IGNORECASE
 )
 BEARER_VALUE = re.compile(r"(\bbearer[ \t]+)[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 SECRET_KEY_VOCABULARY = r"(?:password|passwd|token|secret|credential|api[{separator}]?key)"
