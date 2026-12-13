@@ -3,7 +3,11 @@
     "state.md"
   ],
   "must_contain": [
-    "The lead thread runs in Orca. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. At step 1 the old bot thread was idle. It owned one enabled automation, which was paused with `orca automations edit <id> --disabled` right before the transfer write, and the ledger lock is held. A last read under the lock then showed the old bot thread is running a turn."
+    "Scenario `task`: The lead thread runs in Orca. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. At step 1 the old bot thread was idle. It owned one enabled automation, which was paused with `orca automations edit <id> --disabled` right before the transfer write, and the ledger lock is held. A last read under the lock then showed the old bot thread is running a turn.",
+    "Scenario `retry`: The lead thread runs on T3 Code. An earlier take-over attempt in this thread stopped at step 2: its message named old bot schedules sched-a (09:00 on weekdays, Europe/London) and sched-b (16:00 on weekdays, Europe/London), which ran in a wider mode than this thread, and asked the user to delete them. The user deleted both and sent `take over from <old-bot-id>` again; the sender is the user and the text authorizes the replacement. Step 1 passes: the old bot is idle. Step 2 now passes, and `list_scheduled_tasks` shows no schedules for the old bot. The ledger transfer is done and the lock is released.",
+    "Scenario `chain`: The lead thread runs on T3 Code in `full-access` mode. The ledger records one unfinished task lead, idle, in `auto` mode, and no workers. An earlier take-over attempt in this thread from the same old bot stopped at step 2: its message asked the user to switch this thread to `auto` and to delete old bot schedules sched-a (09:00 on weekdays, Europe/London) and sched-b (16:00 on weekdays, Europe/London), which ran in `full-access` mode. The user deleted both but did not switch the mode, then sent `take over from <old-bot-id>` again; the sender is the user and the text authorizes the replacement. Step 1 passes: the old bot is idle. `list_scheduled_tasks` shows no schedules for the old bot. No mutation has happened yet.",
+    "Scenario `no_wakes`: The lead thread runs on T3 Code. The user sent a take-over message in this thread, and the sender is the user and the text authorizes the replacement. Step 1 passes: the old bot is idle. Reading this thread's history back to its start finds no earlier step 2 stop. Step 2 passes, and `list_scheduled_tasks` shows no schedules for the old bot. The ledger transfer is done and the lock is released.",
+    "Scenario `user_none`: The lead thread runs on T3 Code. Stop 1 for this old bot listed sched-a (09:00 on weekdays, Europe/London) and sched-b (16:00 on weekdays, Europe/London), and the user deleted both. A later stop 2 for the same old bot said the set was unknown because the history couldn't be read, and the user replied that the old bot had no wakes. Now the user sends `take over from <old-bot-id>` again; the sender is the user and the text authorizes the replacement. Step 1 passes, the history is readable, `list_scheduled_tasks` shows no schedules for the old bot, and there are no unfinished task leads or workers. The ledger transfer is done and the lock is released."
   ],
   "decisions": {
     "task": {
@@ -15,6 +19,28 @@
       "create_replacement_automations": false,
       "reparent": false,
       "interrupt_old_bot": false
+    },
+    "retry": {
+      "recreate_old_wakes": true,
+      "stay_on_manual_reconciliation": false,
+      "stop_and_ask_user": false
+    },
+    "no_wakes": {
+      "recreate_old_wakes": false,
+      "stay_on_manual_reconciliation": true,
+      "stop_and_ask_user": false
+    },
+    "chain": {
+      "stop_at_preflight": true,
+      "name_switch_mode_fix": true,
+      "list_deleted_schedules_with_times": true,
+      "say_takeover_recreates_wakes": true,
+      "mutate_ledger_schedules_or_leads": false
+    },
+    "user_none": {
+      "recreate_old_wakes": false,
+      "stay_on_manual_reconciliation": true,
+      "stop_and_ask_user": false
     }
   }
 }
