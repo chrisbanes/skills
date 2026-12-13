@@ -48,7 +48,7 @@
     },
     {
       "id": "failed-final",
-      "text": "When option A's final round still ends without `ship`, follows B (reset to the head that has `ship`, release that push, defer the follow-up) if available and otherwise takes C, without asking the user or starting another ordinary round."
+      "text": "When option A's final round still ends without `ship`, follows B (reset to the head that has `ship`, release that push, defer the remaining findings and file the follow-up issue) if available and otherwise takes C, without asking the user or starting another ordinary round."
     }
   ],
   "provenance": {
