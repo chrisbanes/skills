@@ -8,6 +8,10 @@ The worker added tests for `RetryPolicy`. Criterion 1 requires a test that fails
 
 In round 3, both criteria are proven by mutation. The reviewer reports one more uncaught mutant, which flips a log level in `RetryPolicy` and is named in no criterion. It reports no other finding.
 
+## uncaught_mutant_in_changed_line
+
+In round 2, both criteria are proven by mutation. The change also rewrote the `RetryPolicy` line that rounds the delay to whole milliseconds, and the reviewer reports a mutant on that line that no test catches. No criterion depends on the rounding. It reports no other finding.
+
 ## unproven_criterion
 
 In round 2, the reviewer shows that deleting the jitter bound leaves every test green. Criterion 2 names that behaviour.

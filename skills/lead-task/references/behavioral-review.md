@@ -37,9 +37,9 @@ establish correctness coverage.
 
 ## Procedure
 
-Before anyone calls a behaviour pre-existing or "baseline" (in a finding, a test
+Before anyone calls a behavior pre-existing or "baseline" (in a finding, a test
 name or comment, or a hand-back), show base (`main`) output for the same input,
-per the base-claim rule in the [task contract](task-contract.md). Evidence the
+per the [task contract](task-contract.md)'s base-SHA check. Evidence the
 issue already records against the base SHA needs no re-run.
 
 1. Request full-candidate coverage for the first independent review, from the
