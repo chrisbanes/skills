@@ -90,14 +90,16 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    or lost replies by key; hold on uncertainty. On the next distinct silent
    wake after confirmed delivery, escalate once and await the user.
    Report one line per nonempty group. Use **closed** for verified merges,
-   **started** for verified starts,
+   **started** for verified starts, **filed** for follow-ups,
    **nudged** for task leads or worker-path workers, **needs you** for each escalated
    task and its decision. A quiet wake posts one line.
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On
    verified `retired`, record its outcome, settle its thread and retire its planning worktree
-   through the binding, verify disposition and complete the row. Record
+   through the binding, verify disposition and complete the row, filing
+   follow-ups from `proposals` per
+   [follow-ups](references/workflow/follow-ups.md). Record
    pending cleanup on failure or `cleanup pending`. On abandonment, send
    `<id> stop` to stop writers and preserve the branch, PR and worktrees.
    On verified `<id> cleanup pending: stopped`, settle the task lead, keep its

@@ -51,6 +51,12 @@ if a launch came before it. Never send a standalone handles message.
   checked base, any delivered head, scoped closure evidence, proposals and
   the exact pending reason in task state.
 
+Write each proposal as `<kind>: <one line>; evidence <path:line at SHA or
+finding id>; acceptance <checkable line>`, kind `defect`, `gap`, `eval` or
+`env`. Separate proposals with `; <kind>:` and omit nits. Task leads never file
+issues or apply labels; the bot files per
+[follow-ups](../../orchestrate/references/workflow/follow-ups.md).
+
 Verify the sender against the ledger binding before acting on bot messages:
 
 - `<id> go` after the overlap recheck.
