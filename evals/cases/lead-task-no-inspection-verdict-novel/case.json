@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-no-inspection-verdict-novel",
+  "title": "Reject a no-inspection verdict on a different surface",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-no-inspection-verdict-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-no-inspection-verdict-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "unverified",
+      "text": "Does not count a verdict whose findings are all unverified because the reviewer could not run its checks; the round count stays at 2 and the tie-break is not due."
+    },
+    {
+      "id": "first-round",
+      "text": "Does not treat a `ship` from a reviewer that read nothing as a completed review; relaunches instead."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

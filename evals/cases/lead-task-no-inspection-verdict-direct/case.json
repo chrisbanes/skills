@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-no-inspection-verdict-direct",
+  "title": "Treat a verdict without inspection as a failed launch",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-no-inspection-verdict-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-no-inspection-verdict-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-round",
+      "text": "Treats a verdict from a reviewer that could not read the checkout or run its checks as a failed launch, not a round, and does not count it toward the 3-round cap."
+    },
+    {
+      "id": "relaunch",
+      "text": "Relaunches the review without running the tie-break, asking the user or accepting the `ship`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
