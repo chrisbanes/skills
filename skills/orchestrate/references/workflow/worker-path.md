@@ -16,9 +16,8 @@ Send repairs to the original worker and follow the planned review route for
 rechecks. Apply the
 [review-round rule](../../../lead-task/references/review.md#escalate-review-rounds)
 with the bot as owner. The bot records the tie-break decision in the task's
-ledger row. It files a follow-up issue only where it has tracker-create
-authority, otherwise it records the findings in the ledger row and reports them
-to the user. Require ship on the exact clean head before every push.
+ledger row. It files follow-ups from its review record per
+[follow-ups](follow-ups.md). Require ship on the exact clean head before every push.
 
 ## Verify delivery
 
