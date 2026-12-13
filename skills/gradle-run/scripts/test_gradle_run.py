@@ -2080,12 +2080,12 @@ class GradleRunWorkflowTest(GradleRunTestCase):
 
     def test_redaction_masks_next_line_secret_after_authorization(self) -> None:
         cases = {
-            '{"authorization": "Basic x", "password":\n"hunter2"}': '{"authorization": \n[REDACTED]',
-            "authorization=x token:\nsecretvalue": "authorization=\n[REDACTED]",
-            "authorization: x api key:\nsecretvalue": "authorization: \n[REDACTED]",
-            "authorization: x token=\nsecretvalue": "authorization: \n[REDACTED]",
+            '{"authorization": "Basic x", "password":\n"hunter2"}': '{"authorization": [REDACTED]\n[REDACTED]',
+            "authorization=x password\n=LEAK": "authorization=[REDACTED]\n=[REDACTED]",
+            '"authorization": "x", authorization\n:\nSECRETX': '"authorization": [REDACTED]\n:\n[REDACTED]',
+            "authorization=x api key\r\n=\r\nLEAK": "authorization=[REDACTED]\r\n=\r\n[REDACTED]",
             "Bearer authorization: abc123": "Bearer [REDACTED]: [REDACTED]",
-            "token: authorization\n:\nSECRETX": "token: [REDACTED]\n:\n[REDACTED]",
+            "https://u:Q0Zhttps://u:x'authorization':@h": "https://u:[REDACTED]@h",
         }
         for line, expected in cases.items():
             with self.subTest(line=line):
