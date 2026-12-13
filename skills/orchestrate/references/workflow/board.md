@@ -240,7 +240,8 @@ worker-path workers, and **needs you** for each escalated task and its
 decision.
 
 Each line holds the task ID, verb and one PR or issue link (a **filed** line
-adds its label and depth), with no ledger
+adds its label and depth; a task lead's **needs you** line carries its
+question link instead), with no ledger
 file links, model names or worker and reviewer thread URLs. Show 7-character
 SHAs in lines the user sees. Gates, hand-backs and ledger fields keep full SHAs.
 A grant the user gives on a short SHA binds to the full reviewed head the ledger
