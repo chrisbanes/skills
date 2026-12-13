@@ -110,11 +110,12 @@ permission prompt also needs the user; refuse one only with
    or user-approved times and timezone. Its `--prompt` only runs
    `orca orchestration send --delivery queue --to run:<runId> --subject "wake <stable name>"`.
    Verify `enabled`, `timezone` and `nextRunAt` with `orca automations show`,
-   because a disabled automation still reports `nextRunAt`. Record both IDs.
-   Create the optional [heartbeat](workflow/board.md#run-a-heartbeat) the same
-   way only if `orca automations create --help` offers an hourly interval for
-   every day; otherwise report the gap and use the weekday wakes. Then
-   `orca automations run <id>` once and confirm the wake mail in
+   because a disabled automation still reports `nextRunAt`. Record both wake IDs
+   and the heartbeat's. Create the optional
+   [heartbeat](workflow/board.md#run-a-heartbeat) the same way only if
+   `orca automations create --help` offers an hourly interval for every day;
+   otherwise report the gap and use the weekday wakes. It runs hourly, ends after one line when no ledger row is active, and merges only under a verified standing merge grant (details in board.md). Then
+   `orca automations run <id>` once for each wake and confirm the wake mail in
    `inbox --terminal run:<runId>`. A run's status is not evidence: Orca can
    record `dispatch_failed` for a run whose agent waited at a first-run
    screen and sent the mail later. Until a wake arrives, use manual
@@ -125,7 +126,8 @@ permission prompt also needs the user; refuse one only with
    it in a nudge, and read the worker's output for it before advancing the
    counter. If the occurrence or delivery cannot be identified, defer the
    nudge and escalation. On lead replacement,
-   `orca automations edit <id> --disabled` both and verify `enabled` before
+   `orca automations edit <id> --disabled` for every automation for this lead,
+   including the heartbeat, and verify `enabled` before
    creating replacements. Post the [scheduled wake report](../SKILL.md) in
    the lead thread.
 8. **Retire.** On verified merge, run `orca orchestration worker-release`

@@ -121,10 +121,10 @@ worker path and for investigations.
    for each missing weekday fixed time with `bindToCurrentThread: true` and
    `freshSession: true`. Match existing schedules to this lead, verify weekday
    set, effective timezone and next runs against the configured or user-approved
-   schedule, and retain both IDs. On the same authorization, create the optional
+   schedule, and retain both wake IDs. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
    lead: `schedule: {type: "interval", everyMs: 3600000}`,
-   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. Combine the
+   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends after one line when no ledger row is active, and merges only under a verified standing merge grant (details in board.md). Combine the
    schedule ID and scheduled
    instant for an occurrence
    key stable across retries. Include it in a nudge to the task lead or

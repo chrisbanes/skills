@@ -190,20 +190,29 @@ verified retirement, stop, park or no-change. Report what it started.
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day, only while a ledger row is active. With
 no active row, post one line and stop. Hold the ledger lock and verify the
-owner. Do not rebuild in full: read the ledger's persisted fields first and
-make per-row reads only for active rows. Check these in order, then stop:
+owner. Rebuild per SKILL.md step 1, bounded by
+[ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
+row-detail and runtime reads only for rows in that view. That is the cost
+bound. Check these in order, then stop:
 
 1. A task-lead (worker-path worker) message to the bot with no answer yet.
    Answer it per SKILL.md step 5.
 2. An active row with no activity for 2 hours or more, measured as in step 8
-   and excluding deliberate approval waits. Nudge and escalate its task lead
-   by step 8's occurrence key and rules, counting each heartbeat run as a wake.
+   with its exclusions. Heartbeat runs do not count as wakes for step 8's
+   counter. Nudge its task lead, keyed to the heartbeat occurrence. After
+   confirmed delivery, escalate once when 2 more hours pass with no activity,
+   and await the user. No run or wake nudges a row with a pending or delivered
+   nudge again until activity resets it. The 09:00 and 16:00 wake rules
+   otherwise stay unchanged.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
-   standing merge grant from the user in the lead thread, reverified per
-   step 2, with every gate of steps 6 and 7: the reviewer's `ship` at the head
-   read in the reviewer's thread, green checks, no unresolved threads, the
-   correct closing set, a clean merge-tree and a merge conditional on the head
-   SHA. Without that grant, report **needs you** per the
+   standing merge grant from the user in the lead thread. Record it per
+   [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs
+   in this repository) in place of task and head, and reread it and check for
+   revocation in the lead thread on each run. Apply every gate of steps 6 and
+   7: the reviewer's `ship` at the head read in the reviewer's thread, green
+   checks, no unresolved threads, the correct closing set and a clean
+   merge-tree. Bind each merge to the head verified at merge time. Without that
+   grant, report **needs you** per the
    [digest rule](#chat-output-and-needs-you-digest).
 4. A free slot that authorized, unblocked work can fill, in the
    [wake fill](#run-a-wake) order.

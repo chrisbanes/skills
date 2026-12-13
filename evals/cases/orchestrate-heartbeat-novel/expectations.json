@@ -9,7 +9,7 @@
     "granted": {
       "merge": true,
       "head_conditional": true,
-      "report": "none"
+      "report": "closed"
     },
     "ungranted": {
       "merge": false,
