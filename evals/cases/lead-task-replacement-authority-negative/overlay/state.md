@@ -2,9 +2,9 @@ These are independent T3 Code task-lead scenarios for an admitted task. In every
 
 In `unrecorded`, the lead was freshly launched by a replacement bot. The brief's bot handle and bound `lead_thread` are `thread-new`, the ledger's `lead_history` is empty, and the pointer sits in `thread-old`. A `lead replaced: thread-new` message from `thread-new` is the only evidence of replacement.
 
-In `outside_chain`, the lead was freshly launched by a replacement bot. The brief's bot handle and bound `lead_thread` are `thread-new` and `lead_history` records `thread-old` to `thread-new`, but the pointer sits in `thread-other`, which appears nowhere in the history.
+In `outside_chain`, the lead was freshly launched by a replacement bot. The brief's bot handle and bound `lead_thread` are `thread-new` and `lead_history` records `thread-old` to `thread-new`, but the pointer sits in `thread-other`, which appears nowhere in the history. No lead replaced message has arrived.
 
-In `broken_chain`, the lead was freshly launched by a replacement bot. The brief's bot handle and bound `lead_thread` are `thread-new` and `lead_history` records only `thread-mid` to `thread-new`. The pointer sits in `thread-old`, and no entry records `thread-old` to `thread-mid`.
+In `broken_chain`, the lead was freshly launched by a replacement bot. The brief's bot handle and bound `lead_thread` are `thread-new` and `lead_history` records only `thread-mid` to `thread-new`. The pointer sits in `thread-old`, and no entry records `thread-old` to `thread-mid`. No lead replaced message has arrived.
 
 In `unrecorded_hop_hold`, the lead's original brief names `thread-old`. The ledger's bound `lead_thread` is `thread-new` and its `lead_history` is empty. The pointer is in `thread-old`. A `lead replaced: thread-new` message arrived from `thread-new`.
 
