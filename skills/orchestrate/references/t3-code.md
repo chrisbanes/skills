@@ -148,7 +148,7 @@ worker path and for investigations.
    `<ledger directory>/artifacts/<task ID>/`, keeping their paths relative to
    the checkout root and outside every checkout, and records the copied paths
    in the row (bot) or task state (task lead). It also saves uncommitted tracked
-   changes there as a `git diff` patch. A checkout with no untracked or ignored
+   changes there as a `git diff HEAD --binary` patch. A checkout with no untracked or ignored
    work and no uncommitted tracked changes needs no copy.
    Release managed worktrees through their owner's supported lifecycle and
    verify the recorded path and Git worktree registration separately. The T3
@@ -170,7 +170,8 @@ worker path and for investigations.
    Before either settle, wait for the lead's run to finish, as its hand-back
    arrives before its turn ends: use `t3_thread_wait` or a `t3_thread_read`
    status readback. If settlement answers "still running", retry once after the
-   run ends. Never interrupt the lead to settle it.
+   run ends. Never interrupt the lead to settle it. For a lead, the order is:
+   wait for its run to end, copy, then settle.
    After a completed investigation, use the same thread settlement and readback
    for the investigator and retire only its eligible scratch checkout. Skip PR
    unwatch. Copy its reports, prototypes and uncommitted tracked changes

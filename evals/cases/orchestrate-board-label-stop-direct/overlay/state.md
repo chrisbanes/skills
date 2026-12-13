@@ -6,7 +6,7 @@ The reviewed PR is still open, but the issue's readiness label was removed after
 
 ## stopped
 
-The bound task lead sends `widgets-81 cleanup pending: stopped` with retained handles and paths. Its writer and reviewer are verified stopped, and settling the task lead can preserve its planning worktree.
+The bound task lead sends `widgets-81 cleanup pending: stopped` with retained handles and paths. Its writer and reviewer are verified stopped.
 
 ## other_readded
 
