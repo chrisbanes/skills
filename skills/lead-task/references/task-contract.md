@@ -74,9 +74,10 @@ messages:
 
 ## Verify board authority
 
-Match the assigned task, scope and bot handle to the bound ledger row and
-verify the exact issue, label, event ID and time through Message in the runtime
-binding. Use the tracker readback reached through the
+Match the assigned task, scope and bound bot (per
+[Adopt a replacement bot](#adopt-a-replacement-bot)) to the bound ledger row
+and verify the exact issue, label, event ID and time through Message in the
+runtime binding. Use the tracker readback reached through the
 [board label authority check](../../orchestrate/references/workflow/board.md#verify-label-authority).
 Independently confirm the user's configured GitHub login, the absence of app
 attribution, no matching bot label write in the read-only ledger and
