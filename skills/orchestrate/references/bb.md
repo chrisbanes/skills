@@ -83,6 +83,7 @@ Schedule stay with the bot.
    For every send in this binding, apply
    [message delivery](workflow/message-delivery.md) with
    `bb thread tell <id> --message-file - --mode queue`.
+   Answer every `<id> paths:` hand-back once the same way: `go`, a hold with its reason, or a question.
    The worker sends local and PR handbacks to the lead the
    same way, with the task ID. In `bb thread log <lead> --format json`, a
    handback's `client/turn/requested` event has `initiator: "agent"` and the

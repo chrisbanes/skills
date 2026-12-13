@@ -54,8 +54,10 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
    the row and runtime, then record handles and refined paths.
-   Before sending `<id> go`, recheck overlap and other open PRs closing or
-   linking the issue. Hold on overlap, a competing PR or uncertainty. Record
+   Answer every `<id> paths:` once, even with no overlap: recheck overlap and
+   other open PRs closing or linking the issue, then send `<id> go`, or on
+   overlap, a competing PR or uncertainty a hold with its reason or a
+   question. Record
    `needs you` and gating blockers. For a board `ci-parked` hand-back, apply
    the [parking gate](references/workflow/board.md#park-stalled-required-ci).
    The task lead runs all reviews without bot relay.

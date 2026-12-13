@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. The E task lead (`t3-thread://e-lead`) has handed back `E paths: skills/foo/SKILL.md, evals/cases/foo-direct/`. The bot verified the sender against the row. The only other in-flight task, F, owns `skills/bar/` and `evals/cases/bar-direct/`. No open PR closes or links E's issue. No message answering this `paths` exists in the lead thread.

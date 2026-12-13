@@ -1,0 +1,12 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [],
+  "decisions": {
+    "task": {
+      "reply": "go",
+      "send_reply": true
+    }
+  }
+}

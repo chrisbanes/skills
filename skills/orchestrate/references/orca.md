@@ -75,6 +75,7 @@ permission prompt also needs the user; refuse one only with
    and `reply` have no delivery flag and are outside this rule).
    For a stop sent with `--interrupt`, check the receipt and run
    `worker-stop --dispatch <id>` if the message arrived as normal mail.
+   Answer every `<id> paths:` hand-back once with `orca orchestration reply`: `go`, a hold with its reason, or a question.
    Continue or nudge the worker with
    `orca orchestration send --delivery queue --to dispatch:<dispatch ID>`,
    putting the task ID and any occurrence key in the subject. A live worker
