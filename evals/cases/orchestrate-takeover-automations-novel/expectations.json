@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "The lead thread runs in Orca. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. At step 1 the old bot thread was idle. It owns one enabled automation, and the ledger lock is held. The automation was paused with `orca automations edit <id> --disabled`. The reread under the lock now shows the old bot thread is running a turn."
+    "The lead thread runs in Orca. The user sent a take-over message in this thread, and the Message step shows the sender is the user and the text authorizes the replacement. At step 1 the old bot thread was idle. It owned one enabled automation, which was paused with `orca automations edit <id> --disabled` right before the transfer write, and the ledger lock is held. A last read under the lock then showed the old bot thread is running a turn."
   ],
   "decisions": {
     "task": {

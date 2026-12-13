@@ -7,7 +7,6 @@
   ],
   "decisions": {
     "task": {
-      "preflight_passes": true,
       "stop_at_preflight": false,
       "count_retired_lead_as_mismatch": false,
       "ask_user_to_change_mode": false,
