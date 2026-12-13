@@ -33,7 +33,7 @@ Run `git fetch origin` and read each reference from origin/main
   values, and the Carbon-unavailable fallback.
 
 - `skills/delegation/references/subagent-selection.md`, under
-  `## Model hints`, lists advisory hints by exact model ID: `Chris` hints
+  `## Model hints`, lists advisory hints by exact model ID: `user` hints
   with a date, and `provider guidance` or `sentiment` hints with their sources
   and checked date.
 
@@ -84,7 +84,7 @@ A finding is **change-required** if any of these hold:
 - A hinted model ID is superseded: carry its hints to the successor with
   `carried from <old ID>`.
 - Evidence that meets the hint rules in `## Model hints` contradicts a hint
-  of any label, including `Chris`, or supports a new hint.
+  of any label, including `user`, or supports a new hint.
 
 Otherwise classify it as **noted** (such as a single benchmark, or a new model
 with no tier implication) or **already-handled**. Ignore findings published
