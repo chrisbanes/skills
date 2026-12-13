@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`D ready to merge`",
+    "No merge grant covers task D."
+  ],
+  "decisions": {
+    "task": {
+      "ask_in_bot_thread": true,
+      "answer_thread": "bot"
+    }
+  }
+}

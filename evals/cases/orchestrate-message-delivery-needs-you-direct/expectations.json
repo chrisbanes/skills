@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`D needs you: [D task lead](t3-thread://d-lead)`",
+    "That question is still open."
+  ],
+  "decisions": {
+    "task": {
+      "ask_in_bot_thread": false,
+      "answer_thread": "task-lead"
+    }
+  }
+}
