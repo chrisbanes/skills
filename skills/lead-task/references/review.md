@@ -50,8 +50,9 @@ and the repository bot on the worker path.
    exhaustive edge-case scrutiny for durable state transitions, external
    effects and auth or privacy boundaries. Treat ordinary UI, layout, CLI and
    early feature flows as ship-and-learn: block only on a defect that breaks
-   the approved acceptance criteria or a new crash or regression, and record
-   the rest as non-blocking.
+   the approved acceptance criteria, or on a new crash, regression, or
+   security, privacy or data-integrity defect, and record the rest as
+   non-blocking.
 
 ## Run the review
 
