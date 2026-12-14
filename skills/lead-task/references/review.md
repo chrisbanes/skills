@@ -37,8 +37,8 @@ and the repository bot on the worker path.
    round 1: only an approved acceptance criterion left unproven, or a real
    defect in code this change ships, blocks. Record other uncaught mutants and
    coverage gaps, including those in changed code, as follow-ups in the PR or
-   handoff record, and hand back the non-nit ones above the follow-up floor
-   as `retired` proposals for the bot to file per
+   handoff record, and hand back the non-nit ones at or above the
+   follow-up floor as `retired` proposals for the bot to file per
    [follow-ups](../../orchestrate/references/workflow/follow-ups.md); they do
    not block. Route pre-existing defects in unchanged
    code per the Defer disposition in
@@ -253,9 +253,9 @@ after the audit only when the third round found a patch-on-patch defect:
      continue through delivery and readiness as usual. Defer the remaining
      findings under [behavioral review](behavioral-review.md#procedure) step 4.
      B is unavailable when no reviewed head has `ship`, or when a remaining
-     finding fails the Defer conditions there. Hand the deferred findings above
-     the follow-up floor back as `retired` proposals for the bot to file per
-     [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
+     finding fails the Defer conditions there. Hand the deferred findings at or
+     above the follow-up floor back as `retired` proposals for the bot to file
+     per [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
    - **C:** rethink the approach and plan again.
 3. Check that B is available before following it, and take C when it is not.
    Record the decision in task state, with the SHAs of any commits B drops, and
