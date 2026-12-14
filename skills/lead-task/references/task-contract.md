@@ -57,7 +57,9 @@ if a launch came before it. Never send a standalone handles message.
 
 Write each proposal as `<kind>: <one line>; evidence <path:line at SHA or
 finding id>; acceptance <checkable line>`, kind `defect`, `gap`, `eval` or
-`env`. Separate proposals with `; <kind>:` and omit nits. Task leads never file
+`env`. Separate proposals with `; <kind>:` and omit nits. Under the default
+follow-up floor, propose `defect` only for verified items at the floor and
+`gap` only when `Follow-up floor: gaps` is set. Task leads never file
 issues or apply labels; the bot files per
 [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
 

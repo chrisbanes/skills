@@ -174,9 +174,14 @@ Rebuild, reconcile stops, completed work and the
    time, exempt from the sort below.
 
 Within classes 1 to 3 use the Project's live Priority option order, with unset
-last, then board position, then issue number. Under parent scope use native
-sub-issue order with priority unset. Without a board position for a chat
-row, use its issue number if available and preserve ledger order for the rest.
+last, then board position, then issue number. With an Intake floor set,
+automatic intake and backfill of class 3 items skip below-floor items (unset
+priority counts as below a set floor) and leave slots idle; classes 1, 2 and 4
+are unaffected. With a floor set, on file overlap, admit and send `go` to the
+higher-priority task first and hold the lower-priority one; never stop a task
+already started. Under parent scope use native sub-issue order with priority
+unset. Without a board position for a chat row, use its issue number if
+available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
 unlabelled Todo items without a message-admitted ledger row untouched. A
