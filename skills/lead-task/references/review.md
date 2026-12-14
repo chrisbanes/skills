@@ -37,8 +37,8 @@ and the repository bot on the worker path.
    round 1: only an approved acceptance criterion left unproven, or a real
    defect in code this change ships, blocks. Record other uncaught mutants and
    coverage gaps, including those in changed code, as follow-ups in the PR or
-   handoff record, and hand back the non-nit ones above the follow-up floor as `retired` proposals for
-   the bot to file per
+   handoff record, and hand back the non-nit ones above the follow-up floor
+   as `retired` proposals for the bot to file per
    [follow-ups](../../orchestrate/references/workflow/follow-ups.md); they do
    not block. Route pre-existing defects in unchanged
    code per the Defer disposition in

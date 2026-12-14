@@ -15,14 +15,16 @@ grant. Work through the ordered steps; the finish gate is at the end.
    [worker path](worker-path.md). Each item has the
    [task-contract format](../../../lead-task/references/task-contract.md#task-lead-brief-and-hand-backs).
    Task leads and workers never file issues or apply labels.
-3. **Classify severity.** There is no count cap.
+3. **Classify severity.** There is no count cap. By default, file only
+   verified user-visible bugs, crashes, data-integrity defects and security,
+   privacy or authority defects (the follow-up floor); report everything else,
+   including test-coverage gaps, style nits and hypothetical micro-races, as
+   skipped. Step 6 eval proposals and `env` items are outside the floor.
    - **Bug** (wrong behaviour, broken rule or check, authority, security or
-     data-loss risk, regression): always file, then apply step 5.
+     data-loss risk, regression): always file when it meets the follow-up
+     floor, then apply step 5.
    - **Gap** (concrete, evidenced improvement that is not a bug): file
      `needs-triage` only when the repository sets `Follow-up floor: gaps`.
-     By default, file only verified user-visible bugs, crashes, data-integrity
-     defects and security or privacy defects; report test-coverage gaps, style
-     nits and hypothetical micro-races as skipped.
    - **Nit** (wording, style, "could say", optional polish), including items
      already deferred as non-blocking that are neither a bug nor a gap: do not
      file. They stay in the PR body or digest.
@@ -80,4 +82,5 @@ grant. Work through the ordered steps; the finish gate is at the end.
 
 Finish gate: account for every proposal as filed (link and label), linked
 duplicate, reported not-planned or non-reproducing match, `env` digest entry or
-skipped nit, and read back every create and label write.
+skipped nit or below-floor item (reported like a nit), and read back every
+create and label write.
