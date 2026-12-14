@@ -46,6 +46,7 @@ worker path and for investigations.
    start message. If its reply is lost, reconcile the recorded thread and
    message before retrying with the same key.
    Record the returned link and ID for worker and investigator launches.
+   After launching a task's lead, worker, reviewer or investigator thread, put it in the task's group with `t3_thread_group` (one group per task ID; `ungroup` it first if T3 auto-grouped it with its launcher), record the group ID (the bot in the ledger row, a task lead in its task state file; a lead never writes the ledger) and reuse that group on relaunch or takeover; keep the bot thread out of task groups, and treat a group as display-only, never evidence, as with titles.
    Before editing, have the worker report its path from `t3_worktree_status`
    in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
    against the brief. Before editing, send the task ID, path, branch and SHA
