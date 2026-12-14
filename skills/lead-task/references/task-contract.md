@@ -87,10 +87,13 @@ start this issue's admitted work. Verify merge, closure, chat decisions and
 replacement-bot authority through their separate gates.
 
 Recheck on rebuild and before starting, recovering or releasing a writer.
-On an unverifiable pointer or verified removal at intake, start nothing,
-send `<id> blocked: authority pointer` and wait. With writers already active,
-hold affected work on unknown evidence and follow the stop procedure on
-verified removal. A verified stop still requires readback of quiescence.
+On an unverifiable pointer or verified removal at intake with a verified
+bound bot, start nothing, send `<id> blocked: authority pointer` to that bot
+and wait. While the bound bot is unverified, hold per
+[Adopt a replacement bot](#adopt-a-replacement-bot) instead. With writers
+already active, hold affected work on unknown evidence and follow the stop
+procedure on verified removal. A verified stop still requires readback of
+quiescence.
 
 ## Adopt a replacement bot
 
