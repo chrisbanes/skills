@@ -37,7 +37,7 @@ and the repository bot on the worker path.
    round 1: only an approved acceptance criterion left unproven, or a real
    defect in code this change ships, blocks. Record other uncaught mutants and
    coverage gaps, including those in changed code, as follow-ups in the PR or
-   handoff record, and hand back the non-nit ones as `retired` proposals for
+   handoff record, and hand back the non-nit ones above the follow-up floor as `retired` proposals for
    the bot to file per
    [follow-ups](../../orchestrate/references/workflow/follow-ups.md); they do
    not block. Route pre-existing defects in unchanged
@@ -45,6 +45,12 @@ and the repository bot on the worker path.
    [behavioral review](behavioral-review.md#procedure) step 4.
    A fast-path or test-only diff gets one reviewer with at most two
    check skills.
+
+   With `Review rigor: proportional`, reserve crash-between-any-two-writes and
+   exhaustive edge-case scrutiny for durable state transitions, external
+   effects and auth or privacy boundaries. Treat ordinary UI, layout, CLI and
+   early feature flows as ship-and-learn: block only on a defect that breaks
+   the approved acceptance criteria, and record the rest as non-blocking.
 
 ## Run the review
 
@@ -247,8 +253,8 @@ after the audit only when the third round found a patch-on-patch defect:
      continue through delivery and readiness as usual. Defer the remaining
      findings under [behavioral review](behavioral-review.md#procedure) step 4.
      B is unavailable when no reviewed head has `ship`, or when a remaining
-     finding fails the Defer conditions there. Hand the deferred findings back
-     as `retired` proposals for the bot to file per
+     finding fails the Defer conditions there. Hand the deferred findings above
+     the follow-up floor back as `retired` proposals for the bot to file per
      [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
    - **C:** rethink the approach and plan again.
 3. Check that B is available before following it, and take C when it is not.

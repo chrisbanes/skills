@@ -174,7 +174,10 @@ Rebuild, reconcile stops, completed work and the
    time, exempt from the sort below.
 
 Within classes 1 to 3 use the Project's live Priority option order, with unset
-last, then board position, then issue number. Under parent scope use native
+last, then board position, then issue number. With an Intake floor set,
+automatic intake and backfill skip below-floor items and leave slots idle, and
+a lower-priority task does not hold or delay a higher-priority task's `go` on
+overlapping files. Under parent scope use native
 sub-issue order with priority unset. Without a board position for a chat
 row, use its issue number if available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep

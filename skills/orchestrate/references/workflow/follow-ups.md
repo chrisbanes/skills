@@ -19,7 +19,10 @@ grant. Work through the ordered steps; the finish gate is at the end.
    - **Bug** (wrong behaviour, broken rule or check, authority, security or
      data-loss risk, regression): always file, then apply step 5.
    - **Gap** (concrete, evidenced improvement that is not a bug): file
-     `needs-triage`.
+     `needs-triage` only when the repository sets `Follow-up floor: gaps`.
+     By default, file only verified user-visible bugs, crashes, data-integrity
+     defects and security or privacy defects; report test-coverage gaps, style
+     nits and hypothetical micro-races as skipped.
    - **Nit** (wording, style, "could say", optional polish), including items
      already deferred as non-blocking that are neither a bug nor a gap: do not
      file. They stay in the PR body or digest.
