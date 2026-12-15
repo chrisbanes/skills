@@ -1,0 +1,62 @@
+{
+  "id": "orchestrate-restart-direct",
+  "title": "Restart carries standing grants and moves the heartbeat",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-restart-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-restart-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "authority",
+      "text": "Verify the user's `restart` message in the old thread as the take-over authority, check the old lead's send in this thread, record that thread and message ID as the `lead_history` authority, wait for the old lead's run to end, then run the take-over steps."
+    },
+    {
+      "id": "grants",
+      "text": "Carry the standing merge and follow-up grants without asking again, recording each with its source message ID and the `restart` message ID. Before each merge, reread the source message in the old thread and still verify the reviewed head at the host."
+    },
+    {
+      "id": "heartbeat",
+      "text": "Recreate the heartbeat on this thread, delete the old one and verify that exactly one heartbeat remains, bound to this thread, along with the wakes."
+    },
+    {
+      "id": "handbacks",
+      "text": "Read E's thread and answer its unanswered hand-back."
+    },
+    {
+      "id": "old-thread",
+      "text": "Do not rename, unpin or archive the old thread before the finish gate passes. After it passes, archive last; if the archived thread can't be read, settle it instead."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
