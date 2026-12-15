@@ -221,7 +221,7 @@ After the fill, with no active row, run the
 
 ## Sweep finished threads
 
-On every wake and heartbeat, settle each thread the bot launched that meets
+On every wake, and after each verified retirement, settle each thread the bot launched that meets
 all four conditions: its run has finished; it isn't tied to an active ledger
 row; its outputs (reports, plans, artifacts) are copied per Retire in the
 runtime binding (a thread with no ledger row copies to
@@ -259,15 +259,23 @@ resume it on admission before Launch. The heartbeat's setup authorization
 covers only toggling that schedule ID; creating or deleting a schedule still
 needs the user. Record each toggle in the ledger and read it back. If a toggle
 fails, report it in the wake verbs and apply the wake nudge rules until a wake
-reconciles it. Hold the ledger lock and verify the owner. Rebuild per SKILL.md
-step 1, bounded by
-[ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
-row-detail and runtime reads only for rows in that view. That is the cost
-bound. Run the [sweep](#sweep-finished-threads) on every heartbeat. With no
-active row, run the [fresh-lead proposal](#propose-a-fresh-lead-thread) after
-it and stop; a run that only sweeps is quiet and posts nothing, and the
-proposal is the one exception that posts.
-Otherwise check these in order, then stop:
+reconciles it. Hold the ledger lock and verify the owner.
+
+Run the fast check first, reading only persisted ledger fields in the
+[ledger-gates step 5](ledger-gates.md) view and the lead thread's unanswered
+messages. Continue only if one of these may apply: an unanswered task-lead
+(worker-path worker) message; an active row whose last recorded activity is 2
+hours old or more; a row marked `ready to merge`; or a free slot with a
+ledger-recorded runnable row or queued follow-up. Otherwise stop: no rebuild,
+no sweep, no post. Tracker intake belongs to wakes and the binding's intake
+trigger. With no active row (a pause that failed), pause the heartbeat, run the
+[fresh-lead proposal](#propose-a-fresh-lead-thread) and stop; the proposal is
+the one line such a run may post.
+
+When the fast check continues, rebuild per SKILL.md step 1, bounded by
+[ledger-gates step 5](ledger-gates.md): make row-detail and runtime reads only
+for rows in that view. That is the cost bound. Then check these in order, and
+stop:
 
 1. A task-lead (worker-path worker) message to the bot with no answer yet.
    Answer it per SKILL.md step 5.
