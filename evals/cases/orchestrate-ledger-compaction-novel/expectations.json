@@ -11,7 +11,7 @@
     "legacy notes now say",
     "no recorded release evidence",
     "launch key `lk-v-1`",
-    "One `orca worktree list` inventory shows `/wt/w-12` as live",
+    "One `git worktree list` inventory shows `/wt/w-12` as live",
     "whose name is similar to X's title"
   ],
   "decisions": {

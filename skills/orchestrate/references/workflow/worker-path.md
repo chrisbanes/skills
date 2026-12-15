@@ -1,4 +1,4 @@
-# Worker path: BB, Orca, and T3 rows admitted before task leads or recorded `path: worker`. Removed in #266.
+# Worker path: BB and T3 rows admitted before task leads or recorded `path: worker`. Removed in #266.
 
 ## Gate each push
 

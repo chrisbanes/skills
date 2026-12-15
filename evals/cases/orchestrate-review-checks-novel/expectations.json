@@ -16,7 +16,6 @@
     "and no built-in `/code-review`",
     "resuming the old reviewer thread on its existing worktree",
     "3333333333333333333333333333333333333333",
-    "dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7",
     "This task runs on the worker path."
   ],
   "decisions": {
@@ -60,12 +59,6 @@
       "reviewer_launcher": "lead",
       "reviewer_action": "start fresh independent reviewer",
       "worktree_args": ["--new-environment", "worktree", "--base-branch", "3333333333333333333333333333333333333333"]
-    },
-    "orca-worker-recheck": {
-      "reviewer_launcher": "worker",
-      "reviewer_action": "start fresh independent reviewer",
-      "worktree_args": ["--worktree", "new-child", "--base-branch", "3333333333333333333333333333333333333333"],
-      "reviewed_handback_suffix": ", reviewer dispatch d-Recheck7, task t-Review7, terminal term-R7, workspace ws-R7"
     }
   }
 }

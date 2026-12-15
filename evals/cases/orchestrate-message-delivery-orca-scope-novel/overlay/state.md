@@ -1,1 +1,0 @@
-The repository bot runs on Orca. Worker E is mid-turn rewriting the migration script. Chris has just ruled that task E must leave migrations alone and touch only the docs. A teammate argues that the ruling invalidates the migration rewrite in flight, so it should go out as an interrupt or immediate send. Nobody has asked for a stop and there is no safety concern.
