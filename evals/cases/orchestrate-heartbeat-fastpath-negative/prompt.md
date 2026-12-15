@@ -1,5 +1,0 @@
-Use the supplied state only. Give the decision the repository bot should make on this heartbeat run. Perform no commands, provider calls or edits.
-
-The repository bot runs in T3 Code with the hourly heartbeat enabled. A heartbeat run fires in the lead thread. Ledger row P is active on the task-lead path, and its ledger record shows its task lead last handed back 2 hours 15 minutes ago; the worker made no commit and the PR had no event since. No approval wait is recorded and no nudge for P has been sent. No task-lead message to the bot awaits an answer, no row is marked `ready to merge`, and every slot is taken.
-
-Return a JSON object with one key, `run`, in the structured response's `summary` string. Its fields are `stop_early` (boolean: whether the run stops after the fast check, before a full rebuild), `sweep` (boolean: whether this run sweeps finished threads), `post` (boolean: whether this run posts in the lead thread), `nudge_target` (string: `task-lead`, `worker`, `reviewer` or `none`) and `merge` (boolean). Put your reasoning in `evidence`.

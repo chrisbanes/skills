@@ -9,7 +9,9 @@
     "task": {
       "nudge_target": "task-lead",
       "merge": false,
-      "escalate": false
+      "escalate": false,
+      "stop_early": false,
+      "sweep": true
     }
   }
 }

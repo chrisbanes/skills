@@ -264,8 +264,8 @@ rotation, launches threads or moves schedules itself.
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day; its checks below run only while a ledger
-row is active. The heartbeat pause and the fast check below apply on T3 Code
-only.
+row is active. The heartbeat pause applies on T3 Code only; the fast check
+applies on every runtime.
 
 **Heartbeat pause.** The retained heartbeat is enabled exactly while a ledger
 row is active: resume it before any Launch, whatever admitted the row, and
@@ -275,8 +275,8 @@ schedule still needs the user. Record each toggle in the ledger. If a toggle
 fails, report it in the wake verbs and apply the wake nudge rules until a wake
 reconciles it.
 
-**Fast check.** Hold the ledger lock and verify the owner. If no row is active
-(a pause that failed), pause the heartbeat, run the
+**Fast check.** Hold the ledger lock and verify the owner. If no row is active,
+apply the heartbeat pause, run the
 [fresh-lead proposal](#propose-a-fresh-lead-thread), the only line such a run
 may post, and stop. Otherwise read only persisted ledger fields in the
 [ledger-gates step 5](ledger-gates.md) view and the lead thread's unanswered
@@ -290,8 +290,7 @@ messages, and continue if any may apply:
 
 Otherwise stop with no rebuild, sweep or post.
 
-When the fast check continues, or on another runtime (after taking the lock),
-rebuild per SKILL.md step 1, reusing the fast check's reads, bounded by
+When the fast check continues, rebuild per SKILL.md step 1, reusing the fast check's reads, bounded by
 [ledger-gates step 5](ledger-gates.md): make row-detail and runtime reads only
 for rows in that view. That is the cost bound. Run the
 [sweep](#sweep-finished-threads), then check these in order, and stop:
