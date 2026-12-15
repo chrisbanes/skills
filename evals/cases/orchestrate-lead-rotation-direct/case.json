@@ -40,7 +40,7 @@
     },
     {
       "id": "once",
-      "text": "When `rotation_proposed` already equals the current lead thread ID, post nothing and leave the field unchanged."
+      "text": "When `rotation_proposed` already equals the current lead thread ID, post no proposal and leave the field unchanged."
     },
     {
       "id": "restraint",
