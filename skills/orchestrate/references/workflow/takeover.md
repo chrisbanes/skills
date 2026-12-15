@@ -7,7 +7,7 @@ T3 tools. On BB, skip steps 2 and 4 and read threads through that
 binding's Message or Rebuild step. Nothing changes on any binding before step
 3. If the old bot has automations, pause them under step 3's lock, right before
 the transfer write, through the binding's Schedule step 7 (`bb automation pause`). If step 3 then stops, re-enable them
-through the same Schedule step, verify `enabled` and say so. After the
+through the same Schedule step (`bb automation resume`), verify `enabled` and say so. After the
 transfer, reparent under owner verification: BB runs `bb thread update <id>
 --parent-thread <new lead>` per bb.md Message step 3 (task leads, plus workers
 and reviewers on the worker path).
