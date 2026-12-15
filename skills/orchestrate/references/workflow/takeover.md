@@ -94,7 +94,7 @@ the new provider and model by reading the thread again and report any mismatch.
    user deleted, then delete any old ones that remain with
    `delete_scheduled_task`.
    Verify with `list_scheduled_tasks` that exactly one configured wake set
-   remains, bound to this thread, and after a restart exactly one heartbeat. On a mismatch, stop and report. Do not
+   remains, bound to this thread, and after a restart exactly one heartbeat if the old bot had one. On a mismatch, stop and report. Do not
    delete the new set.
 5. **Re-ask merge grants.** After a restart, re-ask only what it does not
    carry: standing grants carry, per-task grants do not. Record one `needs you` entry per pending task with
