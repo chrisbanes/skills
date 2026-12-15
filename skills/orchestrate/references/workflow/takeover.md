@@ -52,7 +52,7 @@ the new provider and model by reading the thread again and report any mismatch.
      statement and nothing listed, the set is empty. If the history cannot be
      read, or the newest statement lacks a schedule's times or timezone, the
      set is unknown and the preflight fails. Record the set, with each
-     schedule's ID where there is one, weekday times and timezone, for step 4.
+     schedule's ID where there is one, configured wake times and timezone, for step 4.
      Fail on mode only for schedules the old bot still lists, and only if this
      thread is narrower, because T3 refuses that thread's deletion of a wider
      schedule. Do not attempt the refused deletion.
@@ -83,13 +83,13 @@ the new provider and model by reading the thread again and report any mismatch.
 4. **Move the wakes.** Use the set recorded in step 2: the wakes the old bot
    had authorized (SKILL.md step 8), including any the user deleted as a step 2
    fix, not the schedules that exist now. If that set, or any schedule's
-   weekday times or timezone, is unknown, stop and ask the user; never fall
+   configured wake times or timezone, is unknown, stop and ask the user; never fall
    back to manual reconciliation. If the set is empty, create none, stay on
    manual reconciliation and go to step 5. Otherwise create this thread's
    scheduled wakes in its own mode with `schedule_task`, recreating any the
    user deleted, then delete any old ones that remain with
    `delete_scheduled_task`.
-   Verify with `list_scheduled_tasks` that exactly one weekday wake set
+   Verify with `list_scheduled_tasks` that exactly one configured wake set
    remains, bound to this thread. On a mismatch, stop and report. Do not
    delete the new set.
 5. **Re-ask merge grants.** Record one `needs you` entry per pending task with
@@ -110,6 +110,6 @@ the new provider and model by reading the thread again and report any mismatch.
    repeat the merge grants from step 5.
 
 Finish only when every applicable step is done and verified: one owner in the
-ledger, exactly one enabled weekday wake set if wakes are authorized and none
+ledger, exactly one enabled configured wake set if wakes are authorized and none
 otherwise, and delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
