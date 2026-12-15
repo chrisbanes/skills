@@ -1,0 +1,15 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "No other ledger row is active."
+  ],
+  "decisions": {
+    "schedule": {
+      "heartbeat_enabled": false,
+      "create_schedule": false,
+      "delete_schedule": false
+    }
+  }
+}

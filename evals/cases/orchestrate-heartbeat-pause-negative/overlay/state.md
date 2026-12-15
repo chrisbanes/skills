@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. The ledger retains the user-authorized heartbeat schedule ID `hb-1`, paused (`enabled: false`) since the last row finished yesterday. No ledger row is active and nothing is queued. The user writes in the lead thread: "Anything running?"

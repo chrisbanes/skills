@@ -127,7 +127,11 @@ set, effective timezone and next runs against the configured or user-approved
 schedule, and retain every wake ID. On the same authorization, create the optional
 [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
 lead: `schedule: {type: "interval", everyMs: 3600000}`,
-`bindToCurrentThread: true`, `freshSession: true`; retain its ID. Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
+`bindToCurrentThread: true`, `freshSession: true`; retain its ID. Pause the
+retained heartbeat with `schedule_task` `{scheduledTaskId, enabled: false}`
+and resume it with `enabled: true`, per the
+[heartbeat pause](workflow/board.md#run-a-heartbeat); read the result back with
+`list_scheduled_tasks`. Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
 schedule ID and scheduled
 instant for an occurrence
 key stable across retries. Include it in a nudge to the task lead or
@@ -135,7 +139,7 @@ worker-path worker. Read that recipient's thread for the key before
 advancing the counter. If the occurrence or delivery cannot
 be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
 gap and use manual reconciliation. On lead replacement, follow the
-[take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. A `restart` is the exception: take-over steps 2 and 4 include the heartbeat, and it moves with the wakes, recreated here with `schedule_task` as above and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
+[take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. A `restart` is the exception: take-over steps 2 and 4 include the heartbeat, and it moves with the wakes, recreated here with `schedule_task` as above in the old one's `enabled` state and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
 disable scheduled mutation and reconcile under one confirmed lead.
 Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
 the [scheduled wake report](../SKILL.md) in the bound lead thread.

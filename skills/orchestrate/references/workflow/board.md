@@ -74,6 +74,7 @@ authority after required child outcomes. Use the existing issue completion
 and closure gates.
 
 Persist the row and intention under lock before claiming or dispatching.
+Resume a paused retained heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
 Refetch membership, authority, claim, dependencies and linked PRs just
 before the claim. Use the bot's own verified assignment and In Progress for
 Project scope, or the configured label for parent scope. Refetch after every
@@ -168,7 +169,9 @@ Reconcile any retained owner and reset the round count on resume.
 
 Rebuild, reconcile stops, completed work and the
 [digest](chat-output.md), run the [sweep](#sweep-finished-threads), then fill
-free slots in this order:
+free slots. After the fill, reconcile the retained heartbeat's pause state
+with the active set ([heartbeat pause](#run-a-heartbeat)): resume it if a row
+is active, pause it if none is, and report a correction. Fill in this order:
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
@@ -249,7 +252,14 @@ rotation, launches threads or moves schedules itself.
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day; its checks below run only while a ledger
-row is active. Hold the ledger lock and verify the owner. Rebuild per SKILL.md
+row is active. Where the runtime binding's Schedule step defines a heartbeat pause, keep
+the retained heartbeat paused while no ledger row is active: pause it when the
+last active row leaves the active set (finish, stop, park or no-change), and
+resume it on admission before Launch. The heartbeat's setup authorization
+covers only toggling that schedule ID; creating or deleting a schedule still
+needs the user. Record each toggle in the ledger and read it back. If a toggle
+fails, report it in the wake verbs and apply the wake nudge rules until a wake
+reconciles it. Hold the ledger lock and verify the owner. Rebuild per SKILL.md
 step 1, bounded by
 [ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
 row-detail and runtime reads only for rows in that view. That is the cost
