@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "pause",
-      "text": "Pause the retained heartbeat by setting it disabled once K completes and no row is active, recording and reading back the toggle, without deleting or creating any schedule."
+      "text": "Pause the retained heartbeat by setting it disabled once K completes and no row is active, recording the toggle, without deleting or creating any schedule."
     }
   ],
   "provenance": {

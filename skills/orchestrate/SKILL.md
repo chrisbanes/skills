@@ -42,7 +42,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    events, claims or triage, apply the [board workflow](references/workflow/board.md).
 4. **Dispatch on the row's path.** For a new T3 Code or BB task, record
    `path: task-lead`, the verified authority pointer and launch intent.
-   Apply the [heartbeat pause](references/workflow/board.md#run-a-heartbeat) first.
+   On T3 Code, resume the heartbeat first ([heartbeat pause](references/workflow/board.md#run-a-heartbeat)).
    Provision one visible task lead in its own read-only planning worktree.
    Record its handle before starting it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the

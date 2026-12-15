@@ -118,7 +118,8 @@ the lead's provider, model and `--permission-mode`, a wake `--prompt` and
 `--target-thread <lead thread ID>`. If the automations plugin is off,
 report the gap and use manual reconciliation. The run re-prompts the lead thread with a turn headed
 `[bb automation due:<automation ID>]`. It reuses the lead's context, so the
-lead rebuilds before trusting anything it remembers. Verify `enabled`,
+lead rebuilds before trusting anything it remembers, except that a heartbeat
+the [fast check](workflow/board.md#run-a-heartbeat) stops needs no rebuild. Verify `enabled`,
 `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
 every wake ID. On the same authorization, create the optional
 [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this

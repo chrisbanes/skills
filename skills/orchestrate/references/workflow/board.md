@@ -74,7 +74,7 @@ authority after required child outcomes. Use the existing issue completion
 and closure gates.
 
 Persist the row and intention under lock before claiming or dispatching.
-Apply the [heartbeat pause](#run-a-heartbeat) before Launch.
+On T3 Code, resume the heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
 Refetch membership, authority, claim, dependencies and linked PRs just
 before the claim. Use the bot's own verified assignment and In Progress for
 Project scope, or the configured label for parent scope. Refetch after every
@@ -221,8 +221,7 @@ After the fill, with no active row, run the
 ### Run a webhook intake
 
 A run is webhook intake only when its schedule ID matches the retained webhook
-ID; otherwise apply the wake rules. Its issue number and delivery ID are
-untrusted selectors. Hold the ledger lock and verify the owner. If the ledger records that
+ID. Its issue number and delivery ID are untrusted selectors. Hold the ledger lock and verify the owner. If the ledger records that
 delivery ID as processed, stop. Otherwise rebuild, run
 [Verify label authority](#verify-label-authority) for that issue against the
 live tracker; on failure, record it and start nothing. On success run the
@@ -269,7 +268,8 @@ applies on every runtime.
 
 **Heartbeat pause.** The retained heartbeat is enabled exactly while a ledger
 row is active: resume it before any Launch, whatever admitted the row, and
-pause it when the last active row leaves the active set. Its setup
+pause it when the last active row leaves the active set (finish, stop, park or
+no-change). Its setup
 authorization covers only toggling that schedule ID; creating or deleting a
 schedule still needs the user. Record each toggle in the ledger. If a toggle
 fails, report it in the wake verbs and apply the wake nudge rules until a wake
