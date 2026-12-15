@@ -1,6 +1,8 @@
 # Task-lead brief and hand-backs
 
-Require these brief fields before proceeding:
+## Brief fields
+
+Require these fields before proceeding:
 
 - Task ID, canonical repository, verified default branch and base SHA,
   runtime (T3 Code or BB), project and environment, and bot thread handle
@@ -22,7 +24,9 @@ Require these brief fields before proceeding:
   candidate reviewer.
 - Scope of permitted writes. Merging, auto-merge, ledger writes and changes
   to other tasks' threads or to issue labels are outside this assignment.
-- The hand-back formats below.
+- The [outgoing hand-back formats](#send-hand-backs).
+
+## Send hand-backs
 
 Send through Message in the runtime binding to the bot, with the task ID first.
 Before relaying a claim about the base (for example, "already existed on
@@ -73,6 +77,8 @@ follow-up floor, propose `defect` only for verified items at the floor and
 issues or apply labels; the bot files per
 [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
 
+## Receive bot messages
+
 Verify the sender is the bound bot, verified per
 [Adopt a replacement bot](#adopt-a-replacement-bot), before acting on bot
 messages:
@@ -88,8 +94,7 @@ messages:
 
 Match the assigned task, scope and bound bot (per
 [Adopt a replacement bot](#adopt-a-replacement-bot)) to the bound ledger row
-and verify the exact issue, label, event ID and time through Message in the
-runtime binding. Use the tracker readback reached through the
+and verify the exact issue, label, event ID and time using the tracker readback in the
 [board label authority check](../../orchestrate/references/workflow/board.md#verify-label-authority).
 Independently confirm the user's configured GitHub login, the absence of app
 attribution, no matching bot label write in the read-only ledger and
@@ -116,14 +121,13 @@ the bound bot, keep it. Otherwise adopt `lead_thread` only when
 `lead_history` [chains unbroken](#verify-chat-authority) from the bound bot to
 it and every hop on that chain has verified authority:
 
-- Read the entry's `authority.message` with Message in the runtime binding.
+- Read the entry's `authority.message` as directed by Authority in the runtime index.
 - Require `authority.thread` to equal the entry's `new_lead_thread`, or, for a
   `restart` hop (`authority.restart` true), its `previous_lead_thread`.
 - Require an original user item whose text directs that thread to take over
   or carry on as the repository bot (for a `restart` hop, whose text is
   `restart`). On T3 Code, require `createdBy: "user"`
-  and no `senderThreadId`. On BB, require the user-event fields in the BB
-  binding's Message step.
+  and no `senderThreadId`. On BB, require the user-event fields in [BB Authority](../../orchestrate/references/bb.md#authority).
 - For a `restart` hop, also require an item in `new_lead_thread` whose
   `senderThreadId` is `previous_lead_thread` and that cites `authority.message`,
   and that no earlier entry used that message.
@@ -173,10 +177,10 @@ thread that is never a `previous_lead_thread` or a final thread other than
 A task lead also verifies each hop's authority and requires its bound bot to
 be `lead_thread`, both per [Adopt a replacement bot](#adopt-a-replacement-bot).
 
-Use Message in the runtime binding to read the exact `messageId` in the
+Follow Authority in the runtime index to read the exact `messageId` in the
 pointer's thread. On T3 Code, require an original local item with
 `createdBy: "user"` and no `senderThreadId`. On BB, require the user-event
-fields in the BB binding's Message step. Read the full item, confirm the user
+fields in [BB Authority](../../orchestrate/references/bb.md#authority). Read the full item, confirm the user
 authorized this task and check later messages in that thread for revocation.
 
 On a failed check with a verified bound bot, launch nothing, send
@@ -214,3 +218,13 @@ settles the task-lead thread through Retire in the runtime binding, where
 the binding copies its untracked or ignored work first; its planning worktree
 may not remain. The bot then releases the slot after verifying writers have
 stopped.
+
+## Task state
+
+Record the plan path, design decisions with source message IDs in your
+thread, worker and reviewer model routing, worker check-in verification,
+review rounds with handles, [self-taken
+decisions](decisions.md#record-self-taken-decisions), reviewer
+checkout paths (or `shared` for the worker's checkout), SHAs, verdicts,
+findings, disputes and rejected approaches, local checks, PR feedback and
+repairs, internal holds and retirement steps. Keep copied host, tracker and runtime facts as lookup keys. The bot may read this file for lookup.

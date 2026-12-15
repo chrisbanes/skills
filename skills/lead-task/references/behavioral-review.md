@@ -39,7 +39,7 @@ establish correctness coverage.
 
 Before anyone calls a behavior pre-existing or "baseline" (in a finding, a test
 name or comment, or a hand-back), show base (`main`) output for the same input,
-per the [task contract](task-contract.md)'s base-SHA check. Evidence the
+per the [task contract](task-contract.md#send-hand-backs)'s base-SHA check. Evidence the
 issue already records against the base SHA needs no re-run.
 
 1. Request full-candidate coverage for the first independent review, from the
@@ -103,7 +103,7 @@ issue already records against the base SHA needs no re-run.
      handoff record. On the orchestrate path, task leads and workers never file
      issues: a task lead hands non-nit deferrals at or above the follow-up floor
      back as `retired` proposals in the
-     [task-contract format](task-contract.md#task-lead-brief-and-hand-backs),
+     [task-contract format](task-contract.md#send-hand-backs),
      and only the bot files them, per
      [follow-ups](../../orchestrate/references/workflow/follow-ups.md). Outside
      orchestrate, create a follow-up issue only when the caller or controller

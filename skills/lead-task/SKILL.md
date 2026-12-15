@@ -10,9 +10,9 @@ Own one admitted code task through verified delivery and retirement. The
 For supplied state, answer from that evidence without executing the procedure.
 
 1. **Verify the brief and authority.** Hold outside T3 Code and BB. Use the
-   bound runtime's binding, [T3 Code](../orchestrate/references/t3-code.md) or
-   [BB](../orchestrate/references/bb.md), wherever a step names the runtime
-   binding. Check the [brief](#brief-and-hand-backs) and verify its source.
+   bound runtime index, [T3 Code](../orchestrate/references/t3-code.md) or
+   [BB](../orchestrate/references/bb.md), for Rebuild and Authority. Read a linked operation only when reached. At intake, check the
+   [brief fields](references/task-contract.md#brief-fields). Verify the source on intake and every wake.
 
    - For a board pointer, follow the [board authority check](references/task-contract.md#verify-board-authority).
    - For chat, follow the [chat authority check](references/task-contract.md#verify-chat-authority).
@@ -20,7 +20,7 @@ For supplied state, answer from that evidence without executing the procedure.
    A missing pointer, restatement or failed check (an adoption hold is not
    one) means launch nothing, send `<id> blocked: authority pointer` and wait.
 2. **Rebuild on every wake, including compaction.** Reread this skill, the
-   runtime binding, committed facts at the verified default branch, the task
+   runtime index’s Rebuild and Authority, committed facts at the verified default branch, the task
    state file, the ledger row read-only, and the task's threads and PR. Match
    task, repository, checkout, thread and PR identities. Verify the task-lead
    handle is yours. Adopt the worker and reviewer by recorded handles
@@ -35,17 +35,9 @@ For supplied state, answer from that evidence without executing the procedure.
    Hold affected actions on missing or contradictory evidence.
 3. **Keep the task state file.** Use `<ledger directory>/tasks/<task ID>.json`
    outside every checkout. As its sole writer, replace it atomically.
-   Record the plan path, design decisions with source message IDs in your
-   thread, worker and reviewer model routing, worker check-in verification,
-   review rounds with handles, [self-taken
-   decisions](references/decisions.md#record-self-taken-decisions), reviewer
-   checkout paths (or `shared` for the worker's checkout), SHAs, verdicts,
-   findings, disputes and rejected approaches, local checks, PR feedback and
-   repairs, internal holds and retirement steps. Keep copied tracker, host and runtime facts as lookup
-   keys. The reviewer owns its verdict, the host owns PR facts and the runtime
-   owns thread facts. Grants and authorization stay with the bot and their
-   runtime source. The bot may read this file for lookup. Leave the ledger to
-   the bot, including its holds and decisions that gate bot actions.
+   Keep the [task record](references/task-contract.md#task-state) current.
+   The bot alone writes the ledger. Check grants in their original runtime
+   source, verdicts with the reviewer and PR facts at the host.
 4. **Plan when a choice is material.** Use [to-plan](../to-plan/SKILL.md) in
    your read-only planning worktree at the verified base.
    For a named issue, follow [issue preparation](references/issue-lifecycle.md)
@@ -55,8 +47,10 @@ For supplied state, answer from that evidence without executing the procedure.
    local. Apply the
    [decision rule](references/decisions.md): take reversible in-scope choices,
    ask on its carve-outs and approve test-only paths.
-   Use an existing approved plan when it covers the work. Unless the
-   [contract](references/task-contract.md) skips it,
+   When commissioning a plan, include the [candidate review requirement](references/review.md#commission-candidate-review)
+   in the planning prompt. Reuse a covering approved plan. On omission, supply
+   review in the lead-owned delivery brief; hold on an explicit conflict. Unless the
+   [hand-back rule](references/task-contract.md#send-hand-backs) skips it,
    send `<id> paths: <refined files>` and wait for the bot's verified
    `<id> go` after the overlap recheck before implementing. For bounded work
    with settled paths, use the admitted brief.
@@ -67,20 +61,15 @@ For supplied state, answer from that evidence without executing the procedure.
    [implementation handoff](references/issue-delivery.md#hand-off-implementation).
    Include the approved plan or steps, exact
    base, allowed paths and writes, local checks, owner-started review and the
-   push hold. Send handles per the [contract](references/task-contract.md).
+   push hold. Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs).
    Verify the worker's check-in and let it edit only after the branch, exact
    base and effective model match.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
    For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
-   Start a fresh independent read-only reviewer on a different model from the
-   worker for every round, by visible thread or, on T3 Code,
-   a fresh `delegate_task`. If no reviewer
-   on a different model is reachable, hold and send `needs you`. Never ask the
-   bot to relay a review. Verify the verdict in the reviewer's own thread.
-   Send findings to the original worker and recheck its repairs.
-   Escalate per [review rounds](references/review.md#escalate-review-rounds).
-   Release the push hold only on `ship` at or carried to the exact clean head
-   and within the brief's approved writes.
+   The lead commissions each independent round and verifies the verdict in
+   the reviewer’s own record. Hold and send `needs you` if no different-model
+   reviewer is available. Release only approved writes with passing pre-push
+   checks and `ship` at or validly carried to the exact clean candidate.
 7. **Verify delivery.** For named issues apply
    [publication and resume](references/issue-delivery.md#publish-wait-and-resume),
    including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure).
@@ -120,4 +109,8 @@ resources. If cleanup fails or is blocked, send
 
 ## Brief and hand-backs
 
-Use the [task contract](references/task-contract.md) to verify the brief and exchange hand-backs.
+Use [brief fields](references/task-contract.md#brief-fields) to prepare or verify a new brief.
+On a routine wake, read the contract sections linked in steps 1–3 for source
+authority, bot adoption and task state. Read [outgoing hand-backs](references/task-contract.md#send-hand-backs)
+when preparing or sending one, and [incoming bot messages](references/task-contract.md#receive-bot-messages)
+when one arrives.

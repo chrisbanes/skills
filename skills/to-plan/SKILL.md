@@ -40,44 +40,11 @@ multiple issue identifiers are named without an authoritative source, ask
 explicitly which issue should govern and what role the other plays; a general
 question about how they relate does not resolve source selection.
 
-For a verified named-issue T3 task-lead handoff, use the bot's verified
-[tracker and target binding](../orchestrate/references/provider-bindings.md#resolve-bindings)
-and recheck the scoped authority and holds. For other selected items, resolve
-[shared tracker settings](../orchestrate/references/provider-bindings.md#shared-repository-configuration)
-and applicable holds for standalone planning. For a board handoff, reuse its
-validated tracker and role settings. Resolve a short issue number against the
-trusted tracker repository. Use the checkout only as the GitHub fallback when
-it identifies the established tracker. Reject change requests and ambiguous
-tracker or repository identity. Use the selected tracker binding independently
-of the code host.
-
-- For GitHub, read [planning marker operations](../orchestrate/references/github-delivery.md#planning-marker-operations).
-- For Jira Cloud, read [scope and readiness](../orchestrate/references/jira-binding.md#scope-and-readiness)
-  and [planning marker operations](../orchestrate/references/jira-binding.md#planning-marker-operations).
-- For GitLab, read [scope and readiness](../orchestrate/references/gitlab-binding.md#scope-and-readiness)
-  and [planning marker operations](../orchestrate/references/gitlab-binding.md#planning-marker-operations).
-- For another tracker, require its trusted binding to define source reads,
-  identity, permissions and marker operations before provider access. Block
-  tracker mode if the binding is absent or incomplete.
-
-Before any planning work, read these references completely in order:
-
-1. [The shared workflow](references/workflow.md).
-2. Exactly one source-mode contract: [tracker mode](references/github-mode.md)
-   after selecting a tracker, or [conversation mode](references/conversation-mode.md)
-   otherwise.
-3. [Plan templates](references/plan-templates.md) before drafting. Both modes
-   include the integrated-candidate review task by default.
-
-For a retained tracker plan, record routine compatible base updates and corrections
-under the shared workflow without replanning or publication. Read
-[integration amendments](references/integration-amendments.md) only for an
-existing amendment chain or a changed published integration decision needing
-durable consumption. That route owns append-only publication and handoff.
-Verify installed delivery/controller support
-before publishing an amendment; unsupported consumers block that publication.
-Conversation plans remain local and use their
-existing replan route.
+1. For an in-chat task, follow [conversation mode](references/conversation-mode.md).
+   It selects a compact draft or the full workflow after checking authority.
+2. For a selected tracker item, start with [tracker mode](references/github-mode.md) to resolve its binding before provider access.
+3. Include review tasks explicitly requested by the caller or its delivery
+   brief. A standalone plan adds none by default.
 
 ## Authority and blockers
 

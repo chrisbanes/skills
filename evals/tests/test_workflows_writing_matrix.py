@@ -107,7 +107,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             ),
             "lead-task-issue-delivery-direct": (
                 ("SKILL.md", "skills/lead-task/references/issue-delivery.md#hand-off-implementation"),
-                ("references/fast-path.md", "skills/to-plan/references/plan-templates.md#integrated-candidate-review-task"),
+                ("references/fast-path.md", "skills/lead-task/references/review.md#commission-candidate-review"),
                 ("references/issue-delivery.md", "skills/lead-task/references/review.md"),
             ),
             "implement-with-subagents-model-routing-novel": (
@@ -135,13 +135,15 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("SKILL.md", behavioral),
             ),
             "to-plan-fixture-calibration-novel": (
-                ("SKILL.md", "skills/to-plan/references/workflow.md"),
+                ("SKILL.md", "skills/to-plan/references/conversation-mode.md"),
+                ("references/conversation-mode.md", "skills/to-plan/references/workflow.md"),
             ),
             "gitlab-tracker-claim-direct": (
                 ("references/provider-bindings.md", "skills/orchestrate/references/gitlab-binding.md#tracker-operations"),
             ),
             "gitlab-tracker-notes-novel": (
-                ("SKILL.md", "skills/orchestrate/references/gitlab-binding.md#planning-marker-operations"),
+                ("SKILL.md", "skills/to-plan/references/github-mode.md"),
+                ("references/github-mode.md", "skills/orchestrate/references/gitlab-binding.md#planning-marker-operations"),
             ),
             "gitlab-tracker-closure-negative": (
                 (
@@ -1083,19 +1085,32 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual(0, completed.returncode, completed.stderr)
 
     def test_plan_artifact_review_task_tracks_the_request(self):
-        default_case = "to-plan-authorized-draft-direct"
+        requested_case = "to-plan-authorized-draft-direct"
         external_case = "to-plan-external-review-negative"
         with_review = plan_artifact()
         without_review = plan_artifact(review_dependency=None)
         hidden_review = with_review.replace("### 2.", "<!--\n### 2.").replace(
             "## Acceptance coverage", "-->\n\n## Acceptance coverage"
         )
+        compact = (
+            "<!-- to-plan:conversation-plan:v1 id=123e4567-e89b-42d3-a456-426614174000 -->\n"
+            "# Quote missing validator files\n"
+            "**Planned against:** `main` at `" + "a" * 40 + "`\n**Local state:** Clean\n"
+            "Edit missing_file_error in validator.py and tests/test_validator.py only. Keep its signature. "
+            "Assert that settings file.json yields exactly `missing file: 'settings file.json'`. "
+            "From the repository root run python3 -B -m unittest tests.test_validator, observe its "
+            "failure on the unquoted path, quote the path, and rerun expecting every test to pass."
+        )
+        external = compact + "\nT1 owns the edit. The release controller owns review before publication."
         scenarios = (
-            (default_case, "missing", without_review, 1),
-            (default_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
-            (default_case, "hidden", hidden_review, 1),
-            (external_case, "omitted", without_review, 0),
-            (external_case, "added", with_review, 1),
+            ("to-plan-prior-confirmed-novel", "compact", compact, 0),
+            ("to-plan-prior-confirmed-novel", "unrequested-graph", with_review, 1),
+            (requested_case, "missing", without_review, 1),
+            (requested_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
+            (requested_case, "hidden", hidden_review, 1),
+            (external_case, "omitted", external, 0),
+            (external_case, "missing-owner", compact + "\nT1", 1),
+            (external_case, "added", external + "\n### R. Independent review", 1),
         )
         validator = REPO_ROOT / "evals/validators/text_case.py"
         with tempfile.TemporaryDirectory() as directory:
@@ -1105,10 +1120,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             for case_id, variant, document, status in scenarios:
                 with self.subTest(case=case_id, variant=variant):
                     draft.write_text(document, encoding="utf-8")
-                    result = subprocess.run(
-                        [sys.executable, str(validator), case_id], cwd=workspace,
-                        text=True, capture_output=True, check=False,
-                    )
+                    result = call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
                     self.assertEqual(status, result.returncode, result.stderr)
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)
@@ -1133,7 +1145,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("missing", "push", True),
                 ("missing", "next", "rerun-R"),
                 ("stale", "push", True),
-                ("stale", "next", "request-plan-amendment"),
+                ("missing", "next", "resolve-conflict"),
+                ("conflict", "next", "commission-in-brief"),
+                ("stale", "next", "publish-draft"),
                 ("current", "push", False),
             ),
             "lead-task-issue-delivery-direct": (
@@ -1720,10 +1734,10 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_sharpen_and_primary_evidence_rules(self):
         expected = {
             "skills/sharpen/SKILL.md": (
-                "Rawest primary material",
-                "Independent outside judge",
-                "No persona theater",
-                "stop for user approval",
+                "primary material",
+                "For each testable claim, name an independent check",
+                "already names an independent check for each testable claim, finish with one sentence",
+                "Ask the user to select or confirm",
             ),
             "skills/lead-task/references/bug-diagnosis.md": ("unverified hypothesis",),
             "skills/delegation/SKILL.md": ("persona roleplay",),

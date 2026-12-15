@@ -11,10 +11,10 @@ overrides by replying in the task-lead thread. Count it only after verifying
 the reply's message item as the user's own, as in
 [verify chat authority](task-contract.md#verify-chat-authority): on T3 Code
 `createdBy: "user"` with no `senderThreadId`; on BB, the user-event fields in
-the BB binding's Message step. Then revert or adapt the work.
+[BB Authority](../../orchestrate/references/bb.md#authority). Then revert or adapt the work.
 
 Ask in the task-lead thread and wait, sending a
-[`needs you`](task-contract.md) hand-back with your recommended option in task
+[`needs you`](task-contract.md#send-hand-backs) hand-back with your recommended option in task
 state, when the choice:
 
 - crosses a security boundary (for example, logging a token or widening

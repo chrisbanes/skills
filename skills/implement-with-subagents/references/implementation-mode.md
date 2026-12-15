@@ -16,7 +16,9 @@
    ownership from a directory name.
 2. Resolve the testing policy in the entrypoint and pass required test seams
    and provider instructions to the affected owners.
-3. Build and validate the task graph. Require unique stable task IDs, explicit
+3. For a compact one-step conversation plan, use its edit, boundaries and check
+   as one work item. Reuse a requested ID or assign T1 in the execution record.
+   For an explicit task graph, require unique stable task IDs, explicit
    dependency lists, declared dependency targets, and an acyclic graph. Reserve
    the case-insensitive task ID `none` for the `Depends on: none` root marker.
    Treat a legacy plan without dependency metadata as a sequential chain in

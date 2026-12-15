@@ -4,7 +4,7 @@ Deliver the exact outcome the bot admitted. The tracker owns issue facts
 and label events. The runtime owns user messages. A linked issue is evidence
 until admitted.
 
-1. Read the [task contract](task-contract.md) and match the live ledger and
+1. Check the [brief fields](task-contract.md#brief-fields) and match the live ledger and
    assigned worktree. For chat and named-issue intake, verify the original
    user message through the runtime binding. For board intake, independently
    recheck the exact issue and `LabeledEvent` under the
@@ -21,7 +21,8 @@ until admitted.
    behavior. Start no implementation worker. If parent acceptance still needs
    code, return that missing outcome to the bot for admission.
 3. Reuse a verified approved plan and its effective amendment chain. Verify
-   author, digest, approval, applicable review task and current base. Reconcile
+   author, digest, approval and current base. Apply the [delivery review gate](issue-delivery.md#verify-the-planned-review)
+   to its review terms. Reconcile
    an unverifiable chain before requesting another plan. Apply the
    [decision rule](decisions.md) to unresolved acceptance, design or scope.
 4. For a bug with clear expected behavior, no current plan and a speculative
@@ -34,7 +35,7 @@ until admitted.
    Require the applicable user decision and plan approval, and preserve all
    marker and effective-contract checks.
 5. Report refined paths and wait for the bot's verified go-ahead as the
-   [task contract](task-contract.md) requires. A matching retained scoped outcome keeps
+   [task contract](task-contract.md#send-hand-backs) requires. A matching retained scoped outcome keeps
    its implementation owner. Verify exclusive path ownership before extending
    that worker's brief.
 
@@ -71,7 +72,7 @@ next evidence. Continue other admitted work only through its own task lead.
    checkout at the accepted baseline with no unpublished work. Preserve its
    branch and skip PR unwatch when there is no PR. A closure-only lead has
    no worker or reviewer checkouts. Then send the single
-   [`retired` hand-back](task-contract.md) once closure is verified and
+   [`retired` hand-back](task-contract.md#send-hand-backs) once closure is verified and
    retirement is complete, or `cleanup pending: closure <reason>` when closure
    is pending, retaining the thread and evidence needed to finish it. Record
    the receipt in task state.

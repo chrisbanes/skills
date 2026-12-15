@@ -4,7 +4,7 @@ Queue messages that can wait for the recipient's next turn. Changing a running
 turn requires a reason tied to its current step.
 
 1. Interrupt only for `<id> stop` under the existing
-   [stop contract](../../../lead-task/references/task-contract.md), including
+   [stop contract](../../../lead-task/references/task-contract.md#hand-back-a-stop), including
    abandonment, or for a safety hold.
 2. Steer only when the recipient's current step is invalid or unsafe without the
    message, such as a scope ruling that forbids work already in flight.

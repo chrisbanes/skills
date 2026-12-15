@@ -11,8 +11,7 @@ docs, through a worker and review. For supplied state, answer without execution.
 
 For named issues, follow the [named issue workflow](references/workflow/named-issue.md).
 
-1. **Rebuild on every wake.** On compaction or resume, reread this skill and
-   binding before mutations. Verify the canonical repo and trusted default
+1. **Rebuild on every wake.** On compaction or resume, reread this skill and the runtime’s Rebuild and Authority sections before mutations. Verify the canonical repo and trusted default
    branch. Read committed `docs/agents/orchestrate.md` there as the sole source
    of overrides. Use defaults for verified omissions or absence. Hold writes
    on uncertain reads, unreadable, malformed or contradictory files, or
@@ -76,13 +75,10 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    select commands or amend facts. Harness permissions and branch protection
    provide enforcement.
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized to bind the configured wake times at configured or user-approved times and timezone, in fresh
-   sessions bound to this lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake) in free slots and never merges. An
-   optional hourly [heartbeat](references/workflow/board.md#run-a-heartbeat) runs while a row is active, rebuilds within ledger-gates step 5, answers hand-backs, nudges
-   at 2h idle, fills slots and merges only under a verified standing grant. Measure activity since the previous distinct wake from the task lead's hand-backs (worker's,
-   on the worker path), worker commits and PR events. Reset on progress. Exclude deliberate approval waits. Nudge and escalate only the task lead on its path, never its
-   worker or reviewer. On the first confirmed silent interval, persist a pending nudge keyed to the occurrence and send it; count it once delivery is confirmed in the
-   recipient thread. Reconcile replays and lost replies by key; hold on doubt. On the next distinct silent wake after confirmed delivery, escalate once and await the
-   user. Report one line per nonempty group using the [wake verbs](references/workflow/chat-output.md). A quiet wake posts one line.
+   sessions bound to this lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake) in free slots and never merges. Follow the
+   [heartbeat procedure](references/workflow/board.md#run-a-heartbeat) only for
+   the retained heartbeat ID. Only the bound lead with a verified standing
+   grant may merge on a heartbeat. Report using the [wake verbs](references/workflow/chat-output.md).
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On

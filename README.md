@@ -46,7 +46,7 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `lead-task` | `orchestrate`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, `orchestrate` for issue closure recovery |
-| `to-plan` | `orchestrate` for tracker operations and shared tracker settings, `lead-task` for the review method, [`delegation`](skills/delegation/SKILL.md) for reviewer routing |
+| `to-plan` | `orchestrate` for tracker operations and shared tracker settings and `lead-task` for retained review links |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
@@ -96,7 +96,7 @@ install them, and the workflows never install them implicitly.
 |---|---|---|---|
 | [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) when the user or repository requires TDD | Conditional | `tdd` at approved test seams | [Matt Pocock's skills](https://github.com/mattpocock/skills): `npx skills add mattpocock/skills --skill tdd` |
 
-The default review task uses one fresh independent read-only reviewer
+A commissioned review task uses one fresh independent read-only reviewer
 against the approved source and repository standards; no external review skill
 or issue-tracker setup is required. Reviews include the production paths and
 boundary cases examined and material uncertainty. The authoritative
@@ -163,12 +163,12 @@ Review mode in `implement-with-subagents` does not require these external skills
 ### Workflows
 
 - [`simplify-changes`](skills/simplify-changes/SKILL.md) — review changed code for reuse, simpler logic, efficiency, and appropriate abstractions. A bare invocation reports findings. “Clean this up” applies and checks worthwhile edits.
-- [`sharpen`](skills/sharpen/SKILL.md) — explicitly challenge and sharpen a task, prompt, investigation, or recurring workflow before planning or execution using primary material, real instruments, independent outside judges, optional altitude reframing with explicit prerequisites, and method-based range without persona roleplay, pausing for user approval and leaving already-sharp tasks unchanged.
+- [`sharpen`](skills/sharpen/SKILL.md) — explicitly challenge and sharpen a task, prompt, investigation, or recurring workflow before planning or execution using primary material, real instruments, independent checks for testable claims, optional altitude reframing with explicit prerequisites, and method-based range without persona roleplay, pausing for user approval and leaving already-sharp tasks unchanged.
 - [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) — assess readiness, prepare, and verify Kotlin library releases; check the `gradle-maven-publish-plugin` prerequisite, use `changelog` for notes, prepare Metalava API snapshots, and follow repository checks and publication gates.
 - [`gradle-run`](skills/gradle-run/SKILL.md) — run every agent-initiated Gradle command through a compact-output wrapper; recover run identity and bounded results by workflow ID with read-only status, and diagnose failures with optional investigation helpers.
 - [`delegation`](skills/delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery, Codex, Claude Code, and Antigravity/Gemini model routing, cross-provider model choice with advisory model hints, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
-- [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A direct run of an older plan without a review task performs no independent review. Read-only orchestration assessment remains available.
-- [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and an explicit independent review task by default. Record the reason when the requester assigns review elsewhere. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
+- [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A standalone executor runs review when its plan declares that task. Read-only orchestration assessment remains available.
+- [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and caller-specified review. A settled one-step conversation plan records the edit, boundaries and acceptance check. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.
 - [`orchestrate`](skills/orchestrate/SKILL.md) — lead repository work from chat, named issues and a configured board. On T3 Code, admit issue outcomes in dependency order and assign each a task lead. New BB code tasks also get a task lead. The repository lead verifies the reviewed head and owns merge.
 - [`lead-task`](skills/lead-task/SKILL.md) — verify the repository lead's brief, diagnose and plan named work as needed, coordinate one implementation worker and its review, verify PR delivery and reconcile issue closure.
 - [`shepherd`](skills/shepherd/SKILL.md) — poll open PRs and MRs directly in the controller, using a read-only helper only for a bounded large failed-log question, or follow a host PR monitor's wake events (such as Claude desktop's Auto-fix) instead of polling, triage review comments (including GitLab discussion reply, resolve and approval reads), and repair CI failures with affected checks and required integrated-candidate validation; start external review during CI while retaining final-head merge gates.
@@ -207,7 +207,7 @@ Task-lead delivery requires the installed
 The executor receives one approved PR's task graph, chooses ownership, and
 returns the candidate with evidence for each task and any named checks that
 PR CI will run. Delivery verifies the review task passed at the candidate head
-before the first push. An approved plan missing the task goes back for amendment. In-scope CI
+before the first push. The task lead commissions review in its planning prompt or supplies it in the delivery brief when an approved plan omits it. An explicit conflict goes to the plan owner. In-scope CI
 or review findings resume the same executor and implementation owners.
 
 Planning and admission distinguish behavioral prerequisites, shared-file

@@ -196,13 +196,19 @@ unlabelled Todo items without a message-admitted ledger row untouched. With no b
 binding, also list open tracker issues with no triage-state label or with
 `needs-triage` that have no ledger row and are not class 3 in the digest
 from the live tracker read, asking the user to triage them and dropping each
-once triaged, and never start them. A
-scheduled wake never merges and skips step 8's nudge and escalation
-while this lead's heartbeat, the one whose retained ID is bound to the current
-owner thread, is enabled; with it off, a heartbeat nudge already sent counts as
-step 8's nudge and is escalated only after 2 hours with no activity following
-its confirmed delivery. On the task-lead path nudge only the task lead and let
-it own its worker and reviewer.
+once triaged, and never start them. A scheduled wake never merges.
+
+Measure silence since the previous distinct wake using the task lead's hand-backs
+(worker's on the worker path), worker commits and PR events. Reset on progress
+and exclude deliberate approval waits. If the retained heartbeat is enabled
+for this lead, it alone handles nudges and escalation. Otherwise, on the first
+confirmed silent interval persist a pending nudge keyed to the occurrence and
+send it to the task lead (worker on the worker path). Count delivery once
+confirmed in that recipient's thread. Reconcile replays or lost replies by key;
+hold on doubt. On the next distinct silent wake after confirmed delivery,
+escalate once and await the user. An already-delivered heartbeat nudge counts:
+allow two hours of silence after its confirmed delivery before escalating.
+A quiet scheduled wake posts one line.
 
 Run this same fill, without asking the user, right after any slot release: a
 verified retirement, stop, park or no-change. Report what it started.
@@ -255,15 +261,12 @@ Otherwise check these in order, then stop:
 
 1. A task-lead (worker-path worker) message to the bot with no answer yet.
    Answer it per SKILL.md step 5.
-2. An active row with no activity for 2 hours or more, measured as in step 8
-   with its exclusions. Heartbeat runs do not count as wakes for step 8's
-   counter. Nudge its task lead (its worker on the worker path), keyed to the
+2. An active row with no activity for 2 hours or more, measured with the [wake activity and approval-wait rules](#run-a-wake). Heartbeat runs do not count as scheduled wakes. Nudge its task lead (its worker on the worker path), keyed to the
    heartbeat occurrence. After confirmed delivery, escalate once when 2 more
    hours pass with no activity, and await the user. Only activity after a
    nudge's confirmed delivery clears it, and no run repeats a nudge or
    escalation for the same silence. While this lead's heartbeat is enabled, it
-   alone nudges and escalates: scheduled wakes skip step 8's nudge and
-   escalation but still rebuild, fill slots and report.
+   alone nudges and escalates: scheduled wakes still rebuild, fill slots and report.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
    standing merge grant from the user in the lead thread. Record it per
    [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs

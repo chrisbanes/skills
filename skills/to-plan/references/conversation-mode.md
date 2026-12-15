@@ -36,6 +36,30 @@ the user's confirmation, then inspect later messages for changes. Linked issues
 and rejected options are context. Return to the interview for a later conflict
 or contract-creating choice.
 
+## Choose the draft size
+
+1. Apply the shared workflow’s [baseline](workflow.md#establish-context-and-baseline)
+   and [discovery](workflow.md#validate-and-discover) sections. Read those sections
+   through the end of discovery for a compact draft. Verify the files, focused
+   check and committed baseline before choosing it.
+2. Use a compact draft for one settled edit and its check when one person can
+   complete and verify both in one checkout. If an assumption needs proof, the
+   work crosses a consequential boundary, or the plan assigns more than one task
+   (including any review task), use the [full workflow](workflow.md) with the
+   [conversation header](plan-templates.md#conversation-plan) and [shared full plan body](plan-templates.md#full-plan-body).
+   Record review owned by another workflow as a caller constraint in either draft size.
+3. For a compact draft, write the marker below and the title. Record the branch
+   and full SHA under `**Planned against:**` and the checkout condition under
+   `**Local state:**`. State the edit, its boundaries and the exact
+   acceptance check (input, command or manual action, working directory and
+   expected result). Keep repairs within the confirmed scope. Allow one focused diagnosis and at most two repair cycles for a factual plan mismatch; ordinary repairs do not consume that budget. Stop on changed requirements or exhausted authority. Include explicit caller constraints.
+   Omit graph fields unless requested. Check the draft alone suffices for
+   execution. Preserve compatible existing edits and stop on conflict.
+
+```text
+<!-- to-plan:conversation-plan:v1 id=<lowercase UUIDv4> -->
+```
+
 For a new draft, derive `.scratch/to-plan/<conversation-slug>.md` from the
 authorized title: lowercase, replace runs outside `[a-z0-9]` with `-`, trim,
 truncate to 60 characters and trim again, or use `plan`. Generate one lowercase
@@ -43,7 +67,7 @@ UUIDv4 plan ID. Reuse a prior path only when this conversation returned that
 exact path and ID and its marker still matches; otherwise select `-2`, `-3`, and
 so on. Stop rather than overwrite a missing or mismatched established marker.
 
-Keep the conversation draft local. Revalidate it, then return path,
+Keep drafts and replans local. Revalidate the draft, then return path,
 baseline, validation evidence, plan ID, concise summary, and this handoff.
 For local delivery, tell the caller to open one MR from the executor's verified
 integration branch when authorized.

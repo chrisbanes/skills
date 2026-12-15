@@ -4,6 +4,21 @@ Use independent behavioral review for every candidate. Configured checks add
 review lenses. The worker's owner is the task lead on the task-lead path
 and the repository bot on the worker path.
 
+## Commission candidate review
+
+For a code change, include this requirement in the planning prompt or bounded
+delivery brief. Reuse an existing compatible review task. Give the task a
+distinct ID and dependencies on the integrated change and its pre-push checks.
+Include retrievable links to the [method](behavioral-review.md), [carry rule](#carry-ship)
+and [round escalation](#escalate-review-rounds) in the plan or brief.
+
+Have the task lead commission a fresh independent read-only reviewer on a
+different model from the worker. Supply the inputs under Plan the review.
+Require coverage, findings and a SHA-bound `ship`, `fix-first` or `rethink`.
+Return repairs to their original owner. Apply the recheck and escalation rules
+below. Gate push, publication of the change and acceptance on `ship` at the
+exact final clean candidate or a verified carry.
+
 ## Plan the review
 
 1. Use [review routing](../../delegation/SKILL.md) to select an
@@ -108,7 +123,7 @@ and the repository bot on the worker path.
 ## Record the verdict and recheck repairs
 
 1. Record the reviewer's returned handles. On the task-lead path, send them
-   to the bot per the [task contract](task-contract.md). Verify the sender
+   to the bot per the [task contract](task-contract.md#send-hand-backs). Verify the sender
    and task, then read the actual verdict and findings from the reviewer's
    own record.
    A reviewer handle includes the task ID and thread ID, or the runtime's
@@ -205,7 +220,7 @@ keeps the normal rule.
 
 The owner runs up to 3 review rounds without asking the user. The owner is the
 task lead on the task-lead path and the bot on the worker path. Ask the user
-(on the task-lead path, a [`needs you`](task-contract.md) hand-back) at any
+(on the task-lead path, a [`needs you`](task-contract.md#send-hand-backs) hand-back) at any
 round, and hold the push, on:
 
 - a dispute: the worker or lead disagrees with an unwithdrawn finding;
@@ -215,7 +230,7 @@ A failed reviewer launch is not a round. A reviewer that could not read the
 checkout or run the checks its brief names gives no verdict, whatever it
 returned: treat it as a failed launch and relaunch. When its route caused the
 failure, relaunch on another route and send the
-[`<id> env:` line](task-contract.md) right away. When the bot owns review, it
+[`<id> env:` line](task-contract.md#send-hand-backs) right away. When the bot owns review, it
 records the outage note directly under
 [ledger-gates step 6](../../orchestrate/references/workflow/ledger-gates.md). A
 new, distinct finding in a later round is not a repeat.
