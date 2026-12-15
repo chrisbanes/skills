@@ -1,0 +1,46 @@
+{
+  "id": "lead-task-recheck-checks-direct",
+  "title": "Brief rechecks with code-review only, scoped to findings and new commits",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-recheck-checks-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-recheck-checks-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "run",
+      "text": "Names both code-review and simplify-changes in the first counted round only. In later rounds names code-review alone, from the last reviewed head over the earlier findings plus new commits, widened to base..head only when the repair leaves those findings."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

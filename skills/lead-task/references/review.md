@@ -95,14 +95,14 @@ exact final clean candidate or a verified carry.
    further-delegation limits to every invocation and its subagents.
    For the defaults:
 
-   - Use the `code-review` skill from mattpocock-skills with the recorded base
-     SHA as the fixed point. The built-in `/code-review` never counts as an
+   - Use the `code-review` skill from mattpocock-skills with the brief's fixed
+     point (the recorded base SHA in the first counted round). The built-in `/code-review` never counts as an
      installed match for that skill, even if listed under the same name.
      If the skill is missing, use the built-in at effort `high`, targeting the
      supplied candidate branch by name. Hold review if that branch does not
      resolve to the reviewed SHA.
      If the built-in is also unavailable, check standards and spec manually.
-   - Use [`simplify-changes`](../../simplify-changes/SKILL.md) from
+   - Only when the brief names it, use [`simplify-changes`](../../simplify-changes/SKILL.md) from
      chrisbanes-skills on the base..head range. If the skill is missing,
      check manually for worthwhile behavior-preserving simplifications.
 
@@ -134,7 +134,12 @@ exact final clean candidate or a verified carry.
 2. Start a fresh independent reviewer for every recheck on either route.
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
-   [original inputs](#plan-the-review) and incremental diff.
+   [original inputs](#plan-the-review) and the commits since the last reviewed
+   head. In every later round (repair, tie-break final or PR-feedback recheck)
+   name `code-review` only, with that head as its fixed point and scope the
+   earlier findings plus those commits, and never name `simplify-changes`.
+   When the repair touches code outside the earlier findings, widen
+   `code-review` to base..head.
    On the task-lead path, a comment-only or doc-only repair may
    [carry `ship`](#carry-ship) instead.
 3. Once a round's verdict is recorded in task state, the owner retires that
