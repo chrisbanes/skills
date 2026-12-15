@@ -250,7 +250,9 @@ Otherwise check these in order, then stop:
    standing merge grant from the user in the lead thread. Record it per
    [ledger-gates step 3](ledger-gates.md) with its scope (for example, all PRs
    in this repository) in place of task and head, and reread it and check for
-   revocation in the lead thread on each run. Apply every gate of steps 6 and
+   revocation in the lead thread on each run. A standing merge grant in the
+   `carried_grants` of a verified `restart` hop also qualifies; reread it at its
+   `source.thread` and check every thread on the chain for revocation. Apply every gate of steps 6 and
    7: the reviewer's `ship` at the head read in the reviewer's thread, green
    checks, no unresolved threads, the correct closing set and a clean
    merge-tree. Merge through the runtime binding's Merge step, conditional on that

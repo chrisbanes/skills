@@ -132,8 +132,8 @@ one. T3 Code only: BB keeps `take over from`.
    a forwarded, quoted or agent-sent one, say so and change nothing.
 2. Read this thread's runtime mode and model (`t3_thread_configure`) and
    checkout (`t3_worktree_status`). Launch one thread with `t3_thread_launch`
-   in the same project, mode and model, with a worktree only if this lead has
-   one and a stable `clientRequestId`. If the mode can't be set or inherited,
+   and a stable `clientRequestId` in the same project, mode and model, with a
+   worktree only if this lead has one. If the mode can't be set or inherited,
    hold, launch nothing and tell the user.
 3. Send it `$chrisbanes-skills:orchestrate take over from <this thread id>,
    authority: restart message <id>` with `t3_thread_send`, mode `queue`. After
@@ -141,7 +141,7 @@ one. T3 Code only: BB keeps `take over from`.
 4. End the turn. From the send on, only inspect: never act on a hand-back.
 
 **New lead.** Verify the `restart` item in the old thread as step 1's take-over
-message, the same way, once the old thread's run has ended. Also require, in this
+message, the same way, after `t3_thread_wait` on the old thread until its run ends. Also require, in this
 thread, an item whose `senderThreadId` is the old thread and that cites that message's
 ID (the old lead's send), and that no earlier `lead_history` entry used the `restart`
 message. Then run the Take over steps. Step 2's mode check passes

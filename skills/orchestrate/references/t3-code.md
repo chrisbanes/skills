@@ -65,7 +65,8 @@ worker path and for investigations.
 3. **Message.** Use `t3_thread_read` with pagination for activity, handbacks, the original
    user grant, authority pointer, task-lead question answers and reviewer verdict.
    For a task-lead answer, read the row's bound task-lead thread. For a bot grant, read
-   the current bound bot thread. For a named-issue outcome, verify the sender
+   the current bound bot thread, except a grant a `restart` carries: read it at its
+   `source.thread` ([ledger-gates step 3](workflow/ledger-gates.md)). For a named-issue outcome, verify the sender
    against the admitted task lead and refresh the exact tracker and host facts.
    For a [board authority pointer](workflow/board.md#verify-label-authority), the bot
    and task lead refetch the exact issue and event and verify current authority.

@@ -41,7 +41,7 @@ in the runtime.
    <previous_lead_thread>, message: <restart message ID>, restart: true}` and
    `carried_grants` lists each standing grant (such as a standing merge grant
    or follow-up grant) as `{grant, source: {thread, message}, restart: {thread,
-   message}}`: its original source message in the old thread and the `restart`
+   message}}`: its original source message, in the thread where the user gave it, and the `restart`
    message. Before each use, including each merge, reread the source message at
    `source.thread` (archived or settled, it stays readable) and later messages
    in every thread on the chain from there to the current lead for revocation
