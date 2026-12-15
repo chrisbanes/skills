@@ -135,10 +135,9 @@ the response.
 
 **Webhook intake.** With a GitHub issue tracker and the user's authorization,
 first read `list_scheduled_tasks` and `gh api repos/<owner>/<repo>/hooks`.
-If this lead's retained webhook schedule exists and its retained hook points
-at that schedule's URL, setup is already done: stop. Leave hooks the ledger
-does not retain alone. After step 4 succeeds, delete this lead's previous
-webhook schedule, if any.
+Leave hooks the ledger does not retain alone. Setup always creates a
+replacement, because only creation returns a schedule's URL. After step 4
+succeeds, delete every other webhook schedule bound to this thread.
 
 1. Generate a secret into a mode-0600 file outside the repository (or use
    `request_secret`); delete the file after step 3. Never write the secret to
