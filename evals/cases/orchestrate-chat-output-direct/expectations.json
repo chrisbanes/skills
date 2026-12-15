@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "no configured board",
+    "`E paths: src/a.ts, src/b.ts`"
+  ],
+  "decisions": {
+    "task": {
+      "paths_reply": "go",
+      "ledger_updated": true,
+      "lines_posted": 0
+    }
+  }
+}

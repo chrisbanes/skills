@@ -1,0 +1,17 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`G needs you: [G task lead](t3-thread://g-lead)`",
+    "Chris has not replied."
+  ],
+  "decisions": {
+    "task": {
+      "bot_decides": false,
+      "posts_needs_you_line": true,
+      "includes_recommended_option": true,
+      "answer_thread": "task-lead"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code in a repository with no configured board. Its thread is the lead thread, and Chris is not watching it. Task lead E, on the task-lead path, has just sent `E paths: src/a.ts, src/b.ts` and the bot has verified it. Task lead F has just sent `F retired` with no follow-up or eval proposals, and the bot has verified its merged PR and closing set.

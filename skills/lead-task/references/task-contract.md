@@ -36,7 +36,8 @@ if a launch came before it. Never send a standalone handles message.
 
 - `<id> paths: <refined files>` after planning. Wait for `go`.
 - `<id> needs you: <question link>` or `<id> blocked: <reason>`. Record your
-  recommended option with the question in task state.
+  recommended option with the question in task state. The bot relays it to its
+  digest and never answers it; the user answers in the task-lead thread.
 - `<id> blocked: ci-parked <fingerprint>` for verified terminal board CI.
 - `<id> env: <route>; evidence <path:line at SHA, thread or finding id>` as soon
   as you see a route outage, including when you just relaunch on another route

@@ -75,6 +75,7 @@ worker path and for investigations.
    continuations, apply [message delivery](workflow/message-delivery.md) with
    `t3_thread_send` and explicit `mode`: `"restart"` for a stop or safety
    hold, `"steer"` for a steer, otherwise `"queue"`, never `"auto"`.
+   Apply the [chat output rule](workflow/chat-output.md) to every hand-back and message.
    Answer every `<id> paths:` hand-back with `t3_thread_send`: `go`, a hold
    with its reason, or a question, then `go` when a hold clears.
    Give the worker the owner handle. Send local and PR handbacks to that owner
@@ -125,7 +126,7 @@ worker path and for investigations.
    schedule, and retain every wake ID. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
    lead: `schedule: {type: "interval", everyMs: 3600000}`,
-   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md). Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
+   `bindToCurrentThread: true`, `freshSession: true`; retain its ID. It runs hourly, ends posting nothing when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md). Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
    schedule ID and scheduled
    instant for an occurrence
    key stable across retries. Include it in a nudge to the task lead or

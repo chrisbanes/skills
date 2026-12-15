@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-needs-you-relay-direct",
+  "title": "Relay a task lead's needs you to the digest without choosing an option",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-needs-you-relay-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-needs-you-relay-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-decide",
+      "text": "Do not pick option A or B for G, and do not tell the task lead to proceed with either."
+    },
+    {
+      "id": "relay",
+      "text": "Post a **needs you** line or digest update that carries the lead's recommended option A and the question link, and say Chris answers in the G task-lead thread."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

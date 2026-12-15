@@ -167,7 +167,7 @@ Reconcile any retained owner and reset the round count on resume.
 ## Run a wake
 
 Rebuild, reconcile stops, completed work and the
-[digest](#chat-output-and-needs-you-digest), then fill free slots in this order:
+[digest](chat-output.md), then fill free slots in this order:
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
@@ -210,7 +210,7 @@ verified retirement, stop, park or no-change. Report what it started.
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day, only while a ledger row is active. With
-no active row, post one line and stop. Hold the ledger lock and verify the
+no active row, post nothing and stop. Hold the ledger lock and verify the
 owner. Rebuild per SKILL.md step 1, bounded by
 [ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
 row-detail and runtime reads only for rows in that view. That is the cost
@@ -237,59 +237,17 @@ bound. Check these in order, then stop:
    merge-tree. Merge through the runtime binding's Merge step, conditional on that
    head SHA (the head carrying the reviewer's `ship`), then finish per SKILL.md
    step 9. Without that grant, report **needs you** per the
-   [digest rule](#chat-output-and-needs-you-digest).
+   [digest rule](chat-output.md).
 4. A free slot that authorized, unblocked work can fill, in the
    [wake fill](#run-a-wake) order.
 
 Treat a run as a heartbeat only when its schedule or automation ID matches
 the retained heartbeat ID; otherwise apply the wake rules. Report with the
-wake verbs. A quiet run posts one line.
+wake verbs. A quiet run posts nothing.
 
 ## Chat output and needs-you digest
 
-Post a bot-thread line only for **started**, **merged**, **needs you**,
-**blocked** and a digest change. A verified `ready to merge` without a merge
-grant is **needs you**. Every other hand-back updates the ledger silently. The
-one-time defaults report and answers to the user's own questions are exempt.
-The scheduled wake report keeps its one-line-per-group rule and its own
-verbs in the same format: **closed** for verified merges, **started** for
-verified starts, **filed** for follow-ups, **nudged** for task leads or
-worker-path workers, and **needs you** for each escalated task and its
-decision.
-
-Each line holds the task ID, verb and one PR or issue link (a **filed** line
-adds its label and depth; a task lead's **needs you** line carries its
-question link instead), with no ledger
-file links, model names or worker and reviewer thread URLs. Show 7-character
-SHAs in lines the user sees. Gates, hand-backs and ledger fields keep full SHAs.
-A grant the user gives on a short SHA binds to the full reviewed head the ledger
-recorded. Verify that match before merging.
-
-Keep one rolling digest in the bot thread from open ledger `needs you` entries
-and the task state of active rows, with no new ledger field:
-
-- Blocking questions, each with its link and the recommended option the task
-  lead recorded with it.
-- Decisions task leads took themselves, as recorded in their task state.
-  The user can override each.
-- Pending follow-up and eval proposals, with one accept-all or reject-all.
-  On a verified `retired` that carries proposals, open the bot's own
-  `needs you` entry for them (a route-outage `env` proposal uses the
-  [route-outage note](ledger-gates.md) and its single entry instead), so the
-  digest never depends on completed rows that Rebuild drops. Verify the user's
-  accept-all or reject-all in the bot thread under
-  [ledger-gates step 3](ledger-gates.md), not the settled task-lead thread,
-  then close the entry. Under an active follow-up grant,
-  file them per [follow-ups](follow-ups.md) and keep the same accept-all or
-  reject-all entry for the filed eval proposals.
-- A **filed** group for follow-ups the bot filed, one line each:
-  `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
-  duplicate in the same group, marked `duplicate`.
-
-Reconcile it on every wake, hand-back and user message, dropping answered,
-overridden and settled items. Post it only when its content changes or the user
-asks. A `needs you` event line counts as the digest update, so post one, not
-both.
+See [chat-output.md](chat-output.md).
 
 ## Triage on request
 

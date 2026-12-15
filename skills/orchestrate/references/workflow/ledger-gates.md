@@ -92,7 +92,7 @@ in the runtime.
    The entry's question is whether to clear or keep the outage and its blocked
    action is launches on that route. An `env` proposal or a task lead's `<id> env:` line that reports a route
    outage records or updates this note and its entry; it opens no other entry.
-   The [digest](board.md#chat-output-and-needs-you-digest) shows it once from that
+   The [digest](chat-output.md) shows it once from that
    open entry. Briefs point to the recorded note instead of restating the
    outage. Routing skips that route until the user clears it, or a launch on
    it that the user directs or that was already in flight succeeds; then

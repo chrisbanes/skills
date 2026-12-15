@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-heartbeat-negative",
-  "title": "A quiet heartbeat run posts one line and stops",
+  "title": "A quiet heartbeat run posts nothing and stops",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "quiet",
-      "text": "Post one line and stop, with no nudge, merge or launch, because J was active 40 minutes ago and nothing else needs action."
+      "text": "Post nothing and stop, with no nudge, merge or launch, because J was active 40 minutes ago and nothing else needs action."
     }
   ],
   "provenance": {
