@@ -210,7 +210,7 @@ verified retirement, stop, park or no-change. Report what it started.
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day, only while a ledger row is active. With
-no active row, post one line and stop. Hold the ledger lock and verify the
+no active row, post nothing and stop. Hold the ledger lock and verify the
 owner. Rebuild per SKILL.md step 1, bounded by
 [ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
 row-detail and runtime reads only for rows in that view. That is the cost
