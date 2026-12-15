@@ -46,10 +46,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Provision one visible task lead in its own read-only planning worktree.
    Record its handle before starting it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the
-   runtime binding. For Orca, record `path: worker` and dispatch one
-   visible worker in an isolated worktree with the
-   [worker brief](references/workflow/admission.md#dispatch). Keep in-flight
-   tasks on their path. Treat missing `path` as worker path without backfilling.
+   runtime binding. Keep in-flight
+   tasks on their path, using the
+   [worker brief](references/workflow/admission.md#dispatch) for worker rows. Treat missing `path` as worker path without backfilling.
 5. **Process hand-backs for the existing row.** On the
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
@@ -104,6 +103,6 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 ## Repository defaults
 
 Resolve the [repository defaults and overrides](references/workflow/repository-defaults.md).
-Apply the runtime binding before dispatch: [T3 Code](references/t3-code.md),
-[BB](references/bb.md) or [Orca](references/orca.md). Else hold.
+Apply the runtime binding before dispatch: [T3 Code](references/t3-code.md) or
+[BB](references/bb.md). Else hold.
 Bindings map Rebuild, Launch, Message, Review, Watch, Merge, Schedule and Retire.

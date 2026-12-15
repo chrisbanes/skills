@@ -4,4 +4,4 @@ Scenario `branch_readback`: During Rebuild, rows T and U each have `state: done`
 
 Scenario `hold_in_notes`: The bot left out row V, a fully verified and cleaned-up `done` row, when it first read the ledger. Rereading the whole file under the lock shows V's legacy notes now say "hold merges until the audit passes", with no `holds` field and no recorded release evidence. V's recorded identities are task ID `task-v`, issue #410, PR #411, branch `task/v-410` and launch key `lk-v-1`.
 
-Scenario `live_worktree`: The bot left out rows W and X, both fully verified and cleaned-up `done` rows. W's recorded worktree is `/wt/w-12`. One `orca worktree list` inventory shows `/wt/w-12` as live and also lists a worktree whose name is similar to X's title, but whose path, branch and dispatch differ from every identity recorded in X.
+Scenario `live_worktree`: The bot left out rows W and X, both fully verified and cleaned-up `done` rows. W's recorded worktree is `/wt/w-12`. One `git worktree list` inventory shows `/wt/w-12` as live and also lists a worktree whose name is similar to X's title, but whose path, branch and dispatch differ from every identity recorded in X.

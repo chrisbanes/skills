@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-message-delivery-novel",
-  "title": "Queue a review verdict while an Orca worker runs timing checks",
+  "title": "Queue a review verdict while a BB worker runs timing checks",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "queue",
-      "text": "Let timing finish by using `orca orchestration send --delivery queue`."
+      "text": "Let timing finish by using `bb thread tell --mode queue`."
     },
     {
       "id": "receipt",

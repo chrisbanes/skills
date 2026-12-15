@@ -38,7 +38,7 @@ class OrchestrateBindingsTest(unittest.TestCase):
             "then merge conditionally on the granted SHA after gates pass.",
             "Use when the user explicitly asks you to act as a repository's standing lead",
             "in its own read-only planning worktree",
-            "Keep in-flight tasks on their path.",
+            "Keep in-flight tasks on their path, using the",
             "Finish against the effective done rule. Verify the merge at the host",
         )
         for guard in guards:

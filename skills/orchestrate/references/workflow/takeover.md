@@ -3,16 +3,14 @@
 Replace a lead only on the user's direction, and change nothing until every
 check that can fail has passed. Triggered by `take over from <thread id>`,
 carried as skill arguments. The model switch, mode preflight and wake move use
-T3 tools. On BB or Orca, skip steps 2 and 4 and read threads through that
+T3 tools. On BB, skip steps 2 and 4 and read threads through that
 binding's Message or Rebuild step. Nothing changes on any binding before step
 3. If the old bot has automations, pause them under step 3's lock, right before
-the transfer write, through the binding's Schedule step 7 (`bb automation pause` or
-`orca automations edit <id> --disabled`). If step 3 then stops, re-enable them
+the transfer write, through the binding's Schedule step 7 (`bb automation pause`). If step 3 then stops, re-enable them
 through the same Schedule step, verify `enabled` and say so. After the
 transfer, reparent under owner verification: BB runs `bb thread update <id>
 --parent-thread <new lead>` per bb.md Message step 3 (task leads, plus workers
-and reviewers on the worker path), and Orca runs `run-use` and `orca worktree
-set` per orca.md Rebuild step 1.
+and reviewers on the worker path).
 Create replacement automations through the same Schedule step 7, only when the
 old bot had them.
 
@@ -32,7 +30,7 @@ the new provider and model by reading the thread again and report any mismatch.
 ## Take over
 
 1. **Verify the request and the old bot.** Verify the user's take-over message
-   in this thread: on T3 read it with `t3_thread_read`, on BB or Orca through
+   in this thread: on T3 read it with `t3_thread_read`, on BB through
    the binding's Message step. The sender is the user and the text authorizes
    the replacement. Then read the old bot the same way. It must be idle, failed
    or settled. If it is running, stop, say so and ask the user. Never
