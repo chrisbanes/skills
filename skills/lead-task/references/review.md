@@ -33,7 +33,8 @@ and the repository bot on the worker path.
    the owner's explicit grant for configured check skills to start their own
    subagents. Require those subagents to stay read-only, make no remote
    writes and start no further subagents. Forbid all other delegation. Ask the reviewer to name any helper
-   threads `🔍 <task ID> | <check>` where its tools let it choose the name.
+   threads `🔍 <task ID> | <check>` where its tools let it choose the
+   name.
    For test-coverage work, state the blocking threshold in the brief from
    round 1: only an approved acceptance criterion left unproven, or a real
    defect in code this change ships, blocks. Record other uncaught mutants and

@@ -20,9 +20,10 @@ worker path and for investigations.
    with summary `Review r<n> @ <7-char SHA>`, 🔬 investigation or triage; the
    summary is at most about 40 characters, written for a human reader and not
    copied from the issue title; a task's lead and worker share it; set once at
-   launch, never renamed; a reviewer started with `delegate_task` gets the same
-   kind of title through its `title` field; these task-thread emojis are separate
-   from the `🤖`/`⏹️` names in [takeover](workflow/takeover.md)), the stable task ID in the brief, the selected
+   launch, never renamed; a reviewer started with `delegate_task` gets the
+   same kind of title through its `title` field; these task-thread emojis are
+   separate from the `🤖`/`⏹️` names in [takeover](workflow/takeover.md)), the
+   stable task ID in the brief, the selected
    `modelSelection`, the persisted `clientRequestId` and
    `workspaceStrategy` of type `worktree` with the verified remote default
    branch and `startFromOrigin: true`. With no remote use the local default
@@ -100,7 +101,8 @@ worker path and for investigations.
    Reserve its waiting state for its own user questions.
 4. **Review.** Follow the [review workflow](../../lead-task/references/review.md). Use
    `t3_thread_send` for owner-started review requests and responses. A task
-   lead can launch a visible top-level reviewer using `t3_thread_launch` with
+   lead can launch a visible top-level reviewer using `t3_thread_launch`
+   (titled per step 2) with
    `workspaceStrategy.type: worktree`, `baseRef` set to the exact reviewed SHA
    and `startFromOrigin: false`. Verify the SHA is available in the launch
    repository or hold review. Give the reviewer its own provisioned checkout

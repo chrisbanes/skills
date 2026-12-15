@@ -69,7 +69,7 @@ class OrchestrateBindingsTest(unittest.TestCase):
                 self.assertIn(needle, t3)
         self.assertIn("named `<task ID> | <summary>` with no emoji", " ".join(t3.split()))
         bb = step_body(BINDINGS["bb.md"], "Launch") or ""
-        for needle in ("<role emoji>", "<task ID> | <summary>", "<launch key>"):
+        for needle in ("<role emoji>", "<launch key> | <summary>"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, bb)
 
