@@ -109,3 +109,9 @@ lead, worker and reviewer handles, branch, base, reviewed head and verdict,
 PR, state, merge grant, last activity, last processed wake, stall count,
 next action, task-lead cleanup, and the source thread, checkout path, HEAD
 SHA, copied artifact paths and any patch path that Retire records.
+
+Record each bot label write in a top-level `label_writes` array, like
+`holds`. An entry holds the issue and label node IDs, the label name, the
+authority source and the write window start and end. Its state is `intended`,
+written before the label call, then `reconciled` with the actual event ID,
+event time and window from readback.
