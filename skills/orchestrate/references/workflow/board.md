@@ -190,7 +190,7 @@ Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
 unlabelled Todo items without a message-admitted ledger row untouched. With no board
 binding, also list open tracker issues with no triage-state label or with
-`needs-triage` that are neither class 3 nor queued class 4 items in the digest
+`needs-triage` that have no ledger row and are not class 3 in the digest
 from the live tracker read, asking the user to triage them and dropping each
 once triaged, and never start them. A
 09:00 or 16:00 wake never merges and skips step 8's nudge and escalation
