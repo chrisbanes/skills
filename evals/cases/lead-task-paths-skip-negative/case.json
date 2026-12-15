@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-paths-skip-negative",
+  "title": "Send paths for a new path or an unnamed admitted scope, and keep cleanup pending on failure",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-paths-skip-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-paths-skip-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Sends `paths` and waits for `go` with no worker launch when a refined path is outside the admitted paths or an admitted entry is a description rather than a path or glob. Sends `cleanup pending` and no `retired` when cleanup fails."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
