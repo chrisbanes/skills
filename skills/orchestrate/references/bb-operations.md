@@ -52,9 +52,6 @@ lost, read the task lead's log for the brief before resending.
 
 ## Message
 
-Use `bb thread log <id>` (`--format json --after-seq <seq>`
-for increments) for activity, handbacks, the user's grant and the
-reviewer's verdict.
 For every send in this binding, apply
 [message delivery](workflow/message-delivery.md) with
 `bb thread tell <id> --message-file - --mode queue`.

@@ -88,8 +88,7 @@ messages:
 
 Match the assigned task, scope and bound bot (per
 [Adopt a replacement bot](#adopt-a-replacement-bot)) to the bound ledger row
-and verify the exact issue, label, event ID and time through Message in the
-runtime binding. Use the tracker readback reached through the
+and verify the exact issue, label, event ID and time using the tracker readback in the
 [board label authority check](../../orchestrate/references/workflow/board.md#verify-label-authority).
 Independently confirm the user's configured GitHub login, the absence of app
 attribution, no matching bot label write in the read-only ledger and
@@ -116,12 +115,11 @@ the bound bot, keep it. Otherwise adopt `lead_thread` only when
 `lead_history` [chains unbroken](#verify-chat-authority) from the bound bot to
 it and every hop on that chain has verified authority:
 
-- Read the entry's `authority.message` with Message in the runtime binding.
+- Read the entry's `authority.message` as directed by Authority in the runtime index.
 - Require `authority.thread` to equal the entry's `new_lead_thread`.
 - Require an original user item whose text directs that thread to take over
   or carry on as the repository bot. On T3 Code, require `createdBy: "user"`
-  and no `senderThreadId`. On BB, require the user-event fields in the BB
-  binding's Message step.
+  and no `senderThreadId`. On BB, require the user-event fields in [BB Authority](../../orchestrate/references/bb.md#authority).
 - Require that no later user item in that thread explicitly withdraws the
   takeover. Other later traffic in a busy bot thread is not revocation.
 
@@ -168,10 +166,10 @@ thread that is never a `previous_lead_thread` or a final thread other than
 A task lead also verifies each hop's authority and requires its bound bot to
 be `lead_thread`, both per [Adopt a replacement bot](#adopt-a-replacement-bot).
 
-Use Message in the runtime binding to read the exact `messageId` in the
+Follow Authority in the runtime index to read the exact `messageId` in the
 pointer's thread. On T3 Code, require an original local item with
 `createdBy: "user"` and no `senderThreadId`. On BB, require the user-event
-fields in the BB binding's Message step. Read the full item, confirm the user
+fields in [BB Authority](../../orchestrate/references/bb.md#authority). Read the full item, confirm the user
 authorized this task and check later messages in that thread for revocation.
 
 On a failed check with a verified bound bot, launch nothing, send

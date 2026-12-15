@@ -44,7 +44,7 @@ question about how they relate does not resolve source selection.
    It selects a compact draft or the full workflow after checking authority.
 2. For a selected tracker item, resolve its binding below, then follow
    [tracker mode](references/github-mode.md), the [shared workflow](references/workflow.md)
-   and the [full plan body](references/plan-templates.md#full-plan-body).
+   and the [tracker header](references/plan-templates.md#tracker-plan-marker) with the [shared full plan body](references/plan-templates.md#full-plan-body).
 3. Include review tasks explicitly requested by the caller or its delivery
    brief. A standalone plan adds none by default.
 

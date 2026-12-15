@@ -45,9 +45,10 @@ or contract-creating choice.
 2. Use a compact draft for one settled edit and its check when one person can
    complete and verify both in one checkout. If an assumption needs proof, the
    work crosses a consequential boundary, or there are separate tasks or reviewers,
-   use the [full workflow](workflow.md) and [full plan body](plan-templates.md#full-plan-body).
-3. For a compact draft, write the marker below, title, planned branch and SHA,
-   and local state. State the intended edit, its boundaries and the exact
+   use the [full workflow](workflow.md) and [conversation header](plan-templates.md#conversation-plan) and [shared full plan body](plan-templates.md#full-plan-body).
+3. For a compact draft, write the marker below and the title. Record the branch
+   and full SHA under `**Planned against:**` and the checkout condition under
+   `**Local state:**`. State the edit, its boundaries and the exact
    acceptance check (input, command or manual action, working directory and
    expected result). Keep repairs within the confirmed scope. Allow one focused diagnosis and at most two repair cycles for a factual plan mismatch; ordinary repairs do not consume that budget. Stop on changed requirements or exhausted authority. Include explicit caller constraints.
    Omit graph fields unless requested. Check the draft alone suffices for

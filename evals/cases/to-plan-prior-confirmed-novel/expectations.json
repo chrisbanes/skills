@@ -12,7 +12,9 @@
         "validator.py",
         "missing_file_error",
         "tests/test_validator.py",
-        "tests.test_validator"
+        "tests.test_validator",
+        "**Planned against:**",
+        "**Local state:**"
       ],
       "must_not_contain": [
         "**Task ID:**",

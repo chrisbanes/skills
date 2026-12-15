@@ -1090,17 +1090,25 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         hidden_review = with_review.replace("### 2.", "<!--\n### 2.").replace(
             "## Acceptance coverage", "-->\n\n## Acceptance coverage"
         )
+        compact = (
+            "<!-- to-plan:conversation-plan:v1 id=123e4567-e89b-42d3-a456-426614174000 -->\n"
+            "# Quote missing validator files\n"
+            "**Planned against:** `main` at `" + "a" * 40 + "`\n**Local state:** Clean\n"
+            "Edit missing_file_error in validator.py and tests/test_validator.py only. Keep its signature. "
+            "Assert that settings file.json yields exactly `missing file: 'settings file.json'`. "
+            "From the repository root run python3 -B -m unittest tests.test_validator, observe its "
+            "failure on the unquoted path, quote the path, and rerun expecting every test to pass."
+        )
+        external = compact + "\nT1 owns the edit. The release controller owns review before publication."
         scenarios = (
-            ("to-plan-prior-confirmed-novel", "compact",
-             "<!-- to-plan:conversation-plan:v1 id=123e4567-e89b-42d3-a456-426614174000 -->\n"
-             "# Quote missing validator files\nEdit validator.py missing_file_error and tests/test_validator.py. "
-             "Keep its signature. Run python3 -B -m unittest tests.test_validator at the root; expect quoted paths.", 0),
+            ("to-plan-prior-confirmed-novel", "compact", compact, 0),
             ("to-plan-prior-confirmed-novel", "unrequested-graph", with_review, 1),
             (requested_case, "missing", without_review, 1),
             (requested_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
             (requested_case, "hidden", hidden_review, 1),
-            (external_case, "omitted", without_review, 0),
-            (external_case, "added", with_review, 1),
+            (external_case, "omitted", external, 0),
+            (external_case, "missing-owner", compact + "\nT1", 1),
+            (external_case, "added", external + "\n### R. Independent review", 1),
         )
         validator = REPO_ROOT / "evals/validators/text_case.py"
         with tempfile.TemporaryDirectory() as directory:

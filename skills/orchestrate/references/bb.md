@@ -35,6 +35,10 @@ missing.
 
 ## Authority
 
+Use `bb thread log <id>` (`--format json --after-seq <seq>`
+for increments) for activity, handbacks, the user's grant and the
+reviewer's verdict.
+
 In `bb thread log <lead> --format json`, a
 handback's `client/turn/requested` event has `initiator: "agent"` and the
 worker's `senderThreadId`; verify it against the row. Accept a grant only

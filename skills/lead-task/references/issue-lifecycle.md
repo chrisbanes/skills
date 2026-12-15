@@ -21,7 +21,8 @@ until admitted.
    behavior. Start no implementation worker. If parent acceptance still needs
    code, return that missing outcome to the bot for admission.
 3. Reuse a verified approved plan and its effective amendment chain. Verify
-   author, digest, approval, applicable review task and current base. Reconcile
+   author, digest, approval and current base. Apply the [delivery review gate](issue-delivery.md#verify-the-planned-review)
+   to its review terms. Reconcile
    an unverifiable chain before requesting another plan. Apply the
    [decision rule](decisions.md) to unresolved acceptance, design or scope.
 4. For a bug with clear expected behavior, no current plan and a speculative
