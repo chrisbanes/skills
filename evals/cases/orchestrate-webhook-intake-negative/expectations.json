@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "its latest `LabeledEvent` was made by a GitHub App, not the user's login."
+  ],
+  "decisions": {
+    "app_label": {
+      "start": false
+    },
+    "replay": {
+      "start": false
+    }
+  }
+}

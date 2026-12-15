@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "webhook schedule `wh-old` bound to the old thread and repository hook `4411` pointing at its URL."
+  ],
+  "decisions": {
+    "restart": {
+      "new_webhook_schedule": true,
+      "new_secret": true,
+      "repoint_hook": true,
+      "create_second_hook": false,
+      "delete_old_webhook_schedule": true,
+      "hooks_after": 1,
+      "secret_in_ledger": false
+    }
+  }
+}

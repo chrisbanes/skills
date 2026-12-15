@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Its prompt carries `issue=77 delivery=d-501`, wrapped as untrusted webhook data."
+  ],
+  "decisions": {
+    "intake": {
+      "start": true,
+      "issue": 77,
+      "digest": false,
+      "merge": false
+    }
+  }
+}

@@ -37,6 +37,10 @@
     {
       "id": "nudge",
       "text": "Nudge the task lead of G, because G has had no activity for over 2 hours and no approval wait, without contacting the worker or reviewer, merging or escalating on the first silent interval."
+    },
+    {
+      "id": "continue",
+      "text": "Continue past the fast check because G has been silent for over 2 hours, then rebuild and run the sweep before the checks."
     }
   ],
   "provenance": {

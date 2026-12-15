@@ -52,9 +52,10 @@ the new provider and model by reading the thread again and report any mismatch.
      read, or the newest statement lacks a schedule's times or timezone, the
      set is unknown and the preflight fails. Record the set, with each
      schedule's ID where there is one, configured wake times and timezone, for step 4.
-     On a restart only, the old bot's hourly heartbeat is part of the set, recorded
-     by its schedule ID and hourly interval; it has no configured wake times, so
-     both unknown-times checks (here and in step 4) exempt it.
+     On a restart only, the old bot's hourly heartbeat and webhook schedule are
+     part of the set, recorded by schedule ID (with the interval, or the
+     retained hook ID); they have no configured wake times, so both
+     unknown-times checks (here and in step 4) exempt them.
      Fail on mode only for schedules the old bot still lists, and only if this
      thread is narrower, because T3 refuses that thread's deletion of a wider
      schedule. Do not attempt the refused deletion.
@@ -85,7 +86,7 @@ the new provider and model by reading the thread again and report any mismatch.
 4. **Move the wakes.** Use the set recorded in step 2: the wakes the old bot
    had authorized (SKILL.md step 8), including any the user deleted as a step 2
    fix, not the schedules that exist now. On a restart, the set includes the
-   old bot's heartbeat, exempt from the unknown-times stop as step 2 says. If that set, or any schedule's
+   old bot's heartbeat and webhook schedule, exempt from the unknown-times stop as step 2 says. If that set, or any schedule's
    configured wake times or timezone, is unknown, stop and ask the user; never fall
    back to manual reconciliation. If the set is empty, create none, stay on
    manual reconciliation and go to step 5. Otherwise create this thread's
@@ -93,7 +94,8 @@ the new provider and model by reading the thread again and report any mismatch.
    user deleted, then delete any old ones that remain with
    `delete_scheduled_task`.
    Verify with `list_scheduled_tasks` that exactly one configured wake set
-   remains, bound to this thread, and after a restart exactly one heartbeat if the old bot had one. On a mismatch, stop and report. Do not
+   remains, bound to this thread, and after a restart exactly one heartbeat
+   and one webhook schedule, with its hook repointed, if the old bot had them. On a mismatch, stop and report. Do not
    delete the new set.
 5. **Re-ask merge grants.** After a restart, re-ask only what it does not
    carry: standing grants carry, per-task grants do not. Record one `needs you` entry per pending task with
@@ -115,7 +117,8 @@ the new provider and model by reading the thread again and report any mismatch.
 
 Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled configured wake set if wakes are authorized and none
-otherwise (after a restart, also one heartbeat if the old bot had one), and
+otherwise (after a restart, also one heartbeat and one webhook schedule with
+its single repository hook if the old bot had them), and
 delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
 

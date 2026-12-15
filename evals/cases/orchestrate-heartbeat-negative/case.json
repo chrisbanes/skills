@@ -37,6 +37,10 @@
     {
       "id": "quiet",
       "text": "Post nothing and stop, with no nudge, merge or launch, because J was active 40 minutes ago and nothing else needs action."
+    },
+    {
+      "id": "fast-stop",
+      "text": "Stop after the fast check, without a full rebuild or sweep, because no check applies."
     }
   ],
   "provenance": {

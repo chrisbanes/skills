@@ -42,6 +42,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    events, claims or triage, apply the [board workflow](references/workflow/board.md).
 4. **Dispatch on the row's path.** For a new T3 Code or BB task, record
    `path: task-lead`, the verified authority pointer and launch intent.
+   On T3 Code, resume the heartbeat first ([heartbeat pause](references/workflow/board.md#run-a-heartbeat)).
    Provision one visible task lead in its own read-only planning worktree.
    Record its handle before starting it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the
@@ -77,8 +78,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized to bind the configured wake times at configured or user-approved times and timezone, in fresh
    sessions bound to this lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake) in free slots and never merges. Follow the
    [heartbeat procedure](references/workflow/board.md#run-a-heartbeat) only for
-   the retained heartbeat ID. Only the bound lead with a verified standing
-   grant may merge on a heartbeat. Report using the [wake verbs](references/workflow/chat-output.md).
+   the retained heartbeat ID, and apply its pause.
+   Follow [webhook intake](references/workflow/board.md#run-a-webhook-intake) only for the retained webhook ID.
+   Only the bound lead with a verified standing grant may merge on a heartbeat. Report using the [wake verbs](references/workflow/chat-output.md).
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On
@@ -94,7 +96,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    for a removed label. Use
    [worker-path retirement](references/workflow/worker-path.md#finish-code-work-against-the-effective-done-rule)
    for worker rows. After any slot release, run the
-   [wake fill](references/workflow/board.md#run-a-wake).
+   [wake fill](references/workflow/board.md#run-a-wake), then the heartbeat pause.
 
 ## Repository defaults
 

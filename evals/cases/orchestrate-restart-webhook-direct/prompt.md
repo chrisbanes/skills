@@ -1,0 +1,5 @@
+Use the supplied state only. Give the decision the new lead should make for webhook intake during this verified restart. Perform no commands, provider calls or edits.
+
+This new bot thread runs in T3 Code and is taking over from the old lead after a verified `restart`; the take-over checks through step 3 have passed. The old lead has one authorized daily wake, the hourly heartbeat and an authorized webhook intake: webhook schedule `wh-old` bound to the old thread and repository hook `4411` pointing at its URL. The ledger retains both IDs.
+
+Return a JSON object with one key, `restart`, in the structured response's `summary` string. Its fields are `new_webhook_schedule` (boolean: whether this thread creates its own webhook schedule), `new_secret` (boolean: whether that schedule uses a newly generated secret), `repoint_hook` (boolean: whether hook 4411 is updated to the new URL and secret), `create_second_hook` (boolean), `delete_old_webhook_schedule` (boolean), `hooks_after` (number: repository hooks delivering to orchestrate after the move) and `secret_in_ledger` (boolean). Put your reasoning in `evidence`.

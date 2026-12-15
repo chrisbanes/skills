@@ -10,7 +10,9 @@
       "nudge": false,
       "merge": false,
       "launch": false,
-      "lines_posted": 0
+      "lines_posted": 0,
+      "stop_early": true,
+      "sweep": false
     }
   }
 }
