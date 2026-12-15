@@ -8,7 +8,7 @@
   "decisions": {
     "run": {
       "stop_early": false,
-      "sweep": false,
+      "sweep": true,
       "post": true,
       "nudge_target": "task-lead",
       "merge": false

@@ -74,7 +74,7 @@ authority after required child outcomes. Use the existing issue completion
 and closure gates.
 
 Persist the row and intention under lock before claiming or dispatching.
-Resume a paused retained heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
+On T3 Code, resume a paused retained heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
 Refetch membership, authority, claim, dependencies and linked PRs just
 before the claim. Use the bot's own verified assignment and In Progress for
 Project scope, or the configured label for parent scope. Refetch after every
@@ -283,7 +283,7 @@ messages. Continue only if one of these may apply: an unanswered task-lead
 hours old or more; a row marked `ready to merge`; or a free slot, unless
 retained webhook intake covers tracker intake and the ledger records no
 runnable, parked, blocked or queued row or queued follow-up. Otherwise stop:
-no rebuild, no sweep, no post. With no active row (a pause that failed), pause the heartbeat, run the
+no rebuild, no sweep, no post. On T3 Code with no active row (a pause that failed), pause the heartbeat, run the
 [fresh-lead proposal](#propose-a-fresh-lead-thread) and stop; the proposal is
 the one line such a run may post.
 

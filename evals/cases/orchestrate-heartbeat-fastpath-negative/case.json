@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "no-fast-stop",
-      "text": "Continue past the fast check because P has been silent for over 2 hours, rebuild, nudge P's task lead and report it with the **nudged** verb, without merging, sweeping or escalating on the first silent interval."
+      "text": "Continue past the fast check because P has been silent for over 2 hours, rebuild, nudge P's task lead and report it with the **nudged** verb, sweeping finished threads, without merging or escalating on the first silent interval."
     }
   ],
   "provenance": {
