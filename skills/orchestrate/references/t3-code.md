@@ -147,7 +147,9 @@ worker path and for investigations.
    [reviewer-checkout rule](../../lead-task/references/review.md#retire-reviewer-checkouts).
    A reviewer round is settled once its verdict is recorded: copy its outputs,
    retire its checkout, then settle and read back, with the same steps below;
-   the settled thread stays readable, so the merge gate still reads `ship`
+   a round whose thread shares another live thread's checkout (recorded
+   `shared`, or its worktree path is that checkout) settles at retire instead.
+   The settled thread stays readable, so the merge gate still reads `ship`
    there. At retire, settle any round still open, then verify all are settled.
    Settle completed threads
    with `t3_thread_organize` and confirm readback. Settle behaviour depends on

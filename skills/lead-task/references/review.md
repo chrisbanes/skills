@@ -123,7 +123,9 @@ and the repository bot on the worker path.
 3. Once a round's verdict is recorded in task state, the owner retires that
    round's checkout under the [reviewer-checkout rule](#retire-reviewer-checkouts)
    (copying its outputs first) and settles its thread through Retire in the
-   runtime binding, without waiting for task retire. Retire settles any round
+   runtime binding, without waiting for task retire, unless the round's thread
+   shares another live thread's checkout (recorded `shared`, or its worktree
+   path is that checkout), which settles at retire. Retire settles any round
    still open, then verifies every round is settled.
 
 ## Carry `ship`
