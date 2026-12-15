@@ -47,7 +47,8 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Record its handle before starting it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the
    runtime binding. Keep in-flight
-   tasks on their path. Treat missing `path` as worker path without backfilling.
+   tasks on their path, using the
+   [worker brief](references/workflow/admission.md#dispatch) for worker rows. Treat missing `path` as worker path without backfilling.
 5. **Process hand-backs for the existing row.** On the
    [worker path](references/workflow/worker-path.md), gate each push and
    verify delivery there. On the task-lead path, verify the sender against
