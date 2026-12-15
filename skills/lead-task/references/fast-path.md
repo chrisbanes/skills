@@ -38,7 +38,7 @@ recompute it; a change is a failed condition.
 1. Use the verified source as the bounded contract. Record the classification,
    source digest, intended paths and checks in task state.
 2. Put one bounded implementation task and the full
-   [integrated-candidate review task](../../to-plan/references/plan-templates.md#integrated-candidate-review-task)
+   [integrated-candidate review task](review.md#commission-candidate-review)
    in the brief. Give the review task a distinct ID and dependencies on the
    implementation and pre-push evidence. Fill in the inputs and link the
    method, applying the task-lead review route on each round.

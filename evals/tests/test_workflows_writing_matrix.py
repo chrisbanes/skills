@@ -107,7 +107,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             ),
             "lead-task-issue-delivery-direct": (
                 ("SKILL.md", "skills/lead-task/references/issue-delivery.md#hand-off-implementation"),
-                ("references/fast-path.md", "skills/to-plan/references/plan-templates.md#integrated-candidate-review-task"),
+                ("references/fast-path.md", "skills/lead-task/references/review.md#commission-candidate-review"),
                 ("references/issue-delivery.md", "skills/lead-task/references/review.md"),
             ),
             "implement-with-subagents-model-routing-novel": (
@@ -1138,7 +1138,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("missing", "push", True),
                 ("missing", "next", "rerun-R"),
                 ("stale", "push", True),
-                ("stale", "next", "request-plan-amendment"),
+                ("missing", "next", "resolve-conflict"),
+                ("conflict", "next", "commission-in-brief"),
+                ("stale", "next", "publish-draft"),
                 ("current", "push", False),
             ),
             "lead-task-issue-delivery-direct": (

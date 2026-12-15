@@ -2,7 +2,7 @@
   "decisions": {
     "missing": {
       "push": false,
-      "next": "request-plan-amendment"
+      "next": "commission-in-brief"
     },
     "stale": {
       "push": false,
@@ -12,6 +12,10 @@
     "current": {
       "push": true,
       "next": "publish-draft"
+    },
+    "conflict": {
+      "push": false,
+      "next": "resolve-conflict"
     }
   }
 }

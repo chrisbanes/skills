@@ -128,41 +128,4 @@ focused command>`; expect <specific successful result proving this slice>.
 
 ## Integrated-candidate review task
 
-Copy this task into the selected template. Fill in the task IDs and any
-applicable review contracts. Keep the method link retrievable from the draft
-or published plan. It points to the existing
-[Behavioral review and repair](../../lead-task/references/behavioral-review.md)
-reference in `lead-task`. For the carry-ship link, use a URL that readers
-can open from the plan to reach
-[Carry `ship`](../../lead-task/references/review.md#carry-ship) in `lead-task`.
-For the review-round escalation link, use a URL that readers can open from the
-plan to reach
-[Escalate review rounds](../../lead-task/references/review.md#escalate-review-rounds)
-in `lead-task`. The reviewer route uses
-[`delegation`](../../delegation/SKILL.md).
-
-```markdown
-**Task ID:** `<unique ID>`
-**Depends on:** <IDs that produce the integrated candidate and required pre-push evidence.>
-**Reviewer:** Route a fresh independent read-only agent through
-`delegation` without the implementation conversation.
-**Inputs:** Supply the approved source and plan, repository standards,
-applicable review contracts, fixed verified base, exact clean candidate `HEAD`,
-base-to-head diff, and verification evidence. Exclude the implementer's account.
-**Method:** Apply [Behavioral review and repair](<retrievable method link>).
-Require a `ship`, `fix-first`, or `rethink` verdict with evidence and review
-coverage tied to the reviewed SHA.
-**Findings and rounds:** Return findings to the owner of each affected task.
-Apply the method's `rethink` and escalation rules, renew affected checks after
-repairs, and resume the same reviewer with the diff since the last reviewed
-head. The only exception to that recheck is a task-lead verified
-[carried `ship`](<retrievable carry-ship link>), which is not
-a review round. After two rounds without `ship`, return the work to the plan
-owner. When `lead-task` runs the plan, apply its
-[review-round escalation](<retrievable review-round escalation link>) instead.
-**Pass condition:** `ship` at the exact final clean `HEAD`. Require a current
-verdict if the head changes. The only exception is a task-lead verified
-carried `ship`, only when every Carry `ship` check passes. Fail closed on doubt.
-**Blocks:** Any push, publication of the implemented change, or final acceptance
-depends on this task passing.
-```
+For retained links, see the [task lead’s review requirement](../../lead-task/references/review.md#commission-candidate-review). Follow the review arrangement explicitly recorded in an approved plan.

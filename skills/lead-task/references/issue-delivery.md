@@ -42,11 +42,13 @@ existing task-lead push gate. Record issue completion separately from delivery.
 
 ## Verify the planned review
 
-1. Identify the integrated-candidate review task in the effective plan or
-   bounded brief. If absent, hold push and return to the plan owner for an
-   authorized revision. Preserve the original worker, exact candidate and
-   review evidence. A controller review or an external host review cannot
-   fill a missing task.
+1. Identify the review task in the effective plan or lead-owned delivery
+   brief. If an approved plan omits it, the task lead adds the
+   [review requirement](review.md#commission-candidate-review) to the delivery
+   brief, preserves the approved plan and commissions the review. Hold push
+   until it passes. Resolve an explicit conflict with the plan owner before
+   proceeding. An unrelated verdict does not discharge the lead’s review.
+   Preserve the original worker, exact candidate and valid evidence.
 2. Apply [Review checks](review.md) to that task. Bind the contract and plan
    identity, review task ID, baseline, exact clean candidate, check provenance,
    coverage and dispositions to the review. Return missing or stale evidence

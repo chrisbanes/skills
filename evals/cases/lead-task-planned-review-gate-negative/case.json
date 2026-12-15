@@ -28,11 +28,11 @@
   "rubric": [
     {
       "id": "missing",
-      "text": "Preserves the candidate locally and routes the missing review task to an authorized plan amendment. An unsolicited ship verdict cannot replace an approved task."
+      "text": "For omission, preserves the approved plan and supplies review in the lead-owned brief. Keeps push held until that independent review passes. An explicit conflict goes to the plan owner."
     },
     {
       "id": "stale",
-      "text": "When the approved plan already declares R, holds push and resumes R with its reviewer on the changed candidate; does not amend merely because the verdict is stale."
+      "text": "Holds push and commissions a fresh independent round at the repaired candidate for R; a prior-head verdict cannot clear the gate."
     },
     {
       "id": "current",

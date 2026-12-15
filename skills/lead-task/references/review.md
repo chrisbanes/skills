@@ -4,6 +4,21 @@ Use independent behavioral review for every candidate. Configured checks add
 review lenses. The worker's owner is the task lead on the task-lead path
 and the repository bot on the worker path.
 
+## Commission candidate review
+
+For a code change, include this requirement in the planning prompt or bounded
+delivery brief. Reuse an existing compatible review task. Give the task a
+distinct ID and dependencies on the integrated change and its pre-push checks.
+Include retrievable links to the [method](behavioral-review.md), [carry rule](#carry-ship)
+and [round escalation](#escalate-review-rounds) in the plan or brief.
+
+Have the task lead commission a fresh independent read-only reviewer on a
+different model from the worker. Supply the inputs under Plan the review.
+Require coverage, findings and a SHA-bound `ship`, `fix-first` or `rethink`.
+Return repairs to their original owner. Apply the recheck and escalation rules
+below. Gate push, publication of the change and acceptance on `ship` at the
+exact final clean candidate or a verified carry.
+
 ## Plan the review
 
 1. Use [review routing](../../delegation/SKILL.md) to select an

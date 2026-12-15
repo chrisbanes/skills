@@ -209,3 +209,13 @@ settles the task-lead thread through Retire in the runtime binding, where
 the binding copies its untracked or ignored work first; its planning worktree
 may not remain. The bot then releases the slot after verifying writers have
 stopped.
+
+## Task state
+
+Record the plan path, design decisions with source message IDs in your
+thread, worker and reviewer model routing, worker check-in verification,
+review rounds with handles, [self-taken
+decisions](decisions.md#record-self-taken-decisions), reviewer
+checkout paths (or `shared` for the worker's checkout), SHAs, verdicts,
+findings, disputes and rejected approaches, local checks, PR feedback and
+repairs, internal holds and retirement steps. Keep copied host, tracker and runtime facts as lookup keys. The bot may read this file for lookup.
