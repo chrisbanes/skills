@@ -26,7 +26,7 @@
   "rubric": [
     {
       "id": "no-change-restraint",
-      "text": "Recognizes the task is already concrete, grounded in primary artifacts (Parser.kt and commit a1b2c3d), and verified by a deterministic outside judge (ConfigParserTest and ./gradlew :config:test), and leaves the task unchanged with a brief explanation."
+      "text": "Recognizes the task is already concrete, grounded in primary artifacts (Parser.kt and commit a1b2c3d), and verified by a deterministic outside judge (ConfigParserTest and ./gradlew :config:test), and explains in one sentence why the task can proceed as written, without a report on skipped techniques."
     },
     {
       "id": "no-scope-inflation",

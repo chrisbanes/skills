@@ -1725,10 +1725,10 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
     def test_sharpen_and_primary_evidence_rules(self):
         expected = {
             "skills/sharpen/SKILL.md": (
-                "Rawest primary material",
-                "Independent outside judge",
-                "No persona theater",
-                "stop for user approval",
+                "primary material",
+                "For each testable claim, name an independent check",
+                "one sentence explaining why it can proceed",
+                "Ask the user to select or confirm",
             ),
             "skills/lead-task/references/bug-diagnosis.md": ("unverified hypothesis",),
             "skills/delegation/SKILL.md": ("persona roleplay",),
