@@ -83,6 +83,7 @@ Schedule stay with the bot.
    For every send in this binding, apply
    [message delivery](workflow/message-delivery.md) with
    `bb thread tell <id> --message-file - --mode queue`.
+   Apply the [chat output rule](workflow/chat-output.md) to every hand-back and message.
    Answer every `<id> paths:` hand-back the same way: `go`, a hold with its
    reason, or a question, then `go` when a hold clears.
    The worker sends local and PR handbacks to the lead the
@@ -150,7 +151,7 @@ Schedule stay with the bot.
    `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
    every wake ID. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
-   lead, with `--cron "0 * * * *"` and the same timezone; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md).
+   lead, with `--cron "0 * * * *"` and the same timezone; retain its ID. It runs hourly, ends posting nothing when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md).
    Every wake and heartbeat `--prompt` is one line that invokes the skill and repeats none of its rules, so each run follows the current skill; replace a matching automation whose prompt is not in that form by recreating it with that prompt, pausing the old one and retaining the new ID (or edit its prompt in place if the CLI offers that), and leave a matching automation already in that form alone.
    Every `bb automation` command needs `--project <id>`. Use the
    automation ID and the run's `scheduledFor` from

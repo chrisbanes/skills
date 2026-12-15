@@ -36,7 +36,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    and report each once in the lead thread so the user can commit overrides.
 3. **Classify the source.** Answer workflow and status questions from the
    ledger, runtime and host. Follow the
-   [output rule and digest](references/workflow/board.md#chat-output-and-needs-you-digest)
+   [output rule and digest](references/workflow/chat-output.md)
    on each message. Delegate investigations and non-trivial code
    questions. Limit reads to admission and verification. Follow
    [admission](references/workflow/admission.md). For board intake, label
@@ -82,7 +82,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    on the worker path), worker commits and PR events. Reset on progress. Exclude deliberate approval waits. Nudge and escalate only the task lead on its path, never its
    worker or reviewer. On the first confirmed silent interval, persist a pending nudge keyed to the occurrence and send it; count it once delivery is confirmed in the
    recipient thread. Reconcile replays and lost replies by key; hold on doubt. On the next distinct silent wake after confirmed delivery, escalate once and await the
-   user. Report one line per nonempty group using the [wake verbs](references/workflow/board.md#chat-output-and-needs-you-digest). A quiet wake posts one line.
+   user. Report one line per nonempty group using the [wake verbs](references/workflow/chat-output.md). A quiet wake posts one line.
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
    when applicable. Send the task lead `<id> merged at <SHA>`. On

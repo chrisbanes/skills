@@ -104,7 +104,7 @@ the new provider and model by reading the thread again and report any mismatch.
    path, also update each active worker with the new lead handle. Resend only
    after confirming the first send was lost.
 7. **Report.** Post one line for the takeover, then a single "needs you"
-   [digest](board.md#chat-output-and-needs-you-digest) of other pending items,
+   [digest](chat-output.md) of other pending items,
    if any. Include any unrecorded earlier replacement from step 3, and say
    that task leads launched before it will hold until the user decides. Do not
    repeat the merge grants from step 5.

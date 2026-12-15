@@ -1,0 +1,14 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Chris has just written: \"What is the status of the active tasks?\""
+  ],
+  "decisions": {
+    "task": {
+      "full_answer": true,
+      "suppressed": false
+    }
+  }
+}

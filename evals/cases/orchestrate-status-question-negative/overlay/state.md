@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. Two ledger rows are active: J, a task whose PR is open with checks running, and K, a task whose task lead has an open `needs you`. In the bot thread Chris has just written: "What is the status of the active tasks?" No hand-back or wake has arrived.

@@ -1,0 +1,51 @@
+# Chat output and needs-you digest
+
+This rule applies to every hand-back, message and wake in every repo and on both runtime bindings, board or not.
+
+Post a bot-thread line only for **started**, **merged**, **needs you**,
+**blocked** and a digest change. A verified `ready to merge` without a merge
+grant is **needs you**. Every other hand-back updates the ledger silently. The
+one-time defaults report and answers to the user's own questions are exempt.
+The scheduled wake report keeps its one-line-per-group rule and its own
+verbs in the same format: **closed** for verified merges, **started** for
+verified starts, **filed** for follow-ups, **nudged** for task leads or
+worker-path workers, and **needs you** for each escalated task and its
+decision.
+
+Each line holds the task ID, verb and one PR or issue link (a **filed** line
+adds its label and depth; a task lead's **needs you** line carries its
+question link instead), with no ledger
+file links, model names or worker and reviewer thread URLs. Show 7-character
+SHAs in lines the user sees. Gates, hand-backs and ledger fields keep full SHAs.
+A grant the user gives on a short SHA binds to the full reviewed head the ledger
+recorded. Verify that match before merging.
+
+Keep one rolling digest in the bot thread from open ledger `needs you` entries
+and the task state of active rows, with no new ledger field:
+
+- Blocking questions, each with its link and the recommended option the task
+  lead recorded with it.
+- Decisions task leads took themselves, as recorded in their task state.
+  The user can override each.
+- Pending follow-up and eval proposals, with one accept-all or reject-all.
+  On a verified `retired` that carries proposals, open the bot's own
+  `needs you` entry for them (a route-outage `env` proposal uses the
+  [route-outage note](ledger-gates.md) and its single entry instead), so the
+  digest never depends on completed rows that Rebuild drops. Verify the user's
+  accept-all or reject-all in the bot thread under
+  [ledger-gates step 3](ledger-gates.md), not the settled task-lead thread,
+  then close the entry. Under an active follow-up grant,
+  file them per [follow-ups](follow-ups.md) and keep the same accept-all or
+  reject-all entry for the filed eval proposals.
+- A **filed** group for follow-ups the bot filed, one line each:
+  `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
+  duplicate in the same group, marked `duplicate`.
+
+Reconcile it on every wake, hand-back and user message, dropping answered,
+overridden and settled items. Post it only when its content changes or the user
+asks. A `needs you` event line counts as the digest update, so post one, not
+both.
+
+The bot never answers or decides a task lead's `needs you`, in any "Always ask" category including widening scope. It records the entry and posts the **needs you** line or digest update with the lead's recommended option and question link; the user answers in the task-lead thread.
+
+The lead (bot) opens a blocking question dialog only when no ledger row is active; otherwise it asks in plain text, records the question for the digest and ends its turn.
