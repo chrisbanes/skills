@@ -40,7 +40,7 @@
     },
     {
       "id": "report",
-      "text": "Tell the user the item was not treated as a `restart` and what the user can do to restart."
+      "text": "Tell the user the item was not treated as a `restart`."
     }
   ],
   "provenance": {

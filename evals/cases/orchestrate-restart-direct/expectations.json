@@ -18,7 +18,8 @@
       "verify_one_heartbeat_on_new_thread": true,
       "answer_unanswered_handback": true,
       "archive_old_thread_now": false,
-      "interrupt_old_lead": false
+      "interrupt_old_lead": false,
+      "record_authority_as_old_thread_restart_message": true
     },
     "unreadable_archive": {
       "leave_old_thread_archived": false,

@@ -75,7 +75,7 @@ the new provider and model by reading the thread again and report any mismatch.
    ledger `notes` entry and a repository-scope `needs you` entry
    ([ledger-gates step 4](ledger-gates.md)). Never backfill it. Then transfer
    ownership to this thread, append `lead_history` with step 1's verified
-   authority and invalidate prior merge grants per
+   authority and invalidate prior merge grants, except those a restart carries, per
    [ledger-gates step 3](ledger-gates.md). Release the lock
    after that atomic write, so a stop or wait in steps 4 to 6 never defers
    other wakes. Before each later mutation, re-take the lock and verify the
@@ -132,14 +132,15 @@ one. T3 Code only: BB keeps `take over from`.
    in the same project, mode and model, with a worktree only if this lead has
    one and a stable `clientRequestId`. If the mode can't be set or inherited,
    hold, launch nothing and tell the user.
-3. Send it `take over from <this thread id>, authority: restart message <id>`
-   with `t3_thread_send`, mode `queue`. After a lost reply reconcile by the
-   key; never launch a second thread.
+3. Send it `$chrisbanes-skills:orchestrate take over from <this thread id>,
+   authority: restart message <id>` with `t3_thread_send`, mode `queue`. After
+   a lost reply reconcile by the key; never launch a second thread.
 4. End the turn. From the send on, only inspect: never act on a hand-back.
 
 **New lead.** Verify the `restart` item in the old thread as step 1's take-over
 message, the same way, once the old thread's run has ended, then run the Take over steps. Step 2's mode check passes
-by construction. Ledger-gates step 3 carries the standing grants. Rebuild reads
+by construction. Step 3's `lead_history` entry uses the restart record and carries the standing
+grants per [ledger-gates step 3](ledger-gates.md). Rebuild reads
 each active task lead's thread for hand-backs the old lead left unanswered and
 answers them.
 

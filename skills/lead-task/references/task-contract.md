@@ -117,9 +117,11 @@ the bound bot, keep it. Otherwise adopt `lead_thread` only when
 it and every hop on that chain has verified authority:
 
 - Read the entry's `authority.message` with Message in the runtime binding.
-- Require `authority.thread` to equal the entry's `new_lead_thread`.
+- Require `authority.thread` to equal the entry's `new_lead_thread`, or, for a
+  `restart` hop (`authority.restart` true), its `previous_lead_thread`.
 - Require an original user item whose text directs that thread to take over
-  or carry on as the repository bot. On T3 Code, require `createdBy: "user"`
+  or carry on as the repository bot (for a `restart` hop, whose text is
+  `restart`). On T3 Code, require `createdBy: "user"`
   and no `senderThreadId`. On BB, require the user-event fields in the BB
   binding's Message step.
 - Require that no later user item in that thread explicitly withdraws the
