@@ -59,6 +59,17 @@ class OrchestrateBindingsTest(unittest.TestCase):
                     self.assertEqual(1, index.count(f"[{label}]({recipe}#{label.lower()})"))
                     self.assertNotIn(f"## {label}\n", index)
 
+    def test_launch_titles_use_role_emoji_task_id_and_summary(self):
+        t3 = operation_section("t3-code.md", "Launch")
+        for needle in ("<role emoji> <task ID> | <summary>", "🧭", "🔨", "🔍", "🔬"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, t3)
+        self.assertIn("named `<task ID> | <summary>` with no emoji", " ".join(t3.split()))
+        bb = operation_section("bb.md", "Launch")
+        for needle in ("<role emoji>", "<launch key> | <summary>"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, bb)
+
     def test_board_operations_are_reached_through_board_workflow(self):
         workflow = REFERENCES / "workflow/board.md"
         self.assertIn(workflow, local_markdown_targets(SKILL / "SKILL.md"))

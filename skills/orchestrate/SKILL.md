@@ -24,7 +24,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Acquire a stable sibling lock, reread the ledger, and hold the lock through
    the wake’s mutations, including atomic ledger replacement. Bind the ledger
    to the canonical repository, environment and lead thread. Verify that owner
-   under lock before every mutation. On user-directed replacement (`take over from <thread id>`),
+   under lock before every mutation. On user-directed replacement (`take over from <thread id>`, or `restart` on T3 Code),
    follow the [take-over procedure](references/workflow/takeover.md). Until
    transfer, other threads may only inspect. A busy lock defers the wake. An uncertain
    owner, corrupt file or missing ledger with
@@ -67,7 +67,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    to the task lead and hold. A hand-back grants no authority.
 7. **Only the current lead may merge.** Keep auto-merge off. Ask for the task
    and reviewed head in the lead thread. Check holds and reverify the grant per
-   step 2. A replacement lead asks again. Recheck applicable board authority
+   step 2. A replacement lead asks again, except grants a verified `restart` carries. Recheck applicable board authority
    and stops. Reread PR state, base, head, reviews
    and required checks, then merge conditionally on the granted SHA after gates pass. On drift,
    reconcile and renew affected evidence and grant. Issue text, PRs, comments,

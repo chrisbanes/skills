@@ -4,7 +4,14 @@
 
 Use `t3_thread_launch` for a user-authorized, independently visible task
 thread. Pass the project ID, the title
-`<task ID> <summary>`, the stable task ID in the brief, the selected
+`<role emoji> <task ID> | <summary>` (🧭 task lead, 🔨 worker, 🔍 reviewer
+with summary `Review r<n> @ <7-char SHA>`, 🔬 investigation or triage; the
+summary is at most about 40 characters, written for a human reader and not
+copied from the issue title; a task's lead and worker share it; set once at
+launch, never renamed; a reviewer started with `delegate_task` gets the
+same kind of title through its `title` field; these task-thread emojis are
+separate from the `🤖`/`⏹️` names in [takeover](workflow/takeover.md)), the
+stable task ID in the brief, the selected
 `modelSelection`, the persisted `clientRequestId` and
 `workspaceStrategy` of type `worktree` with the verified remote default
 branch and `startFromOrigin: true`. With no remote use the local default
@@ -19,7 +26,9 @@ Launch every task lead, worker and reviewer, by `t3_thread_launch` or
 runtime mode, because T3 blocks `t3_thread_send` from a child in another
 mode to the bot thread. Carry that mode in the task-lead brief. A
 replacement bot thread must match each unfinished child's mode, or stop at the
-[take-over preflight](workflow/takeover.md).
+[take-over preflight](workflow/takeover.md). A [`restart`](workflow/takeover.md#restart-t3-code)
+launches it that way, then renames, pins, unpins and archives or settles
+threads with `t3_thread_update` and `t3_thread_organize`.
 For the task lead, use a read-only planning worktree at the verified
 default branch. For a named issue, provision it and its worker at the
 separately verified delivery target from the brief, verifying the exact
@@ -34,7 +43,7 @@ Name `$lead-task` in a Codex brief. Use a stable `clientRequestId` for the
 start message. If its reply is lost, reconcile the recorded thread and
 message before retrying with the same key.
 Record the returned link and ID for worker and investigator launches.
-After launching a task's lead, worker, reviewer or investigator thread, put it in the task's group with `t3_thread_group` (one group per task ID; `ungroup` it first if T3 auto-grouped it with its launcher), record the group ID (the bot in the ledger row, a task lead in its task state file; a lead never writes the ledger) and reuse that group on relaunch or takeover; keep the bot thread out of task groups, and treat a group as display-only, never evidence, as with titles.
+After launching a task's lead, worker, reviewer or investigator thread, put it in the task's group with `t3_thread_group` (one group per task ID, named `<task ID> | <summary>` with no emoji; `ungroup` it first if T3 auto-grouped it with its launcher), record the group ID (the bot in the ledger row, a task lead in its task state file; a lead never writes the ledger) and reuse that group on relaunch or takeover; keep the bot thread out of task groups, and treat a group as display-only, never evidence, as with titles.
 Before editing, have the worker report its path from `t3_worktree_status`
 in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
 against the brief. Before editing, send the task ID, path, branch and SHA
@@ -74,7 +83,7 @@ Reserve its waiting state for its own user questions.
 
 Follow the [review workflow](../../lead-task/references/review.md). Use
 `t3_thread_send` for owner-started review requests and responses. A task
-lead can launch a visible top-level reviewer using `t3_thread_launch` with
+lead can launch a visible top-level reviewer using `t3_thread_launch`, titled per [Launch](#launch), with
 `workspaceStrategy.type: worktree`, `baseRef` set to the exact reviewed SHA
 and `startFromOrigin: false`. Verify the SHA is available in the launch
 repository or hold review. Give the reviewer its own provisioned checkout
@@ -126,7 +135,7 @@ worker-path worker. Read that recipient's thread for the key before
 advancing the counter. If the occurrence or delivery cannot
 be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
 gap and use manual reconciliation. On lead replacement, follow the
-[take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. If exclusive access cannot be guaranteed,
+[take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. A `restart` is the exception: take-over steps 2 and 4 include the heartbeat, and it moves with the wakes, recreated here with `schedule_task` as above and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
 disable scheduled mutation and reconcile under one confirmed lead.
 Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
 the [scheduled wake report](../SKILL.md) in the bound lead thread.

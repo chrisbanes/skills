@@ -3,7 +3,8 @@
 ## Launch
 
 Write the brief to a file. Use `bb thread spawn` for the worker
-with `--project <id>`, `--title "<task ID> <launch key> <summary>"`,
+with `--project <id>`, `--title "<role emoji> <task ID> <launch key> | <summary>"`
+(role emoji and summary per [T3 Code Launch](t3-code-operations.md#launch)),
 `--prompt-file <brief>`, the selected `--provider` and `--model` and
 `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
 so provisioning fails instead of starting from a stale copy. With no remote,
@@ -62,7 +63,7 @@ The worker sends local and PR handbacks to the lead the
 same way, with the task ID. On lead replacement, run
 `bb thread update <id> --parent-thread <new lead>` for every active task
 lead, and for every active worker and reviewer on the worker path; a task
-lead keeps its own children.
+lead keeps its own children. `restart` is T3 Code only; BB uses `take over from`.
 A lost or duplicated message resumes the existing row from evidence. Missing activity evidence is unknown, never proof of silence.
 Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
 Read investigation answers and evidence from the worker's output. The worker
@@ -71,7 +72,8 @@ asks for decisions in its own thread.
 ## Review
 
 Follow the [review workflow](../../lead-task/references/review.md). Spawn a
-separate reviewer thread with the [Launch](#launch) parent, notification and
+separate reviewer thread titled per [Launch](#launch) with summary
+`Review r<n> @ <7-char SHA>`, using the worker’s parent, notification and
 visibility flags and `--new-environment worktree --base-branch <reviewed SHA>`
 to keep its worktree separate from the worker's checkout. Provision a new
 reviewer and worktree at the repaired SHA for each recheck. Tell the

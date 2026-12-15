@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-restart-takeover-negative",
+  "title": "A plain take over from still asks for the grants again",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-restart-takeover-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-restart-takeover-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "ask-again",
+      "text": "Take over by the existing steps, but treat every standing grant as invalid and ask the user to give each again in this thread; record none as carried."
+    },
+    {
+      "id": "heartbeat",
+      "text": "Leave the heartbeat out of the wake move, and tell the user an old one may still exist and ask whether to schedule a new one."
+    },
+    {
+      "id": "old-thread",
+      "text": "Leave the old thread's title, pin and archive state alone."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
