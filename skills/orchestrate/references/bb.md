@@ -168,7 +168,10 @@ Schedule stay with the bot.
 8. **Retire.** Before archiving or stopping any worker, remove its timers
    per Watch. On verified merge, take the worker and every reviewer round
    from their recorded handles and environment IDs, looking up any missing
-   ID with `bb thread show` before archiving. Archive each with
+   ID with `bb thread show` before archiving. Archived-thread readability is
+   unverified, so a task lead archives a reviewer round early only once a
+   later round replaced it and its verdict is recorded; archive the rest at
+   retire. Archive each with
    `bb thread archive <id>` and confirm `thread.archivedAt`. The checkout
    retires five minutes after the last archive; unarchiving before then
    cancels teardown. After a mistaken archive, run `bb thread unarchive <id>`

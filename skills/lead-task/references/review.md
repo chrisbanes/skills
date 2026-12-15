@@ -120,6 +120,10 @@ and the repository bot on the worker path.
    [original inputs](#plan-the-review) and incremental diff.
    On the task-lead path, a comment-only or doc-only repair may
    [carry `ship`](#carry-ship) instead.
+3. Once a round's verdict is recorded in task state, the owner retires that
+   round's checkout under the [reviewer-checkout rule](#retire-reviewer-checkouts)
+   and settles its thread through Retire in the runtime binding, without
+   waiting for task retire. Retire still verifies every round is settled.
 
 ## Carry `ship`
 

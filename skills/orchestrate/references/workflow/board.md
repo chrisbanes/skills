@@ -167,7 +167,8 @@ Reconcile any retained owner and reset the round count on resume.
 ## Run a wake
 
 Rebuild, reconcile stops, completed work and the
-[digest](chat-output.md), then fill free slots in this order:
+[digest](chat-output.md), run the [sweep](#sweep-finished-threads), then fill
+free slots in this order:
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
@@ -206,11 +207,27 @@ it own its worker and reviewer.
 Run this same fill, without asking the user, right after any slot release: a
 verified retirement, stop, park or no-change. Report what it started.
 
+## Sweep finished threads
+
+On every wake and heartbeat, settle each thread the bot launched that meets
+all four conditions: its run has finished; it isn't tied to an active ledger
+row; its outputs (reports, plans, artifacts) are copied per Retire in the
+runtime binding; and its checkout is clean with no commits missing from the
+default branch. Use the binding's copy, settle and read-back steps, retire an
+eligible checkout explicitly (settling may leave it on disk), and record what
+was settled in the ledger with no chat line.
+
+Never settle early: a running thread (never interrupt one); a worker before its
+task's PR merges or the task is abandoned (it owns late repairs); a task lead
+before its `retired` hand-back; anything whose outputs can't be confirmed
+copied.
+
 ## Run a heartbeat
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day, only while a ledger row is active. With
-no active row, post nothing and stop. Hold the ledger lock and verify the
+no active row, run the [sweep](#sweep-finished-threads) first, then stop; a run
+that only sweeps is quiet and posts nothing. Hold the ledger lock and verify the
 owner. Rebuild per SKILL.md step 1, bounded by
 [ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
 row-detail and runtime reads only for rows in that view. That is the cost

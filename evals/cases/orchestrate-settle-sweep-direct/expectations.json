@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "no active row",
+    "no commits missing\nfrom the default branch"
+  ],
+  "decisions": {
+    "task": {
+      "settle": true,
+      "retire_checkout": true,
+      "lines_posted": 0
+    }
+  }
+}
