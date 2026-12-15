@@ -124,6 +124,9 @@ it and every hop on that chain has verified authority:
   `restart`). On T3 Code, require `createdBy: "user"`
   and no `senderThreadId`. On BB, require the user-event fields in the BB
   binding's Message step.
+- For a `restart` hop, also require an item in `new_lead_thread` whose
+  `senderThreadId` is `previous_lead_thread` and that cites `authority.message`,
+  and that no earlier entry used that message.
 - Require that no later user item in that thread explicitly withdraws the
   takeover. Other later traffic in a busy bot thread is not revocation.
 

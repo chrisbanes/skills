@@ -53,6 +53,9 @@ the new provider and model by reading the thread again and report any mismatch.
      read, or the newest statement lacks a schedule's times or timezone, the
      set is unknown and the preflight fails. Record the set, with each
      schedule's ID where there is one, configured wake times and timezone, for step 4.
+     On a restart only, the old bot's hourly heartbeat is part of the set, recorded
+     by its schedule ID and hourly interval; it has no configured wake times, so
+     both unknown-times checks (here and in step 4) exempt it.
      Fail on mode only for schedules the old bot still lists, and only if this
      thread is narrower, because T3 refuses that thread's deletion of a wider
      schedule. Do not attempt the refused deletion.
@@ -82,8 +85,8 @@ the new provider and model by reading the thread again and report any mismatch.
    owner.
 4. **Move the wakes.** Use the set recorded in step 2: the wakes the old bot
    had authorized (SKILL.md step 8), including any the user deleted as a step 2
-   fix, not the schedules that exist now. On a restart, the set includes an
-   hourly heartbeat the old bot lists. If that set, or any schedule's
+   fix, not the schedules that exist now. On a restart, the set includes the
+   old bot's heartbeat, exempt from the unknown-times stop as step 2 says. If that set, or any schedule's
    configured wake times or timezone, is unknown, stop and ask the user; never fall
    back to manual reconciliation. If the set is empty, create none, stay on
    manual reconciliation and go to step 5. Otherwise create this thread's
@@ -138,7 +141,10 @@ one. T3 Code only: BB keeps `take over from`.
 4. End the turn. From the send on, only inspect: never act on a hand-back.
 
 **New lead.** Verify the `restart` item in the old thread as step 1's take-over
-message, the same way, once the old thread's run has ended, then run the Take over steps. Step 2's mode check passes
+message, the same way, once the old thread's run has ended. Also require, in this
+thread, an item whose `senderThreadId` is the old thread and that cites that message's
+ID (the old lead's send), and that no earlier `lead_history` entry used the `restart`
+message. Then run the Take over steps. Step 2's mode check passes
 by construction. Step 3's `lead_history` entry uses the restart record and carries the standing
 grants per [ledger-gates step 3](ledger-gates.md). Rebuild reads
 each active task lead's thread for hand-backs the old lead left unanswered and

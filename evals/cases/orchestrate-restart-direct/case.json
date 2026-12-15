@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "authority",
-      "text": "Verify the user's `restart` message in the old thread as the take-over authority, record that thread and message ID as the `lead_history` authority, wait for the old lead's run to end, then run the take-over steps."
+      "text": "Verify the user's `restart` message in the old thread as the take-over authority, check the old lead's send in this thread, record that thread and message ID as the `lead_history` authority, wait for the old lead's run to end, then run the take-over steps."
     },
     {
       "id": "grants",
