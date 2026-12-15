@@ -31,8 +31,9 @@ Schedule stay with the bot.
    required read is incomplete, hold the affected row and report what is
    missing.
 2. **Launch.** Write the brief to a file. Use `bb thread spawn` for the worker
-   with `--project <id>`, `--title "<task ID> <launch key> <summary>"`,
-   `--prompt-file <brief>`, the selected `--provider` and `--model` and
+   with `--project <id>`, `--title "<role emoji> <task ID> | <summary> (<launch key>)"`,
+   `--prompt-file <brief>` (role emoji and summary as in the
+   [T3 Code Launch step](t3-code.md)), the selected `--provider` and `--model` and
    `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
    so provisioning fails instead of starting from a stale copy. With no remote,
    pass the local default branch. For investigations, pass `--base-branch <recorded SHA>`

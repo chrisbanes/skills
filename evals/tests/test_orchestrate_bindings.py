@@ -62,6 +62,17 @@ class OrchestrateBindingsTest(unittest.TestCase):
                 self.assertEqual(OPERATIONS, [label for _, label in steps])
                 self.assertEqual([str(n) for n in range(1, len(steps) + 1)], [n for n, _ in steps])
 
+    def test_launch_titles_use_role_emoji_task_id_and_summary(self):
+        t3 = step_body(BINDINGS["t3-code.md"], "Launch") or ""
+        for needle in ("<role emoji> <task ID> | <summary>", "🧭", "🔨", "🔍", "🔬"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, t3)
+        self.assertIn("named `<task ID> | <summary>` with no emoji", " ".join(t3.split()))
+        bb = step_body(BINDINGS["bb.md"], "Launch") or ""
+        for needle in ("<role emoji>", "<task ID> | <summary>", "<launch key>"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, bb)
+
     def test_board_operations_are_reached_through_board_workflow(self):
         workflow = REFERENCES / "workflow/board.md"
         self.assertIn(workflow, local_markdown_targets(SKILL / "SKILL.md"))

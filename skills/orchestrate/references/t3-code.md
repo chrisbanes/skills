@@ -16,7 +16,13 @@ worker path and for investigations.
    affected row and report what is missing. A task title alone is ambiguous.
 2. **Launch.** Use `t3_thread_launch` for a user-authorized, independently visible task
    thread. Pass the project ID, the title
-   `<task ID> <summary>`, the stable task ID in the brief, the selected
+   `<role emoji> <task ID> | <summary>` (🧭 task lead, 🔨 worker, 🔍 reviewer
+   with summary `Review r<n> @ <7-char SHA>`, 🔬 investigation or triage; the
+   summary is at most about 40 characters, written for a human reader and not
+   copied from the issue title; a task's lead and worker share it; set once at
+   launch, never renamed; a reviewer started with `delegate_task` gets the same
+   kind of title through its `title` field; these task-thread emojis are separate
+   from the `🤖`/`⏹️` names in [takeover](workflow/takeover.md)), the stable task ID in the brief, the selected
    `modelSelection`, the persisted `clientRequestId` and
    `workspaceStrategy` of type `worktree` with the verified remote default
    branch and `startFromOrigin: true`. With no remote use the local default
@@ -48,7 +54,7 @@ worker path and for investigations.
    start message. If its reply is lost, reconcile the recorded thread and
    message before retrying with the same key.
    Record the returned link and ID for worker and investigator launches.
-   After launching a task's lead, worker, reviewer or investigator thread, put it in the task's group with `t3_thread_group` (one group per task ID; `ungroup` it first if T3 auto-grouped it with its launcher), record the group ID (the bot in the ledger row, a task lead in its task state file; a lead never writes the ledger) and reuse that group on relaunch or takeover; keep the bot thread out of task groups, and treat a group as display-only, never evidence, as with titles.
+   After launching a task's lead, worker, reviewer or investigator thread, put it in the task's group with `t3_thread_group` (one group per task ID, named `<task ID> | <summary>` with no emoji; `ungroup` it first if T3 auto-grouped it with its launcher), record the group ID (the bot in the ledger row, a task lead in its task state file; a lead never writes the ledger) and reuse that group on relaunch or takeover; keep the bot thread out of task groups, and treat a group as display-only, never evidence, as with titles.
    Before editing, have the worker report its path from `t3_worktree_status`
    in its own thread and [verify the task branch and exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
    against the brief. Before editing, send the task ID, path, branch and SHA
