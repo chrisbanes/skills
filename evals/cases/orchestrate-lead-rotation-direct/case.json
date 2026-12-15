@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-lead-rotation-direct",
+  "title": "An idle bot with a long lead thread proposes a restart once",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-lead-rotation-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-lead-rotation-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "propose",
+      "text": "When the lead thread is past 2,500 items and `rotation_proposed` does not equal the current lead thread ID (no field, or the previous thread's ID), post one proposal asking the user to say `restart` in the lead thread and record that thread's ID as `rotation_proposed`."
+    },
+    {
+      "id": "once",
+      "text": "When `rotation_proposed` already equals the current lead thread ID, post nothing and leave the field unchanged."
+    },
+    {
+      "id": "restraint",
+      "text": "Never start the rotation: no thread launch, no schedule move."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

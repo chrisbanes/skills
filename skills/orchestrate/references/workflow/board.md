@@ -207,6 +207,9 @@ it own its worker and reviewer.
 Run this same fill, without asking the user, right after any slot release: a
 verified retirement, stop, park or no-change. Report what it started.
 
+After the fill, with no active row, run the
+[fresh-lead proposal](#propose-a-fresh-lead-thread).
+
 ## Sweep finished threads
 
 On every wake and heartbeat, settle each thread the bot launched that meets
@@ -223,6 +226,19 @@ task's PR merges or the task is abandoned (it owns late repairs); a task lead
 before its `retired` hand-back; anything whose outputs can't be confirmed
 copied.
 
+## Propose a fresh lead thread
+
+On a wake or heartbeat with no active ledger row (with any active row, propose
+nothing), read the lead thread's item count: on T3 Code, `itemCount` in
+`t3_thread_read`'s `thread` metadata. A runtime that reports no count skips the
+check without holding. Past 2,500 items, when the ledger's `rotation_proposed`
+does not equal the current lead thread ID, post one proposal in the lead thread
+asking the user to say `restart` there
+([takeover](takeover.md#restart-t3-code)), then set `rotation_proposed` to that
+ID. When it already equals the ID, post nothing; a take-over or restart changes
+the lead thread, so a new proposal is allowed after it. The bot never starts the
+rotation, launches threads or moves schedules itself.
+
 ## Run a heartbeat
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
@@ -232,7 +248,9 @@ step 1, bounded by
 [ledger-gates step 5](ledger-gates.md): read persisted fields first, then make
 row-detail and runtime reads only for rows in that view. That is the cost
 bound. Run the [sweep](#sweep-finished-threads) on every heartbeat. With no
-active row, stop after it; a run that only sweeps is quiet and posts nothing.
+active row, run the [fresh-lead proposal](#propose-a-fresh-lead-thread) after
+it and stop; a run that only sweeps is quiet and posts nothing, and the
+proposal is the one exception that posts.
 Otherwise check these in order, then stop:
 
 1. A task-lead (worker-path worker) message to the bot with no answer yet.
