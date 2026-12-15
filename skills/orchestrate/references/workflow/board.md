@@ -196,7 +196,7 @@ binding, also list open tracker issues with no triage-state label or with
 `needs-triage` that have no ledger row and are not class 3 in the digest
 from the live tracker read, asking the user to triage them and dropping each
 once triaged, and never start them. A
-09:00 or 16:00 wake never merges and skips step 8's nudge and escalation
+scheduled wake never merges and skips step 8's nudge and escalation
 while this lead's heartbeat, the one whose retained ID is bound to the current
 owner thread, is enabled; with it off, a heartbeat nudge already sent counts as
 step 8's nudge and is escalated only after 2 hours with no activity following
@@ -225,7 +225,7 @@ bound. Check these in order, then stop:
    hours pass with no activity, and await the user. Only activity after a
    nudge's confirmed delivery clears it, and no run repeats a nudge or
    escalation for the same silence. While this lead's heartbeat is enabled, it
-   alone nudges and escalates: the 09:00 and 16:00 wakes skip step 8's nudge and
+   alone nudges and escalates: scheduled wakes skip step 8's nudge and
    escalation but still rebuild, fill slots and report.
 3. A `ready to merge` whose gates now pass. Merge only under a verified
    standing merge grant from the user in the lead thread. Record it per

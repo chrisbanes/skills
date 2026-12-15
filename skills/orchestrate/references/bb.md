@@ -139,16 +139,16 @@ Schedule stay with the bot.
    merged state. A queued merge stays pending. Hold if `gh` is unavailable.
 7. **Schedule.** On authorized setup, inspect
    `bb automation list --target-thread <lead thread ID> --json`. Match each
-   to this lead by cron weekday set and timezone. Create each missing weekday
+   to this lead by cron day and time set and timezone. Create each missing configured
    wake with `bb automation create --project <id>`, a stable `--name`,
-   `--cron "<m> <h> * * 1-5"`, the configured or user-approved `--timezone`,
+   `--cron "<m> <h> * * <days>"`, the configured or user-approved `--timezone`,
    the lead's provider, model and `--permission-mode`, a wake `--prompt` and
    `--target-thread <lead thread ID>`. If the automations plugin is off,
    report the gap and use manual reconciliation. The run re-prompts the lead thread with a turn headed
    `[bb automation due:<automation ID>]`. It reuses the lead's context, so the
    lead rebuilds before trusting anything it remembers. Verify `enabled`,
    `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
-   both wake IDs. On the same authorization, create the optional
+   every wake ID. On the same authorization, create the optional
    [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
    lead, with `--cron "0 * * * *"` and the same timezone; retain its ID. It runs hourly, ends after one line when no ledger row is active, answers unanswered hand-backs, nudges rows idle 2 hours, fills free slots, reads only rows in the ledger-gates step 5 view, and merges only under a verified standing merge grant (details in board.md).
    Every wake and heartbeat `--prompt` is one line that invokes the skill and repeats none of its rules, so each run follows the current skill; replace a matching automation whose prompt is not in that form by recreating it with that prompt, pausing the old one and retaining the new ID (or edit its prompt in place if the CLI offers that), and leave a matching automation already in that form alone.
