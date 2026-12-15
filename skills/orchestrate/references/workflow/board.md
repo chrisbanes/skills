@@ -21,8 +21,9 @@ from the GitHub binding. Require all three checks:
 
 1. The actor login matches the user's configured GitHub login.
 2. The REST timeline confirms a null `performed_via_github_app` for that event.
-3. The ledger contains no matching bot label write. Match the stable issue and
-   label identities and test the event time against the recorded write window.
+3. The ledger's [`label_writes`](ledger-gates.md#row-fields) holds no matching
+   bot label write. Match the stable issue and label identities and test the
+   event time against the recorded write window.
 
 Record the canonical issue and label identities, event ID and time as the
 board authority pointer. Recheck the pointer against the current label and
@@ -35,8 +36,8 @@ Workers and task leads leave labels to the bot. The bot applies
 `ready-for-agent` only on the user's verified instruction in its thread, or to
 its own follow-ups under a follow-up grant per [follow-ups](follow-ups.md).
 Such a follow-up label is a bot write and grants no label authority.
-Record the intended issue, label and write window in the ledger before the
-call, then reconcile the actual result and window from readback. That start
+Record the intended write in `label_writes` before the call, then reconcile
+the actual event and window from readback. That start
 uses the chat message as authority. An unrecorded agent write using the user's
 token can still look like a direct human write.
 
