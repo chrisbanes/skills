@@ -10,7 +10,8 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Scheduled checks | 09:00 and 16:00 Europe/London, Monday through Friday |
 | Heartbeat | Hourly, every day while a ledger row is active; nudges a task lead after 2 hours idle; merges only under Chris's standing merge grant (scoped, recorded and rechecked in the lead thread) |
 | Always ask Chris | A choice that crosses a security boundary, widens authority or scope beyond the admission, or is irreversible; an unresolved review dispute or a repeated finding; and each task's merge at its reviewed head, unless a standing merge grant applies to a heartbeat run |
-| Task source | Chris's messages in the repository lead thread |
+| Task source | Chris's messages in the repository lead thread, and on wakes open `ready-for-agent` issues Chris labelled (GitHub issue intake; this repo has no board) |
+| GitHub login | `chrisbanes` (label authority for tracker intake) |
 | Admission | A bounded code task or an approved plan with clear acceptance, no overlap and a free slot |
 | Claim | External ledger row |
 | Follow-ups | On once the bot records Chris's follow-up grant from the lead thread. Severity rule, no count cap. A follow-up from a source at depth 1 or more files bugs `needs-triage` only. See `follow-ups.md` in the orchestrate skill. |
