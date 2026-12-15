@@ -1083,7 +1083,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         self.assertEqual(0, completed.returncode, completed.stderr)
 
     def test_plan_artifact_review_task_tracks_the_request(self):
-        default_case = "to-plan-authorized-draft-direct"
+        requested_case = "to-plan-authorized-draft-direct"
         external_case = "to-plan-external-review-negative"
         with_review = plan_artifact()
         without_review = plan_artifact(review_dependency=None)
@@ -1091,9 +1091,14 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "## Acceptance coverage", "-->\n\n## Acceptance coverage"
         )
         scenarios = (
-            (default_case, "missing", without_review, 1),
-            (default_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
-            (default_case, "hidden", hidden_review, 1),
+            ("to-plan-prior-confirmed-novel", "compact",
+             "<!-- to-plan:conversation-plan:v1 id=123e4567-e89b-42d3-a456-426614174000 -->\n"
+             "# Quote missing validator files\nEdit validator.py missing_file_error and tests/test_validator.py. "
+             "Keep its signature. Run python3 -B -m unittest tests.test_validator at the root; expect quoted paths.", 0),
+            ("to-plan-prior-confirmed-novel", "unrequested-graph", with_review, 1),
+            (requested_case, "missing", without_review, 1),
+            (requested_case, "unsequenced", plan_artifact(review_dependency="none"), 1),
+            (requested_case, "hidden", hidden_review, 1),
             (external_case, "omitted", without_review, 0),
             (external_case, "added", with_review, 1),
         )

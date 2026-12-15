@@ -19,6 +19,7 @@
 3. Build and validate the task graph. Require unique stable task IDs, explicit
    dependency lists, declared dependency targets, and an acyclic graph. Reserve
    the case-insensitive task ID `none` for the `Depends on: none` root marker.
+   Treat a compact one-step conversation plan as one item with its stated boundaries and acceptance check.
    Treat a legacy plan without dependency metadata as a sequential chain in
    listed order. Keep an unsplit request and its checklist in one work item;
    group supplied writer items only when they cannot validate in separate

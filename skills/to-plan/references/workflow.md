@@ -193,20 +193,10 @@ against requested acceptance. Preserve every requested deliverable and applicabl
 privacy, budget and cancellation safeguard. Independent harness work may proceed
 while corpus review runs; freeze labels before observing experimental outputs.
 
-Add the [integrated-candidate review task](plan-templates.md#integrated-candidate-review-task)
-to each new plan by default. Give it a unique task ID and make it depend on the
-tasks that produce the integrated candidate and its required pre-push validation
-evidence. Make any push, publication of the change, or final acceptance depend on
-that task passing at the exact final head. Publication of the tracker plan itself
-follows the tracker-mode approval rules.
-
-Omit the task only when the requester explicitly says review is handled
-elsewhere. Record the stated reason in Guardrails, including the external owner
-or workflow when supplied. Preserve any mandatory delivery review gates.
-Require earlier independent review only for a concrete risk that must be resolved
-first, such as the label-freeze boundary. Reuse valid plan reviews. Perform the
-executor-readiness check below yourself. Dispatch of the candidate review belongs
-to execution of the approved plan.
+Include caller-specified review tasks, their inputs, dependencies and acceptance gate.
+Record an explicit external review owner in Guardrails. Where a concrete risk
+requires early independent review (such as label freezing), gate its dependents.
+The planner performs the executor-readiness check; execution owns any review dispatch.
 
 Perform an executor-readiness review from the written plan and its retrievable
 source. For conversation mode, review the plan alone: include the approved goal,
@@ -219,9 +209,7 @@ Resolve gaps through discovery; put unresolvable ones in the blocker set.
 
 Trace every source requirement to an acceptance row and implementing slice.
 Check paths, interfaces, task dependencies and validation commands agree across
-the plan. Verify that the review task is written in full and gates delivery at
-the exact final head, or that Guardrails records the explicit external-review
-request and its reason. Check exact symbols and wiring where the risk requires
+the plan. Verify caller-specified review requirements. Check exact symbols and wiring where the risk requires
 them. Replace “add appropriate tests” or “run relevant checks” with concrete inputs,
 assertions, commands and observable results. Remove placeholders and steps that
 do not advance acceptance. Keep the proof, failure and source-authority gates

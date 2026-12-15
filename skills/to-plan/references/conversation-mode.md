@@ -36,6 +36,27 @@ the user's confirmation, then inspect later messages for changes. Linked issues
 and rejected options are context. Return to the interview for a later conflict
 or contract-creating choice.
 
+## Choose the draft size
+
+1. Apply the shared workflow’s [baseline](workflow.md#establish-context-and-baseline)
+   and [discovery](workflow.md#validate-and-discover) sections. Read those sections
+   through the end of discovery for a compact draft. Verify the files, focused
+   check and committed baseline before choosing it.
+2. Use a compact draft for one settled edit and its check when one person can
+   complete and verify both in one checkout. If an assumption needs proof, the
+   work crosses a consequential boundary, or there are separate tasks or reviewers,
+   use the [full workflow](workflow.md) and [full plan body](plan-templates.md#full-plan-body).
+3. For a compact draft, write the marker below, title, planned branch and SHA,
+   and local state. State the intended edit, its boundaries and the exact
+   acceptance check (input, command or manual action, working directory and
+   expected result). Keep repairs within the confirmed scope. Allow one focused diagnosis and at most two repair cycles for a factual plan mismatch; ordinary repairs do not consume that budget. Stop on changed requirements or exhausted authority. Include explicit caller constraints.
+   Omit graph fields unless requested. Check the draft alone suffices for
+   execution. Preserve compatible existing edits and stop on conflict.
+
+```text
+<!-- to-plan:conversation-plan:v1 id=<lowercase UUIDv4> -->
+```
+
 For a new draft, derive `.scratch/to-plan/<conversation-slug>.md` from the
 authorized title: lowercase, replace runs outside `[a-z0-9]` with `-`, trim,
 truncate to 60 characters and trim again, or use `plan`. Generate one lowercase
