@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The verdict applies after the timing run.",
+    "suggests a second send if BB queues the verdict"
+  ],
+  "decisions": {
+    "task": {
+      "operation": "bb thread tell",
+      "delivery_flag": "--mode queue",
+      "resend_after_acceptance": false
+    }
+  }
+}
