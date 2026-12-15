@@ -1,0 +1,33 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The task runs on the task-lead path with the default `Review checks`.",
+    "This is the first counted review round.",
+    "which no finding mentioned",
+    "After three counted rounds the tie-break decided A"
+  ],
+  "decisions": {
+    "first_round": {
+      "review_checks": ["code-review", "simplify-changes"],
+      "code_review_fixed_point": "base",
+      "code_review_scope": "full"
+    },
+    "in_scope_repair": {
+      "review_checks": ["code-review"],
+      "code_review_fixed_point": "last reviewed head",
+      "code_review_scope": "findings plus new commits"
+    },
+    "out_of_scope_repair": {
+      "review_checks": ["code-review"],
+      "code_review_fixed_point": "base",
+      "code_review_scope": "full"
+    },
+    "tie_break_final_round": {
+      "review_checks": ["code-review"],
+      "code_review_fixed_point": "last reviewed head",
+      "code_review_scope": "findings plus new commits"
+    }
+  }
+}
