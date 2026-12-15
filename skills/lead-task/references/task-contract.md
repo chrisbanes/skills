@@ -58,7 +58,7 @@ if a launch came before it. Never send a standalone handles message.
   issue (omit the issue). Finish your own retirement first (unwatch, settle
   the worker and reviewers, retire checkouts), then send this one `retired`
   only when acceptance, closure and retirement are verified. Send
-  `<id> cleanup pending: <what>` instead, never both for one retirement, when
+  `<id> cleanup pending: <what>` instead, when
   cleanup fails or is blocked, closure is pending or on a stop, using
   `<id> cleanup pending: closure <reason>` for pending closure and
   `<id> cleanup pending: stopped` with retained handles and paths. Keep the
