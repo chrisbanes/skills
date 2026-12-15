@@ -95,7 +95,12 @@ Schedule stay with the bot.
    chat authority pointer's `messageId` is the grant event's `seq`. Read
    every page of `bb thread log <bot> --format json --after-seq <seq - 1>`:
    apply the grant fields above to the first event and check the rest for
-   revocation. On lead replacement, run
+   revocation. bb 0.52.0 logs an agent's `bb thread tell` with `BB_THREAD_ID`
+   unset with these same fields, so a bot hosted in BB treats every user grant
+   read from BB, chat replies included, as unverifiable: it holds merges and
+   every other grant-gated action, reports the hold, and the user acts outside
+   BB or runs the bot from T3 Code. A task lead under a bot in another runtime
+   takes its authority from that bot's brief. On lead replacement, run
    `bb thread update <id> --parent-thread <new lead>` for every active task
    lead, and for every active worker and reviewer on the worker path; a task
    lead keeps its own children.
@@ -191,4 +196,6 @@ Schedule stay with the bot.
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `bb --version`.
 For the grant check, try `bb thread tell` from a worker with `BB_THREAD_ID`
-unset.
+unset. On bb 0.52.0 the check
+failed: the tell was logged as `initiator: "user"` with a null
+`senderThreadId`; see step 3.
