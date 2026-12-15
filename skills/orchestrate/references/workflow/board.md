@@ -177,9 +177,10 @@ Rebuild, reconcile stops, completed work and the
 
 Within classes 1 to 3 use the Project's live Priority option order, with unset
 last, then board position, then issue number. Tracker issues order by the
-repository facts' priority labels in descending order, then issue number. With an Intake floor set,
+repository facts' priority labels in descending order, with none counting as
+unset priority, then issue number. With an Intake floor set,
 automatic intake and backfill of class 3 items skip below-floor items (unset
-priority, or a tracker issue with no priority label, counts as below a set floor) and leave slots idle; classes 1, 2 and 4
+priority counts as below a set floor) and leave slots idle; classes 1, 2 and 4
 are unaffected. With a floor set, on file overlap, admit and send `go` to the
 higher-priority task first and hold the lower-priority one; never stop a task
 already started. Under parent scope use native sub-issue order with priority
@@ -187,9 +188,10 @@ unset. Without a board position for a chat row, use its issue number if
 available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
-unlabelled Todo items without a message-admitted ledger row untouched. List open
-untriaged tracker issues (no triage-state label, or `needs-triage`) in the
-digest, asking the user to triage them, and never start them. A
+unlabelled Todo items without a message-admitted ledger row untouched. With no board
+binding, also list open untriaged tracker issues (no triage-state label, or
+`needs-triage`) in the digest from the live tracker read, asking the user to
+triage them and dropping each once triaged, and never start them. A
 09:00 or 16:00 wake never merges and skips step 8's nudge and escalation
 while this lead's heartbeat, the one whose retained ID is bound to the current
 owner thread, is enabled; with it off, a heartbeat nudge already sent counts as
