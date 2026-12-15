@@ -135,13 +135,15 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("SKILL.md", behavioral),
             ),
             "to-plan-fixture-calibration-novel": (
-                ("SKILL.md", "skills/to-plan/references/workflow.md"),
+                ("SKILL.md", "skills/to-plan/references/conversation-mode.md"),
+                ("references/conversation-mode.md", "skills/to-plan/references/workflow.md"),
             ),
             "gitlab-tracker-claim-direct": (
                 ("references/provider-bindings.md", "skills/orchestrate/references/gitlab-binding.md#tracker-operations"),
             ),
             "gitlab-tracker-notes-novel": (
-                ("SKILL.md", "skills/orchestrate/references/gitlab-binding.md#planning-marker-operations"),
+                ("SKILL.md", "skills/to-plan/references/github-mode.md"),
+                ("references/github-mode.md", "skills/orchestrate/references/gitlab-binding.md#planning-marker-operations"),
             ),
             "gitlab-tracker-closure-negative": (
                 (
@@ -1118,10 +1120,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             for case_id, variant, document, status in scenarios:
                 with self.subTest(case=case_id, variant=variant):
                     draft.write_text(document, encoding="utf-8")
-                    result = subprocess.run(
-                        [sys.executable, str(validator), case_id], cwd=workspace,
-                        text=True, capture_output=True, check=False,
-                    )
+                    result = call_validator_main(text_validator_main, [str(validator), case_id], cwd=workspace)
                     self.assertEqual(status, result.returncode, result.stderr)
 
     @patch("evals.harness.grade._run_validator", new=run_fixture_validator)

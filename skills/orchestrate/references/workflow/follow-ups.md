@@ -13,7 +13,7 @@ grant. Work through the ordered steps; the finish gate is at the end.
 2. **Take items only from verified sources.** Use the `proposals` of a verified
    `<id> retired`, or the bot's own review record on the
    [worker path](worker-path.md). Each item has the
-   [task-contract format](../../../lead-task/references/task-contract.md#task-lead-brief-and-hand-backs).
+   [task-contract format](../../../lead-task/references/task-contract.md#send-hand-backs).
    Task leads and workers never file issues or apply labels.
 3. **Classify severity.** There is no count cap. By default (and not under
    `Follow-up floor: gaps`, where every Bug is filed), file only

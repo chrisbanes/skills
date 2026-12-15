@@ -11,7 +11,8 @@ For supplied state, answer from that evidence without executing the procedure.
 
 1. **Verify the brief and authority.** Hold outside T3 Code and BB. Use the
    bound runtime index, [T3 Code](../orchestrate/references/t3-code.md) or
-   [BB](../orchestrate/references/bb.md), for Rebuild and Authority. Read a linked operation only when reached. Check the [brief](#brief-and-hand-backs) and verify its source.
+   [BB](../orchestrate/references/bb.md), for Rebuild and Authority. Read a linked operation only when reached. At intake, check the
+   [brief fields](references/task-contract.md#brief-fields). Verify the source on intake and every wake.
 
    - For a board pointer, follow the [board authority check](references/task-contract.md#verify-board-authority).
    - For chat, follow the [chat authority check](references/task-contract.md#verify-chat-authority).
@@ -49,7 +50,7 @@ For supplied state, answer from that evidence without executing the procedure.
    When commissioning a plan, include the [candidate review requirement](references/review.md#commission-candidate-review)
    in the planning prompt. Reuse a covering approved plan. On omission, supply
    review in the lead-owned delivery brief; hold on an explicit conflict. Unless the
-   [contract](references/task-contract.md) skips it,
+   [hand-back rule](references/task-contract.md#send-hand-backs) skips it,
    send `<id> paths: <refined files>` and wait for the bot's verified
    `<id> go` after the overlap recheck before implementing. For bounded work
    with settled paths, use the admitted brief.
@@ -60,7 +61,7 @@ For supplied state, answer from that evidence without executing the procedure.
    [implementation handoff](references/issue-delivery.md#hand-off-implementation).
    Include the approved plan or steps, exact
    base, allowed paths and writes, local checks, owner-started review and the
-   push hold. Send handles per the [contract](references/task-contract.md).
+   push hold. Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs).
    Verify the worker's check-in and let it edit only after the branch, exact
    base and effective model match.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
@@ -108,4 +109,8 @@ resources. If cleanup fails or is blocked, send
 
 ## Brief and hand-backs
 
-Use the [task contract](references/task-contract.md) to verify the brief and exchange hand-backs.
+Use [brief fields](references/task-contract.md#brief-fields) to prepare or verify a new brief.
+On a routine wake, read the contract sections linked in steps 1–3 for source
+authority, bot adoption and task state. Read [outgoing hand-backs](references/task-contract.md#send-hand-backs)
+when preparing or sending one, and [incoming bot messages](references/task-contract.md#receive-bot-messages)
+when one arrives.

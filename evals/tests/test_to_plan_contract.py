@@ -398,7 +398,8 @@ class TrackerBindingContractTest(unittest.TestCase):
         mode = (self.root / 'skills/to-plan/references/github-mode.md').read_text()
         amendments = (self.root / 'skills/to-plan/references/integration-amendments.md').read_text()
         binding = (self.root / 'skills/orchestrate/references/github-delivery.md').read_text()
-        self.assertIn('../orchestrate/references/github-delivery.md', skill)
+        self.assertIn('](references/github-mode.md)', skill)
+        self.assertIn('](../../orchestrate/references/github-delivery.md#planning-marker-operations)', mode)
         for operation in ('read-markers', 'write-marker', 'supersede-marker'):
             self.assertIn(f'`{operation}`', mode)
             self.assertIn(f'`{operation}`', binding)

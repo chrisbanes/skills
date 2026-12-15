@@ -1,20 +1,33 @@
 # Tracker Mode
 
-Read this reference after selecting a tracker binding and the
-[shared workflow](workflow.md). That workflow owns baseline, discovery, draft,
-handoff, repair, and finish contracts. The historical `github-mode.md` path is
-retained for existing links; this marker and digest protocol is provider-independent.
+## Resolve the tracker binding
+
+For a verified named-issue T3 task-lead handoff, use the bot's verified
+[tracker and target binding](../../orchestrate/references/provider-bindings.md#resolve-bindings)
+and recheck scoped authority and holds. For a board handoff, reuse the verified
+tracker and role settings. Otherwise resolve [shared tracker settings](../../orchestrate/references/provider-bindings.md#shared-repository-configuration)
+and applicable holds. Select the tracker independently of the code host.
+Resolve a short issue number against the trusted tracker repository. Use the
+checkout as a GitHub fallback only if it identifies the established tracker.
+Reject change requests and ambiguous tracker or repository identities.
+
+- For GitHub, read [planning marker operations](../../orchestrate/references/github-delivery.md#planning-marker-operations).
+- For Jira Cloud, read [scope and readiness](../../orchestrate/references/jira-binding.md#scope-and-readiness)
+  and [planning marker operations](../../orchestrate/references/jira-binding.md#planning-marker-operations).
+- For GitLab, read [scope and readiness](../../orchestrate/references/gitlab-binding.md#scope-and-readiness)
+  and [planning marker operations](../../orchestrate/references/gitlab-binding.md#planning-marker-operations).
+- For another tracker, require a trusted binding for source reads, identity,
+  permissions and marker operations. Hold before provider access if incomplete.
+
+Follow the [shared workflow](workflow.md) for baseline, discovery, drafting,
+handoff and repair. For a full plan, use the [tracker header](plan-templates.md#tracker-plan-marker)
+and [shared body](plan-templates.md#full-plan-body).
 
 ## Use the tracker binding
 
 1. Resolve the selected item's stable identity and authenticated publisher through
    the trusted binding, including its explicit readiness gate and any role
-   mappings that gate uses. Select the tracker independently of the code host.
-   Another provider needs its own trusted operation contract. Missing or unknown
-   readiness rules block planning. Use the selected
-   planning marker operations for [GitHub](../../orchestrate/references/github-delivery.md#planning-marker-operations)
-   [Jira](../../orchestrate/references/jira-binding.md#planning-marker-operations), or
-   [GitLab](../../orchestrate/references/gitlab-binding.md#planning-marker-operations).
+   mappings that gate uses. Missing or unknown readiness rules block planning.
    For standalone planning, the user's request to plan the selected issue
    supplies planning authority without an agent-work label. Honor explicit holds
    and retained stops. Return issues with an active controller to their owner
@@ -65,9 +78,11 @@ Compatible comments may clarify them. Block on unresolved conflicts between
 authoritative sources.
 
 Use `read-markers` to find all full-plan and integration-amendment records,
-including hidden or minimized history. When amendments exist or are requested, apply
-[integration amendments](integration-amendments.md) as well: the full-plan leaf
-alone is not the effective contract. Full replans close the preceding amendment
+including hidden or minimized history. For an existing amendment chain or a
+changed published integration decision needing durable consumption, follow
+[integration amendments](integration-amendments.md) for the effective contract,
+append-only publication and handoff. Publish an amendment only if the installed
+delivery controller supports it. Full replans close the preceding amendment
 epoch with its exact effective tip/digest and retained-work disposition.
 
 The full-plan markers are:
@@ -150,8 +165,8 @@ corrections under the existing scope and publication authority; preserve user
 edits and revalidate affected evidence. Require renewed approval only for a
 material change to the accepted outcome, coverage, architecture or authority.
 `--auto` revalidates within its existing grant, never expands it. For delivery
-corrections that need no published decision change, use the shared workflow's
-brief correction record instead of creating a new plan revision.
+corrections and compatible base updates that need no published decision change,
+use the shared workflow's brief correction record without replanning or publication.
 
 ## Publish and verify
 

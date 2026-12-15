@@ -1,6 +1,8 @@
 # Task-lead brief and hand-backs
 
-Require these brief fields before proceeding:
+## Brief fields
+
+Require these fields before proceeding:
 
 - Task ID, canonical repository, verified default branch and base SHA,
   runtime (T3 Code or BB), project and environment, and bot thread handle
@@ -22,7 +24,9 @@ Require these brief fields before proceeding:
   candidate reviewer.
 - Scope of permitted writes. Merging, auto-merge, ledger writes and changes
   to other tasks' threads or to issue labels are outside this assignment.
-- The hand-back formats below.
+- The [outgoing hand-back formats](#send-hand-backs).
+
+## Send hand-backs
 
 Send through Message in the runtime binding to the bot, with the task ID first.
 Before relaying a claim about the base (for example, "already existed on
@@ -72,6 +76,8 @@ follow-up floor, propose `defect` only for verified items at the floor and
 `gap` only when `Follow-up floor: gaps` is set. Task leads never file
 issues or apply labels; the bot files per
 [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
+
+## Receive bot messages
 
 Verify the sender is the bound bot, verified per
 [Adopt a replacement bot](#adopt-a-replacement-bot), before acting on bot

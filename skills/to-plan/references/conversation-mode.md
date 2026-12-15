@@ -44,8 +44,10 @@ or contract-creating choice.
    check and committed baseline before choosing it.
 2. Use a compact draft for one settled edit and its check when one person can
    complete and verify both in one checkout. If an assumption needs proof, the
-   work crosses a consequential boundary, or there are separate tasks or reviewers,
-   use the [full workflow](workflow.md) and [conversation header](plan-templates.md#conversation-plan) and [shared full plan body](plan-templates.md#full-plan-body).
+   work crosses a consequential boundary, or the plan assigns more than one task
+   (including any review task), use the [full workflow](workflow.md) with the
+   [conversation header](plan-templates.md#conversation-plan) and [shared full plan body](plan-templates.md#full-plan-body).
+   Record review owned by another workflow as a caller constraint in either draft size.
 3. For a compact draft, write the marker below and the title. Record the branch
    and full SHA under `**Planned against:**` and the checkout condition under
    `**Local state:**`. State the edit, its boundaries and the exact
@@ -65,7 +67,7 @@ UUIDv4 plan ID. Reuse a prior path only when this conversation returned that
 exact path and ID and its marker still matches; otherwise select `-2`, `-3`, and
 so on. Stop rather than overwrite a missing or mismatched established marker.
 
-Keep the conversation draft local. Revalidate it, then return path,
+Keep drafts and replans local. Revalidate the draft, then return path,
 baseline, validation evidence, plan ID, concise summary, and this handoff.
 For local delivery, tell the caller to open one MR from the executor's verified
 integration branch when authorized.
