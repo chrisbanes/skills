@@ -33,8 +33,8 @@ until admitted.
    Keep the untracked draft local until separately authorized to publish.
    Require the applicable user decision and plan approval, and preserve all
    marker and effective-contract checks.
-5. Report refined paths and wait for the bot's verified go-ahead on a
-   material plan or changed paths. A matching retained scoped outcome keeps
+5. Report refined paths and wait for the bot's verified go-ahead as the
+   [task contract](task-contract.md) requires. A matching retained scoped outcome keeps
    its implementation owner. Verify exclusive path ownership before extending
    that worker's brief.
 

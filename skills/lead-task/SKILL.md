@@ -50,15 +50,16 @@ For supplied state, answer from that evidence without executing the procedure.
    your read-only planning worktree at the verified base.
    For a named issue, follow [issue preparation](references/issue-lifecycle.md)
    to verify scope and select diagnosis, fast path or tracker planning.
-   Keep tracked files and Git state read-only, with no branch changes, commits
+   Keep tracked files and Git state read-only: no branch changes, commits
    or pushes. Write only the untracked `.scratch/to-plan/` draft and keep it
    local. Apply the
    [decision rule](references/decisions.md): take reversible in-scope choices,
    ask on its carve-outs and approve test-only paths.
-   Use an existing approved plan when it covers the work. Send
-   `<id> paths: <refined files>` to the bot and
-   wait for its verified `<id> go` after the overlap recheck before starting
-   implementation. For bounded work with settled paths, use the admitted brief.
+   Use an existing approved plan when it covers the work. Unless the
+   [contract](references/task-contract.md) skips it,
+   send `<id> paths: <refined files>` and wait for the bot's verified
+   `<id> go` after the overlap recheck before implementing. For bounded work
+   with settled paths, use the admitted brief.
    For closure-only or verified no-change, go to step 10 without a new launch.
 5. **Launch the worker for code work.** Use [delegation](../delegation/SKILL.md) and
    Launch in the runtime binding to give one visible worker an isolated
@@ -93,12 +94,12 @@ For supplied state, answer from that evidence without executing the procedure.
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when delivery checks and the matching verdict
    pass. A verified no-change outcome goes to step 10. The bot alone merges
-   with the user's verified grant. For any request
-   to merge or enable auto-merge, direct it to the bot's merge gate.
+   with the user's verified grant. Direct any request
+   to merge or enable auto-merge to the bot's merge gate.
 9. **Escalate only when needed.** Ask only questions the
    [decision rule](references/decisions.md) or
    [review rounds](references/review.md#escalate-review-rounds) require.
-   Send the question link for a decision the user must make or a reason for a
+   Send a question link for a user decision, or a reason for a
    stall you cannot recover. The bot verifies the user's exact answer here to
    close that question. On a verified nudge, rebuild and reconcile the
    existing work by handle. On a verified stop, stop writers and send
@@ -113,9 +114,9 @@ For supplied state, answer from that evidence without executing the procedure.
     Verify each thread and checkout's disposition. The bot settles this
     thread and retires its planning worktree after your hand-back.
 
-**Finish** with one `<id> retired: …` message after retiring all worker and
-reviewer resources, or send `<id> cleanup pending: <what>` and record
-retained handles or paths.
+**Finish** with one `<id> retired: …` after retiring all worker and reviewer
+resources. If cleanup fails or is blocked, send
+`<id> cleanup pending: <what>` and record retained handles or paths.
 
 ## Brief and hand-backs
 

@@ -34,7 +34,13 @@ the worker or reviewer handle, verbatim, to the next `paths`, `ready to
 merge`, `needs you` or `blocked` line. A `paths` line carries a handle only
 if a launch came before it. Never send a standalone handles message.
 
-- `<id> paths: <refined files>` after planning. Wait for `go`.
+- `<id> paths: <refined files>` after planning. Wait for `go`. Skip it and
+  `go` when every refined path is among the paths the bot recorded at
+  admission (the brief's coarse expected files). Proceed, and end your next
+  `needs you`, `blocked` or `ready to merge` line with `, paths: <files>`,
+  before any `, added test paths:` suffix. An
+  admitted entry that describes a scope rather than naming a path or glob, or
+  any path outside the admitted set, still needs `paths` and `go`.
 - `<id> needs you: <question link>` or `<id> blocked: <reason>`. Record your
   recommended option with the question in task state. The bot relays it to its
   digest and never answers it; the user answers in the task-lead thread.
@@ -49,9 +55,12 @@ if a launch came before it. Never send a standalone handles message.
 - `<id> retired: issue <issue URL>, outcome <state>, next <action>,
   proposals <follow-up or eval proposals, or none>` once at the end, for
   merged, no-change or closure-only issue work and for chat work without an
-  issue (omit the issue). Send it only when acceptance, closure and
-  retirement are verified. Otherwise send `<id> cleanup pending: <what>`,
-  using `<id> cleanup pending: closure <reason>` for pending closure and
+  issue (omit the issue). Finish your own retirement first (unwatch, settle
+  the worker and reviewers, retire checkouts), then send this one `retired`
+  only when acceptance, closure and retirement are verified. Send
+  `<id> cleanup pending: <what>` instead, when
+  cleanup fails or is blocked, closure is pending or on a stop, using
+  `<id> cleanup pending: closure <reason>` for pending closure and
   `<id> cleanup pending: stopped` with retained handles and paths. Keep the
   checked base, any delivered head, scoped closure evidence, proposals and
   the exact pending reason in task state.

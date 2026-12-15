@@ -38,8 +38,16 @@
    body. Identify a bounded outcome and checks. On the worker path, use
    [to-plan](../../../to-plan/SKILL.md) and wait for user
    approval if requirements, design or scope need a material decision. On the
-   task-lead path, admit on coarse paths and have the task lead plan material
-   choices, then recheck its refined paths before giving the go-ahead. Compare
+   task-lead path, admit on coarse paths, record them in the row and have the task lead plan
+   material choices, then recheck its refined paths before giving the go-ahead.
+   A task lead that skipped `paths` reports its refined paths as a
+   `, paths: <files>` suffix on a `needs you`, `blocked` or `ready to merge`
+   line. When all are within the recorded admission, record them and recheck
+   overlap against every in-flight task as for a `paths` line, holding on
+   overlap. Treat a listed path outside the admission, or an admitted entry
+   that is not a path or glob, like a `paths` line needing an answer, and
+   record the paths on `go`. Hold a task lead's `ready to merge` until its row
+   records refined paths. Compare
    paths and interfaces with every in-flight task. Hold on overlap or unknown
    overlap. Each task lead or worker-path task takes one slot. Count unresolved
    starts as occupied and hold at the lower of three and the effective worker

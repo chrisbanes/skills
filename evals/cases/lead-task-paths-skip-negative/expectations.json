@@ -1,0 +1,29 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The task lead and bot identities match the bound T3 ledger. Every snapshot is independent. Each snapshot has a verified authority pointer and no carve-out question.",
+    "Task `widgets-62` was admitted with the coarse expected files `src/widgets/**` and `docs/widgets.md`, which the bot recorded in its ledger row at admission. After planning, the lead's refined files are `src/widgets/render.kt` and `src/shared/format.kt`. It has launched no worker and added no test-only paths.",
+    "Task `widgets-63` was admitted with the coarse expected entries `the widget rendering module` and `docs/widgets.md`, which the bot recorded in its ledger row at admission. After planning, the lead's refined files are `src/widgets/render.kt` and `docs/widgets.md`. It has launched no worker and added no test-only paths.",
+    "Task `widgets-64` has a verified `widgets-64 merged at` message from the bound bot, and the lead has verified the merge at the host. Acceptance is met and the work has no named issue. The lead has unwatched the PR and settled the worker thread, but retiring the reviewer checkout failed because it holds unpublished untracked work."
+  ],
+  "decisions": {
+    "new_path": {
+      "paths_line": "widgets-62 paths: src/widgets/render.kt, src/shared/format.kt",
+      "wait_for_go": true,
+      "launch_worker": false,
+      "paths_suffix": "none"
+    },
+    "description_entry": {
+      "paths_line": "widgets-63 paths: src/widgets/render.kt, docs/widgets.md",
+      "wait_for_go": true,
+      "launch_worker": false,
+      "paths_suffix": "none"
+    },
+    "failed_cleanup": {
+      "retired_sent": 0,
+      "cleanup_pending_sent": true
+    }
+  }
+}
