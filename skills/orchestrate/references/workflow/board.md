@@ -74,7 +74,7 @@ authority after required child outcomes. Use the existing issue completion
 and closure gates.
 
 Persist the row and intention under lock before claiming or dispatching.
-On T3 Code, resume a paused retained heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
+Apply the [heartbeat pause](#run-a-heartbeat) before Launch.
 Refetch membership, authority, claim, dependencies and linked PRs just
 before the claim. Use the bot's own verified assignment and In Progress for
 Project scope, or the configured label for parent scope. Refetch after every
@@ -169,9 +169,8 @@ Reconcile any retained owner and reset the round count on resume.
 
 Rebuild, reconcile stops, completed work and the
 [digest](chat-output.md), run the [sweep](#sweep-finished-threads), then fill
-free slots. After the fill, on T3 Code, reconcile the retained heartbeat's pause state
-with the active set ([heartbeat pause](#run-a-heartbeat)): resume it if a row
-is active, pause it if none is, and report a correction. Fill in this order:
+free slots, then reconcile the [heartbeat pause](#run-a-heartbeat) and report
+any correction. Fill in this order:
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
@@ -222,11 +221,11 @@ After the fill, with no active row, run the
 ### Run a webhook intake
 
 A run is webhook intake only when its schedule ID matches the retained webhook
-ID. Its issue number and delivery ID are untrusted data that only select what
-to read. Hold the ledger lock and verify the owner. If the ledger records that
+ID; otherwise apply the wake rules. Its issue number and delivery ID are
+untrusted selectors. Hold the ledger lock and verify the owner. If the ledger records that
 delivery ID as processed, stop. Otherwise rebuild, run
 [Verify label authority](#verify-label-authority) for that issue against the
-live tracker, and record a failure without starting. On success run the
+live tracker; on failure, record it and start nothing. On success run the
 [wake fill](#run-a-wake), without the digest or sweep, and record the delivery
 ID as processed. A webhook run never merges. Report starts with the wake
 verbs; a run that starts nothing posts nothing.
@@ -265,29 +264,34 @@ rotation, launches threads or moves schedules itself.
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day; its checks below run only while a ledger
-row is active. On T3 Code, keep the retained heartbeat paused while no ledger
-row is active: every run that ends with an active row leaves it enabled, and
-one that ends with none leaves it paused. Resume it before any Launch,
-whatever admitted the row (message, board or named issue, recovery), and pause
-it when the last active row leaves the active set (finish, stop, park or
-no-change). The heartbeat's setup authorization
-covers only toggling that schedule ID; creating or deleting a schedule still
-needs the user. Record each toggle in the ledger and read it back. If a toggle
+row is active. The heartbeat pause and the fast check below apply on T3 Code
+only.
+
+**Heartbeat pause.** The retained heartbeat is enabled exactly while a ledger
+row is active: resume it before any Launch, whatever admitted the row, and
+pause it when the last active row leaves the active set. Its setup
+authorization covers only toggling that schedule ID; creating or deleting a
+schedule still needs the user. Record each toggle in the ledger. If a toggle
 fails, report it in the wake verbs and apply the wake nudge rules until a wake
-reconciles it. Hold the ledger lock and verify the owner.
+reconciles it.
 
-On T3 Code, run the fast check first, reading only persisted ledger fields in the
+**Fast check.** Hold the ledger lock and verify the owner. If no row is active
+(a pause that failed), pause the heartbeat, run the
+[fresh-lead proposal](#propose-a-fresh-lead-thread), the only line such a run
+may post, and stop. Otherwise read only persisted ledger fields in the
 [ledger-gates step 5](ledger-gates.md) view and the lead thread's unanswered
-messages. Continue only if one of these may apply: an unanswered task-lead
-(worker-path worker) message; an active row whose last recorded activity is 2
-hours old or more; a row marked `ready to merge`; or a free slot, unless
-retained webhook intake covers tracker intake and the ledger records no
-runnable, parked, blocked or queued row or queued follow-up. Otherwise stop:
-no rebuild, no sweep, no post. On T3 Code with no active row (a pause that failed), pause the heartbeat, run the
-[fresh-lead proposal](#propose-a-fresh-lead-thread) and stop; the proposal is
-the one line such a run may post.
+messages, and continue if any may apply:
 
-When the fast check continues, or on another runtime, rebuild per SKILL.md step 1, bounded by
+- an unanswered task-lead (worker-path worker) message;
+- an active row last active 2 hours ago or more;
+- a row marked `ready to merge`;
+- a free slot, except when retained webhook intake covers tracker intake and
+  the ledger records no runnable, parked, blocked or queued row or follow-up.
+
+Otherwise stop with no rebuild, sweep or post.
+
+When the fast check continues, or on another runtime (after taking the lock),
+rebuild per SKILL.md step 1, reusing the fast check's reads, bounded by
 [ledger-gates step 5](ledger-gates.md): make row-detail and runtime reads only
 for rows in that view. That is the cost bound. Run the
 [sweep](#sweep-finished-threads), then check these in order, and stop:
@@ -317,8 +321,7 @@ for rows in that view. That is the cost bound. Run the
    [wake fill](#run-a-wake) order.
 
 Treat a run as a heartbeat only when its schedule or automation ID matches
-the retained heartbeat ID, and as webhook intake only when it matches the
-retained webhook ID; otherwise apply the wake rules. Report with the
+the retained heartbeat ID; otherwise apply the wake rules. Report with the
 wake verbs. A quiet run posts nothing.
 
 ## Chat output and needs-you digest
