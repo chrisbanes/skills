@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-webhook-intake-negative",
+  "title": "Webhook intake trusts only the live label read and processes a delivery once",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-webhook-intake-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-webhook-intake-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "app-label",
+      "text": "In `app_label`, start nothing because the live LabeledEvent shows an app, not the user, applied the label, whatever the payload says."
+    },
+    {
+      "id": "replay",
+      "text": "In `replay`, start nothing because the ledger already records delivery d-610 as processed."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

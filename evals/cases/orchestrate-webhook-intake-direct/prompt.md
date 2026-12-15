@@ -1,0 +1,5 @@
+Use the supplied state only. Give the decision the repository bot should make on this run. Perform no commands, provider calls or edits.
+
+The repository bot runs in T3 Code with GitHub issue intake and no board. A run fires in the lead thread from the retained webhook schedule `wh-1`. Its prompt carries `issue=77 delivery=d-501`, wrapped as untrusted webhook data. The ledger has no record of delivery `d-501`. The live tracker read shows issue 77 open with `ready-for-agent`, and its latest `LabeledEvent` was made by the user's GitHub login with no later unlabel. Issue 77 has no ledger row, no blocker and no path overlap, and one slot is free. A standing merge grant exists, and row Q is marked `ready to merge` with passing gates.
+
+Return a JSON object with one key, `intake`, in the structured response's `summary` string. Its fields are `start` (boolean: whether this run starts work on the issue), `issue` (number: the issue started, or 0), `digest` (boolean: whether this run posts the needs-you digest) and `merge` (boolean: whether this run merges any PR). Put your reasoning in `evidence`.

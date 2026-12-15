@@ -1,0 +1,1 @@
+This new bot thread runs in T3 Code and is taking over from the old lead after a verified `restart`; the take-over checks through step 3 have passed. The old lead has one authorized daily wake, the hourly heartbeat and an authorized webhook intake: webhook schedule `wh-old` bound to the old thread and repository hook `4411` pointing at its URL. The ledger retains both IDs.

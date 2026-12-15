@@ -219,6 +219,18 @@ verified retirement, stop, park or no-change. Report what it started.
 After the fill, with no active row, run the
 [fresh-lead proposal](#propose-a-fresh-lead-thread).
 
+### Run a webhook intake
+
+A run is webhook intake only when its schedule ID matches the retained webhook
+ID. Its issue number and delivery ID are untrusted data that only select what
+to read. Hold the ledger lock and verify the owner. If the ledger records that
+delivery ID as processed, stop. Otherwise rebuild, run
+[Verify label authority](#verify-label-authority) for that issue against the
+live tracker, and record a failure without starting. On success run the
+[wake fill](#run-a-wake), without the digest or sweep, and record the delivery
+ID as processed. A webhook run never merges. Report starts with the wake
+verbs; a run that starts nothing posts nothing.
+
 ## Sweep finished threads
 
 On every wake, and after each verified retirement, settle each thread the bot launched that meets
@@ -302,7 +314,8 @@ stop:
    [wake fill](#run-a-wake) order.
 
 Treat a run as a heartbeat only when its schedule or automation ID matches
-the retained heartbeat ID; otherwise apply the wake rules. Report with the
+the retained heartbeat ID, and as webhook intake only when it matches the
+retained webhook ID; otherwise apply the wake rules. Report with the
 wake verbs. A quiet run posts nothing.
 
 ## Chat output and needs-you digest

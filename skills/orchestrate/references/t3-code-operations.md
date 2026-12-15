@@ -131,15 +131,33 @@ lead: `schedule: {type: "interval", everyMs: 3600000}`,
 retained heartbeat with `schedule_task` `{scheduledTaskId, enabled: false}`
 and resume it with `enabled: true`, per the
 [heartbeat pause](workflow/board.md#run-a-heartbeat); read the result back with
-`list_scheduled_tasks`. Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
+`list_scheduled_tasks`.
+
+With a GitHub issue tracker and the user's authorization of webhook intake,
+create one webhook schedule bound to this lead with `bindToCurrentThread: true`
+(an unbound one makes its own thread and worktree) and `freshSession: true`:
+`schedule: {type: "webhook", filters: [{path: "headers.x-github-event", op: "equals", value: "issues"}, {path: "body.action", op: "equals", value: "labeled"}, {path: "body.label.name", op: "equals", value: "<ready-for-agent label>"}], dedupe: {replayKey: "{{headers.x-github-delivery}}"}, signature: {header: "X-Hub-Signature-256", encoding: "hex", prefix: "sha256=", secret}}`.
+Its prompt invokes the skill and adds only `issue={{body.issue.number}}
+delivery={{headers.x-github-delivery}}`; T3 wraps both as untrusted data.
+Generate the secret into a mode-0600 file outside the repository (or use
+`request_secret`), pass it to `schedule_task` and the hook, then delete the
+file; never write it to the ledger, chat or a commit. Register the hook with
+`gh api repos/<owner>/<repo>/hooks -X POST` (`events: ["issues"]`,
+`content_type: json`, the returned `webhookUrl` and the secret); `repo` scope
+suffices. Read back the hook and a 2xx `ping` in
+`gh api repos/<owner>/<repo>/hooks/<id>/deliveries`, and retain the schedule
+and hook IDs. The relay rejects a bad signature with 401 and answers 202 to
+filtered events, so confirm runs in this thread, not the delivery log. With
+webhook intake in place, propose one daily wake for the digest and missed
+events. Every schedule's prompt is one line that invokes the skill and repeats none of its rules (for example `Scheduled orchestrate run for $chrisbanes-skills:orchestrate`), so each run follows the current skill; replace a matching schedule whose prompt is not in that form by creating it again with that prompt, deleting the old one with `delete_scheduled_task` and retaining the new ID, and leave a matching schedule already in that form alone. Combine the
 schedule ID and scheduled
-instant for an occurrence
+instant (a webhook run's delivery ID) for an occurrence
 key stable across retries. Include it in a nudge to the task lead or
 worker-path worker. Read that recipient's thread for the key before
 advancing the counter. If the occurrence or delivery cannot
 be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
 gap and use manual reconciliation. On lead replacement, follow the
-[take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. A `restart` is the exception: take-over steps 2 and 4 include the heartbeat, and it moves with the wakes, recreated here with `schedule_task` as above in the old one's `enabled` state and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
+[take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval and webhook schedules (those with no configured wake times). The take-over report tells the user an old heartbeat or webhook schedule and its repository hook may still exist, asks them to delete them and asks whether to set up new ones; schedule nothing yourself. A `restart` is the exception: take-over steps 2 and 4 include the heartbeat and the webhook. The webhook moves by creating this thread's webhook schedule with a new secret, repointing the retained hook with `gh api repos/<owner>/<repo>/hooks/<id>/config -X PATCH` (new `url` and `secret`), reading back one hook at the new URL and a 2xx `ping`, then deleting the old schedule. The heartbeat moves with the wakes, recreated here with `schedule_task` as above in the old one's `enabled` state and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
 disable scheduled mutation and reconcile under one confirmed lead.
 Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
 the [scheduled wake report](../SKILL.md) in the bound lead thread.

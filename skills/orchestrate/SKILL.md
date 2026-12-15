@@ -78,6 +78,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    sessions bound to this lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake) in free slots and never merges. Follow the
    [heartbeat procedure](references/workflow/board.md#run-a-heartbeat) only for
    the retained heartbeat ID, and keep it [paused while idle](references/workflow/board.md#run-a-heartbeat).
+   Follow [webhook intake](references/workflow/board.md#run-a-webhook-intake) only for the retained webhook ID.
    Only the bound lead with a verified standing grant may merge on a heartbeat. Report using the [wake verbs](references/workflow/chat-output.md).
 9. **Finish against the effective done rule.** Verify the merge at the host
    and persist the outcome. [Sync board Status and claim](references/workflow/board.md#admit-and-sync)
