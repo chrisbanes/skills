@@ -37,7 +37,8 @@ if a launch came before it. Never send a standalone handles message.
 - `<id> paths: <refined files>` after planning. Wait for `go`. Skip it and
   `go` when every refined path is among the paths the bot recorded at
   admission (the brief's coarse expected files). Proceed, and end your next
-  `needs you`, `blocked` or `ready to merge` line with `, paths: <files>`. An
+  `needs you`, `blocked` or `ready to merge` line with `, paths: <files>`,
+  before any `, added test paths:` suffix. An
   admitted entry that describes a scope rather than naming a path or glob, or
   any path outside the admitted set, still needs `paths` and `go`.
 - `<id> needs you: <question link>` or `<id> blocked: <reason>`. Record your
@@ -57,8 +58,9 @@ if a launch came before it. Never send a standalone handles message.
   issue (omit the issue). Finish your own retirement first (unwatch, settle
   the worker and reviewers, retire checkouts), then send this one `retired`
   only when acceptance, closure and retirement are verified. Send
-  `<id> cleanup pending: <what>` instead, never both for one retirement, only
-  when cleanup fails or is blocked, using `<id> cleanup pending: closure <reason>` for pending closure and
+  `<id> cleanup pending: <what>` instead, never both for one retirement, when
+  cleanup fails or is blocked, closure is pending or on a stop, using
+  `<id> cleanup pending: closure <reason>` for pending closure and
   `<id> cleanup pending: stopped` with retained handles and paths. Keep the
   checked base, any delivered head, scoped closure evidence, proposals and
   the exact pending reason in task state.
