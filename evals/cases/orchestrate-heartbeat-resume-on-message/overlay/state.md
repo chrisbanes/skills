@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. The ledger retains the user-authorized heartbeat schedule ID `hb-1`, paused (`enabled: false`) because no row was active. The user writes in the lead thread: "Please fix the typo in README.md's install section." The bot verifies the message, admits it as chat work with a free slot and no overlap, and launches its task lead in this run.

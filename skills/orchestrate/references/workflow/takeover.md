@@ -86,7 +86,7 @@ the new provider and model by reading the thread again and report any mismatch.
 4. **Move the wakes.** Use the set recorded in step 2: the wakes the old bot
    had authorized (SKILL.md step 8), including any the user deleted as a step 2
    fix, not the schedules that exist now. On a restart, the set includes the
-   old bot's heartbeat, exempt from the unknown-times stop as step 2 says. If that set, or any schedule's
+   old bot's heartbeat and webhook schedule, exempt from the unknown-times stop as step 2 says. If that set, or any schedule's
    configured wake times or timezone, is unknown, stop and ask the user; never fall
    back to manual reconciliation. If the set is empty, create none, stay on
    manual reconciliation and go to step 5. Otherwise create this thread's

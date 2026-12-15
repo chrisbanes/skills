@@ -169,7 +169,7 @@ Reconcile any retained owner and reset the round count on resume.
 
 Rebuild, reconcile stops, completed work and the
 [digest](chat-output.md), run the [sweep](#sweep-finished-threads), then fill
-free slots. After the fill, reconcile the retained heartbeat's pause state
+free slots. After the fill, on T3 Code, reconcile the retained heartbeat's pause state
 with the active set ([heartbeat pause](#run-a-heartbeat)): resume it if a row
 is active, pause it if none is, and report a correction. Fill in this order:
 
@@ -233,7 +233,8 @@ verbs; a run that starts nothing posts nothing.
 
 ## Sweep finished threads
 
-On every wake, and after each verified retirement, settle each thread the bot launched that meets
+On every wake, every heartbeat that rebuilds, and after each verified
+retirement, settle each thread the bot launched that meets
 all four conditions: its run has finished; it isn't tied to an active ledger
 row; its outputs (reports, plans, artifacts) are copied per Retire in the
 runtime binding (a thread with no ledger row copies to
@@ -264,30 +265,32 @@ rotation, launches threads or moves schedules itself.
 
 An authorized, optional heartbeat is a fresh session bound to the lead thread
 that runs every 60 minutes, every day; its checks below run only while a ledger
-row is active. Where the runtime binding's Schedule step defines a heartbeat pause, keep
-the retained heartbeat paused while no ledger row is active: pause it when the
-last active row leaves the active set (finish, stop, park or no-change), and
-resume it on admission before Launch. The heartbeat's setup authorization
+row is active. On T3 Code, keep the retained heartbeat paused while no ledger
+row is active: every run that ends with an active row leaves it enabled, and
+one that ends with none leaves it paused. Resume it before any Launch,
+whatever admitted the row (message, board or named issue, recovery), and pause
+it when the last active row leaves the active set (finish, stop, park or
+no-change). The heartbeat's setup authorization
 covers only toggling that schedule ID; creating or deleting a schedule still
 needs the user. Record each toggle in the ledger and read it back. If a toggle
 fails, report it in the wake verbs and apply the wake nudge rules until a wake
 reconciles it. Hold the ledger lock and verify the owner.
 
-Run the fast check first, reading only persisted ledger fields in the
+On T3 Code, run the fast check first, reading only persisted ledger fields in the
 [ledger-gates step 5](ledger-gates.md) view and the lead thread's unanswered
 messages. Continue only if one of these may apply: an unanswered task-lead
 (worker-path worker) message; an active row whose last recorded activity is 2
-hours old or more; a row marked `ready to merge`; or a free slot with a
-ledger-recorded runnable row or queued follow-up. Otherwise stop: no rebuild,
-no sweep, no post. Tracker intake belongs to wakes and the binding's intake
-trigger. With no active row (a pause that failed), pause the heartbeat, run the
+hours old or more; a row marked `ready to merge`; or a free slot, unless
+retained webhook intake covers tracker intake and the ledger records no
+runnable, parked, blocked or queued row or queued follow-up. Otherwise stop:
+no rebuild, no sweep, no post. With no active row (a pause that failed), pause the heartbeat, run the
 [fresh-lead proposal](#propose-a-fresh-lead-thread) and stop; the proposal is
 the one line such a run may post.
 
-When the fast check continues, rebuild per SKILL.md step 1, bounded by
+When the fast check continues, or on another runtime, rebuild per SKILL.md step 1, bounded by
 [ledger-gates step 5](ledger-gates.md): make row-detail and runtime reads only
-for rows in that view. That is the cost bound. Then check these in order, and
-stop:
+for rows in that view. That is the cost bound. Run the
+[sweep](#sweep-finished-threads), then check these in order, and stop:
 
 1. A task-lead (worker-path worker) message to the bot with no answer yet.
    Answer it per SKILL.md step 5.
