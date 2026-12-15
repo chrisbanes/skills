@@ -31,7 +31,9 @@ Schedule stay with the bot.
    required read is incomplete, hold the affected row and report what is
    missing.
 2. **Launch.** Write the brief to a file. Use `bb thread spawn` for the worker
-   with `--project <id>`, `--title "<task ID> <launch key> <summary>"`,
+   with `--project <id>`,
+   `--title "<role emoji> <task ID> <launch key> | <summary>"` (role emoji and
+   summary as in the [T3 Code Launch step](t3-code.md)),
    `--prompt-file <brief>`, the selected `--provider` and `--model` and
    `--new-environment worktree`. For code work, pass `--base-branch origin/<default>`
    so provisioning fails instead of starting from a stale copy. With no remote,
@@ -111,7 +113,8 @@ Schedule stay with the bot.
    Read investigation answers and evidence from the worker's output. The worker
    asks for decisions in its own thread.
 4. **Review.** Follow the [review workflow](../../lead-task/references/review.md). Spawn a
-   separate reviewer thread with the worker's parent, notification and
+   separate reviewer thread, titled per step 2 with summary
+   `Review r<n> @ <7-char SHA>`, with the worker's parent, notification and
    visibility flags and `--new-environment worktree --base-branch <reviewed SHA>`
    to keep its worktree separate from the worker's checkout. Provision a new
    reviewer and worktree at the repaired SHA for each recheck. Tell the
