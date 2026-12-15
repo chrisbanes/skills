@@ -5,7 +5,7 @@ const { homedir } = require('node:os');
 const { isAbsolute, join } = require('node:path');
 
 const factsPath = 'docs/agents/orchestrate.md';
-const reminder = 'If you are this repository’s orchestrate lead, treat this as a wake: reread the orchestrate skill, its runtime binding, docs/agents/orchestrate.md and the ledger, then rebuild before any mutation. If you are a task lead for this repository, reread the lead-task skill, the T3 Code binding and your task state file, then rebuild before any mutation; you are not the lead.';
+const reminder = 'If you are this repository’s orchestrate lead, treat this as a wake: reread the orchestrate skill, its runtime Rebuild and Authority instructions, docs/agents/orchestrate.md and the ledger, then rebuild before any mutation. If you are a task lead for this repository, reread the lead-task skill, the bound runtime’s Rebuild and Authority instructions and your task state file, then rebuild before any mutation; you are not the lead.';
 
 function git(cwd, ...args) {
   return execFileSync('git', args, {

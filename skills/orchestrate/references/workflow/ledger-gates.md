@@ -4,7 +4,7 @@ Treat the ledger as a record of work, questions and evidence. Verify authority
 in the runtime.
 
 1. **Recover before acting.** Compaction and session resume are wakes, even
-   mid-turn. Reread the skill and applicable runtime binding, then read the
+   mid-turn. Reread the skill and the runtime index (Rebuild and Authority), then read the
    committed repository facts and the effective ledger. Apply step 5 below to
    each row's persisted fields first, then do row-detail reads and per-row
    runtime calls only for rows that stay in view, and complete the
