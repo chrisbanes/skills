@@ -157,7 +157,8 @@ Schedule stay with the bot.
    Include it in a nudge, and read the worker thread for that key before
    advancing the counter. If the occurrence or delivery cannot be
    identified, defer the nudge and escalation. On lead replacement,
-   `bb automation pause` every automation for this lead, including the heartbeat, before creating replacements. If
+   `bb automation pause` every automation for this lead, including the heartbeat, before creating replacements. To re-enable a paused automation, run
+   `bb automation resume <id> --project <id>` and verify `enabled`. If
    exclusive access cannot be guaranteed, pause scheduled mutation and
    reconcile under one confirmed lead. Apply
    [wake ordering](workflow/board.md#run-a-wake) before Launch and post the
