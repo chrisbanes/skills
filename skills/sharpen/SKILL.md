@@ -9,8 +9,9 @@ disable-model-invocation: true
 Improve the evidence, decision or test behind a task before expanding its scope.
 
 1. Read the supplied brief. Use the techniques below only where they would
-   change the work. When the task is already well scoped, finish with one
-   sentence explaining why it can proceed as written.
+   change the work. If the brief is well scoped and already names an independent
+   check for each testable claim, finish with one sentence explaining why it can
+   proceed as written.
 2. Inspect the smallest relevant local source when the supplied context leaves
    the available data, tools or verification harness uncertain. Stay read-only.
 3. Apply the relevant techniques:

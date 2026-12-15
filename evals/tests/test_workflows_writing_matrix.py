@@ -1736,7 +1736,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "skills/sharpen/SKILL.md": (
                 "primary material",
                 "For each testable claim, name an independent check",
-                "one sentence explaining why it can proceed",
+                "already names an independent check for each testable claim, finish with one sentence",
                 "Ask the user to select or confirm",
             ),
             "skills/lead-task/references/bug-diagnosis.md": ("unverified hypothesis",),
