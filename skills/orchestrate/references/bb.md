@@ -105,7 +105,7 @@ Schedule stay with the bot.
    takes its authority from that bot's brief. On lead replacement, run
    `bb thread update <id> --parent-thread <new lead>` for every active task
    lead, and for every active worker and reviewer on the worker path; a task
-   lead keeps its own children.
+   lead keeps its own children. `restart` is T3 Code only; BB keeps `take over from` unchanged.
    A lost or duplicated message resumes the existing row from evidence. Missing activity evidence is unknown, never proof of silence.
    Send investigation HEAD-mismatch handbacks via the same `bb thread tell`.
    Read investigation answers and evidence from the worker's output. The worker

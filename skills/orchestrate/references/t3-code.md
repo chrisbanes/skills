@@ -31,7 +31,9 @@ worker path and for investigations.
    runtime mode, because T3 blocks `t3_thread_send` from a child in another
    mode to the bot thread. Carry that mode in the task-lead brief. A
    replacement bot thread must match each unfinished child's mode, or stop at the
-   [take-over preflight](workflow/takeover.md).
+   [take-over preflight](workflow/takeover.md). A [`restart`](workflow/takeover.md#restart-t3-code)
+   launches it that way, then renames, pins, unpins and archives or settles
+   threads with `t3_thread_update` and `t3_thread_organize`.
    For the task lead, use a read-only planning worktree at the verified
    default branch. For a named issue, provision it and its worker at the
    separately verified delivery target from the brief, verifying the exact
@@ -134,7 +136,7 @@ worker path and for investigations.
    advancing the counter. If the occurrence or delivery cannot
    be identified, defer the nudge and escalation. If scheduling or timezone verification is unavailable, report the
    gap and use manual reconciliation. On lead replacement, follow the
-   [take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. If exclusive access cannot be guaranteed,
+   [take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval schedules (those with no configured wake times). The take-over report tells the user an old heartbeat may still exist on the old thread, asks them to delete it and asks whether to schedule a new one; schedule nothing yourself. A `restart` is the exception: its heartbeat moves with the wakes, recreated here with `schedule_task` as above and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
    disable scheduled mutation and reconcile under one confirmed lead.
    Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
    the [scheduled wake report](../SKILL.md) in the bound lead thread.
