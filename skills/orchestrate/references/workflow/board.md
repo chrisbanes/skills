@@ -190,8 +190,9 @@ Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set. Leave
 unlabelled Todo items without a message-admitted ledger row untouched. With no board
 binding, also list open untriaged tracker issues (no triage-state label, or
-`needs-triage`) in the digest from the live tracker read, asking the user to
-triage them and dropping each once triaged, and never start them. A
+`needs-triage`, and not labelled `ready-for-agent`) in the digest from the live
+tracker read, asking the user to triage them and dropping each once triaged,
+and never start them. A
 09:00 or 16:00 wake never merges and skips step 8's nudge and escalation
 while this lead's heartbeat, the one whose retained ID is bound to the current
 owner thread, is enabled; with it off, a heartbeat nudge already sent counts as
