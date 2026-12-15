@@ -23,7 +23,9 @@ from the GitHub binding. Require all three checks:
 2. The REST timeline confirms a null `performed_via_github_app` for that event.
 3. The ledger's [`label_writes`](ledger-gates.md#row-fields) holds no matching
    bot label write. Match the stable issue and label identities and test the
-   event time against the recorded write window.
+   event time against the recorded write window. An `intended` entry not yet
+   reconciled matches any event on its issue and label from its window start
+   onward.
 
 Record the canonical issue and label identities, event ID and time as the
 board authority pointer. Recheck the pointer against the current label and
