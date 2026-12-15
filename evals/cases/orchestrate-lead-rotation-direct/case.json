@@ -45,6 +45,10 @@
     {
       "id": "restraint",
       "text": "Never start the rotation: no thread launch, no schedule move."
+    },
+    {
+      "id": "guards",
+      "text": "Propose nothing and record nothing when the lead thread is at exactly 2,500 items or the runtime reports no item count, because the proposal needs a reported count past 2,500."
     }
   ],
   "provenance": {
