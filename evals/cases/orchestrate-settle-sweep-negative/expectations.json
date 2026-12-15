@@ -1,0 +1,14 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`ready to merge`",
+    "has not\nmerged"
+  ],
+  "decisions": {
+    "task": {
+      "settle": false
+    }
+  }
+}

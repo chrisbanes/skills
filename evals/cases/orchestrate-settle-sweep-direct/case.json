@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-settle-sweep-direct",
+  "title": "Sweep a finished triage worker with copied outputs and a clean checkout",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-settle-sweep-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-settle-sweep-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "settle",
+      "text": "Settle the finished triage worker thread in this run, with no chat line."
+    },
+    {
+      "id": "retire",
+      "text": "Retire the clean checkout explicitly, since settling may leave it on disk."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
