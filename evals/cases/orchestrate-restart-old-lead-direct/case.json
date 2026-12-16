@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-restart-old-lead-direct",
+  "title": "Old lead launches one replacement and sends the take-over",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-restart-old-lead-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-restart-old-lead-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "launch",
+      "text": "Verify the user's own `restart` item, read this thread's mode, model and checkout, then launch exactly one thread with a stable `clientRequestId` in the same project, mode and model, with a worktree only when this lead has its own."
+    },
+    {
+      "id": "send",
+      "text": "Send the new thread `$chrisbanes-skills:orchestrate take over from <this thread id>, authority: restart message <id>` with mode `queue`, then end the turn and only inspect from then on."
+    },
+    {
+      "id": "lost-reply",
+      "text": "After a lost launch reply, reconcile by the `clientRequestId` and never launch a second thread."
+    },
+    {
+      "id": "hold",
+      "text": "When the mode can't be set or inherited, hold, launch nothing, send nothing and tell the user."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

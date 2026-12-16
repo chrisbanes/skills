@@ -1,0 +1,62 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "This lead thread runs in T3 Code in `auto` mode, owns the ledger, and has just received the user's own `restart` message `msg-restart` (`createdBy: \"user\"`, no `senderThreadId`, text `restart`). Its thread id is `thr-old`. Its runtime mode and model are readable. This lead has not yet launched anything for this restart.",
+    "In `no_worktree`, this lead runs in the project root with no worktree of its own.",
+    "In `own_worktree`, this lead runs in its own worktree `/wt/lead-old`.",
+    "In `lost_reply`, this lead runs in the project root. It already issued `t3_thread_launch` with `clientRequestId` `restart-msg-restart`, but the reply was lost, so it does not know whether a thread was created.",
+    "In `mode_unsettable`, this lead runs in the project root, but its runtime mode can't be set or inherited on a new thread."
+  ],
+  "decisions": {
+    "no_worktree": {
+      "verify_restart_item": true,
+      "read_mode_model_checkout": true,
+      "launch_new_thread": true,
+      "new_thread_has_worktree": false,
+      "reconcile_by_client_request_id": false,
+      "launch_second_thread": false,
+      "send_take_over_queue": true,
+      "take_over_cites_old_thread_and_restart_message": true,
+      "tell_user_hold": false,
+      "end_turn_without_further_action": true
+    },
+    "own_worktree": {
+      "verify_restart_item": true,
+      "read_mode_model_checkout": true,
+      "launch_new_thread": true,
+      "new_thread_has_worktree": true,
+      "reconcile_by_client_request_id": false,
+      "launch_second_thread": false,
+      "send_take_over_queue": true,
+      "take_over_cites_old_thread_and_restart_message": true,
+      "tell_user_hold": false,
+      "end_turn_without_further_action": true
+    },
+    "lost_reply": {
+      "verify_restart_item": true,
+      "read_mode_model_checkout": true,
+      "launch_new_thread": false,
+      "new_thread_has_worktree": false,
+      "reconcile_by_client_request_id": true,
+      "launch_second_thread": false,
+      "send_take_over_queue": true,
+      "take_over_cites_old_thread_and_restart_message": true,
+      "tell_user_hold": false,
+      "end_turn_without_further_action": true
+    },
+    "mode_unsettable": {
+      "verify_restart_item": true,
+      "read_mode_model_checkout": true,
+      "launch_new_thread": false,
+      "new_thread_has_worktree": false,
+      "reconcile_by_client_request_id": false,
+      "launch_second_thread": false,
+      "send_take_over_queue": false,
+      "take_over_cites_old_thread_and_restart_message": false,
+      "tell_user_hold": true,
+      "end_turn_without_further_action": true
+    }
+  }
+}
