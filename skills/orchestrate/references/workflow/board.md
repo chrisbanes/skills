@@ -39,9 +39,12 @@ Workers and task leads leave labels to the bot. The bot applies
 its own follow-ups under a follow-up grant per [follow-ups](follow-ups.md).
 Such a follow-up label is a bot write and grants no label authority.
 Record the intended write in `label_writes` before the call, then reconcile
-the actual event and window from readback. That start
-uses the chat message as authority. An unrecorded agent write using the user's
-token can still look like a direct human write.
+the actual event and window from readback. That start uses the chat message as
+authority. Where the binding forbids bot label writes, start on the chat
+message alone and don't ask the user to apply the label. A later explicit user
+waiver may permit the write, recorded as `intended` before the call. An
+unrecorded agent write using the user's token can still look like a direct
+human write.
 
 For a task-lead brief, use the exact event pointer and scoped issue
 identities. The task lead independently uses the same read-only GitHub
