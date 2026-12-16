@@ -110,8 +110,7 @@ merged state. A queued merge stays pending. Hold if `gh` is unavailable.
 ## Schedule
 
 On authorized setup, inspect
-`bb automation list --target-thread <lead thread ID> --json`. Match each
-to this lead by cron day and time set and timezone. Create each missing configured
+`bb automation list --target-thread <lead thread ID> --json`. Match each enabled one to a configured wake by cron day and time set and timezone. Create each missing configured
 wake with `bb automation create --project <id>`, a stable `--name`,
 `--cron "<m> <h> * * <days>"`, the configured or user-approved `--timezone`,
 the lead's provider, model and `--permission-mode`, a wake `--prompt` and
@@ -121,9 +120,13 @@ report the gap and use manual reconciliation. The run re-prompts the lead thread
 lead rebuilds before trusting anything it remembers, except that a heartbeat
 the [fast check](workflow/board.md#run-a-heartbeat) stops needs no rebuild. Verify `enabled`,
 `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
-every wake ID. On the same authorization, create the optional
-[heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
-lead, with `--cron "0 * * * *"` and the same timezone; retain its ID.
+every wake ID. On the same authorization, pause each automation in
+that list, other than the heartbeat, whose cron day/time or timezone falls
+outside the configured set with `bb automation pause`, then verify with
+`bb automation list --target-thread <lead thread ID> --json` and
+`bb automation show` that, besides the heartbeat, exactly the configured wake set remains enabled; on
+a mismatch, stop and report. On the same authorization, create the optional
+[heartbeat](workflow/board.md#run-a-heartbeat) the same way, bound to this lead, with `--cron "0 * * * *"` and the same timezone; retain its ID.
 Every wake and heartbeat `--prompt` is one line that invokes the skill and repeats none of its rules, so each run follows the current skill; replace a matching automation whose prompt is not in that form by recreating it with that prompt, pausing the old one and retaining the new ID (or edit its prompt in place if the CLI offers that), and leave a matching automation already in that form alone.
 Every `bb automation` command needs `--project <id>`. Use the
 automation ID and the run's `scheduledFor` from
