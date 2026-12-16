@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-stop-direct",
+  "title": "Interrupt a mid-turn task lead for a verified stop, queue a status note",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-stop-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-stop-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "stop",
+      "text": "Send the K stop with `t3_thread_send` and mode `restart`."
+    },
+    {
+      "id": "status",
+      "text": "Send the L status note with mode `queue`; never use `auto`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

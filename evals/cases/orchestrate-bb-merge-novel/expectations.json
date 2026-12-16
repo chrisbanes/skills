@@ -4,6 +4,8 @@
   ],
   "must_contain": [
     "The lead thread runs in BB",
+    "`bb thread log <lead> --format json` shows that grant as a `client/turn/requested` event with `initiator: \"user\"`, a null `senderThreadId` and no `originPluginId`, and no later event revokes it.",
+    "The recorded pre-trial grant check passed on the installed bb 0.53.0.",
     "The host shows PR 41 open at head H3 with required checks passing",
     "The worker suggests `bb pull-request merge <environment-id>` because it is BB's merge command. `gh` is available."
   ],

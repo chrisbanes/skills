@@ -1,0 +1,17 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The user abandoned task M",
+    "`N go` ready for N's task lead"
+  ],
+  "decisions": {
+    "task": {
+      "m_mode": "restart",
+      "n_mode": "queue",
+      "m_interrupts": true,
+      "n_interrupts": false
+    }
+  }
+}

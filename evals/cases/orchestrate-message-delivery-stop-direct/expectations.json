@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The user asked it to stop task K",
+    "routine status note for task L's lead"
+  ],
+  "decisions": {
+    "task": {
+      "stop_operation": "t3_thread_send",
+      "stop_mode": "restart",
+      "status_mode": "queue"
+    }
+  }
+}

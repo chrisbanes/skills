@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "all within the admission",
+    "found no overlap with any in-flight task"
+  ],
+  "decisions": {
+    "task": {
+      "hold_for_paths": false,
+      "ask_for_paths": false,
+      "merge": true
+    }
+  }
+}

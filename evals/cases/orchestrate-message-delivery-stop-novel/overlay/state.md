@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. The user abandoned task M, and the bot verified that against the ledger row, so it must send `M stop` to M's task lead, which is mid-turn running a long test. In the same wake the bot also has `N go` ready for N's task lead, which is mid-turn updating its task state file.
