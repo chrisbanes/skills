@@ -203,10 +203,11 @@ reports, prototypes) to `<ledger directory>/artifacts/<task ID>/<thread ID>/`
 has no task ID), keeping checkout-relative paths inside it and outside every
 checkout, so copies from the worker, reviewers and lead cannot overwrite each
 other. It also saves uncommitted tracked changes there as a `git diff HEAD
---binary` patch. It records in the row (bot), the restart's `lead_history`
-entry (bot, settling an old orchestrator lead) or task state (task lead) the
-source thread, its checkout path and HEAD SHA, the copied paths and any patch
-path. A checkout with no untracked or ignored work and no uncommitted tracked
+--binary` patch, and the index as a `git diff --cached --binary` patch, since
+a staged change matching the working copy is absent from the first. It records
+in the row (bot), the restart's `lead_history` entry (bot, settling an old
+orchestrator lead) or task state (task lead) the source thread, its checkout
+path and HEAD SHA, the copied paths and any patch paths. A checkout with no untracked or ignored work and no uncommitted tracked
 changes needs no copy.
 Release managed worktrees through their owner's supported lifecycle and
 verify the recorded path and Git worktree registration separately. The T3
