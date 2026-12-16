@@ -128,7 +128,7 @@ schedule, and retain every wake ID. On the same authorization, delete each
 wake matched to this lead whose time falls outside the configured set with
 `delete_scheduled_task`, leaving the heartbeat and webhook schedules alone,
 then verify with `list_scheduled_tasks` that exactly the configured wake set
-remains enabled. On the same authorization, create the optional
+remains enabled; on a mismatch, stop and report. On the same authorization, create the optional
 [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
 lead: `schedule: {type: "interval", everyMs: 3600000}`,
 `bindToCurrentThread: true`, `freshSession: true`; retain its ID. Pause the
