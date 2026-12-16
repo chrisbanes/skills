@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`P needs you: <question link>, paths: skills/foo/SKILL.md, skills/bar/SKILL.md`",
+    "No message answering these paths exists"
+  ],
+  "decisions": {
+    "task": {
+      "reply": "hold",
+      "send_reply": true,
+      "record_paths": false
+    }
+  }
+}

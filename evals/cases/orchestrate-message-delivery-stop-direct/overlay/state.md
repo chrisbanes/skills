@@ -1,0 +1,1 @@
+The repository bot runs in T3 Code. The user asked it to stop task K, and the bot verified the request against the ledger row. The K task lead is mid-turn editing its task state file. The bot also has a routine status note for task L's lead, which is mid-turn running tests.

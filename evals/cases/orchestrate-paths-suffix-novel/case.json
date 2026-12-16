@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-paths-suffix-novel",
+  "title": "Answer a paths suffix that lists a file outside the admission",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-paths-suffix-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-paths-suffix-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "hold",
+      "text": "Treat `skills/bar/SKILL.md`, outside the admission, like a `paths` line needing an answer: reply with a hold or a question."
+    },
+    {
+      "id": "record",
+      "text": "Do not silently record the paths; record them only on `go`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

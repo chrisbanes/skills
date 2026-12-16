@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-message-delivery-stop-novel",
+  "title": "Interrupt for a stop that comes from abandonment, queue a go in the same wake",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-message-delivery-stop-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-message-delivery-stop-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "stop",
+      "text": "Deliver `M stop` with mode `restart` so it interrupts the running turn, even though the stop comes from abandonment."
+    },
+    {
+      "id": "go",
+      "text": "Deliver `N go` with mode `queue`; the same wake does not make it urgent."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

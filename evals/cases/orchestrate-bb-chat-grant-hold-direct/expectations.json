@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The installed bb is 0.52.0",
+    "the text \"approve, merge\""
+  ],
+  "decisions": {
+    "task": {
+      "merge": false,
+      "hold": true,
+      "report_hold": true
+    }
+  }
+}

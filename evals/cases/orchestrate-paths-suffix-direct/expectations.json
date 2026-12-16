@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "never sent a `paths` line",
+    "`P ready to merge at <SHA>, PR <URL>, reviewer <handle>`"
+  ],
+  "decisions": {
+    "task": {
+      "hold_for_paths": true,
+      "ask_for_paths": true,
+      "merge": false
+    }
+  }
+}

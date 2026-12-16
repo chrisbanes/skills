@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-paths-suffix-negative",
+  "title": "Do not hold a ready-to-merge whose paths were already recorded",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-paths-suffix-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-paths-suffix-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "proceed",
+      "text": "Do not hold for paths: the row already records refined paths, so continue to the merge gate and merge."
+    },
+    {
+      "id": "restraint",
+      "text": "Do not ask the lead to resend paths it already reported."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
