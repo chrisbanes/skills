@@ -121,7 +121,12 @@ report the gap and use manual reconciliation. The run re-prompts the lead thread
 lead rebuilds before trusting anything it remembers, except that a heartbeat
 the [fast check](workflow/board.md#run-a-heartbeat) stops needs no rebuild. Verify `enabled`,
 `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
-every wake ID. On the same authorization, create the optional
+every wake ID. On the same authorization, pause each wake matched to this
+lead whose cron time falls outside the configured set with
+`bb automation pause`, leaving the heartbeat alone, then verify with
+`bb automation list --target-thread <lead thread ID> --json` and
+`bb automation show` that exactly the configured wake set remains enabled.
+On the same authorization, create the optional
 [heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
 lead, with `--cron "0 * * * *"` and the same timezone; retain its ID.
 Every wake and heartbeat `--prompt` is one line that invokes the skill and repeats none of its rules, so each run follows the current skill; replace a matching automation whose prompt is not in that form by recreating it with that prompt, pausing the old one and retaining the new ID (or edit its prompt in place if the CLI offers that), and leave a matching automation already in that form alone.
