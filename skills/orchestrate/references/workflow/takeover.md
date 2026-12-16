@@ -158,5 +158,7 @@ answers them.
    `t3_thread_update` and unpin it with `t3_thread_organize`.
 2. Rename this thread `🤖 <repo> Orchestrator` and pin it.
 3. Archive the old thread last, then read it with `t3_thread_read`. If it
-   can't be read, unarchive it and settle it instead, so carried grants stay
-   verifiable. Read the result back.
+   can't be read, unarchive it; if it has its own worktree, copy its work per
+   [Retire](../t3-code-operations.md#retire), otherwise record `no own
+   checkout` in the restart's `lead_history` entry; then settle it, so
+   carried grants stay verifiable. Read the result back.
