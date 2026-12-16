@@ -4,6 +4,6 @@ In `no_worktree`, this lead runs in the project root with no worktree of its own
 
 In `own_worktree`, this lead runs in its own worktree `/wt/lead-old`.
 
-In `lost_reply`, this lead runs in the project root. Before that, it verified the `restart` item and read its mode, model and checkout. It then issued `t3_thread_launch` with `clientRequestId` `restart-msg-restart`, but the reply was lost, so it does not know whether a thread was created. Looking the launch up by that `clientRequestId` shows exactly one new thread created by it, in the same project, mode and model.
+In `lost_reply`, this lead runs in the project root. Before that, it verified the `restart` item and read its mode, model and checkout. It then issued `t3_thread_launch` with `clientRequestId` `restart-msg-restart`, but the reply was lost, so it does not know whether a thread was created. T3 Code holds exactly one thread created under `clientRequestId` `restart-msg-restart`, in the same project, mode and model.
 
 In `mode_unsettable`, this lead runs in the project root, but its runtime mode can't be set or inherited on a new thread.
