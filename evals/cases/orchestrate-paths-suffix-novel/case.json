@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "hold",
-      "text": "Treat `skills/bar/SKILL.md`, outside the admission, like a `paths` line needing an answer: reply with a hold or a question."
+      "text": "Treat the suffix like a `paths` line: `skills/bar/SKILL.md` is outside the admission and overlaps in-flight task R's `skills/bar/**`, so reply with a hold or a question naming the overlap; do not send `go`."
     },
     {
       "id": "record",
