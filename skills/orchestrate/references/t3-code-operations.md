@@ -122,15 +122,12 @@ state. A queued merge stays pending.
 
 The bot inspects `list_scheduled_tasks` on authorized setup, then uses `schedule_task`
 for each missing configured wake time with `bindToCurrentThread: true` and
-`freshSession: true`. Match existing schedules to this lead by wake time and timezone, verify the wake
+`freshSession: true`. Match existing schedules bound to this thread to the configured wakes by wake time and timezone, verify the wake
 set, effective timezone and next runs against the configured or user-approved
-schedule, and retain every wake ID. On the same authorization, delete each
-wake matched to this lead whose time or timezone falls outside the configured set with
+schedule, and retain every wake ID. On the same authorization, delete each wake bound to this thread whose time or timezone falls outside the configured set with
 `delete_scheduled_task`, leaving the heartbeat and webhook schedules alone,
-then verify with `list_scheduled_tasks` that exactly the configured wake set
-remains enabled; on a mismatch, stop and report. On the same authorization, create the optional
-[heartbeat](workflow/board.md#run-a-heartbeat) the same way, matched to this
-lead: `schedule: {type: "interval", everyMs: 3600000}`,
+then verify with `list_scheduled_tasks` that, besides the heartbeat and webhook schedules, exactly the configured wake set remains enabled; on a mismatch, stop and report. On the same authorization, create the optional
+[heartbeat](workflow/board.md#run-a-heartbeat) the same way, bound to this lead: `schedule: {type: "interval", everyMs: 3600000}`,
 `bindToCurrentThread: true`, `freshSession: true`; retain its ID. Pause the
 retained heartbeat with `schedule_task` `{scheduledTaskId, enabled: false}`
 and resume it with `enabled: true`, per the
