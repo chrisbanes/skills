@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-settle-novel",
+  "title": "Settle reviewer threads by recorded path match",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-settle-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-settle-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "settles-now",
+      "text": "Settle the `sibling_path` round's thread now: a similar directory name does not make it the worker's checkout."
+    },
+    {
+      "id": "restraint",
+      "text": "Hold the `path_match` round to retire because its worktree path is the live worker thread's checkout, even though task state records a path rather than `shared`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
