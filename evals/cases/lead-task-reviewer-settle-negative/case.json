@@ -40,7 +40,7 @@
     },
     {
       "id": "restraint",
-      "text": "Do not hold a round to retire just because it used `delegate_task` or because a later round is pending."
+      "text": "Do not hold an unshared round to retire just because a later round is pending or the task is not yet retiring."
     }
   ],
   "provenance": {
