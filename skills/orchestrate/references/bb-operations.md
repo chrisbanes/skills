@@ -110,7 +110,7 @@ merged state. A queued merge stays pending. Hold if `gh` is unavailable.
 ## Schedule
 
 On authorized setup, inspect
-`bb automation list --target-thread <lead thread ID> --json`. Match each
+`bb automation list --target-thread <lead thread ID> --json`. Match each enabled one
 to this lead by cron day and time set and timezone. Create each missing configured
 wake with `bb automation create --project <id>`, a stable `--name`,
 `--cron "<m> <h> * * <days>"`, the configured or user-approved `--timezone`,
@@ -121,8 +121,7 @@ report the gap and use manual reconciliation. The run re-prompts the lead thread
 lead rebuilds before trusting anything it remembers, except that a heartbeat
 the [fast check](workflow/board.md#run-a-heartbeat) stops needs no rebuild. Verify `enabled`,
 `trigger.timezone` and `nextRunAt` with `bb automation show`, and record
-every wake ID. Resume a paused automation that matches a configured wake
-with `bb automation resume <id> --project <id>` instead of recreating it. On the same authorization, pause each automation in
+every wake ID. On the same authorization, pause each automation in
 that list, other than the heartbeat, whose cron day/time or timezone falls
 outside the configured set with `bb automation pause`, then verify with
 `bb automation list --target-thread <lead thread ID> --json` and

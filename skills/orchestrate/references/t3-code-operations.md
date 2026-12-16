@@ -122,10 +122,10 @@ state. A queued merge stays pending.
 
 The bot inspects `list_scheduled_tasks` on authorized setup, then uses `schedule_task`
 for each missing configured wake time with `bindToCurrentThread: true` and
-`freshSession: true`. Match existing schedules to this lead, verify the wake
+`freshSession: true`. Match existing schedules to this lead by wake time and timezone, verify the wake
 set, effective timezone and next runs against the configured or user-approved
 schedule, and retain every wake ID. On the same authorization, delete each
-wake matched to this lead whose time falls outside the configured set with
+wake matched to this lead whose time or timezone falls outside the configured set with
 `delete_scheduled_task`, leaving the heartbeat and webhook schedules alone,
 then verify with `list_scheduled_tasks` that exactly the configured wake set
 remains enabled; on a mismatch, stop and report. On the same authorization, create the optional
