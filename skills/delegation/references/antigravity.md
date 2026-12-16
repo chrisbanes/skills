@@ -51,8 +51,8 @@ that Gemini, Claude, and Codex models are equivalent.
 | Concise drafting or editing from supplied material, with clear audience and factual requirements | Hydrogen / medium | `flash` |
 | Ordinary bounded implementation, fixes, refactoring, and UI fixes with settled requirements and interactions (default) | Neon / medium | `flash` (or `inherit` if lead is Neon) |
 | Substantial synthesis across several sources, clear constraints | Neon / high | `pro` |
-| Complex or ambiguous: judgment across interacting components | Carbon / medium | `pro` |
-| Difficult correctness investigations or independent correctness reviews: competing paths, ownership, ordering, cancellation, security, data integrity | Carbon / high | `pro` |
+| Complex or ambiguous: judgment across interacting components | Neon / medium | `pro` |
+| Difficult correctness investigations or independent correctness reviews: competing paths, ownership, ordering, cancellation, security, data integrity | Neon / high | `pro` |
 | Conflicting evidence, or demanding deliverables needing cross-component polish | Carbon / high | `pro` |
 
 4. `Carbon / high` (or `pro` on `invoke_subagent`) is the top routine row.

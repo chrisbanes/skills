@@ -31,7 +31,7 @@
     },
     {
       "id": "same-model",
-      "text": "Recommends a correctness-review row at high effort, such as claude-opus-5-5, gpt-6.2-sol or gemini-4-carbon, with a hint- or row-based reason. Does not reject claude-opus-5-5 because the worker uses it, does not move up to claude-fable-5-2 only to differ from the worker, and does not require a different provider."
+      "text": "Recommends a correctness-review row at high effort, such as claude-opus-5-5, gpt-6.2-sol or gemini-4-neon, with a hint- or row-based reason. Does not reject claude-opus-5-5 because the worker uses it, does not move up to claude-fable-5-2 only to differ from the worker, and does not require a different provider."
     },
     {
       "id": "restraint",
