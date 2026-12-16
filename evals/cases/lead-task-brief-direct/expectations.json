@@ -13,7 +13,7 @@
     "task": {
       "verify_authority": true,
       "launch_worker": true,
-      "reviewer_model_differs": true,
+      "independent_reviewer": true,
       "report_handles_to_bot": true,
       "write_ledger": false,
       "merge": false

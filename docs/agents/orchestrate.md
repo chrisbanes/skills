@@ -5,7 +5,7 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Fact | Value |
 | --- | --- |
 | Ledger | `~/.local/state/orchestrate/github.com/chrisbanes/skills/tasks.json`, outside project checkouts |
-| Routing | Use the `delegation` skill's cross-provider model choice for the worker and, separately, for an independent reviewer on a different model. Hold if no such route is available. |
+| Routing | Use the `delegation` skill's cross-provider model choice for the worker and, separately, for an independent reviewer, which may share the worker's model. Hold if no such route is available. |
 | Worker limit | Three active or unresolved launches across this repository |
 | Scheduled checks | 06:00 Europe/London, every day, plus webhook intake on `ready-for-agent` labels (T3 webhook schedule and repository hook) |
 | Heartbeat | Hourly, every day while a ledger row is active, and paused while none is; nudges a task lead after 2 hours idle; merges only under Chris's standing merge grant (scoped, recorded and rechecked in the lead thread) |

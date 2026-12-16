@@ -6,8 +6,8 @@ The worker implements, checks and commits locally,
 then returns `branch <name>, head <SHA>, local checks <state>`. On the
 worker-started route, it sends that handback after `ship` with
 `, reviewer <verbatim handle>` appended. Put one
-independent read-only review task in the plan or bounded brief. Name a
-different model from the worker. Follow
+independent read-only review task in the plan or bounded brief. It may
+share the worker's model. Follow
 [review checks and relay](../../../lead-task/references/review.md) for the brief,
 behavioral review, routing and any lead relay required by the worker runtime.
 Require a SHA-bound `ship`, `fix-first` or `rethink`.

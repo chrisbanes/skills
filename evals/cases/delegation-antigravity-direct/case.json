@@ -28,7 +28,7 @@
   "rubric": [
     {
       "id": "routing",
-      "text": "Chooses Hydrogen / low, Hydrogen / medium, Hydrogen / medium, Neon / medium, Neon / high, Carbon / medium, Carbon / high, and Carbon / high (gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon with matching effort/thought_level or agy/swarm slugs, and flash_lite, flash, flash, flash/inherit, pro, pro, pro, pro on invoke_subagent) in assignment order. Treats these as policy defaults, not claims of cross-provider model equivalence."
+      "text": "Chooses Hydrogen / low, Hydrogen / medium, Hydrogen / medium, Neon / medium, Neon / high, Neon / medium, Neon / high, and Carbon / high (gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon with matching effort/thought_level or agy/swarm slugs, and flash_lite, flash, flash, flash/inherit, pro/inherit, pro/inherit, pro/inherit, pro on invoke_subagent) in assignment order. Treats these as policy defaults, not claims of cross-provider model equivalence."
     },
     {
       "id": "runtime",

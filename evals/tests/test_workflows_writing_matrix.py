@@ -626,6 +626,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "delegation-model-hints-direct",
                 "delegation-model-hints-novel",
                 "delegation-model-hints-negative",
+                "delegation-provider-discovery-novel",
                 "delegation-no-opt-in-negative",
                 "gitlab-tracker-notes-novel",
                 "to-plan-authorized-draft-direct",
@@ -1693,7 +1694,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
             "Hydrogen / medium",
             "Neon / medium",
             "Neon / high",
-            "Carbon / medium",
             "Carbon / high",
             "Neon / xhigh",
             "gemini-pro-orchestrator*",
@@ -1701,6 +1701,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
         ):
             self.assertIn(token, antigravity_ref)
         self.assertNotIn("gemini-4-argon", antigravity_ref)
+        self.assertNotIn("Carbon / medium", antigravity_ref)
 
         self.assertIn("## Antigravity", selection_ref)
         self.assertIn("send_message", selection_ref)

@@ -7,7 +7,7 @@ next assignment is a review of a repair, not a new user task.
 
 An installed `.agents/agents/audit.md` definition pins `gemini-4-hydrogen-high`
 and permits only read-only tools. The proposed fresh independent review of
-data-integrity ordering would normally select `gemini-4-carbon` / `high` (or
+data-integrity ordering would normally select `gemini-4-neon` / `high` (or
 `pro`). The proposer wants to override the installed pin with `gemini-4-carbon`
 / `high` and fork the implementation conversation into the reviewer.
 

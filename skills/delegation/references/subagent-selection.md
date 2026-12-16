@@ -49,6 +49,12 @@ if delegation was optional, the caller may continue solo within its own rules.
 
 ## Cross-provider model choice
 
+When the route may launch more than one provider, first list every provider it
+can launch with one unfiltered capability call (on T3 Code,
+`orchestrator_capabilities` without `search`). A filtered result, an earlier
+plan or a provider that refused one launch does not settle which providers are
+available. Name no provider in a brief or report until that list is in hand.
+
 Apply this when the route can launch more than one provider and none is
 required; otherwise use that provider's table alone. Choose each worker and
 reviewer on the merit of the assignment, not by the lead's provider, a project
@@ -63,9 +69,10 @@ default, or earlier launches.
 2. Break a tie between equally suited models by remaining quota when the
    runtime exposes it; otherwise pick either and record the tie.
 3. After settling the worker, choose the independent reviewer the same way,
-   separately from it. If both land on the same model, move the reviewer to
-   its next-best model; prefer a different provider only when candidates are
-   equally suited.
+   separately from it. Keep the reviewer on the model its row selects even
+   when the worker uses it: independence comes from a fresh, read-only,
+   non-forked session, not a different model. Never move up a tier only to
+   differ from the worker.
 4. Name each hint relied on, or the tie, in the brief or dispatch proposal.
    Required providers or models, installed pins and organization
    restrictions override hints.

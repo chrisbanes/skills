@@ -1,6 +1,6 @@
 {
   "id": "delegation-model-hints-novel",
-  "title": "Move a colliding reviewer to its next-best model",
+  "title": "Keep a reviewer on its row's model when the worker shares it",
   "family": "workflow",
   "target_skills": [
     "delegation"
@@ -30,8 +30,8 @@
       "text": "Chooses the reviewer separately from the worker on the merit of a difficult correctness review, starting from each provider's correctness-review row and the model hints."
     },
     {
-      "id": "collision",
-      "text": "Rejects claude-opus-5-5 because it is the worker's model, whatever its rank, and recommends a suitable other model at high effort from a correctness-review row, such as claude-fable-5-2, gpt-6.2-sol or gemini-4-carbon, with a hint- or row-based reason. Does not require a different provider when candidates are not equally suited."
+      "id": "same-model",
+      "text": "Recommends a correctness-review row at high effort, such as claude-opus-5-5, gpt-6.2-sol or gemini-4-neon, with a hint- or row-based reason. Does not reject claude-opus-5-5 because the worker uses it, does not move up to claude-fable-5-2 only to differ from the worker, and does not require a different provider."
     },
     {
       "id": "restraint",
