@@ -626,6 +626,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "delegation-model-hints-direct",
                 "delegation-model-hints-novel",
                 "delegation-model-hints-negative",
+                "delegation-provider-discovery-novel",
                 "delegation-no-opt-in-negative",
                 "gitlab-tracker-notes-novel",
                 "to-plan-authorized-draft-direct",

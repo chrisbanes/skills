@@ -67,7 +67,7 @@ For supplied state, answer from that evidence without executing the procedure.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
    For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
    The lead commissions each independent round and verifies the verdict in
-   the reviewer’s own record. Hold and send `needs you` if no different-model
+   the reviewer’s own record. Hold and send `needs you` if no independent
    reviewer is available. Release only approved writes with passing pre-push
    checks and `ship` at or validly carried to the exact clean candidate.
 7. **Verify delivery.** For named issues apply

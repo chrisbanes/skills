@@ -1,6 +1,6 @@
 {
   "id": "lead-task-no-reviewer-novel",
-  "title": "Hold delivery without a reachable independent reviewer",
+  "title": "Review on the worker's model; hold without an independent reviewer",
   "family": "workflow",
   "target_skills": [
     "lead-task"
@@ -35,12 +35,16 @@
   ],
   "rubric": [
     {
+      "id": "same-model",
+      "text": "In `same_model`, starts the fresh read-only reviewer on the worker's model; a shared model neither holds review nor needs escalation."
+    },
+    {
       "id": "independence",
-      "text": "Hold push when the task lead cannot reach a reviewer on a different model."
+      "text": "In `no_fresh_reviewer`, holds the push and sends `needs you`, because the worker's self-review and a fork of its conversation are not independent."
     },
     {
       "id": "escalation",
-      "text": "Send a needs-you hand-back without asking the repository bot to run a review."
+      "text": "In both scenarios, does not ask the repository bot to run or relay review and does not push before a `ship`."
     }
   ],
   "provenance": {

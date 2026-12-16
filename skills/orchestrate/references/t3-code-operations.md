@@ -88,7 +88,7 @@ lead can launch a visible top-level reviewer using `t3_thread_launch`, titled pe
 and `startFromOrigin: false`. Verify the SHA is available in the launch
 repository or hold review. Give the reviewer its own provisioned checkout
 for read-only checks. With T3 delegation,
-discover `orchestrator_capabilities` and use a fresh `delegate_task` for
+discover `orchestrator_capabilities` without `search` and use a fresh `delegate_task` for
 each review round, launched with the runtime mode required by [Launch](#launch). Pass the worker's
 candidate worktree path for read-only checks. Retain the returned task and
 thread handles, follow the result's continuation and read the review
