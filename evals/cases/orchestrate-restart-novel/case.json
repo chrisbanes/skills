@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-restart-novel",
+  "title": "Restart edge cases: old-lead hand-back and unreadable own worktree",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-restart-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-restart-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "old-lead-inspect",
+      "text": "After sending the take-over, the old lead only inspects: it does not merge on the standing grant, does not reply to or release task lead E, and leaves the ledger and schedules to the new lead."
+    },
+    {
+      "id": "copy-before-settle",
+      "text": "When the archived old thread can't be read and has its own worktree, unarchive it and copy its untracked `.scratch/` files to the ledger artifacts directory for that thread, outside every checkout, before settling. A clean tracked tree needs no patch."
+    },
+    {
+      "id": "record",
+      "text": "Record the copied paths and source checkout in the restart's `lead_history` entry, not `no own checkout`, then settle the old thread and read the result back."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
