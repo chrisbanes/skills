@@ -49,8 +49,8 @@ if delegation was optional, the caller may continue solo within its own rules.
 
 ## Cross-provider model choice
 
-Before choosing any worker or reviewer, list every provider the route can
-launch with one unfiltered capability call (on T3 Code,
+When the route may launch more than one provider, first list every provider it
+can launch with one unfiltered capability call (on T3 Code,
 `orchestrator_capabilities` without `search`). A filtered result, an earlier
 plan or a provider that refused one launch does not settle which providers are
 available. Name no provider in a brief or report until that list is in hand.
