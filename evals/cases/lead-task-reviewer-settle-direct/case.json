@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-settle-direct",
+  "title": "Settle reviewer threads by checkout sharing",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-settle-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-settle-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "settles-now",
+      "text": "Settle a round's thread now, once its verdict is recorded, when its checkout is separate and no other live thread uses it."
+    },
+    {
+      "id": "restraint",
+      "text": "Hold a round whose thread shares another live thread's checkout until task retire; do not settle it now."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
