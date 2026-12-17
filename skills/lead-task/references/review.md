@@ -13,8 +13,7 @@ Include retrievable links to the [method](behavioral-review.md), [carry rule](#c
 and [round escalation](#escalate-review-rounds) in the plan or brief.
 
 Have the task lead commission a fresh independent read-only reviewer,
-preferring another provider per delegation; it may share the worker's model
-when it falls back. Supply the inputs under Plan the review.
+routed per Plan the review. Supply the inputs under Plan the review.
 Require coverage, findings and a SHA-bound `ship`, `fix-first` or `rethink`.
 Return repairs to their original owner. Apply the recheck and escalation rules
 below. Gate push, publication of the change and acceptance on `ship` at the

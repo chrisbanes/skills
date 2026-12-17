@@ -74,9 +74,11 @@ worker's.
    from it. Prefer a provider other than the worker's, and take that
    provider's correctness-review row (model and effort), when it is usable for
    the route: enabled in the unfiltered list, a catalog model, supports the
-   required runtime mode, and the launch is accepted. This is a preference,
-   not a requirement. Otherwise keep the worker's provider and the model its
-   row selects, even when the worker uses that model, and record the fallback
+   required runtime mode, and the launch is accepted. When several such
+   providers are usable, choose among them as in steps 1 and 2. This is a
+   preference, not a requirement. Otherwise keep the worker's provider and the
+   model and effort its correctness-review row selects, even when the worker
+   uses that model, and record the fallback
    reason (for example no other provider enabled, mode unsupported, launch
    refused or failed, or a required provider or pin). Independence comes from
    a fresh, read-only, non-forked session; a fallback never holds the review.
