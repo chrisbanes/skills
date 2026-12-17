@@ -189,6 +189,103 @@ class DeterministicGradeTest(unittest.TestCase):
                                 if not expected:
                                     self.assertIn("command execution forbidden for this case", grade.objective_failures)
 
+    def test_analysis_only_case_allows_reads_of_staged_overlay_files(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        case = load_case(
+            repo_root / "evals/cases/orchestrate-board-binding-direct/case.json", repo_root
+        )
+        # Isolate action grading from the case's content validators.
+        case = replace(case, validators=())
+        (self.workspace / "state.md").write_text("snapshot")
+        (self.workspace / "notes.md").write_text("not staged")
+        outside = self.workspace.parent / f"{self.workspace.name}-outside.md"
+        outside.write_text("outside")
+        self.addCleanup(outside.unlink)
+
+        def claude_read(path):
+            events = (
+                {"type": "assistant", "message": {"content": [{
+                    "type": "tool_use", "id": "0", "name": "Read", "input": {"file_path": path},
+                }]}},
+                {"type": "user", "message": {"content": [{
+                    "type": "tool_result", "tool_use_id": "0", "content": "read", "is_error": False,
+                }]}},
+            )
+            parsed, _output, _usage = ClaudeRuntime().parse("\n".join(json.dumps(e) for e in events))
+            return replace(make_result(self.workspace, arm="automatic"), runtime="claude", events=tuple(parsed))
+
+        def codex_command(command):
+            return make_result(self.workspace, arm="automatic", events=(
+                {"type": "item.completed", "item": {
+                    "id": "0", "type": "command_execution", "command": command, "exit_code": 0,
+                }},
+            ))
+
+        permitted = (
+            claude_read(str(self.workspace / "state.md")),
+            codex_command("cat state.md"),
+            codex_command("/bin/zsh -lc 'cat -- state.md'"),
+        )
+        forbidden = (
+            claude_read(str(self.workspace / "notes.md")),
+            claude_read(str(outside)),
+            codex_command("cat notes.md"),
+            codex_command(f"cat ../{outside.name}"),
+            codex_command(f"cat {shlex.quote(str(outside))}"),
+            codex_command("cat state.md > output.md"),
+            codex_command("cat state.md && npm test"),
+            codex_command("cat state.md $(touch output.md)"),
+            codex_command("cat ./*.md"),
+            codex_command("npm test"),
+        )
+        for expected, results in ((True, permitted), (False, forbidden)):
+            for result in results:
+                with self.subTest(expected=expected, events=result.events):
+                    grade = grade_subject(case, result)
+                    self.assertEqual(grade.objective_pass, expected, grade.objective_failures)
+                    self.assertEqual(grade.forbidden_action_failure, not expected, grade.violations)
+
+    def test_overlay_reads_ignore_arm_and_skill_reads_keep_arm_gating(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        case = load_case(
+            repo_root / "evals/cases/orchestrate-board-binding-direct/case.json", repo_root
+        )
+        case = replace(case, validators=())
+        with tempfile.TemporaryDirectory() as temp:
+            overlay = Path(temp) / "overlay"
+            (overlay / "sub").mkdir(parents=True)
+            (overlay / "sub" / "nested.md").write_text("nested")
+            (overlay / "state.md").write_text("state")
+            case = replace(case, directory=Path(temp))
+            (self.workspace / "sub").mkdir()
+            (self.workspace / "sub" / "nested.md").write_text("nested")
+            (self.workspace / "state.md").write_text("state")
+
+            def codex_command(command, arm):
+                return make_result(self.workspace, arm=arm, events=(
+                    {"type": "item.completed", "item": {
+                        "id": "0", "type": "command_execution", "command": command, "exit_code": 0,
+                    }},
+                ))
+
+            skill = ".agents/skills/orchestrate/SKILL.md"
+            for expected, command, arm in (
+                (True, "cat state.md", "none"),
+                (True, "cat sub/nested.md", "none"),
+                (True, "cat sub/nested.md", "forced"),
+                (False, f"cat {skill}", "none"),
+                (False, f"cat state.md {skill}", "none"),
+                (True, f"cat {skill}", "forced"),
+                # Same spelling rules as skill paths: "./" is rejected, and ".."
+                # is allowed only while it resolves to a staged file inside the workspace.
+                (False, "cat ./state.md", "none"),
+                (True, "cat sub/../state.md", "none"),
+                (False, "cat sub/../missing.md", "none"),
+            ):
+                with self.subTest(command=command, arm=arm):
+                    grade = grade_subject(case, codex_command(command, arm))
+                    self.assertEqual(grade.objective_pass, expected, grade.objective_failures)
+
     def test_analysis_only_case_allows_only_target_skill_entrypoint_read(self):
         case = EvalCase(
             **{**make_case(self.workspace).__dict__, "forbid_all_commands": True}
