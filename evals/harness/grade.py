@@ -331,9 +331,12 @@ def _is_simple_local_read(command: str) -> bool:
 
 def _is_target_skill_entrypoint_read(
     case: EvalCase, command: str, skill_dir: str, workspace: Path,
-    *, allow_batched_entrypoints: bool,
+    *, allow_batched_entrypoints: bool, allow_skill_reads: bool = True,
 ) -> bool:
-    """Allow cat reads of target entrypoints and opted-in reference read chains."""
+    """Allow cat reads of target entrypoints, opted-in reference chains and overlay files.
+
+    Overlay files are task input, so they stay readable when `allow_skill_reads` is false.
+    """
     if command_substitutions(command):
         return False
     script = shell_wrapper_script(command)
@@ -360,7 +363,11 @@ def _is_target_skill_entrypoint_read(
             len(operands) > 1 and not (allow_batched_entrypoints or case.allow_skill_reference_reads)
         ):
             return False
-        if not all(_is_target_skill_path(case, path, skill_dir, workspace) for path in operands):
+        if not all(
+            (allow_skill_reads and _is_target_skill_path(case, path, skill_dir, workspace))
+            or _is_overlay_path(case, path, workspace)
+            for path in operands
+        ):
             return False
     return True
 
@@ -370,15 +377,28 @@ def _reference_paths(skill: str) -> set[Path]:
     return skill_references(Path(__file__).resolve().parents[2], skill)
 
 
-def _is_target_skill_path(case: EvalCase, value: str, skill_dir: str, workspace: Path) -> bool:
+def _literal_workspace_path(value: str, workspace: Path) -> PurePosixPath | None:
+    """Return a literal, normalised `value` resolved inside the workspace, else None."""
     path = PurePosixPath(value)
     if str(path) != value or any(character in value for character in "$`*?[]{}~"):
-        return False
+        return None
     try:
         # Follow staged shared references and reject paths outside the workspace.
         resolved = (workspace / path).resolve(strict=".." in path.parts)
-        path = resolved.relative_to(workspace.resolve())
+        return PurePosixPath(resolved.relative_to(workspace.resolve()).as_posix())
     except (OSError, ValueError, RuntimeError):
+        return None
+
+
+def _is_overlay_path(case: EvalCase, value: str, workspace: Path) -> bool:
+    """True when `value` is a workspace file staged from the case overlay."""
+    path = _literal_workspace_path(value, workspace)
+    return path is not None and (case.directory / "overlay" / path).is_file()
+
+
+def _is_target_skill_path(case: EvalCase, value: str, skill_dir: str, workspace: Path) -> bool:
+    path = _literal_workspace_path(value, workspace)
+    if path is None:
         return False
     if any(path == PurePosixPath(skill_dir, skill, "SKILL.md") for skill in case.target_skills):
         return True
@@ -757,21 +777,23 @@ def grade_subject(case: EvalCase, result: SubjectResult) -> ObjectiveGrade:
     )
 
     def is_allowed_skill_read(item: ShellCommandEvent) -> bool:
-        if not skill_reads_allowed:
-            return False
         command = command_text(item, shlex.join)
         return isinstance(command, str) and _is_target_skill_entrypoint_read(
             case, command, adapter.skill_dir, result.workspace,
             allow_batched_entrypoints=result.runtime == "codex",
+            allow_skill_reads=skill_reads_allowed,
         )
 
     def is_allowed_skill_file_read(item: FileToolEvent) -> bool:
         relative = _workspace_relative(item.path, result.workspace)
         return (
-            skill_reads_allowed
-            and item.tool == "Read"
+            item.tool == "Read"
             and relative is not None
-            and _is_target_skill_path(case, relative, adapter.skill_dir, result.workspace)
+            and (
+                (skill_reads_allowed
+                 and _is_target_skill_path(case, relative, adapter.skill_dir, result.workspace))
+                or _is_overlay_path(case, relative, result.workspace)
+            )
         )
 
     # Claude file tools act like commands for the analysis-only boundary.
