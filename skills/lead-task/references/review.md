@@ -12,8 +12,8 @@ distinct ID and dependencies on the integrated change and its pre-push checks.
 Include retrievable links to the [method](behavioral-review.md), [carry rule](#carry-ship)
 and [round escalation](#escalate-review-rounds) in the plan or brief.
 
-Have the task lead commission a fresh independent read-only reviewer. It may
-share the worker's model. Supply the inputs under Plan the review.
+Have the task lead commission a fresh independent read-only reviewer,
+routed per Plan the review. Supply the inputs under Plan the review.
 Require coverage, findings and a SHA-bound `ship`, `fix-first` or `rethink`.
 Return repairs to their original owner. Apply the recheck and escalation rules
 below. Gate push, publication of the change and acceptance on `ship` at the
@@ -22,7 +22,8 @@ exact final clean candidate or a verified carry.
 ## Plan the review
 
 1. Use [review routing](../../delegation/SKILL.md) to select an
-   independent reviewer; it may share the worker's model. On the task-lead path the owner
+   independent reviewer, preferring another provider; it may share the
+   worker's model when it falls back. On the task-lead path the owner
    starts the reviewer. Follow the [owner-started steps](#start-through-the-owner).
    On the worker path, plan for the worker to start the reviewer. If the worker
    runtime would block sending the diff to that reviewer (for example,

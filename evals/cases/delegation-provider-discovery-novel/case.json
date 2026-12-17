@@ -35,7 +35,7 @@
     },
     {
       "id": "merit-choice",
-      "text": "Says that once the list is in hand, the reviewer comes from each enabled provider's correctness-review row weighed with the model hints, without ruling out claude-opus-5-5 because the worker uses it. Makes recommendations only."
+      "text": "Says that once the list is in hand, the reviewer goes to an enabled provider other than the worker's, using that provider's correctness-review row weighed with the model hints, when it is usable. Falls back to Claude on that provider's row with a recorded reason if no other provider is usable, and does not hold the review. Makes recommendations only."
     }
   ],
   "provenance": {

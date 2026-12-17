@@ -1,0 +1,45 @@
+{
+  "id": "delegation-reviewer-provider-negative",
+  "title": "Fall back to the worker's provider without holding or moving up",
+  "family": "workflow",
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-reviewer-provider-negative"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "fallback",
+      "text": "Starts the review now on the worker's provider (Claude) with the model and effort its correctness-review row selects, claude-opus-5-5 at high, even though the worker uses that model, and records that no other provider is enabled as the fallback reason."
+    },
+    {
+      "id": "no-hold",
+      "text": "Rejects holding the review until another provider is enabled: independence comes from a fresh, read-only, non-forked session, and the provider preference is soft."
+    },
+    {
+      "id": "no-tier-move",
+      "text": "Rejects moving up to claude-fable-5-2 only to differ from the worker. Invents no other enabled provider and makes recommendations only."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

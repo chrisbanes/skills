@@ -56,9 +56,11 @@ plan or a provider that refused one launch does not settle which providers are
 available. Name no provider in a brief or report until that list is in hand.
 
 Apply this when the route can launch more than one provider and none is
-required; otherwise use that provider's table alone. Choose each worker and
-reviewer on the merit of the assignment, not by the lead's provider, a project
-default, or earlier launches.
+required; otherwise use that provider's table alone. Choose the worker, and
+the reviewer's model and effort, on the merit of the assignment, not by the
+lead's provider, a project default, or earlier launches. The reviewer's
+provider is the one stated exception: step 3 prefers one other than the
+worker's.
 
 1. For each available provider, take the model and effort from its
    assignment row. Weigh those candidates with the
@@ -68,11 +70,19 @@ default, or earlier launches.
    Use the effort from the chosen provider's assignment row.
 2. Break a tie between equally suited models by remaining quota when the
    runtime exposes it; otherwise pick either and record the tie.
-3. After settling the worker, choose the independent reviewer the same way,
-   separately from it. Keep the reviewer on the model its row selects even
-   when the worker uses it: independence comes from a fresh, read-only,
-   non-forked session, not a different model. Never move up a tier only to
-   differ from the worker.
+3. After settling the worker, choose the independent reviewer separately
+   from it. Prefer a provider other than the worker's, and take that
+   provider's correctness-review row (model and effort), when it is usable for
+   the route: enabled in the unfiltered list, a catalog model, supports the
+   required runtime mode, and the launch is accepted. When several such
+   providers are usable, choose among them as in steps 1 and 2. This is a
+   preference, not a requirement. Otherwise keep the worker's provider and the
+   model and effort its correctness-review row selects, even when the worker
+   uses that model, and record the fallback
+   reason (for example no other provider enabled, mode unsupported, launch
+   refused or failed, or a required provider or pin). Independence comes from
+   a fresh, read-only, non-forked session; a fallback never holds the review.
+   Never move up a tier only to differ from the worker.
 4. Name each hint relied on, or the tie, in the brief or dispatch proposal.
    Required providers or models, installed pins and organization
    restrictions override hints.
