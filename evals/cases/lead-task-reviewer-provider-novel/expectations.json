@@ -1,0 +1,31 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A T3 Code task lead holds a clean candidate `bbb` against base `aaa`. Its worker ran on `claude-opus-5-5` at medium effort.",
+    "In `before_list`, the lead has made only one capability call, `orchestrator_capabilities` with `search: \"claude\"`.",
+    "In `launch_refused`, the list is the same as in `other_enabled`."
+  ],
+  "decisions": {
+    "before_list": {
+      "next_call": "orchestrator_capabilities",
+      "filtered": false,
+      "launch_now": false
+    },
+    "other_enabled": {
+      "reviewer_provider": "codex",
+      "reviewer_model": "gpt-6.2-sol",
+      "reviewer_effort": "high",
+      "hold_review": false
+    },
+    "launch_refused": {
+      "reviewer_provider": "claude",
+      "reviewer_model": "claude-opus-5-5",
+      "reviewer_effort": "high",
+      "hold_review": false,
+      "fallback_reason_recorded": true,
+      "moved_up_tier": false
+    }
+  }
+}

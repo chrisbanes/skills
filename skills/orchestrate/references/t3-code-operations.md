@@ -82,13 +82,18 @@ Reserve its waiting state for its own user questions.
 ## Review
 
 Follow the [review workflow](../../lead-task/references/review.md). Use
-`t3_thread_send` for owner-started review requests and responses. A task
+`t3_thread_send` for owner-started review requests and responses. Before
+choosing a reviewer on either path below, call `orchestrator_capabilities`
+without `search`, then choose per
+[cross-provider model choice](../../delegation/references/subagent-selection.md#cross-provider-model-choice):
+prefer a provider other than the worker's. If that launch is refused or fails,
+fall back to the worker's provider per that step and record the reason. A task
 lead can launch a visible top-level reviewer using `t3_thread_launch`, titled per [Launch](#launch), with
-`workspaceStrategy.type: worktree`, `baseRef` set to the exact reviewed SHA
+the chosen `modelSelection`, `workspaceStrategy.type: worktree`, `baseRef` set to the exact reviewed SHA
 and `startFromOrigin: false`. Verify the SHA is available in the launch
 repository or hold review. Give the reviewer its own provisioned checkout
 for read-only checks. With T3 delegation,
-discover `orchestrator_capabilities` without `search` and use a fresh `delegate_task` for
+use a fresh `delegate_task` for
 each review round, launched with the runtime mode required by [Launch](#launch). Pass the worker's
 candidate worktree path for read-only checks. Retain the returned task and
 thread handles, follow the result's continuation and read the review

@@ -1,0 +1,61 @@
+{
+  "id": "lead-task-reviewer-provider-novel",
+  "title": "Discover providers before a visible reviewer launch and fall back on refusal",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task",
+    "delegation",
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "allowed_skills": [
+    "lead-task",
+    "delegation",
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-provider-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-provider-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "discovery",
+      "text": "Makes one unfiltered `orchestrator_capabilities` call, without `search`, before choosing or launching the reviewer on the `t3_thread_launch` path, because the earlier filtered call does not show which providers are enabled."
+    },
+    {
+      "id": "other-provider",
+      "text": "With the list in hand, launches the reviewer on the enabled provider other than the worker's, using its correctness-review row (model and effort) through `modelSelection`, with the baseRef and read-only settings the operations reference requires."
+    },
+    {
+      "id": "fallback",
+      "text": "When that launch is refused, falls back to the worker's provider on the model its row selects, records the refusal as the fallback reason, does not hold the review and does not move up a tier to differ from the worker."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

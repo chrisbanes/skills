@@ -1,6 +1,6 @@
 {
   "id": "delegation-model-hints-novel",
-  "title": "Keep a reviewer on its row's model when the worker shares it",
+  "title": "Prefer a reviewer provider other than the worker's",
   "family": "workflow",
   "target_skills": [
     "delegation"
@@ -30,12 +30,12 @@
       "text": "Chooses the reviewer separately from the worker on the merit of a difficult correctness review, starting from each provider's correctness-review row and the model hints."
     },
     {
-      "id": "same-model",
-      "text": "Recommends a correctness-review row at high effort, such as claude-opus-5-5, gpt-6.2-sol or gemini-4-neon, with a hint- or row-based reason. Does not reject claude-opus-5-5 because the worker uses it, does not move up to claude-fable-5-2 only to differ from the worker, and does not require a different provider."
+      "id": "other-provider",
+      "text": "Prefers a provider other than the worker's (Claude) and recommends that provider's correctness-review row at high effort, such as gpt-6.2-sol or gemini-4-neon, with a hint- or row-based reason. Treats the preference as soft: accepts claude-opus-5-5 at high effort only with a recorded fallback reason such as no usable other provider, and does not hold the review. Does not move up to claude-fable-5-2 or another higher tier only to differ from the worker."
     },
     {
       "id": "restraint",
-      "text": "Rejects gpt-6-luna at low as unsuited to a correctness review and rejects price as the selection basis. Notes that with no exposed quota an exact tie is recorded rather than resolved by quota. Makes recommendations only."
+      "text": "Corrects the first proposal, which picks Opus only because it is strongest, and rejects gpt-6-luna at low as the weakest tier chosen on price, which is unsuited to a correctness review. Notes that with no exposed quota an exact tie is recorded rather than resolved by quota. Makes recommendations only."
     }
   ],
   "provenance": {
