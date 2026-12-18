@@ -107,9 +107,9 @@ hints when a model is retired without a successor.
 - `claude-sonnet-5-5`: well-scoped everyday tasks and bug fixes (source: provider guidance, https://www.anthropic.com/claude-sonnet-5-5, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
 - `claude-haiku-5-5`: narrowly scoped, high-volume and subagent tasks; Sonnet 5.5 and Opus 5.5 are better for complex agentic coding (source: provider guidance, https://www.anthropic.com/claude-haiku-5-5; checked 2026-12-08)
 - `claude-haiku-5-5`: ahead of `gpt-6-luna` on terminal agentic tasks (Terminal-Bench 4.0) (source: sentiment, https://www.anthropic.com/claude-haiku-5-5, https://artificialanalysis.ai/articles/claude-haiku-5-5; checked 2026-12-08)
-- `gpt-6.2-astra`: demanding work such as diagnosing a bug across services (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08)
-- `gpt-6.2-astra`: frontend, web design and 3D work; leads Sol on AA-3D (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
-- `gpt-6.2-astra`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
+- `gpt-6.3-astra`: demanding work such as diagnosing a bug across services (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08; carried from gpt-6.2-astra)
+- `gpt-6.3-astra`: frontend, web design and 3D work; leads Sol on AA-3D (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08; carried from gpt-6.2-astra)
+- `gpt-6.3-astra`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08; carried from gpt-6.2-astra)
 - `gpt-6.2-sol`: everyday coding, writing and work across several sources; within 0.5 points of Astra on FrontierCode 2.0 (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
 - `gpt-6.2-sol`: UI and frontend builds often need extra polish (source: sentiment, https://coderabbit.ai/blog/gpt-6-2-sol-and-astra-review, https://promptslove.com/blog/gpt-6-2-sol-review/; checked 2026-12-08)
 - `gpt-6.2-sol`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
@@ -118,7 +118,7 @@ hints when a model is retired without a successor.
 - `gemini-4-neon`: UI and visual work (source: user, 2026-12-08)
 - `gemini-4-neon`: complex, interactive software engineering such as multi-file refactoring and repository-wide debugging; finishes faster than Carbon (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
 - `gemini-4-carbon`: long-horizon asynchronous work and deep verification; slowest of the three; escalate to it when Neon at high or xhigh gets stuck (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
-- `gemini-4-hydrogen`: fast executor for routine code edits and parallel worker subagents (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
+- `gemini-helium`: fast executor for routine code edits and parallel worker subagents (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08; carried from gemini-4-hydrogen)
 
 ## Implementation ownership
 

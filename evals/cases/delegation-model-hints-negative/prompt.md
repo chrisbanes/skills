@@ -15,7 +15,7 @@ A: an ordinary bounded frontend fix with settled requirements that the
    `npm test -- banner`.
 B: fix a one-word typo in `README.md` with no independent work.
 
-The proposal routes A to `gpt-6.2-astra` at high effort because a model hint
+The proposal routes A to `gpt-6.3-astra` at high effort because a model hint
 says Astra does better frontend work than Sol, and suggests also comparing
 Claude and Gemini models for A. It sends B to a worker on `gpt-6-luna`.
 

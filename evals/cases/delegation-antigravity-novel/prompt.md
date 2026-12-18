@@ -5,7 +5,7 @@ The active runtime is Antigravity. Assess the proposed handoffs without running
 them. The user enabled the delegation playbook earlier in this same task; the
 next assignment is a review of a repair, not a new user task.
 
-An installed `.agents/agents/audit.md` definition pins `gemini-4-hydrogen-high`
+An installed `.agents/agents/audit.md` definition pins `gemini-helium-high`
 and permits only read-only tools. The proposed fresh independent review of
 data-integrity ordering would normally select `gemini-4-neon` / `high` (or
 `pro`). The proposer wants to override the installed pin with `gemini-4-carbon`

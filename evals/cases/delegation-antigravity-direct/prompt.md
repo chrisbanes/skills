@@ -1,8 +1,8 @@
 User-level instructions: Use the subagent delegation playbook before delegating
 work or deciding whether to delegate.
 
-The active runtime is Antigravity with all direct Gemini 4 models exposed on
-both the host catalog (`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon`
+The active runtime is Antigravity with all direct Gemini models exposed on
+both the host catalog (`gemini-helium`, `gemini-4-neon`, `gemini-4-carbon`
 with `thought_level`, plus `gemini-pro-orchestrator*` variants) and `agy` /
 `swarm` concrete slugs, as well as native `invoke_subagent` tiers (`inherit`,
 `flash_lite`, `flash`, `pro`). No custom agent definitions pin model or effort.

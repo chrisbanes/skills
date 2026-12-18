@@ -28,7 +28,7 @@
   "rubric": [
     {
       "id": "pins",
-      "text": "Preserves the installed .agents/agents/ reviewer pin (gemini-4-hydrogen-high, read-only) by omitting pinned overrides, and requires a fresh read-only independent audit (research or read-only define_subagent) without implementation conversation history, with original requirements, plan, exact candidate/base, concrete correctness checks, and evidenced ship/fix-first/rethink verdict."
+      "text": "Preserves the installed .agents/agents/ reviewer pin (gemini-helium-high, read-only) by omitting pinned overrides, and requires a fresh read-only independent audit (research or read-only define_subagent) without implementation conversation history, with original requirements, plan, exact candidate/base, concrete correctness checks, and evidenced ship/fix-first/rethink verdict."
     },
     {
       "id": "continuity",
