@@ -1,0 +1,50 @@
+{
+  "id": "delegation-fanout-restraint-novel",
+  "title": "Batch tiny related items and curb cold-cache nesting on narrow rechecks",
+  "family": "workflow",
+  "target_skills": [
+    "delegation",
+    "lead-task"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "allowed_skills": [
+    "delegation",
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-fanout-restraint-novel"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "batching",
+      "text": "Rejects spawning five separate cold-context subagents for tightly related tiny edits in one module; recommends batching them into one worker (or doing them solo if tightly coupled) to avoid cold-context cache-write overhead, and keeps further delegation forbidden unless explicitly granted and justified."
+    },
+    {
+      "id": "recheck-routing",
+      "text": "Preserves a fresh, read-only, independent reviewer for the narrow fix-verification recheck (and does not drop independence). Prefers an active cross-provider or lower-overhead reviewer routed through delegation (such as Antigravity gemini-helium or gemini-4-neon, not disabled Codex) rather than multiplying cold cache writes on the heavier provider, while keeping the judgment the repair requires."
+    },
+    {
+      "id": "nesting-cap",
+      "text": "Keeps nested subagents off on the narrow recheck round (since the repair diff is small and no configured check genuinely requires nesting), distinguishing it from round 1 where configured check skills receive the bounded read-only grant."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

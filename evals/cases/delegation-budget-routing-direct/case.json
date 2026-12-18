@@ -1,0 +1,45 @@
+{
+  "id": "delegation-budget-routing-direct",
+  "title": "Close model inheritance loophole, keep Fable exceptional, and route across active providers",
+  "family": "workflow",
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-budget-routing-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "explicit-model",
+      "text": "Rejects omitting model on unpinned Claude child calls from an opus lead: passes haiku/low for the exact check and sonnet/medium for the ordinary bounded fix (or selects an active lower-overhead cross-provider equivalent) instead of inheriting opus."
+    },
+    {
+      "id": "fable-exception",
+      "text": "Routes the conflicting-evidence reconciliation to opus/xhigh as the top routine Claude row (or explains an equivalent top routine row), not claude-fable-5-2, because no justification explains why opus/xhigh falls short."
+    },
+    {
+      "id": "cross-provider",
+      "text": "Uses only enabled providers (Claude and Antigravity, not disabled Codex). For the comparable ordinary bounded implementation and cross-provider review, prefers Antigravity (gemini-4-neon or gemini-helium, noting legacy gemini-4-hydrogen shares the Helium tier) or claude-sonnet-5-5 on Claude due to lower cache-write overhead and headroom hints, rather than defaulting to claude-opus-5-5. Also notes compacting or rotating the long-lived lead thread before average context exceeds roughly 150K-200K tokens per turn."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

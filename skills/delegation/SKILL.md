@@ -20,9 +20,16 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    briefs so they apply without child agents loading this skill. Loading the
    skill does not authorize implementation.
 2. Prefer solo work for small or tightly coupled tasks; use delegation or
-   worktrees when independent work or isolation justifies them. Leave task-graph
-   execution, worktree lifecycle, integration sequencing, and implementation
-   gates to the calling workflow, such as `implement-with-subagents`.
+   worktrees when independent work or isolation justifies them. Each fresh
+   subagent pays cold-context cache-write overhead, so avoid spawning subagents
+   (and especially nested subagents) when work is sequential or cheaper to finish
+   in the active session or reuse on a warm owner. Keep long-lived orchestrator
+   and task-lead threads lean: compact or rotate them before average context
+   grows past roughly 150K–200K tokens per turn, relying on durable task state
+   and handoff pointers rather than accumulated transcript history. Leave
+   task-graph execution, worktree lifecycle, integration sequencing, and
+   implementation gates to the calling workflow, such as
+   `implement-with-subagents`.
 3. Choose the capability before the runtime role name: specific discovery,
    predetermined mechanical checking, implementation with self-review and
    repair ownership, or independent read-only analysis. For analysis, state
@@ -77,6 +84,9 @@ the lead. Installed agent definitions are authoritative for pinned settings.
 7. Launch independent assignments in parallel. Queue work behind another agent
    only for a stated dependency, such as shared files, a contract, or ordering;
    name that dependency. Separate worktrees alone do not remove dependencies.
+   Batch tightly related small items into one worker rather than fanning out
+   many tiny cold-context subagents, and keep further delegation forbidden
+   unless the caller explicitly grants nesting and justifies its overhead.
 8. Choose independent audits proportionally to risk unless the calling
    workflow requires one. Use a fresh read-only
    reviewer without the implementation conversation. Supply original
