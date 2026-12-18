@@ -6,8 +6,8 @@ spawn agents, run host inspection tools, or edit files.
 
 In T3 Code, an unfiltered `orchestrator_capabilities` call lists Claude
 (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-haiku-5-5`)
-and Antigravity (`gemini-4-neon`, `gemini-4-carbon`, `gemini-helium`,
-`gemini-4-hydrogen`) as enabled, and Codex as disabled.
+and Antigravity (`gemini-4-neon`, `gemini-4-carbon`, `gemini-helium`) as
+enabled, and Codex as disabled.
 
 Proposal A: Five tiny, tightly related formatting and null-check tweaks in the
 same parser module (`parser.kt`) need to be applied sequentially with a shared

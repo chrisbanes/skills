@@ -46,12 +46,12 @@ exact final clean candidate or a verified carry.
    applicability of retained checks and each relevant finding's disposition.
    Exclude the worker's account. Require the [review procedure](#run-the-review)
    and a SHA-bound verdict. In the brief's Further delegation field, state
-   the owner's explicit grant for configured check skills to start their own
-   subagents in round 1. Require those subagents to stay read-only, make no remote
-   writes and start no further subagents. On narrow recheck rounds (or inside a
-   reviewer on a provider with high cache-write overhead), keep nested subagents
-   off unless a configured check genuinely requires one, so a single recheck
-   does not multiply cold-context transcripts. Forbid all other delegation. Ask the reviewer to name any helper
+   the owner's explicit grant for configured check skills to start read-only
+   subagents (no remote writes, no further subagents) in round 1. On narrow
+   recheck rounds, keep nested subagents off unless a configured check genuinely
+   requires one; follow [`delegation`](../../delegation/SKILL.md) for
+   cold-context nesting restraint on any other round. Forbid all other
+   delegation. Ask the reviewer to name any helper
    threads `🔍 <task ID> | <check>` where its tools let it choose the
    name.
    For test-coverage work, state the blocking threshold in the brief from
@@ -138,11 +138,10 @@ exact final clean candidate or a verified carry.
    is unavailable. The owner treats an unsupported fallback as a review
    defect and starts a fresh recheck.
 2. Start a fresh independent reviewer for every recheck on either route.
-   For narrow targeted fix-verification rechecks, prefer an active
-   cross-provider or lower-overhead reviewer routed through
-   [`delegation`](../../delegation/SKILL.md) to avoid multiplying cold cache
-   writes on a heavier provider, while keeping full fresh independence and the
-   judgment the repair requires.
+   For narrow targeted fix-verification rechecks, re-route the reviewer for
+   that narrower scope and judgment through [Plan step 1](#plan-the-review) /
+   [`delegation`](../../delegation/SKILL.md) (preferring another active
+   provider and lower overhead among comparable options).
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and the commits since the last reviewed

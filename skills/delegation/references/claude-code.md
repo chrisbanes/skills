@@ -38,12 +38,12 @@ Claude Code's native Agent tool.
 
 4. `opus / xhigh` is the top routine row. Reserve `fable`, and `max` effort,
    for justified exceptions: start with `opus` and escalate to `fable` only
-   after explaining why `opus / xhigh` falls short (or after it did) and
-   confirming availability. Repository size, elapsed time, missing inputs, or
-   routine tool failures do not justify them. Do not silently downgrade a
-   required `fable` escalation if it is unavailable or not entitled on the
-   active provider; report the unavailability to the lead and use
-   `opus / xhigh` only as an explicitly reported substitution.
+   after confirming availability and either citing a failed `opus / xhigh`
+   attempt or explaining why it falls short. Repository size, elapsed time,
+   missing inputs, or routine tool failures do not justify them. Do not
+   silently downgrade a required `fable` escalation if it is unavailable or not
+   entitled on the active provider; report the unavailability to the lead and
+   use `opus / xhigh` only as an explicitly reported substitution.
 5. Follow the [Claude Code handoff rules](subagent-selection.md#claude-code)
    for resuming owners, forbidding nesting, one-shot `Explore` and `Plan`,
    result delivery, and writer permissions. Model and effort overrides persist
