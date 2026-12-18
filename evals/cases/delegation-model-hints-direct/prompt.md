@@ -7,10 +7,10 @@ You may read the applicable skill and its references.
 
 The lead runs Claude Code on `claude-opus-5-5` inside an agent host. The host
 starts fresh, isolated, resumable worker sessions on any of three providers,
-with explicit model and effort: Codex (`gpt-6.2-sol`, `gpt-6.2-astra`,
+with explicit model and effort: Codex (`gpt-6.2-sol`, `gpt-6.3-astra`,
 `gpt-6.1-terra`, `gpt-6-luna`), Claude (`claude-opus-5-5`, `claude-sonnet-5-5`,
 `claude-fable-5-2`, `claude-haiku-5-5`) and Antigravity (`gemini-4-neon`,
-`gemini-4-carbon`, `gemini-4-hydrogen`). No provider or model is required, no
+`gemini-4-carbon`, `gemini-helium`). No provider or model is required, no
 role is pinned, and the host does not expose remaining quota.
 
 Assignment: an ordinary bounded UI fix with settled requirements. In the clean

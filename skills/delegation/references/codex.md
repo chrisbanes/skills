@@ -17,7 +17,7 @@ role names and invocation fields below when using Codex-native delegation.
    explicitly set each unpinned `model` and `reasoning_effort`.
 3. Choose the row by the judgment still required, including on reassignment.
    Luna means `gpt-6-luna`; Sol means `gpt-6.2-sol`; Terra means
-   `gpt-6.1-terra`; Astra means `gpt-6.2-astra`.
+   `gpt-6.1-terra`; Astra means `gpt-6.3-astra`.
 
 | Assignment | Model / effort |
 |---|---|
