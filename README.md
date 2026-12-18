@@ -45,7 +45,7 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `release-kotlin-library` | `changelog`, `gradle-run` |
 | `orchestrate` | `lead-task`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `lead-task` | `orchestrate`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
-| `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, `orchestrate` for issue closure recovery |
+| `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, `orchestrate` for issue closure recovery and GitLab candidate checks |
 | `to-plan` | `orchestrate` for tracker operations and shared tracker settings and `lead-task` for retained review links |
 | `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 

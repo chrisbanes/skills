@@ -17,36 +17,13 @@ Use `glab ci retry <job-id>` only for the one permitted suspected-flake retry.
 
 ## GitLab candidate checks
 
-Use the same candidate checks as the GitLab code-host binding.
-
-1. Read the project with `glab api --hostname <host> projects/<id>` and
-   verify its ID and namespace path against the target. Read
-   `glab api --hostname <host> projects/<id>/merge_requests/<iid>`. Require
-   the expected IID and target branch, both project IDs equal to the verified
-   project, and the MR `sha` equal to the reviewed head.
-2. Read `glab api --hostname <host> --paginate projects/<id>/merge_requests/<iid>/pipelines`
-   and reject foreign refs and conflicting project IDs. Use only the
-   verified MR-scoped list for membership, never a project-wide SHA search.
-   Consider both pipelines with the exact head `sha` and either the MR's
-   source branch or `refs/merge-requests/<iid>/head`, and pipelines with
-   `refs/merge-requests/<iid>/merge`. Select the newest of these before
-   checking its status or resolving its identity. Require its ID.
-   For a merged-results pipeline, require the ID, ref and temporary merge SHA
-   to match `head_pipeline` from step 1 at the reviewed head. If that
-   evidence is missing or disagrees, refresh the MR and reverify its identity
-   and head under step 1. If the reads still disagree or are incomplete,
-   keep checks pending. Never fall back to an older pipeline. If the head
-   changes, requalify it.
-3. Read `glab api --hostname <host> --paginate projects/<id>/pipelines/<pipeline-id>/jobs`
-   for the selected ID. Any project or pipeline IDs returned must match the
-   request scope. Pass only with a successful pipeline and no blocking jobs.
-   An unrun manual job with effective API `allow_failure: true` leaves an
-   otherwise passing pipeline eligible unless the repository requires the job.
-   With `allow_failure: false`, keep delivery pending. A blocked or manual
-   pipeline stays pending regardless of the project's merge policy. Report
-   failed, running, canceled or unknown checks as such. Missing or incomplete
-   evidence, including unknown manual-job policy or no pipeline for the
-   reviewed head, leaves checks pending or unknown.
+Use the same candidate checks as the GitLab code-host binding: read the
+project with `glab api --hostname <host> projects/<id>` and verify its ID and
+namespace path against the target, then run
+[operations 4 and 5](../../orchestrate/references/gitlab-binding.md#code-host-operations)
+(exact head and base, then checks) through `glab api --hostname <host>`, adding
+`--paginate` to every list read. The target supplies the project ID, MR IID and
+reviewed head.
 
 ## GitLab merge routing
 

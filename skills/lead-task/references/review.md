@@ -159,36 +159,27 @@ exact final clean candidate or a verified carry.
 A repair needs no new review round when a deterministic check shows it changes
 only comments or docs. On any doubt, run a normal review round.
 
-1. Require `<ship head>` to be an ancestor of `<head>` with the same recorded
-   base.
-2. Run `git diff --no-renames --no-textconv --no-ext-diff --raw <ship head>..<head>`.
-   Every entry must be status `M` with mode `100644` or `100755` on both sides.
-   Reject any add, delete, rename, copy, mode or type change, symlink or
-   submodule. Run `git diff --numstat --no-textconv <ship head>..<head>` and
-   reject any `-` count (binary).
-3. Reject any changed path matching `skills/**`, `.agents/**`, `evals/**`,
-   `AGENTS.md`, `CLAUDE.md`, `docs/agents/**`, an agent definition, a plugin
-   manifest or any config.
-4. Accept as docs only repository-root `README.md`, `CHANGELOG.md` and
-   `CONTRIBUTING.md`, plus `docs/**/*.md`. Reject every other `.md` file,
-   including eval prompts and fixtures and agent instruction files such as
-   `.github/prompts/**`, `.cursor/rules/**` and `GEMINI.md`.
-5. In any other file, run
-   `git diff --unified=0 --no-textconv --no-ext-diff <ship head>..<head>` and
-   accept only when every added and removed line is a whole-line comment that is
-   not a directive (such as `//go:build`, `# noqa`, `@Suppress`, a shebang, an
-   encoding cookie, a pragma, or a lint or type directive) and not a comment a
-   tool reads (such as doctest or `// Output:` example lines), judged in the
-   full file's context. Reject a line inside a string, heredoc or block comment,
-   and any delimiter line itself.
+1. Confirm `<ship head>` and `<head>` have the same recorded base.
+2. In a clone holding both commits, run
+   `python3 <lead-task dir>/scripts/carry_ship.py <ship head> <head>`
+   ([script](../scripts/carry_ship.py)). It fails closed and prints its
+   reasoning. It requires ancestry and in-place edits of regular text files,
+   rejects agent, config and plugin paths and Markdown outside the root docs
+   and `docs/`, and accepts other files only when every changed line is a
+   whole-line comment that no tool reads (no directive, doc comment or
+   doctest).
+3. Exit `0` carries. On exit `3`, open each listed line in the full file at the
+   named commit. Carry only if no listed file is configuration and no line sits
+   inside a string, heredoc or block comment or is a directive or comment a
+   tool reads. Any other exit, or any doubt, runs a normal review round.
 
-The task lead records both SHAs, the changed paths and the command in task
-state. The earlier `ship` then carries to exactly that head, and the pushed
-head must equal it. Before readiness the bot reads the original `ship` for the
-earlier head in the reviewer's own thread, recomputes the diff at the host,
-classifies the paths and lines itself and fails closed on any doubt. The carried
-head becomes the reviewed head in the ledger and the head the user's merge grant
-names. This is not a review round.
+The task lead records both SHAs, the changed paths and the script output in
+task state. The earlier `ship` then carries to exactly that head, and the
+pushed head must equal it. Before readiness the bot reads the original `ship`
+for the earlier head in the reviewer's own thread, fetches both SHAs from the
+host, reruns the script and step 3 itself and fails closed on any doubt. The
+carried head becomes the reviewed head in the ledger and the head the user's
+merge grant names. This is not a review round.
 
 ## Retire reviewer checkouts
 
