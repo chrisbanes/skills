@@ -18,7 +18,9 @@ that Gemini, Claude, and Codex models are equivalent.
      catalog's base model ID (`gemini-helium`, `gemini-4-neon`,
      `gemini-4-carbon`) paired with its effort/thinking option (such as
      `thought_level`: `low`, `medium`, `high`, and `xhigh` where exposed;
-     `gemini-4-carbon` may cap at `high`).
+     `gemini-4-carbon` caps at `high`). In the live host catalog, Helium uses
+     the ID `gemini-helium` (not `gemini-4-helium`) alongside the legacy
+     `gemini-4-hydrogen` entry in the same tier.
    - **Antigravity CLI and `swarm` (`agy` / `swarm`):** Expose concrete Gemini
      model slugs (`agy models` or `swarm` `models`, e.g.,
      `gemini-4-neon-medium`, `gemini-4-carbon-high`) and/or `--model` with

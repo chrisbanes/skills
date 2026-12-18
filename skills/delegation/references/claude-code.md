@@ -12,8 +12,10 @@ Claude Code's native Agent tool.
 2. Preserve installed model and effort pins by omitting those fields in the
    Agent invocation: per-call overrides otherwise take precedence over agent
    frontmatter. For unpinned fields, select from the table and pass `model`
-   and `effort`; if the runtime does not expose a field the table requires,
-   return the mismatch to the lead before dispatch rather than omitting it.
+   and `effort` explicitly regardless of the lead's model, because omitting
+   either silently inherits the lead's settings; if the runtime does not expose
+   a field the table requires, return the mismatch to the lead before dispatch
+   rather than omitting it.
    Per-call effort requires
    Claude Code 2.1.292 or later and a non-fork invocation. Check provider and
    organization restrictions and global overrides; if they prevent a required
@@ -32,14 +34,18 @@ Claude Code's native Agent tool.
 | Substantial synthesis across several sources, clear constraints | sonnet / high |
 | Complex or ambiguous judgment across interacting components | opus / medium |
 | Difficult correctness investigations or independent correctness reviews | opus / high |
-| Conflicting evidence or demanding cross-component polish | fable / high |
+| Conflicting evidence or demanding cross-component polish | opus / xhigh |
 
-4. `fable / high` is the top routine row. Reserve `max`, and `fable` above
-   `high`, for justified exceptions: explain why `fable / high` is
-   insufficient and confirm availability. Repository size, elapsed time,
-   missing inputs, or routine tool failures do not justify them. If `fable`
-   is unavailable or not entitled on the active provider, use `opus / xhigh`
-   and report the substitution to the lead; never downgrade silently.
+4. `opus / xhigh` is the top routine row. Reserve `fable`, and `max` effort,
+   for justified exceptions: start with `opus` and escalate to `fable` only
+   after confirming availability and either citing a failed `opus / xhigh`
+   attempt or explaining why it falls short. Repository size, elapsed time,
+   missing inputs, or routine tool failures do not justify them. If a justified
+   `fable` escalation is unavailable or not entitled on the active provider,
+   return the mismatch to the lead and pause before substituting rather than
+   silently downgrading; use `opus / xhigh` only if the lead explicitly
+   approves that substitution (for example, when `opus / xhigh` has not already
+   failed on the task).
 5. Follow the [Claude Code handoff rules](subagent-selection.md#claude-code)
    for resuming owners, forbidding nesting, one-shot `Explore` and `Plan`,
    result delivery, and writer permissions. Model and effort overrides persist

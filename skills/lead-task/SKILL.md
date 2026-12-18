@@ -19,7 +19,9 @@ For supplied state, answer from that evidence without executing the procedure.
 
    A missing pointer, restatement or failed check (an adoption hold is not
    one) means launch nothing, send `<id> blocked: authority pointer` and wait.
-2. **Rebuild on every wake, including compaction.** Reread this skill, the
+2. **Rebuild on every wake, including compaction.** Compact before the
+   [delegation threshold](../delegation/SKILL.md#procedure); rotation stays
+   with the calling workflow. Reread this skill, the
    runtime index’s Rebuild and Authority, committed facts at the verified default branch, the task
    state file, the ledger row read-only, and the task's threads and PR. Match
    task, repository, checkout, thread and PR identities. Verify the task-lead

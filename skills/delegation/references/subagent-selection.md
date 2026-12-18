@@ -56,7 +56,10 @@ plan or a provider that refused one launch does not settle which providers are
 available. Name no provider in a brief or report until that list is in hand.
 
 Apply this when the route can launch more than one provider and none is
-required; otherwise use that provider's table alone. Choose the worker, and
+required; otherwise use that provider's table alone. Do not assume any specific
+provider (such as Codex) is active; apply this symmetrically across whichever
+providers that list enables (for example, Claude and Antigravity/Gemini).
+Choose the worker, and
 the reviewer's model and effort, on the merit of the assignment, not by the
 lead's provider, a project default, or earlier launches. The reviewer's
 provider is the one stated exception: step 3 prefers one other than the
@@ -68,8 +71,12 @@ worker's.
    another model the route offers, except a tier its provider file reserves
    for justified exceptions; that tier still needs the stated justification.
    Use the effort from the chosen provider's assignment row.
-2. Break a tie between equally suited models by remaining quota when the
-   runtime exposes it; otherwise pick either and record the tie.
+2. When candidates chosen in step 1 are comparably suited, prefer the provider
+   with lower context/cache-write overhead or more remaining quota/headroom —
+   from runtime data or hints — rather than defaulting to the lead's provider.
+   Keep higher-tier models where their assignment row or
+   [model hints](#model-hints) genuinely govern. When neither overhead nor
+   quota/headroom distinguishes them, pick either and record the tie.
 3. After settling the worker, choose the independent reviewer separately
    from it. Prefer a provider other than the worker's, and take that
    provider's correctness-review row (model and effort), when it is usable for
@@ -103,6 +110,7 @@ hints when a model is retired without a successor.
 
 - `claude-fable-5-2`: demanding reasoning and long-horizon agentic work; start with Opus 5.5 and move to Fable when Opus falls short (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
 - `claude-opus-5-5`: UI and visual work (source: user, 2026-12-08)
+- `claude-opus-5-5`: reserve for UI/visual work, complex or ambiguous judgment, and hard escalations rather than non-UI routine bounded subagent work (source: user, 2026-12-18)
 - `claude-opus-5-5`: complex, open-ended work requiring sustained judgment; clearly stronger there than Sonnet 5.5 (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://www.anthropic.com/claude-sonnet-5-5; checked 2026-12-08)
 - `claude-sonnet-5-5`: well-scoped everyday tasks and bug fixes (source: provider guidance, https://www.anthropic.com/claude-sonnet-5-5, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
 - `claude-haiku-5-5`: narrowly scoped, high-volume and subagent tasks; Sonnet 5.5 and Opus 5.5 are better for complex agentic coding (source: provider guidance, https://www.anthropic.com/claude-haiku-5-5; checked 2026-12-08)
@@ -116,8 +124,10 @@ hints when a model is retired without a successor.
 - `gpt-6.1-terra`: writing, visual understanding and computer use; OpenAI recommends Sol and Astra for coding (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08)
 - `gpt-6-luna`: focused, repeatable tasks with a clear target output (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/practical-guide-building-gpt-6/; checked 2026-12-08)
 - `gemini-4-neon`: UI and visual work (source: user, 2026-12-08)
+- `gemini-4-neon`: preferred underused active-provider option (no cache-write surcharge) for routine bounded implementation, refactoring, and cross-provider correctness reviews (source: user, 2026-12-18)
 - `gemini-4-neon`: complex, interactive software engineering such as multi-file refactoring and repository-wide debugging; finishes faster than Carbon (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
 - `gemini-4-carbon`: long-horizon asynchronous work and deep verification; slowest of the three; escalate to it when Neon at high or xhigh gets stuck (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
+- `gemini-helium`: preferred low-overhead executor (no cache-write surcharge) for bounded discovery, mechanical checks, and narrow fix-verification rechecks (source: user, 2026-12-18)
 - `gemini-helium`: fast executor for routine code edits and parallel worker subagents (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08; carried from gemini-4-hydrogen)
 
 ## Implementation ownership
@@ -216,8 +226,11 @@ log.
 - Resume an owner with `SendMessage` to its agent ID.
 - Nesting is on by default: forbid the Agent tool in the brief unless the
   caller grants further delegation.
-- With no user model-selection policy, leave `model` unset so it is inherited;
-  set effort only when the user asks.
+- When this `delegation` playbook is active, pass `model` and `effort`
+  explicitly for unpinned fields per
+  [Claude Code delegation](claude-code.md). Otherwise, follow any user
+  model-selection policy, or leave `model` unset to inherit and set effort only
+  when the user asks.
 - A top-level session runs workers in the background and waits for the
   completion notification; do not poll or sleep.
 - Check the session's completion behavior before launching nested work.
