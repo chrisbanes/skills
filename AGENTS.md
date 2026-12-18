@@ -17,12 +17,13 @@ Before considering any skill addition or edit complete, verify:
 
 1. The frontmatter description starts with `Use when` and contains concrete trigger conditions only.
 2. The body states one core principle and gives ordered, imperative steps.
-3. Tables support rather than replace the procedure; failed checks specify the next action, and the procedure has an explicit finish gate.
-4. Examples are minimal and behavior-preserving; exceptions and non-applicable cases are explicit.
-5. A trim made to fit a byte cap changes no rule's meaning; the detail moves to a reference instead.
-6. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application, and each case passes the [eval case self-check](#eval-case-self-check).
-7. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
-8. README and router integration are updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
+3. Each rule whose purpose is not obvious states its reason in a short clause, so the agent can tell where the rule stops applying.
+4. Tables support rather than replace the procedure; failed checks specify the next action, and the procedure has an explicit finish gate.
+5. Examples are minimal and behavior-preserving; exceptions and non-applicable cases are explicit.
+6. A trim made to fit a byte cap changes no rule's meaning; the detail moves to a reference instead.
+7. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application, and each case passes the [eval case self-check](#eval-case-self-check).
+8. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
+9. README and router integration are updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
 
 ## Eval case self-check
 
