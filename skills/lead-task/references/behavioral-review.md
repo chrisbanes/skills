@@ -118,8 +118,9 @@ issue already records against the base SHA needs no re-run.
    Fix an automated style or naming nit only alongside another repair; never
    push or start a review round for nits alone, since automated reviewers can
    keep producing them indefinitely.
-   Reply to a skipped automated nit with the reason and resolve its thread;
-   that needs no push.
+   Reply to a skipped automated nit with the reason. Resolve a thread that
+   holds only nits without a push; resolve one that also needs a repair only
+   after that repair is pushed.
    Never silently override human reviewer or maintainer direction; escalate or
    pause under the selected workflow's authority rules.
 5. Track completed external review rounds and their finding IDs against the
