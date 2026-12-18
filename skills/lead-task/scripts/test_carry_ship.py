@@ -192,6 +192,16 @@ class CarryShipTest(unittest.TestCase):
                 self.assert_rejects(head, "line break character")
                 self.reset()
 
+    def test_rejects_extra_trailing_carriage_return(self):
+        self.assert_rejects(self.commit({"app.js": "// Explain.\r\r\nrun();\n"}), "line break character")
+
+    def test_numbers_lines_across_joined_hunks(self):
+        self.git("config", "diff.interHunkContext", "10")
+        Path(self.repo, "job.sh").write_text("# one\necho hi\npython tool.py \\\n  --fast\n")
+        self.ship = self.commit({})
+        head = self.commit({"job.sh": "# uno\necho hi\npython tool.py \\\n# Explain\n  --fast\n"})
+        self.assert_rejects(head, "job.sh:4 at <head>: the line before it ends with a line continuation")
+
     def test_rejects_ruby_magic_comment(self):
         Path(self.repo, "lib.rb").write_text("# shareable_constant_value: none\nX = [1]\n")
         self.ship = self.commit({})

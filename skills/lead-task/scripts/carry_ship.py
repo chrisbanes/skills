@@ -95,6 +95,10 @@ def changed_lines(repo: str, ship: str, head: str, path: str) -> list[tuple[str,
         elif numbers is not None and line[:1] in numbers:
             lines.append((line, numbers[line[0]]))
             numbers[line[0]] += 1
+        elif numbers is not None and line[:1] == " ":
+            # Context lines appear when diff.interHunkContext joins hunks.
+            numbers["-"] += 1
+            numbers["+"] += 1
     return lines
 
 
@@ -106,7 +110,7 @@ def continued(repo: str, sha: str, path: str, number: int) -> bool:
 
 def check_comment(token: str, line: str) -> str | None:
     """Return a rejection reason, or None for a whole-line non-directive comment."""
-    body = line[1:].rstrip("\r")
+    body = line[1:-1] if line.endswith("\r") else line[1:]  # strip one CRLF ending only
     stripped = body.lstrip()
     if not stripped.startswith(token):
         return "not a whole-line comment"
