@@ -47,8 +47,9 @@ exact final clean candidate or a verified carry.
    Exclude the worker's account. Require the [review procedure](#run-the-review)
    and a SHA-bound verdict. In the brief's Further delegation field, state
    the owner's explicit grant for configured check skills to start read-only
-   subagents (no remote writes, no further subagents) in round 1. On narrow
-   recheck rounds, keep nested subagents off unless a configured check genuinely
+   subagents (no remote writes, no further subagents) in round 1 — and on broad
+   rechecks when a configured check genuinely requires one. On narrow recheck
+   rounds, keep nested subagents off unless a configured check genuinely
    requires one; follow [`delegation`](../../delegation/SKILL.md) for
    cold-context nesting restraint on any other round. Forbid all other
    delegation. Ask the reviewer to name any helper

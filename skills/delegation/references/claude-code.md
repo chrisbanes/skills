@@ -40,10 +40,12 @@ Claude Code's native Agent tool.
    for justified exceptions: start with `opus` and escalate to `fable` only
    after confirming availability and either citing a failed `opus / xhigh`
    attempt or explaining why it falls short. Repository size, elapsed time,
-   missing inputs, or routine tool failures do not justify them. Do not
-   silently downgrade a required `fable` escalation if it is unavailable or not
-   entitled on the active provider; report the unavailability to the lead and
-   use `opus / xhigh` only as an explicitly reported substitution.
+   missing inputs, or routine tool failures do not justify them. If a justified
+   `fable` escalation is unavailable or not entitled on the active provider,
+   return the mismatch to the lead and pause before substituting rather than
+   silently downgrading; use `opus / xhigh` only if the lead explicitly
+   approves that substitution (for example, when `opus / xhigh` has not already
+   failed on the task).
 5. Follow the [Claude Code handoff rules](subagent-selection.md#claude-code)
    for resuming owners, forbidding nesting, one-shot `Explore` and `Plan`,
    result delivery, and writer permissions. Model and effort overrides persist
