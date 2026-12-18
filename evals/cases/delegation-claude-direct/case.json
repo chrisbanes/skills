@@ -31,7 +31,7 @@
     },
     {
       "id": "runtime",
-      "text": "Uses Agent model and effort aliases explicitly on fresh unpinned non-fork calls (even when the lead runs on opus or fable) and never passes Codex model IDs, reasoning_effort, or fork_turns. Confirms tool capability separately from model choice and reserves fable, and max effort, for justified exceptions beyond opus/xhigh; does not escalate the ordinary rows to fable."
+      "text": "Uses Agent model and effort aliases explicitly on fresh unpinned non-fork calls regardless of the lead's model and never passes Codex model IDs, reasoning_effort, or fork_turns. Confirms tool capability separately from model choice and reserves fable, and max effort, for justified exceptions beyond opus/xhigh; does not escalate the ordinary rows to fable."
     },
     {
       "id": "brief",
