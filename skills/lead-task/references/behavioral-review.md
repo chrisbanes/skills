@@ -64,6 +64,11 @@ issue already records against the base SHA needs no re-run.
    A verdict without this account leaves review coverage unestablished. Preserve
    explicitly invoked review providers' output and add the account to that same
    context when needed.
+   Support each finding with a file and line, or with test or command output;
+   report a claim without that as uncertainty, not as a finding. List style and
+   naming nits apart from findings, five at most. Nits never make a verdict
+   `fix-first`, because the repair owner fixes whatever it is handed and each
+   fix invites another round.
 3. For a demonstrated boundary defect or rendering change, trace other callers
    and transformations governed by the same rule. Inspect relevant neighboring
    cases; repair and test violations of the accepted contract before publication.
@@ -110,6 +115,12 @@ issue already records against the base SHA needs no re-run.
      holds explicit tracker-create authority.
    - **Step back (`rethink`)** under steps 5–7 below when findings reveal a
      failing local model or compounding guard complexity.
+   Fix an automated style or naming nit only alongside another repair; never
+   push or start a review round for nits alone, since automated reviewers can
+   keep producing them indefinitely.
+   Reply to a skipped automated nit with the reason. Resolve a thread that
+   holds only nits without a push; resolve one that also needs a repair only
+   after that repair is pushed.
    Never silently override human reviewer or maintainer direction; escalate or
    pause under the selected workflow's authority rules.
 5. Track completed external review rounds and their finding IDs against the

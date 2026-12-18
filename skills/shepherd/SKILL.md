@@ -78,7 +78,7 @@ addressed threads after replying and pushing. Merge only with authority.
      controller armed, then push once all pre-push requirements pass. Use CI to
      confirm the repair. Reply to the finding and resolve only after the reply
      and any required push succeed. Resolve automated bot threads declined or
-     deferred with primary evidence the same way; for a declined or deferred
+     deferred with primary evidence, or skipped as nits, the same way; for a declined or deferred
      human reviewer thread, reply with the evidence and leave the thread
      unresolved.
 7. Recheck CI after the verified repair push; return to step 6 on another
