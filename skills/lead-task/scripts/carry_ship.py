@@ -3,8 +3,8 @@
 
 Usage: carry_ship.py [--repo <path>] <ship head> <head>
 
-Exit 0: carry `ship` (docs only). Exit 3: every other change is a whole-line,
-non-directive comment; confirm each listed line's file context by hand before
+Exit 0: carry `ship` (docs only). Exit 3: every other change is a whole-line
+comment with no known directive; confirm each listed line in its file before
 carrying. Any other exit: run a normal review round.
 """
 
@@ -25,8 +25,14 @@ AGENT_FILES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md"}
 AGENT_DIRS = ("skills/", "evals/", "docs/agents/")
 # Build, test and tool configuration written in a source language.
 CONFIG_NAME = re.compile(
-    r"(?:(?:conftest|setup|noxfile)\.py|Package\.swift|.*\.config\.[cm]?[jt]s|\..*rc\.[cm]?js|[Gg]ulpfile\..*|Gruntfile\..*)\Z"
+    r"(?:(?:conftest|setup|noxfile)\.py|package\.swift|.*(?:config|conf\.|settings).*|gulpfile\..*|gruntfile\..*)\Z",
+    re.IGNORECASE,
 )
+# Every diff ignores user config that could hide changes.
+DIFF = ("diff", "--no-relative", "--ignore-submodules=none", "--no-renames", "--no-textconv", "--no-ext-diff",
+        "--no-color")
+# Characters some languages treat as line breaks inside one Git line.
+LINE_BREAKS = re.compile("[\r\x0b\x0c\x1c-\x1e\x85\u2028\u2029]")
 LINE_COMMENT = {
     **dict.fromkeys(
         "c h cc cpp hpp cs dart go java js jsx kt m mm mjs cjs rs scala swift ts tsx".split(), "//"
@@ -38,7 +44,7 @@ LINE_COMMENT = {
 DIRECTIVE = re.compile(
     r"\S|.*(\bnoqa\b|\btype:|pyright|mypy|pylint|\bfmt:|isort|pragma|shellcheck|eslint"
     r"|prettier|@ts-|tslint|jshint|istanbul|\bc8\b|swiftlint|ktlint|detekt|noinspection|nosonar"
-    r"|nolint|checkstyle|clang-|rubocop|frozen_string_literal|-\*-|\bvim?:|coding[:=]|output:|\+build"
+    r"|nolint|checkstyle|clang-|rubocop|frozen_string_literal|shareable_constant_value|warn_indent|typed:|-\*-|\bvim?:|coding[:=]|output:|\+build"
     r"|language=|@formatter|@generated|tools-version|@dart|\$flow|@flow|@jsx|>>>|```|\bregion\b|suppress)",
     re.IGNORECASE,
 )
@@ -78,24 +84,24 @@ def path_rule(path: str) -> str | None:
     return None
 
 
-def changed_lines(repo: str, ship: str, head: str, path: str) -> list[str]:
-    patch = git(
-        repo, "diff", "--unified=0", "--no-textconv", "--no-ext-diff", "--no-color",
-        "--no-renames", f"{ship}..{head}", "--", path,
-    )
-    try:
-        text = patch.decode("utf-8")
-    except UnicodeDecodeError:
-        raise Doubt(f"{path}: patch is not UTF-8")
-    lines, in_hunk = [], False
+def changed_lines(repo: str, ship: str, head: str, path: str) -> list[tuple[str, int]]:
+    """Return each added or removed patch line with its line number in its revision."""
+    text = git(repo, *DIFF, "--unified=0", f"{ship}..{head}", "--", path).decode("utf-8")
+    lines, numbers = [], None
     for line in text.split("\n"):
-        if line.startswith("@@"):
-            in_hunk = True
-        elif in_hunk and line[:1] in ("+", "-"):
-            lines.append(line)
-        elif line.startswith("diff --git"):
-            in_hunk = False
+        hunk = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
+        if hunk:
+            numbers = {"-": int(hunk.group(1)), "+": int(hunk.group(2))}
+        elif numbers is not None and line[:1] in numbers:
+            lines.append((line, numbers[line[0]]))
+            numbers[line[0]] += 1
     return lines
+
+
+def continued(repo: str, sha: str, path: str, number: int) -> bool:
+    """Whether the line before `number` in `path` at `sha` ends with a continuation."""
+    previous = git(repo, "show", f"{sha}:{path}").decode("utf-8").split("\n")[number - 2 : number - 1]
+    return number > 1 and bool(previous) and previous[0].rstrip().endswith("\\")
 
 
 def check_comment(token: str, line: str) -> str | None:
@@ -105,7 +111,9 @@ def check_comment(token: str, line: str) -> str | None:
     if not stripped.startswith(token):
         return "not a whole-line comment"
     text = stripped[len(token):]
-    if text.endswith("\\"):
+    if LINE_BREAKS.search(text):
+        return "contains a line break character"
+    if text.rstrip().endswith("\\"):
         return "ends with a line continuation"
     if text.strip() and DIRECTIVE.match(text):
         return "directive, doc comment or tool-read comment"
@@ -114,6 +122,8 @@ def check_comment(token: str, line: str) -> str | None:
 
 def classify(repo: str, ship: str, head: str) -> tuple[int, list[str]]:
     report: list[str] = []
+    # Diff from the root so no subdirectory narrows the comparison.
+    repo = git(repo, "rev-parse", "--show-toplevel").decode().rstrip("\n")
     for sha in (ship, head):
         if not OID.match(sha):
             raise Doubt(f"{sha!r} is not a full commit SHA")
@@ -126,7 +136,7 @@ def classify(repo: str, ship: str, head: str) -> tuple[int, list[str]]:
     report.append("rule 1: <ship head> is an ancestor of <head>")
 
     # Rule 2: only in-place edits of regular text files.
-    raw = git(repo, "diff", "--no-renames", "--no-textconv", "--no-ext-diff", "--raw", "-z", f"{ship}..{head}")
+    raw = git(repo, *DIFF, "--raw", "-z", f"{ship}..{head}")
     fields = raw.decode("utf-8", errors="strict").split("\0")
     paths = []
     for meta, path in zip(fields[0::2], fields[1::2]):
@@ -134,7 +144,7 @@ def classify(repo: str, ship: str, head: str) -> tuple[int, list[str]]:
         if status != "M" or old_mode != new_mode or old_mode not in FILE_MODES:
             raise Doubt(f"rule 2: {path}: status {status}, modes {old_mode}->{new_mode}")
         paths.append(path)
-    numstat = git(repo, "diff", "--numstat", "--no-renames", "--no-textconv", "-z", f"{ship}..{head}")
+    numstat = git(repo, *DIFF, "--numstat", "-z", f"{ship}..{head}")
     for entry in filter(None, numstat.decode("utf-8").split("\0")):
         if entry.startswith("-\t"):
             raise Doubt(f"rule 2: binary change: {entry.split(chr(9))[-1]}")
@@ -154,14 +164,20 @@ def classify(repo: str, ship: str, head: str) -> tuple[int, list[str]]:
         lines = changed_lines(repo, ship, head, path)
         if not lines:
             raise Doubt(f"rule 5: {path}: no line changes found")
-        for line in lines:
+        for line, number in lines:
+            sha, side = (head, "<head>") if line[0] == "+" else (ship, "<ship head>")
             reason = check_comment(token, line)
+            if not reason and continued(repo, sha, path, number):
+                reason = "the line before it ends with a line continuation"
             if reason:
-                raise Doubt(f"rule 5: {path}: {reason}: {line!r}")
-            context_lines.append(f"  {path} ({'<head>' if line[0] == '+' else '<ship head>'}): {line}")
+                raise Doubt(f"rule 5: {path}:{number} at {side}: {reason}: {line!r}")
+            context_lines.append(f"  {path}:{number} at {side}: {line}")
         report.append(f"rule 5: {path}: {len(lines)} whole-line comment change(s)")
     if context_lines:
-        report.append("confirm none of these lines sits inside a string, heredoc or block comment:")
+        report.append(
+            "confirm no listed file is configuration, and no listed line sits inside a string, heredoc or"
+            " block comment or is a directive or comment a tool reads:"
+        )
         return CHECK_CONTEXT, report + context_lines
     return CARRY, report
 
@@ -178,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REJECT: {error}\nRun a normal review round.")
         return REJECT
     print("\n".join(report))
-    print("CARRY" if status == CARRY else "CHECK CONTEXT, then carry only if every line is outside them")
+    print("CARRY" if status == CARRY else "CHECK CONTEXT before carrying")
     return status
 
 

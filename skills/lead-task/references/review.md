@@ -169,8 +169,9 @@ only comments or docs. On any doubt, run a normal review round.
    whole-line comment that no tool reads (no directive, doc comment or
    doctest).
 3. Exit `0` carries. On exit `3`, open each listed line in the full file at the
-   named commit and carry only if none sits inside a string, heredoc or block
-   comment. Any other exit, or any doubt, runs a normal review round.
+   named commit. Carry only if no listed file is configuration and no line sits
+   inside a string, heredoc or block comment or is a directive or comment a
+   tool reads. Any other exit, or any doubt, runs a normal review round.
 
 The task lead records both SHAs, the changed paths and the script output in
 task state. The earlier `ship` then carries to exactly that head, and the

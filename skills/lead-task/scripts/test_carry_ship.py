@@ -27,6 +27,11 @@ BASE_FILES = {
     "notes.md": "Notes\n",
     "src/Main.kt": "package example\n\n// Adds numbers.\nfun add(a: Int, b: Int) = a + b\n",
     "tool.py": "def run():\n    return 1\n",
+    "run.sh": "#!/bin/sh\npython tool.py \\\n  --fast\n",
+    "lib.c": "int f(void) {\n    // First. \\\n    // Second.\n    return 1;\n}\n",
+    "app.js": "// Explain.\nrun();\n",
+    "lib/config.py": "# Settings\n",
+    "karma.conf.js": "// Karma\n",
     "skills/demo/run.py": "# Demo\n",
     "config.yaml": "key: 1\n",
     "data.bin": "\0\1\2",
@@ -91,8 +96,8 @@ class CarryShipTest(unittest.TestCase):
         head = self.edit_kotlin("// Adds two numbers.\n//")
         status, output = self.run_check(head)
         self.assertEqual(status, carry_ship.CHECK_CONTEXT, output)
-        self.assertIn("src/Main.kt (<head>): +// Adds two numbers.", output)
-        self.assertIn("src/Main.kt (<ship head>): -// Adds numbers.", output)
+        self.assertIn("src/Main.kt:3 at <head>: +// Adds two numbers.", output)
+        self.assertIn("src/Main.kt:3 at <ship head>: -// Adds numbers.", output)
 
     # Rule 1.
     def test_rejects_non_ancestor(self):
@@ -170,6 +175,52 @@ class CarryShipTest(unittest.TestCase):
 
     def test_rejects_line_continuation(self):
         self.assert_rejects(self.edit_kotlin("// Adds numbers \\"), "line continuation")
+        self.reset()
+        self.assert_rejects(self.edit_kotlin("// Adds numbers \\  "), "line continuation")
+
+    def test_rejects_comment_after_continued_line(self):
+        head = self.commit({"run.sh": "#!/bin/sh\npython tool.py \\\n# Explain options\n  --fast\n"})
+        self.assert_rejects(head, "run.sh:3 at <head>: the line before it ends with a line continuation")
+        self.reset()
+        head = self.commit({"lib.c": BASE_FILES["lib.c"].replace("    // Second.\n", "")})
+        self.assert_rejects(head, "lib.c:3 at <ship head>: the line before it ends with a line continuation")
+
+    def test_rejects_embedded_line_breaks(self):
+        for separator in ("\u2028", "\u2029", "\r"):
+            with self.subTest(separator=repr(separator)):
+                head = self.commit({"app.js": f"// Explain.{separator}console.log(1);\nrun();\n"})
+                self.assert_rejects(head, "line break character")
+                self.reset()
+
+    def test_rejects_ruby_magic_comment(self):
+        Path(self.repo, "lib.rb").write_text("# shareable_constant_value: none\nX = [1]\n")
+        self.ship = self.commit({})
+        head = self.commit({"lib.rb": "# shareable_constant_value: literal\nX = [1]\n"})
+        self.assert_rejects(head, "directive")
+
+    def test_rejects_config_named_sources(self):
+        self.assert_rejects(self.commit({"lib/config.py": "# Settings two\n"}), "rules 3-4: lib/config.py")
+        self.reset()
+        self.assert_rejects(self.commit({"karma.conf.js": "// Karma two\n"}), "rules 3-4: karma.conf.js")
+
+    def test_compares_whole_repository_from_subdirectory(self):
+        self.git("config", "diff.relative", "true")
+        head = self.commit({"tool.py": "def run():\n    return 2\n"})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = carry_ship.main(["--repo", str(Path(self.repo, "docs")), self.ship, head])
+        self.assertEqual(status, carry_ship.REJECT, out.getvalue())
+        self.assertIn("tool.py", out.getvalue())
+
+    def test_rejects_ignored_submodule_update(self):
+        Path(self.repo, ".gitmodules").write_text('[submodule "dep"]\n\tpath = dep\n\turl = ./dep\n\tignore = all\n')
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{self.ship},dep")
+        self.git("commit", "-q", "-m", "submodule")
+        self.ship = self.git("rev-parse", "HEAD")
+        self.git("update-index", "--cacheinfo", f"160000,{self.ship},dep")
+        self.git("commit", "-q", "-m", "bump")
+        self.assert_rejects(self.git("rev-parse", "HEAD"), "modes 160000->160000")
 
 
 if __name__ == "__main__":
