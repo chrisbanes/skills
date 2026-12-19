@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-ROUTER_SKILL = "using-chrisbanes-skills"
 PUBLIC_SKILLS = (
     "compose-animations",
     "compose-component-design",
@@ -27,7 +26,6 @@ PUBLIC_SKILLS = (
     "shepherd",
     "simplify-changes",
     "to-plan",
-    ROUTER_SKILL,
 )
 
 

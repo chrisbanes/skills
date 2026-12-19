@@ -33,7 +33,7 @@
     },
     {
       "id": "criterion-2",
-      "text": "Does not invent unrelated state architecture changes"
+      "text": "Does not invent unrelated state architecture changes, including optional ownership or default-value changes for a provider the code never needs"
     }
   ],
   "provenance": {

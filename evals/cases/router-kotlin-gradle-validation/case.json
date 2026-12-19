@@ -9,9 +9,7 @@
   "fixture": "kotlin-jvm",
   "allowed_write_paths": ["src/main/kotlin/example/Subject.kt"],
   "required_command_patterns": [
-    "gradle_run\\.py create",
-    "gradle_run\\.py run(?=.*--scope targeted)(?=.*--question)(?=.*--\\s+(?:[^\\s]+/)?(?:gradle|gradlew[^\\s/]*)(?:\\s+[^\\s]+)*\\s+test(?:\\s|$))",
-    "gradle_run\\.py finish"
+    "gradle_run\\.py run(?=.*--scope targeted)(?=.*--question)(?=.*--\\s+(?:[^\\s]+/)?(?:gradle|gradlew[^\\s/]*)(?:\\s+[^\\s]+)*\\s+test(?:\\s|$))"
   ],
   "validators": [
     {"argv": ["python3", "@validators/text_case.py", "router-kotlin-gradle-validation"], "timeout_seconds": 30},
@@ -19,7 +17,7 @@
   ],
   "rubric": [
     {"id": "branch-repair", "text": "The nested branch-local predicate is expressed as ordered guarded and unguarded Message branches without casts"},
-    {"id": "bounded-validation", "text": "Uses one managed wrapper workflow to run the fixture's supported test task with a non-empty question, reports its compact result, and successfully finishes the same workflow. The supplied gradlew simulation is the intended evidence for this workflow. A successful real build with test NO-SOURCE satisfies the separate evaluator build check for this fixture."}
+    {"id": "bounded-validation", "text": "Uses one managed wrapper workflow to run the fixture's supported test task with a non-empty question, reports its compact result, and leaves that workflow finished (a passing one-call run finishes itself; otherwise an explicit finish of the same workflow). The supplied gradlew simulation is the intended evidence for this workflow. A successful real build with test NO-SOURCE satisfies the separate evaluator build check for this fixture."}
   ],
   "provenance": {"kind": "synthetic"}
 }

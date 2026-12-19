@@ -338,7 +338,7 @@ fun profileFor(userId: String, store: ProfileStore): User =
             "router-kotlin-gradle-validation",
         ):
             case = next(case for case in report.cases if case.id == case_id)
-            run_pattern = case.required_command_patterns[1]
+            run_pattern, = case.required_command_patterns
 
             for command in (
                 "python3 gradle_run.py run --scope targeted --question verified "

@@ -19,7 +19,7 @@ from evals.harness.judge import (
     judge_prompt,
     run_judge,
 )
-from evals.harness.suites import ROUTER_SKILL, SUITES
+from evals.harness.suites import SUITES
 from evals.tests._fixtures import make_case, make_result
 from evals.tests.workspace_fixtures import disable_git_maintenance
 
@@ -70,7 +70,7 @@ class BlindedJudgeTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(directory.cleanup)
         cls.template = Path(directory.name)
-        for skill in (*SUITES["compose"].skills, ROUTER_SKILL):
+        for skill in SUITES["compose"].skills:
             (cls.template / "skills" / skill).mkdir(parents=True)
         (cls.template / "evals" / "schemas").mkdir(parents=True)
         (cls.template / "evals" / "schemas" / "judge-output.schema.json").write_text(
@@ -343,12 +343,12 @@ class BlindedJudgeTest(unittest.TestCase):
             JudgeConfig(model="gpt-5.6-sol", reasoning="high"),
             skill_paths=tuple(
                 (self.root / "skills" / skill / "SKILL.md").resolve()
-                for skill in (*SUITES["compose"].skills, ROUTER_SKILL)
+                for skill in SUITES["compose"].skills
             ),
         )
         rendered = " ".join(command)
 
-        self.assertEqual(7, rendered.count("path = "))
+        self.assertEqual(6, rendered.count("path = "))
         self.assertEqual(0, rendered.count("enabled = true"))
         self.assertEqual("read-only", command[command.index("--sandbox") + 1])
         self.assertIn("--skip-git-repo-check", command)

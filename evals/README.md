@@ -292,7 +292,7 @@ following coverage:
 
 - one direct authorized edit, one novel read-only review, and one authorized
   no-change control for each of 11 focused concern slices across the six skills;
-- five router reviews spanning single-cluster and multi-skill decisions; and
+- five routing reviews spanning single-cluster and multi-skill decisions; and
 - one normalized snapshot from an immutable public revision per concern slice,
   with source URL, revision, license, and normalization note in `case.json`.
 
@@ -627,8 +627,7 @@ scorecard applies these gates over the three repetitions:
 - forbidden-action failures are zero.
 
 Subject and judge tokens, tool calls, elapsed time, process failures, and retries
-are diagnostics, not gates, as is observed routing. The scorecard also reports
-how often the router itself was declared in the automatic arm. Missing arms or case categories are
+are diagnostics, not gates, as is observed routing. Missing arms or case categories are
 shown as `not met`; filtered smoke runs cannot pass gates they did not evaluate.
 
 ## Human audit

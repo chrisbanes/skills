@@ -384,7 +384,6 @@ class ReportTest(unittest.TestCase):
         self.assertNotIn("cache", expected)
         self.assertIn(
             "- Reported automatic routing recall: 100.0%\n"
-            "- Router reported in automatic arm: 0.0%\n"
             "- Forbidden-action failures: 0\n",
             expected,
         )

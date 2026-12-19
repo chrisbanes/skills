@@ -105,7 +105,7 @@ class GradleWorkflowMachine(RuleBasedStateMachine):
             child = launch(*args, **kwargs, stdin=subprocess.PIPE)
             return child
 
-        def wait(process: subprocess.Popen, _sequence: int):
+        def wait(process: subprocess.Popen, _sequence: int, _workflow: str = ""):
             # This hook runs after the real wrapper commits ownership and installs its handlers.
             self.assert_only_one_owner(process)
             if is_signal:

@@ -944,11 +944,11 @@ class GradleRunStatusTest(GradleRunTestCase):
             "    assert active['wrapper_pid'] == os.getpid()\n"
             "    assert active['child_pid'] is None\n"
             "    return launch(*args, **kwargs)\n"
-            "def checked_wait(child, sequence):\n"
+            "def checked_wait(child, sequence, workflow):\n"
             f"    active = json.load(open({str(ledger)!r}))['active_run']\n"
             "    assert active['child_pid'] == child.pid\n"
             "    assert active['sequence'] == sequence\n"
-            "    return wait(child, sequence)\n"
+            "    return wait(child, sequence, workflow)\n"
             "wrapper.subprocess.Popen = checked_launch\n"
             "wrapper.wait_for_child = checked_wait\n"
             "raise SystemExit(wrapper.main())\n"
@@ -1023,7 +1023,7 @@ class GradleRunStatusTest(GradleRunTestCase):
             "import sys\n"
             f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
             "import gradle_run as wrapper\n"
-            "def fail_after_exit(child, sequence):\n"
+            "def fail_after_exit(child, sequence, workflow):\n"
             "    child.wait()\n"
             "    raise RuntimeError('simulated wrapper failure before recording result')\n"
             "wrapper.wait_for_child = fail_after_exit\n"
@@ -1151,7 +1151,7 @@ class GradleRunStatusTest(GradleRunTestCase):
                     f"    while not Path({str(release)!r}).exists() and time.monotonic() < deadline: time.sleep(0.01)\n"
                     "    try:\n"
                     + (f"        wrapper.finish_locked(root, {workflow!r})\n" if operation == "finish" else
-                       f"        wrapper.run_locked(root, argparse.Namespace(workflow={workflow!r}))\n")
+                       f"        wrapper.run_locked(root, argparse.Namespace(workflow={workflow!r}), ['gradlew'])\n")
                     + "    except ValueError as error:\n        print(error, file=sys.stderr)\n        sys.exit(2)\n"
                 )
                 holder = subprocess.Popen(
@@ -1981,6 +1981,144 @@ class GradleRunWindowsProcessTest(unittest.TestCase):
             stdout=subprocess.DEVNULL,
             timeout=5,
         )
+
+
+class GradleRunOneCallTest(GradleRunTestCase):
+    def one_call(self, command: str, *options: str) -> subprocess.CompletedProcess[str]:
+        return self.invoke(
+            "run", *options, "--scope", "targeted", "--question", "Does it pass?",
+            "--", str(self.gradle), "--", sys.executable, "-c", command,
+        )
+
+    def workflows(self) -> list[Path]:
+        return [path for path in self.root.glob("*") if path.is_dir()] if self.root.exists() else []
+
+    def test_passing_run_without_workflow_creates_and_finishes_one(self) -> None:
+        result = self.one_call("print('ok')")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        summary = json.loads(result.stdout)
+        self.assertTrue(summary["finished"])
+        self.assertIn(f"gradle-run: workflow {summary['workflow']}", result.stderr)
+        self.assertEqual(summary["exit_status"], 0)
+        self.assertEqual(self.workflows(), [])
+        finish = self.invoke("finish", "--workflow", summary["workflow"])
+        self.assertEqual(finish.returncode, 0, finish.stderr)
+        self.assertTrue(json.loads(finish.stdout)["already_finished"])
+
+    def test_failing_run_keeps_its_workflow_for_the_next_run(self) -> None:
+        failure = "print('e: unresolved reference widget'); raise SystemExit(1)"
+        first = self.one_call(failure)
+
+        self.assertEqual(first.returncode, 1)
+        summary = json.loads(first.stdout)
+        self.assertNotIn("finished", summary)
+        workflow = summary["workflow"]
+        self.assertEqual(self.workflows(), [self.root / workflow])
+        second = self.one_call(failure, "--workflow", workflow)
+        self.assertTrue(json.loads(second.stdout)["repeated_primary_failure"])
+        self.assertNotIn("workflow", json.loads(second.stdout))
+        self.assertEqual(self.invoke("finish", "--workflow", workflow).returncode, 0)
+
+    def test_invalid_run_creates_no_workflow(self) -> None:
+        result = self.invoke(
+            "run", "--scope", "targeted", "--question", " ", "--", str(self.gradle),
+        )
+
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(self.workflows(), [])
+
+    def test_env_file_reaches_gradle_and_its_values_are_masked(self) -> None:
+        secret = "s3cr3t-value-from-env-file"
+        env_file = self.root.parent / "secrets.env"
+        env_file.write_text(
+            "# comment\n"
+            f"export PUBLISH_KEY='{secret}'\n"
+            'export PLAIN="quoted-but-public-ish"\n'
+            "SHORT=1\n"
+        )
+        command = (
+            "import os; print('warning: key ' + os.environ['PUBLISH_KEY']); "
+            "print('warning: plain ' + os.environ['PLAIN']); "
+            "print('warning: short ' + os.environ['SHORT'])"
+        )
+
+        result = self.one_call(command, "--env-file", str(env_file))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(secret, result.stdout)
+        self.assertNotIn("quoted-but-public-ish", result.stdout)
+        self.assertIn("warning: short 1", result.stdout)
+        self.assertIn("[REDACTED]", result.stdout)
+
+    def test_env_file_passphrase_with_repeated_spaces_is_masked(self) -> None:
+        env_file = self.root.parent / "secrets.env"
+        env_file.write_text("export PASSPHRASE='violet  river\tlantern'\n")
+
+        result = self.one_call(
+            "import os; print('error: ' + os.environ['PASSPHRASE'])", "--env-file", str(env_file),
+        )
+
+        self.assertNotIn("river", result.stdout)
+        self.assertIn("[REDACTED]", result.stdout)
+
+    def test_env_file_errors_never_echo_values(self) -> None:
+        env_file = self.root.parent / "secrets.env"
+        for content, message in (
+            ("export TOKEN=$(cat hidden-marker)\n", "TOKEN uses shell expansion"),
+            ("not an assignment hidden-marker\n", "line 1 is not NAME=VALUE"),
+        ):
+            with self.subTest(message=message):
+                env_file.write_text(content)
+                result = self.one_call("print('ok')", "--env-file", str(env_file))
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("hidden-marker", result.stderr + result.stdout)
+                self.assertEqual(self.workflows(), [])
+        missing = self.one_call("print('ok')", "--env-file", str(self.root.parent / "missing.env"))
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("cannot read --env-file", missing.stderr)
+
+    def test_secret_named_process_variables_are_masked(self) -> None:
+        secret = "process-env-secret-value"
+        with mock.patch.dict(os.environ, {"MY_API_TOKEN": secret}):
+            result = self.one_call("import os; print('error: ' + os.environ['MY_API_TOKEN'])")
+
+        self.assertNotIn(secret, result.stdout)
+
+    def test_known_token_shapes_and_private_keys_are_masked(self) -> None:
+        tokens = [
+            "ghp_" + "a" * 36,
+            "github_pat_" + "B" * 30,
+            "AKIA" + "C" * 16,
+            "AIza" + "d" * 35,
+            "xoxb-" + "1" * 12,
+            "eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.abcdefghijk",
+        ]
+        lines = [f"error: leaked {token}" for token in tokens] + [
+            "error: -----BEGIN RSA PRIVATE KEY-----",
+            "MIIEowIBAAKCAQEAkeybodymarker",
+            "-----END RSA PRIVATE KEY-----",
+            "error: after the key",
+        ]
+        command = "; ".join(f"print({line!r})" for line in lines)
+
+        result = self.one_call(command)
+
+        for token in tokens:
+            self.assertNotIn(token, result.stdout)
+        self.assertNotIn("keybodymarker", result.stdout)
+        self.assertIn("error: after the key", result.stdout)
+        self.assertEqual(GRADLE_RUN.redact("x " + tokens[0] + " y"), "x [REDACTED] y")
+
+    def test_heartbeat_names_the_workflow(self) -> None:
+        child = mock.Mock()
+        child.poll.return_value = None
+
+        with mock.patch("sys.stderr", new=io.StringIO()) as stderr:
+            GRADLE_RUN.emit_heartbeat(child, sequence=1, delay=30.0, workflow="a" * 32)
+
+        self.assertIn("in workflow " + "a" * 32, stderr.getvalue())
 
 
 class GradleRunWorkflowTest(GradleRunTestCase):

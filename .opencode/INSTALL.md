@@ -42,8 +42,6 @@ You can also use OpenCode's native `skill` tool, or ask a routing question such 
 Which Chris Banes skill should I use to review this Compose state model?
 ```
 
-For broad Kotlin, Android, JVM, or Jetpack Compose tasks, the agent should start with `using-chrisbanes-skills` and then load the focused skill for the task.
-
 OpenCode uses its own plugin install. If you also use Claude Code, Codex, or another harness, install this skills repo separately for each one.
 
 ## Updating

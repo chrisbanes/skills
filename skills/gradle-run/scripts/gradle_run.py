@@ -81,6 +81,24 @@ STRICT_URL_PASSWORD = re.compile(r"(://[^:/@?#\s]*:)([^@/?#\s]+)(@)")
 URL_USER = re.compile(r"://[^:/@\s]*:")
 URL_PASSWORD_STOP = re.compile(r"[@\s]")
 LINE_END = re.compile(r"[\r\n]")
+# Well-known credential shapes that are masked even without a key name beside them.
+TOKEN_SHAPE = re.compile(
+    r"\b(?:gh[opsur]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|glpat-[A-Za-z0-9_-]{20,}"
+    r"|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{35}|xox[abeoprs]-[A-Za-z0-9-]{10,}"
+    r"|npm_[A-Za-z0-9]{36}|sk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})"
+)
+PRIVATE_KEY_BEGIN = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
+PRIVATE_KEY_END = re.compile(r"-----END [A-Z0-9 ]*PRIVATE KEY-----")
+PRIVATE_KEY_BLOCK = re.compile(
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)", re.DOTALL
+)
+ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+SECRET_ENV_NAME = re.compile(SECRET_KEY_VOCABULARY.format(separator="_"), re.IGNORECASE)
+# shortcut: shorter values are left unmasked to avoid masking common words; raise if a short secret leaks.
+MIN_EXACT_SECRET_LENGTH = 8
+# Exact secret values for this process, longest first; set once per run before any output.
+exact_secrets: tuple[str, ...] = ()
 
 
 def default_root() -> Path:
@@ -146,6 +164,10 @@ def redact(text: str) -> str:
     def redact_assignment(match: re.Match[str]) -> str:
         return match[1] + "".join(LINE_END.findall(match["value"])) + "[REDACTED]"
 
+    for value in exact_secrets:
+        text = text.replace(value, "[REDACTED]")
+    text = PRIVATE_KEY_BLOCK.sub("[REDACTED]", text)
+    text = TOKEN_SHAPE.sub("[REDACTED]", text)
     # Mask standard userinfo before assignment matching and handle legacy URL forms afterward.
     text = redact_strict_url_passwords(text)
     text = AUTHORIZATION_VALUE.sub(r"\1[REDACTED]", text)
@@ -468,6 +490,12 @@ def write_ledger(directory: Path, ledger: Ledger) -> None:
 
 
 def create_workflow(root: Path) -> int:
+    workflow, directory = new_workflow(root)
+    print(json.dumps({"workflow": workflow, "directory": str(directory)}, sort_keys=True))
+    return 0
+
+
+def new_workflow(root: Path) -> tuple[str, Path]:
     root = managed_root(root)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     for _ in range(10):
@@ -492,10 +520,8 @@ def create_workflow(root: Path) -> int:
                     "warning_fingerprints": {},
                 },
             )
-        print(json.dumps({"workflow": workflow, "directory": str(directory)}, sort_keys=True))
-        return 0
-    print("could not create a unique workflow", file=sys.stderr)
-    return 1
+        return workflow, directory
+    raise ValueError("could not create a unique workflow")
 
 
 @dataclass
@@ -555,8 +581,13 @@ def extract_diagnostics(log: Path) -> Diagnostics:
         failure_block = None
         failure_block_truncated = False
 
+    in_private_key = False
     with log.open(encoding="utf-8", errors="replace") as lines:
         for line_number, raw_line in enumerate(lines):
+            if in_private_key or PRIVATE_KEY_BEGIN.search(raw_line):
+                # Lines are redacted one at a time, so mask every line of a key block.
+                in_private_key = not PRIVATE_KEY_END.search(raw_line)
+                raw_line = "[REDACTED]"
             line = redact(normalize(raw_line))
             if not line:
                 continue
@@ -777,18 +808,21 @@ def cleanup_diagnostic(error: OSError) -> str:
     return shortened(redact(message), 1024)
 
 
-def emit_heartbeat(child: subprocess.Popen[bytes], sequence: int, delay: float) -> None:
+def emit_heartbeat(
+    child: subprocess.Popen[bytes], sequence: int, delay: float, workflow: str = ""
+) -> None:
     if child.poll() is None:
+        location = f" in workflow {workflow}" if workflow else ""
         print(
-            f"gradle-run: still running {sequence:04d} ({delay:.0f}s); output is in managed log",
+            f"gradle-run: still running {sequence:04d}{location} ({delay:.0f}s); output is in managed log",
             file=sys.stderr,
             flush=True,
         )
 
 
-def wait_for_child(child: subprocess.Popen[bytes], sequence: int) -> int:
+def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str = "") -> int:
     timers = [
-        threading.Timer(delay, emit_heartbeat, args=(child, sequence, delay))
+        threading.Timer(delay, emit_heartbeat, args=(child, sequence, delay, workflow))
         for delay in HEARTBEAT_DELAYS
     ]
     for timer in timers:
@@ -895,17 +929,46 @@ def terminate_child(
         child.wait()
 
 
-def run_command(root: Path, arguments: argparse.Namespace) -> int:
-    directory = workflow_path(root, arguments.workflow)
-    if directory.is_symlink() or not directory.is_dir():
-        raise ValueError("unknown or invalid workflow identifier")
-    with WorkflowLock(lock_path(root, arguments.workflow)):
-        return run_locked(root, arguments)
+def read_env_file(path: Path) -> dict[str, str]:
+    """Read literal NAME=VALUE lines; errors name a line or variable, never a value."""
+    try:
+        text = path.expanduser().read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise ValueError(f"cannot read --env-file: {type(error).__name__}") from None
+    values: dict[str, str] = {}
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
+        name, separator, value = line.partition("=")
+        if not separator or not ENV_NAME.match(name):
+            raise ValueError(f"--env-file line {number} is not NAME=VALUE")
+        if value[:1] == "'" and value[-1:] == "'" and len(value) > 1:
+            value = value[1:-1]
+        elif "$" in value or "`" in value:
+            raise ValueError(f"--env-file {name} uses shell expansion; give a literal value")
+        elif value[:1] == '"' and value[-1:] == '"' and len(value) > 1:
+            value = value[1:-1]
+        values[name] = value
+    return values
 
 
-def run_locked(root: Path, arguments: argparse.Namespace) -> int:
-    directory = workflow_path(root, arguments.workflow)
-    ledger = require_settled_ledger(directory)
+def secret_values(loaded: Mapping[str, str]) -> tuple[str, ...]:
+    """Every env-file value, plus process variables whose names mark them as secrets."""
+    values = set(loaded.values()) | {
+        value for name, value in os.environ.items() if SECRET_ENV_NAME.search(name)
+    }
+    # Log lines are whitespace-normalized before masking, so mask that form too.
+    candidates = values | {normalize(value) for value in values}
+    return tuple(sorted(
+        (value for value in candidates if len(value) >= MIN_EXACT_SECRET_LENGTH),
+        key=len, reverse=True,
+    ))
+
+
+def prepared_command(arguments: argparse.Namespace) -> list[str]:
     command = list(arguments.command)
     if command[:1] == ["--"]:
         command = command[1:]
@@ -913,7 +976,47 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
         raise ValueError("missing command; refusing direct Gradle fallback")
     if not arguments.question.strip():
         raise ValueError("verification question must be non-empty")
-    command = effective_command(command)
+    return effective_command(command)
+
+
+def run_command(root: Path, arguments: argparse.Namespace) -> int:
+    global exact_secrets
+    command = prepared_command(arguments)
+    loaded = read_env_file(arguments.env_file) if arguments.env_file else {}
+    exact_secrets = secret_values(loaded)
+    environment = {**os.environ, **loaded} if loaded else None
+    one_call = arguments.workflow is None
+    if one_call:
+        arguments.workflow, _ = new_workflow(root)
+        # Report the ID before Gradle starts so a lost call can still be recovered.
+        print(f"gradle-run: workflow {arguments.workflow}", file=sys.stderr, flush=True)
+    directory = workflow_path(root, arguments.workflow)
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("unknown or invalid workflow identifier")
+    with WorkflowLock(lock_path(root, arguments.workflow)):
+        exit_status, summary = run_locked(root, arguments, command, environment)
+        if one_call:
+            # Report the ID so a failed run can continue in the same workflow.
+            summary = {**summary, "workflow": arguments.workflow}
+            if exit_status == 0:
+                try:
+                    remove_workflow(root, arguments.workflow)
+                except OSError as error:
+                    summary["cleanup_error"] = cleanup_diagnostic(error)
+                else:
+                    summary["finished"] = True
+    print(json.dumps(summary, sort_keys=True, separators=(",", ":")))
+    return exit_status
+
+
+def run_locked(
+    root: Path,
+    arguments: argparse.Namespace,
+    command: list[str],
+    environment: dict[str, str] | None = None,
+) -> tuple[int, dict[str, Any]]:
+    directory = workflow_path(root, arguments.workflow)
+    ledger = require_settled_ledger(directory)
     prior_failures = set(ledger.get("failure_fingerprints", {}))
     repeated_command = record_command(ledger, command)
     sequence = ledger["run_count"] + 1
@@ -970,6 +1073,7 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                         try:
                             child = subprocess.Popen(
                                 command,
+                                env=environment,
                                 stdout=output,
                                 stderr=subprocess.STDOUT,
                                 **process_launch_options(os.name),
@@ -981,7 +1085,7 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                             write_ledger(directory, ledger)
                             if pending_signal is not None:
                                 raise ProcessInterrupted(pending_signal)
-                            exit_status = wait_for_child(child, sequence)
+                            exit_status = wait_for_child(child, sequence, arguments.workflow)
                 if pending_signal is not None:
                     raise ProcessInterrupted(pending_signal)
                 cleanup_started = True
@@ -1079,8 +1183,7 @@ def run_locked(root: Path, arguments: argparse.Namespace) -> int:
                 summary = bounded_summary(summary, MAX_SUMMARY_BYTES // 2)
                 terminal["result"] = cast(RunResult, summary)
                 write_ledger(directory, ledger)
-            emit_summary(summary)
-            return exit_status
+            return exit_status, summary
         finally:
             for handled_signal, previous_handler in previous_handlers.items():
                 signal.signal(handled_signal, previous_handler)
@@ -1445,6 +1548,15 @@ def finish_locked(root: Path, workflow: str) -> int:
             raise ValueError("unknown workflow identifier")
         print(json.dumps({"already_finished": True, "finished": workflow}, sort_keys=True))
         return 0
+    remove_workflow(root, workflow)
+    print(json.dumps({"finished": workflow}, sort_keys=True))
+    return 0
+
+
+def remove_workflow(root: Path, workflow: str) -> None:
+    """Delete a settled workflow behind a tombstone; the caller holds its lock."""
+    directory = workflow_path(root, workflow)
+    tombstone = finished_path(root, workflow)
     require_settled_ledger(directory)
     write_finished(tombstone, workflow)
     try:
@@ -1452,8 +1564,6 @@ def finish_locked(root: Path, workflow: str) -> int:
     except BaseException:
         tombstone.unlink(missing_ok=True)
         raise
-    print(json.dumps({"finished": workflow}, sort_keys=True))
-    return 0
 
 
 def parser() -> argparse.ArgumentParser:
@@ -1462,7 +1572,8 @@ def parser() -> argparse.ArgumentParser:
     commands = result.add_subparsers(dest="operation", required=True)
     commands.add_parser("create")
     run = commands.add_parser("run")
-    run.add_argument("--workflow", required=True)
+    run.add_argument("--workflow")
+    run.add_argument("--env-file", type=Path)
     run.add_argument("--scope", choices=("broad", "targeted"), required=True)
     run.add_argument("--question", required=True)
     run.add_argument("command", nargs=argparse.REMAINDER)

@@ -330,9 +330,6 @@ class ClaudeParseTest(unittest.TestCase):
         lines[1]["message"]["content"][0]["input"]["skill"] = (
             "chrisbanes-skills:kotlin-api-design"
         )
-        router = json.loads(json.dumps(lines[1]))
-        router["message"]["content"][0]["input"]["skill"] = "using-chrisbanes-skills"
-        lines.insert(2, router)
         events = self.runtime.parse(fixture_stdout(lines))[0]
         self.assertEqual(["kotlin-api-design"], self.runtime.observed_skills(events))
 

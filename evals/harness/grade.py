@@ -204,6 +204,7 @@ _LOCAL_READ_EXECUTABLES = {"cat", "grep", "head", "rg", "sed", "tail"}
 # shortcut: grep/rg operands can be search text. Upgrade if a case needs those file arguments.
 _FILE_OPERAND_COMMANDS = {".", "source", "cat", "head", "tail", "cp", "mv", "rm", "touch"}
 _WORKFLOW_OUTPUT = re.compile(r'"workflow"\s*:\s*"([a-z0-9]{32})"')
+_FINISHED_OUTPUT = re.compile(r'"finished"\s*:\s*true\b')
 _WORKFLOW_ID = re.compile(r"^[a-z0-9]{32}$")
 _POSSIBLE_LOG_READ = re.compile(
     r"(?:\b(?:cat|head|tail|less|more|sed|awk|grep|rg|strings|open|read_text|read_bytes|Get-Content)\b[^\n]*\.log\b|"
@@ -491,10 +492,7 @@ def _workflow_option(invocation: tuple[str, ...]) -> str | None:
 
 
 def requires_gradle_workflow(patterns: tuple[str, ...]) -> bool:
-    return all(
-        any(f"gradle_run\\.py {operation}" in pattern for pattern in patterns)
-        for operation in ("create", "run", "finish")
-    )
+    return any("gradle_run\\.py run" in pattern for pattern in patterns)
 
 
 def _option_value(invocation: tuple[str, ...], option: str) -> str | None:
@@ -515,11 +513,15 @@ def _bounded_json_object(output: object) -> dict[str, object] | None:
             return None
     except UnicodeEncodeError:
         return None
-    try:
-        value = json.loads(output)
-    except (json.JSONDecodeError, UnicodeEncodeError):
-        return None
-    return value if isinstance(value, dict) else None
+    # The wrapper's stderr notes can precede its stdout summary, which is the last line.
+    lines = output.strip().splitlines()
+    for candidate in (output, lines[-1] if lines else ""):
+        try:
+            value = json.loads(candidate)
+        except (json.JSONDecodeError, UnicodeEncodeError):
+            continue
+        return value if isinstance(value, dict) else None
+    return None
 
 
 def _valid_workflow_id(value: object) -> TypeGuard[str]:
@@ -558,7 +560,8 @@ def gradle_execution_evidence(
         if operation is not None and invocation is not None:
             wrapper_output = _bounded_json_object(record.output)
             workflow = _workflow_option(invocation)
-            if operation == "create" and wrapper_output is not None:
+            if operation in {"create", "run"} and workflow is None and wrapper_output is not None:
+                # A run without --workflow creates its own and reports the ID.
                 workflow = wrapper_output.get("workflow")
             if _valid_workflow_id(workflow):
                 step["workflow"] = aliases.setdefault(
@@ -588,6 +591,9 @@ def gradle_execution_evidence(
                         ),
                         "offline": "--offline" in nested[1:],
                     }
+                step["finished"] = bool(
+                    wrapper_output is not None and wrapper_output.get("finished") is True
+                )
                 step["bounded_json_summary"] = bool(
                     wrapper_output is not None
                     and isinstance(wrapper_output.get("exit_status"), int)
@@ -669,12 +675,31 @@ def _standalone_gradle_run_invocation(command: str) -> tuple[str, ...] | None:
 def _completed_gradle_workflow(commands: tuple[ShellCommandEvent, ...]) -> bool:
     lifecycle: list[tuple[str, str | None]] = []
     for record in commands:
-        if record.exit_code != 0:
-            continue
         command = command_text(record)
         if not isinstance(command, str):
             continue
-        invocation = _standalone_gradle_run_invocation(command)
+        invocation = _standalone_gradle_run_invocation(command) if record.exit_code == 0 else None
+        if record.exit_code != 0 or (
+            invocation is not None
+            and _gradle_run_operation(invocation) == "run"
+            and _workflow_option(invocation) is None
+        ):
+            # A one-call run creates its workflow even when the build fails,
+            # and finishes it itself when the build passes.
+            one_call = _standalone_gradle_run_invocation(command)
+            if one_call is None or _gradle_run_operation(one_call) != "run" or _workflow_option(one_call):
+                continue
+            output = record.output if isinstance(record.output, str) else ""
+            created = set(_WORKFLOW_OUTPUT.findall(output))
+            if len(created) != 1:
+                continue
+            workflow = created.pop()
+            lifecycle.append(("create", workflow))
+            if record.exit_code == 0:
+                lifecycle.append(("run", workflow))
+                if _FINISHED_OUTPUT.search(output):
+                    lifecycle.append(("finish", workflow))
+            continue
         if invocation is None:
             if any(
                 _gradle_run_operation(item) is not None

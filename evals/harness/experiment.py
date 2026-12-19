@@ -52,7 +52,7 @@ from evals.harness.shell import (
     executed_invocations,
 )
 from evals.harness.skills import automatically_invokable_public_skills
-from evals.harness.suites import PUBLIC_SKILLS, ROUTER_SKILL, suite_for_skills
+from evals.harness.suites import PUBLIC_SKILLS, suite_for_skills
 
 
 RUN_CONTROL_FIELDS = (
@@ -495,8 +495,7 @@ def _result_payload(
         "expected_skills": list(expected_skills),
         "allowed_skills": list(allowed_skills),
         "automatic_eligible": automatic_eligible,
-        "reported_skills": [skill for skill in reported if skill != ROUTER_SKILL],
-        "reported_router": ROUTER_SKILL in reported,
+        "reported_skills": reported,
         "observed_skills": get_runtime(subject.runtime).observed_skills(subject.events),
         "objective_pass": grade.objective_pass,
         "judge_pass": judge_pass,
@@ -785,11 +784,7 @@ def load_raw_records(output_dir: Path) -> list[dict[str, Any]]:
                 )
         subject_output = payload.get("subject", {}).get("final_output", {})
         if isinstance(subject_output, dict):
-            reported = reported_skill_names(subject_output)
-            payload["reported_skills"] = [
-                skill for skill in reported if skill != ROUTER_SKILL
-            ]
-            payload["reported_router"] = ROUTER_SKILL in reported
+            payload["reported_skills"] = reported_skill_names(subject_output)
         records.append(payload)
     return records
 

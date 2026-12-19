@@ -42,11 +42,6 @@ class CaseContractTest(unittest.TestCase):
             "---\nname: compose-state-and-effects\ndescription: Use when testing skill contracts.\n---\n",
             encoding="utf-8",
         )
-        (self.root / "skills" / "using-chrisbanes-skills").mkdir(parents=True)
-        (self.root / "skills" / "using-chrisbanes-skills" / "SKILL.md").write_text(
-            "---\nname: using-chrisbanes-skills\ndescription: Use when routing a test case.\n---\n",
-            encoding="utf-8",
-        )
         (self.root / "evals" / "fixtures" / "compose-jvm").mkdir(parents=True)
 
     def tearDown(self):

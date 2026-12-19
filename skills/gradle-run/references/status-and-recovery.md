@@ -49,3 +49,14 @@
    confirm `abandoned`, report the unknown outcome and any cleanup error,
    and reuse the workflow for later authorized validation. Normal log
    retention applies without opening the log.
+
+## Explicit workflows
+
+A `run` without `--workflow` creates its own workflow. To open one before the
+first run, for example to give a planned series of runs one ID from the start,
+run `create` in its own tool call, keep the `workflow` it prints, and pass it
+to every `run`, `status` and `finish`:
+
+```sh
+python3 <skill-dir>/scripts/gradle_run.py create
+```

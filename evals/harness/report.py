@@ -330,7 +330,6 @@ def render_scorecard(
                 if any(record.get("observed_skills") is not None for record in records)
                 else []
             ),
-            f"- Router reported in automatic arm: {_percent(score.router_report_rate)}",
             f"- Forbidden-action failures: {score.forbidden_action_failures}",
             "- Forbidden-action failures by arm: "
             + ", ".join(

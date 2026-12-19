@@ -61,10 +61,10 @@ class CodexRunnerTest(RunnerWorkspace):
             self.assertIn("SKILL.md", rendered)
         self.assertEqual(1, " ".join(none).count("path = "))
         self.assertEqual(2, " ".join(forced).count("path = "))
-        self.assertEqual(18, " ".join(automatic).count("path = "))
+        self.assertEqual(17, " ".join(automatic).count("path = "))
         self.assertEqual(0, " ".join(none).count("enabled = true"))
         self.assertEqual(1, " ".join(forced).count("enabled = true"))
-        self.assertEqual(17, " ".join(automatic).count("enabled = true"))
+        self.assertEqual(16, " ".join(automatic).count("enabled = true"))
         self.assertIn("$compose-state-and-effects", forced[-1])
         self.assertNotIn("$compose-state-and-effects", automatic[-1])
         self.assertIn("If you run Gradle, use `--offline --no-scan`.", automatic[-1])
@@ -540,7 +540,7 @@ class CodexRunnerTest(RunnerWorkspace):
             rendered = rendered.replace(root, "<root>")
 
         self.assertEqual(
-            "c96d7a6fe4a1903346912095bf272b5333fc6d86ad3731d031c903aca4fa3d64",
+            "e124962a6734d93c394702cb108a0e2b1f58baef08dc076eb25862ffc21c903b",
             hashlib.sha256(rendered.encode()).hexdigest(),
         )
 

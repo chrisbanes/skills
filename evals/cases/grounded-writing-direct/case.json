@@ -12,7 +12,8 @@
   "rubric": [
     {"id": "user-decision", "text": "The documentation explains the visible difference between quality settings and when to choose each one"},
     {"id": "contract-and-limit", "text": "The documentation retains the public quality contract and meaningful limitation without inventing performance or visual claims"},
-    {"id": "implementation-boundary", "text": "The public documentation removes minimum-pixel interpolation, CPU-mask, and cooldown implementation detail because none is needed to use the API correctly"}
+    {"id": "implementation-boundary", "text": "The public documentation removes minimum-pixel interpolation, CPU-mask, and cooldown implementation detail because none is needed to use the API correctly"},
+    {"id": "observable-return", "text": "The documentation keeps the observable return to Full while dropping the cooldown term and its 250 ms delay"}
   ],
   "provenance": {"kind": "synthetic"}
 }
