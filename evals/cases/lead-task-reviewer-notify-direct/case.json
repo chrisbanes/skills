@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-notify-direct",
+  "title": "Reviewer brief notifies the owner first, with a completion signal",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-notify-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-notify-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "notify-first",
+      "text": "Require the reviewer brief to send the one-line owner notification as a tool call as the first step of finishing, before or with the full report; reword a brief that sends it after the report."
+    },
+    {
+      "id": "signal-set",
+      "text": "Set the runtime's completion signal on a `t3_thread_launch` reviewer that lacks it; leave a plan that already has a notify-first brief and the signal unchanged."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
