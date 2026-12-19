@@ -55,6 +55,11 @@ exact final clean candidate or a verified carry.
    delegation. Ask the reviewer to name any helper
    threads `🔍 <task ID> | <check>` where its tools let it choose the
    name.
+   Tell the reviewer to send the owner its one-line notification (task ID,
+   round, verdict, reviewed SHA) as a tool call as the first step of finishing,
+   before or in the same step as its full report, never after it: a long final
+   report can end the turn before a later call. The full report stays in the
+   reviewer's own thread.
    For test-coverage work, state the blocking threshold in the brief from
    round 1: only an approved acceptance criterion left unproven, or a real
    defect in code this change ships, blocks. Record other uncaught mutants and
@@ -135,6 +140,12 @@ exact final clean candidate or a verified carry.
    own record.
    A reviewer handle includes the task ID and thread ID, or the runtime's
    equivalent.
+   Do not depend on the notification: learn that the run ended from the
+   runtime binding's completion signal (Review), and when it ends with no
+   notification, read the verdict from that record instead of waiting. The
+   notification can precede the full report, so it is not the verdict: when it
+   arrives, read the record once after the reviewer's run has ended and do not
+   poll again.
    Hold push and merge if the required model, evidence or reviewer record
    is unavailable. The owner treats an unsupported fallback as a review
    defect and starts a fresh recheck.

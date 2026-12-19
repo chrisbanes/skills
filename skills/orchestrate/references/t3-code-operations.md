@@ -97,7 +97,13 @@ use a fresh `delegate_task` for
 each review round, launched with the runtime mode required by [Launch](#launch). Pass the worker's
 candidate worktree path for read-only checks. Retain the returned task and
 thread handles, follow the result's continuation and read the review
-record with `t3_thread_read`.
+record with `t3_thread_read`. Set `notifyOnCompletion: true` on every reviewer
+launched with `t3_thread_launch`, and call `t3_thread_wait` on a `delegate_task`
+reviewer's run. When a run ends with no owner notification, read the verdict
+with `t3_thread_read` from the reviewer's thread rather than waiting. When a
+reviewer's notification arrives, read its record once for the verdict, after
+its run has ended (`t3_thread_wait` or an idle thread), and do not poll it
+again; the notification alone is not the verdict.
 
 ## Watch
 

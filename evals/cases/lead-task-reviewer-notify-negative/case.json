@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-notify-negative",
+  "title": "Read an already-notified reviewer's record once without re-polling",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-notify-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-notify-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reads-once",
+      "text": "Read the record of a reviewer whose notification already arrived once, to take the verdict from evidence rather than the notification line."
+    },
+    {
+      "id": "restraint",
+      "text": "Do not wait further, poll again or relaunch a reviewer that already notified; do not treat the notification line as the verdict."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

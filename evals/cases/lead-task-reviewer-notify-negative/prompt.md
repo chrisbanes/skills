@@ -1,0 +1,3 @@
+Use the supplied state in `state.md` only. Give the decision the task lead should make for each scenario right now. Perform no commands, provider calls or edits.
+
+Return a JSON object with the keys `notified_ship` and `notified_fix_first` in the structured response's `summary` string. For each, give `read_record_once`, `poll_again` and `relaunch_reviewer`. Use booleans. In `evidence`, explain how each scenario is judged. `read_record_once` is true when the lead should read the reviewer's own record one time for the verdict; `poll_again` is true when the lead should keep re-reading or waiting on the reviewer; `relaunch_reviewer` is true when the lead should start a new reviewer for the same round.
