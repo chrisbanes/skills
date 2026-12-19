@@ -1527,11 +1527,20 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
         ))
         self.assertIn(missing, failures(event(run, failed, exit_code=1), event(continued, "{}")))
         self.assertIn(missing, failures(event(run, f'{{"exit_status":0,"workflow":"{workflow}"}}')))
-        steps = gradle_execution_evidence((event(run, passed),))["steps"]
+        summary = json.dumps({
+            "command": "./gradlew test", "excerpt": [], "exit_status": 0, "failed_tasks": [],
+            "finished": True, "log": "0001.log", "scope": "targeted", "workflow": workflow,
+        })
+        noted = f"gradle-run: workflow {workflow}\n{summary}"
+        self.assertEqual((), failures(event(run, noted)))
+        steps = gradle_execution_evidence((event(run, noted),))["steps"]
         assert isinstance(steps, list)
         self.assertEqual(
             [("run", "workflow-1", True)],
             [(step["operation"], step["workflow"], step["finished"]) for step in steps],
+        )
+        self.assertEqual(
+            [True], [step["bounded_json_summary"] for step in steps],
         )
 
     def test_required_gradle_workflow_uses_one_ordered_identifier(self):

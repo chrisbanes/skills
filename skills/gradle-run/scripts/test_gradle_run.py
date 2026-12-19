@@ -1999,6 +1999,7 @@ class GradleRunOneCallTest(GradleRunTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         summary = json.loads(result.stdout)
         self.assertTrue(summary["finished"])
+        self.assertIn(f"gradle-run: workflow {summary['workflow']}", result.stderr)
         self.assertEqual(summary["exit_status"], 0)
         self.assertEqual(self.workflows(), [])
         finish = self.invoke("finish", "--workflow", summary["workflow"])
@@ -2048,6 +2049,17 @@ class GradleRunOneCallTest(GradleRunTestCase):
         self.assertNotIn(secret, result.stdout)
         self.assertNotIn("quoted-but-public-ish", result.stdout)
         self.assertIn("warning: short 1", result.stdout)
+        self.assertIn("[REDACTED]", result.stdout)
+
+    def test_env_file_passphrase_with_repeated_spaces_is_masked(self) -> None:
+        env_file = self.root.parent / "secrets.env"
+        env_file.write_text("export PASSPHRASE='violet  river\tlantern'\n")
+
+        result = self.one_call(
+            "import os; print('error: ' + os.environ['PASSPHRASE'])", "--env-file", str(env_file),
+        )
+
+        self.assertNotIn("river", result.stdout)
         self.assertIn("[REDACTED]", result.stdout)
 
     def test_env_file_errors_never_echo_values(self) -> None:

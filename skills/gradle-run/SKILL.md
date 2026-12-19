@@ -57,7 +57,7 @@ printing values and masks them.
 
    For a lost session, busy workflow, unknown outcome or status review, follow
    [status and recovery](references/status-and-recovery.md) with the workflow
-   ID (heartbeats on long runs name it) and `--root`. Keep uncertain work
+   ID (a one-call run prints it to stderr before Gradle starts) and `--root`. Keep uncertain work
    unresolved until ownership is established. Hold reruns, replacement
    workflows, cleanup and `finish`.
 4. For incidental validation, stay in the current agent. Do not substitute

@@ -513,11 +513,15 @@ def _bounded_json_object(output: object) -> dict[str, object] | None:
             return None
     except UnicodeEncodeError:
         return None
-    try:
-        value = json.loads(output)
-    except (json.JSONDecodeError, UnicodeEncodeError):
-        return None
-    return value if isinstance(value, dict) else None
+    # The wrapper's stderr notes can precede its stdout summary, which is the last line.
+    lines = output.strip().splitlines()
+    for candidate in (output, lines[-1] if lines else ""):
+        try:
+            value = json.loads(candidate)
+        except (json.JSONDecodeError, UnicodeEncodeError):
+            continue
+        return value if isinstance(value, dict) else None
+    return None
 
 
 def _valid_workflow_id(value: object) -> TypeGuard[str]:

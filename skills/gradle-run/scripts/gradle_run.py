@@ -957,9 +957,11 @@ def read_env_file(path: Path) -> dict[str, str]:
 
 def secret_values(loaded: Mapping[str, str]) -> tuple[str, ...]:
     """Every env-file value, plus process variables whose names mark them as secrets."""
-    candidates = set(loaded.values()) | {
+    values = set(loaded.values()) | {
         value for name, value in os.environ.items() if SECRET_ENV_NAME.search(name)
     }
+    # Log lines are whitespace-normalized before masking, so mask that form too.
+    candidates = values | {normalize(value) for value in values}
     return tuple(sorted(
         (value for value in candidates if len(value) >= MIN_EXACT_SECRET_LENGTH),
         key=len, reverse=True,
@@ -986,6 +988,8 @@ def run_command(root: Path, arguments: argparse.Namespace) -> int:
     one_call = arguments.workflow is None
     if one_call:
         arguments.workflow, _ = new_workflow(root)
+        # Report the ID before Gradle starts so a lost call can still be recovered.
+        print(f"gradle-run: workflow {arguments.workflow}", file=sys.stderr, flush=True)
     directory = workflow_path(root, arguments.workflow)
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("unknown or invalid workflow identifier")
