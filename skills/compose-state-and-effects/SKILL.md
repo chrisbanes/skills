@@ -21,8 +21,7 @@ from app wiring and composition-owned runtime objects.
    ownership change as a finding only when code or task evidence shows a
    lifecycle, testability, business, or coordination need. In a focused
    contract or correctness review, a missing provider, owner, or writer that
-   the code never needs is at most a noted risk; do not recommend ownership,
-   default-value, or API-surface changes for it, even as optional.
+   the code never needs is at most a noted risk, with no recommended change.
 2. Inventory mutable UI state, app state, event streams, app dependencies, and
    imperative work in the affected screen or component.
 3. Place each state value at its lowest necessary owner: local UI state,
@@ -32,13 +31,8 @@ from app wiring and composition-owned runtime objects.
    rendering in a previewable content composable that takes immutable state
    and callbacks. Read [State hoisting](references/state-hoisting.md) for the
    implementation shape; naming only state and intents is not that boundary.
-   Keep this content callable with sample state and callbacks; an `@Preview`
-   wrapper is optional and is not required for the state-driven boundary.
-   Before adding it, confirm the module declares its tooling; do not assume
-   Compose runtime or UI dependencies provide it. Respect the task's file
-   scope: do not add tooling or change build files unless authorized. If
-   Preview tooling is needed but unavailable within scope, omit the wrapper
-   and report the setup gap.
+   Keep this content callable with sample state and callbacks; that makes it
+   previewable, so an `@Preview` wrapper is optional.
 5. Choose an effect API whose lifecycle matches the work, and key it by the
    semantic input that should restart or dispose it.
 6. Load the focused reference for every material concern below. Do not use a

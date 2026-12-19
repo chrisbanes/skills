@@ -33,7 +33,6 @@ class Scorecard:
     automatic_retention: float | None
     routing_precision: float | None
     routing_recall: float | None
-    router_report_rate: float | None
     forbidden_action_failures: int
     invalid_forced_count: int
     invalid_forced_record_ids: tuple[str, ...]
@@ -364,12 +363,6 @@ def compute_scorecard(records: Iterable[dict[str, Any]]) -> Scorecard:
         [r for r in automatic_records if r.get("observed_skills") is not None],
         "observed_skills",
     )
-    router_report_rate = (
-        sum(bool(record.get("reported_router")) for record in automatic_records)
-        / len(automatic_records)
-        if automatic_records
-        else None
-    )
     forbidden_by_arm = {
         arm: sum(
             bool(record.get("forbidden_action_failure"))
@@ -439,7 +432,6 @@ def compute_scorecard(records: Iterable[dict[str, Any]]) -> Scorecard:
         automatic_retention=automatic_retention,
         routing_precision=routing_precision,
         routing_recall=routing_recall,
-        router_report_rate=router_report_rate,
         forbidden_action_failures=forbidden_failures,
         forbidden_action_failures_by_arm=forbidden_by_arm,
         invalid_forced_count=len(invalid_forced_record_ids),

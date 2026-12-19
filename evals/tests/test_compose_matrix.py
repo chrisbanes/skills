@@ -622,7 +622,6 @@ import androidx.compose.runtime.Composable
                 "expected_skills": list(case.expected_skills),
                 "allowed_skills": [],
                 "reported_skills": [],
-                "reported_router": False,
                 "objective_pass": False,
                 "judge_pass": True,
                 "outcome_pass": False,

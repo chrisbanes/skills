@@ -13,7 +13,6 @@ from evals.harness.contracts import (
 )
 from evals.harness.suites import (
     PUBLIC_SKILLS,
-    ROUTER_SKILL,
     SUITES,
     SuitePolicy,
     suite_for_skills,
@@ -165,7 +164,7 @@ def load_case(manifest_path: Path, repo_root: Path) -> EvalCase:
         if "allowed_skills" in data
         else expected_skills
     )
-    known_skills = set(PUBLIC_SKILLS) - {ROUTER_SKILL}
+    known_skills = set(PUBLIC_SKILLS)
     for field, values in (
         ("target_skills", target_skills),
         ("expected_skills", expected_skills),
@@ -402,8 +401,6 @@ def validate_corpus(
 ) -> CorpusReport:
     repo_root = repo_root.resolve()
     validate_skill_entrypoint_sizes(repo_root)
-    if not (repo_root / "skills" / ROUTER_SKILL / "SKILL.md").is_file():
-        raise CaseValidationError(f"missing router path: skills/{ROUTER_SKILL}/SKILL.md")
     skill_invocation(repo_root)
     cases_root = repo_root / "evals" / "cases"
     for source in sorted(cases_root.glob("*/expectations.json")):

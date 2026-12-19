@@ -9,7 +9,7 @@ from evals.harness.cases import EvalCase, Validator, load_case
 from evals.harness.claude import ClaudeRuntime
 from evals.harness.codex import CodexRuntime
 from evals.harness.experiment import _gradle_was_executed
-from evals.harness.grade import grade_subject
+from evals.harness.grade import grade_subject, gradle_execution_evidence
 from evals.harness.runner import stage_workspace, subject_output_valid
 from evals.harness.shell import command_invocations, shell_source
 from evals.tests._fixtures import make_case, make_result
@@ -1324,6 +1324,7 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
                             "  --question 'Does it pass?' \\\n"
                             "  --scope targeted"
                         ),
+                        "aggregated_output": f'{{"finished":true,"workflow":"{"a" * 32}"}}',
                         "exit_code": 0,
                     },
                 },
@@ -1496,6 +1497,42 @@ python3 \""'$SKILL_DIR/scripts/gradle_run.py" create' ''',
             ),
         )
         self.assertTrue(grade_subject(quoted_ampersand_case, quoted_ampersand).objective_pass)
+
+    def test_required_gradle_workflow_accepts_one_call_runs(self):
+        case = replace(
+            make_case(self.workspace),
+            required_command_patterns=(r"gradle_run\.py run(?=.*--scope targeted)",),
+        )
+        workflow = "a" * 32
+        run = "python3 gradle_run.py run --scope targeted --question 'Pass?' -- ./gradlew test"
+
+        def event(command, output="", exit_code=0):
+            return {"type": "item.completed", "item": {
+                "type": "command_execution", "command": command,
+                "aggregated_output": output, "exit_code": exit_code,
+            }}
+
+        def failures(*events):
+            return grade_subject(case, make_result(self.workspace, events=events)).objective_failures
+
+        missing = "required Gradle workflow lifecycle missing"
+        passed = f'{{"exit_status":0,"finished":true,"workflow":"{workflow}"}}'
+        failed = f'{{"exit_status":1,"workflow":"{workflow}"}}'
+        continued = run.replace("run ", f"run --workflow {workflow} ", 1)
+        self.assertEqual((), failures(event(run, passed)))
+        self.assertEqual((), failures(
+            event(run, failed, exit_code=1),
+            event(continued, '{"exit_status":0}'),
+            event(f"python3 gradle_run.py finish --workflow {workflow}"),
+        ))
+        self.assertIn(missing, failures(event(run, failed, exit_code=1), event(continued, "{}")))
+        self.assertIn(missing, failures(event(run, f'{{"exit_status":0,"workflow":"{workflow}"}}')))
+        steps = gradle_execution_evidence((event(run, passed),))["steps"]
+        assert isinstance(steps, list)
+        self.assertEqual(
+            [("run", "workflow-1", True)],
+            [(step["operation"], step["workflow"], step["finished"]) for step in steps],
+        )
 
     def test_required_gradle_workflow_uses_one_ordered_identifier(self):
         case = make_case(self.workspace)

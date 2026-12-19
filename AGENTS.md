@@ -23,7 +23,7 @@ Before considering any skill addition or edit complete, verify:
 6. A trim made to fit a byte cap changes no rule's meaning; the detail moves to a reference instead.
 7. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application, and each case passes the [eval case self-check](#eval-case-self-check).
 8. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
-9. README and router integration are updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
+9. README integration is updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
 
 ## Eval case self-check
 

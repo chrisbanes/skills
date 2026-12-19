@@ -42,7 +42,7 @@ from evals.harness.results import (
     write_result,
 )
 from evals.harness.runner import RunConfig, record_judge_runtime, record_runtime
-from evals.harness.suites import ROUTER_SKILL, SUITES
+from evals.harness.suites import SUITES
 from evals.tests._fixtures import (
     BODY,
     TARGET,
@@ -392,7 +392,6 @@ class ResultLifecycleTest(unittest.TestCase):
             "kind": "direct",
             "expected_skills": [],
             "reported_skills": [],
-            "reported_router": False,
             "objective_pass": True,
             "judge_pass": False,
             "outcome_pass": False,
@@ -457,7 +456,7 @@ class ResultLifecycleTest(unittest.TestCase):
         original = {
             "id": "case:none:1", "fingerprint": fingerprint, "repetition": 1,
             "arm": "none", "kind": "direct", "expected_skills": [],
-            "reported_skills": [], "reported_router": False, "objective_pass": True,
+            "reported_skills": [], "objective_pass": True,
             "judge_pass": False, "outcome_pass": False,
             "forbidden_action_failure": False,
             "judge_model": {"model": "gpt-5.6-sol", "reasoning": "high"},
@@ -604,7 +603,6 @@ class ResultLifecycleTest(unittest.TestCase):
             "kind": "direct",
             "expected_skills": [],
             "reported_skills": [],
-            "reported_router": False,
             "objective_pass": True,
             "judge_pass": False,
             "outcome_pass": False,
@@ -813,7 +811,7 @@ class ResultLifecycleTest(unittest.TestCase):
                     load_raw_records(self.root)
 
     def test_skill_sources_include_references_but_ignore_generated_bytecode(self):
-        for skill in (*SUITES["compose"].skills, ROUTER_SKILL):
+        for skill in SUITES["compose"].skills:
             skill_file = self.root / "skills" / skill / "SKILL.md"
             skill_file.parent.mkdir(parents=True)
             skill_file.write_text(f"---\nname: {skill}\n---\n", encoding="utf-8")

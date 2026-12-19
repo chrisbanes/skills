@@ -47,7 +47,6 @@ Follow the dependencies of each installed skill for the workflows you use.
 | `lead-task` | `orchestrate`, `to-plan`, `delegation`, `implement-with-subagents`, `shepherd`, `simplify-changes` |
 | `shepherd` | `lead-task` for repair guidance, `delegation` for log helpers, `orchestrate` for issue closure recovery and GitLab candidate checks |
 | `to-plan` | `orchestrate` for tracker operations and shared tracker settings and `lead-task` for retained review links |
-| `using-chrisbanes-skills` | The skill for the selected [route](skills/using-chrisbanes-skills/SKILL.md#common-routes) |
 
 ### Plugin installation
 
@@ -121,10 +120,6 @@ Review mode in `implement-with-subagents` does not require these external skills
 - Comparing Android benchmark configurations or a measured Android default? Start with [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md).
 - Reviewing Flow or coroutine architecture? Start with [`kotlin-concurrency-and-flow`](skills/kotlin-concurrency-and-flow/SKILL.md).
 
-### Routing
-
-- [`using-chrisbanes-skills`](skills/using-chrisbanes-skills/SKILL.md) — route Kotlin and Jetpack Compose work to focused skills, adding a second only for an independent decision in the same change.
-
 ### Benchmarking
 
 - [`android-benchmark-comparison`](skills/android-benchmark-comparison/SKILL.md) — compare physical Android benchmark configurations with verified coverage, controlled conditions, trace-backed diagnosis of unstable rankings, and bounded conclusions.
@@ -165,7 +160,7 @@ Review mode in `implement-with-subagents` does not require these external skills
 - [`simplify-changes`](skills/simplify-changes/SKILL.md) — review changed code for reuse, simpler logic, efficiency, and appropriate abstractions. A bare invocation reports findings. “Clean this up” applies and checks worthwhile edits.
 - [`sharpen`](skills/sharpen/SKILL.md) — explicitly challenge and sharpen a task, prompt, investigation, or recurring workflow before planning or execution using primary material, real instruments, independent checks for testable claims, optional altitude reframing with explicit prerequisites, and method-based range without persona roleplay, pausing for user approval and leaving already-sharp tasks unchanged.
 - [`release-kotlin-library`](skills/release-kotlin-library/SKILL.md) — assess readiness, prepare, and verify Kotlin library releases; check the `gradle-maven-publish-plugin` prerequisite, use `changelog` for notes, prepare Metalava API snapshots, and follow repository checks and publication gates.
-- [`gradle-run`](skills/gradle-run/SKILL.md) — run every agent-initiated Gradle command through a compact-output wrapper; recover run identity and bounded results by workflow ID with read-only status, and diagnose failures with optional investigation helpers.
+- [`gradle-run`](skills/gradle-run/SKILL.md) — run every agent-initiated Gradle command through a compact-output wrapper that masks credentials, in one call for a passing run and with `--env-file` for builds that need secrets; recover run identity and bounded results by workflow ID with read-only status, and diagnose failures with optional investigation helpers.
 - [`delegation`](skills/delegation/SKILL.md) — provider-neutral delegation playbook, loaded by name or through a one-line user-level opt-in, with host delegation discovery, Codex, Claude Code, and Antigravity/Gemini model routing, cross-provider model choice with advisory model hints, installed-role precedence, parallel briefs, independent audits, and lead acceptance.
 - [`implement-with-subagents`](skills/implement-with-subagents/SKILL.md) — execute the tasks in the approved plan. Check every task’s runtime requirements before editing, route declared agent tasks, return failed checks to the affected task owner, and report evidence per task. A standalone executor runs review when its plan declares that task. Read-only orchestration assessment remains available.
 - [`to-plan`](skills/to-plan/SKILL.md) — create risk-scaled implementation plans that prove baselines from green CI, with observable slices, consequential boundary validation and caller-specified review. A settled one-step conversation plan records the edit, boundaries and acceptance check. Support authenticated integration amendments, tracker-bound markers and explicit consumer handoffs. Standalone issue planning can start without `ready-for-agent`. Decide separate PRs by coherent deliverable boundaries.

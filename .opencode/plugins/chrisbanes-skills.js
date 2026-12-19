@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const skillsDir = path.resolve(__dirname, "../../skills");
 const guidanceMarker = "CHRISBANES_SKILLS_OPENCODE_GUIDANCE";
 const guidance = `<${guidanceMarker}>
-Chris Banes skills are available in OpenCode. Use OpenCode's native skill tool to load focused guidance. For broad Kotlin, Android, JVM, or Jetpack Compose tasks, start by loading the using-chrisbanes-skills skill.
+Chris Banes skills are available in OpenCode. Use OpenCode's native skill tool to load focused guidance.
 </${guidanceMarker}>`;
 
 const logWarning = async (client, message) => {

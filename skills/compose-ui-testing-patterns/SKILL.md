@@ -34,14 +34,9 @@ Test the smallest UI contract that proves the behavior. Prefer plain state-drive
 | Navigation, lifecycle, DI integration | Integration test |
 | Critical flow that depends on the installed build or crosses an app, process, or OS boundary | Focused device smoke test or end-to-end test, outside this skill |
 
-Keep an existing cheaper regression for the contract it already proves.
-For a real permission flow, retain the `createComposeRule` denied-state
-assertion and add a device check for the Android dialog and the result the
-OS delivers to the app. For R8-sensitive startup, retain the debug integration
-test and add startup on the optimized artifact. `StateRestorationTester`
-proves the local Compose save-and-restore round trip. Use an installed test
-when actual activity callbacks, process death, or OS restoration are part
-of the required behavior.
+Keep an existing cheaper regression for the contract it already proves, and
+add an installed-build check only for the boundary it cannot reach, such as the
+OS permission dialog, the optimized artifact, or process death.
 
 ## Plain UI and callback tests
 
@@ -95,9 +90,5 @@ update its baseline. Keep an explicit fixed value when that geometry is the
 contract. Preserve assertions and tolerances unless a separate change justifies
 altering them.
 
-For a recording claim, report three checks separately: the actual comparison
-result, whether recording wrote the exact output path declared by the test,
-and the observed baseline diff. Quote the reported comparison status and
-name the literal output path even when absent. A passing comparison can
-leave the artifact and baseline untouched. For a findings-only review, stop
-at missing evidence. Keep tool-specific commands in the repository runbook.
+A baseline-recording claim needs its own evidence: the declared output path
+written and a baseline diff. A passing comparison proves neither.

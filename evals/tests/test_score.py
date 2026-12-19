@@ -321,7 +321,6 @@ class ScorecardTest(unittest.TestCase):
             "bad:automatic", "automatic", True,
             expected=("kotlin-api-design",), reported=("compose-animations",),
         )
-        invalid["reported_router"] = True
         invalid["forced_target_preflight"] = {
             "valid": False, "targets": [], "isolation": {"valid": False},
         }
@@ -334,7 +333,6 @@ class ScorecardTest(unittest.TestCase):
 
         self.assertEqual(1.0, score.routing_precision)
         self.assertEqual(1.0, score.routing_recall)
-        self.assertEqual(0.0, score.router_report_rate)
         self.assertIsNone(compute_scorecard([invalid]).routing_precision)
 
     def test_counts_isolation_invalid_runs_per_arm(self):

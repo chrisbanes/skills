@@ -35,24 +35,10 @@ branch, and let the compiler prove closed-domain coverage.
    Kotlin version in its build file or version catalog is enough to confirm
    support, so do not decline a guard for lack of further proof.
 4. For a closed enum, Boolean, sealed type, or nullable closed type, name every
-   case and omit `else`. Match objects by value and class/data-class subtypes
-   with `is`. If the input is an open server/platform value or needs real
-   fallback/logging, keep `else`. Give each data-bearing subtype, including one
-   a catch-all collapses, its own `is` branch. Name that branch explicitly
-   in a review and account for its payload. When its data affects the
-   mapping or its safe handling, the finding or change must show the
-   smart-cast member access, even if the public value stays constant:
-
-   ```kotlin
-   is Outcome.Failed -> safeFailureLabel(outcome.reason)
-   ```
-
-   The `is` check smart-casts `outcome`, so the branch uses `reason` without a
-   cast; the helper name is illustrative. Naming cases alone, or sending callers
-   to inspect the original value, is not complete branch guidance. When the
-   data does not affect the result, keep the current value in that `is` branch.
-   State which member is available by smart cast and why the mapping leaves it
-   unused.
+   case and omit `else`; keep `else` for open server/platform input or a real
+   fallback. Give each data-bearing subtype, including one a catch-all hid, its
+   own `is` branch, and show how its payload is used through the smart cast
+   (`is Outcome.Failed -> label(outcome.reason)`) or why the mapping ignores it.
 5. Use an early return only when it removes invalid or nullable state from the
    main path. Keep nesting that expresses cleanup, transaction, or error
    handling.

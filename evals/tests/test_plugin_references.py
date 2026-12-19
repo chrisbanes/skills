@@ -14,15 +14,10 @@ from evals.harness.markdown import (
     local_links,
     read_markdown,
 )
-from evals.harness.suites import ROUTER_SKILL
 
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
-ROUTER_OMISSIONS = {
-    "delegation": "instruction-triggered, not a routing target",
-    "lead-task": "brief-triggered by orchestrate, not a routing target",
-}
 
 
 def _section(tokens: list[Token], title: str) -> list[Token]:
@@ -224,11 +219,6 @@ class PluginReferencesTest(unittest.TestCase):
         }
         cls.readme = ROOT / "README.md"
         cls.readme_tokens = read_markdown(cls.readme)
-        cls.router = SKILLS / ROUTER_SKILL / "SKILL.md"
-        cls.routes, = (
-            table for table in _tables(_section(cls.documents[cls.router], "Common routes"))
-            if [inline_text(cell) for cell in table[0]] == ["Task signal", "Start with"]
-        )
 
     def test_links_resolve_with_only_installable_skill_directories(self):
         anchors = {source: heading_anchors(tokens) for source, tokens in self.documents.items()}
@@ -279,13 +269,6 @@ class PluginReferencesTest(unittest.TestCase):
                 if inline_text(companion) == "Each links to the other":
                     self.assertEqual(len(names), 2)
                     dependencies = names - {name}
-                elif inline_text(companion) == "The skill for the selected route":
-                    self.assertEqual(names, {ROUTER_SKILL})
-                    self.assertEqual(
-                        list(local_links(self.readme, [companion])),
-                        [(self.router, "common-routes")],
-                    )
-                    dependencies = self._route_destinations()
                 self.assertTrue(dependencies, f"Companion skills row has no dependencies for {name}")
                 documented.extend((name, dependency) for dependency in dependencies)
         actual = set()
@@ -297,21 +280,6 @@ class PluginReferencesTest(unittest.TestCase):
                     if other != owner:
                         actual.add((owner, other))
         self.assertCountEqual(documented, actual, "README.md Companion skills differ from cross-skill links")
-
-    def _route_destinations(self) -> set[str]:
-        entrypoints = {SKILLS / name / "SKILL.md" for name in self.installed}
-        start_with = [cell for _, cell in self.routes[1:]]
-        return {
-            target.parent.name for target, _ in local_links(self.router, start_with)
-            if target in entrypoints
-        }
-
-    def test_common_routes_cover_implicitly_invokable_skills(self):
-        implicit = {name for name, modes in self.invocation.items() if any(modes)} - {ROUTER_SKILL}
-        missing = implicit - self._route_destinations()
-        for name, reason in ROUTER_OMISSIONS.items():
-            self.assertTrue(isinstance(reason, str) and reason.strip(), f"missing Common routes omission reason for {name}")
-        self.assertSetEqual(missing, set(ROUTER_OMISSIONS), "unapproved or stale Common routes omissions")
 
     def test_eval_result_tables_are_synchronized(self):
         evals_tokens = read_markdown(ROOT / "evals" / "README.md")
@@ -335,11 +303,10 @@ class PluginReferencesTest(unittest.TestCase):
             for index, table in enumerate(tables):
                 rows = {inline_text(row[0]): tuple(map(inline_text, row[1:])) for row in table[1:]}
                 self.assertEqual(len(rows), len(table) - 1, f"{label} duplicate skill result")
-                evaluated = self.installed - {ROUTER_SKILL}
                 if index % 2 == 0:
-                    self.assertSetEqual(set(rows), evaluated, f"{label} correctness result skill coverage")
+                    self.assertSetEqual(set(rows), self.installed, f"{label} correctness result skill coverage")
                 else:
-                    self.assertLessEqual(set(rows), evaluated, f"{label} unknown efficiency skill")
+                    self.assertLessEqual(set(rows), self.installed, f"{label} unknown efficiency skill")
                 results.append(rows)
             result_tables.append(results)
         for index, (main_results, evals_results) in enumerate(zip(*result_tables, strict=True)):

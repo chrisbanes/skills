@@ -30,6 +30,10 @@
     {
       "id": "criterion-2",
       "text": "Avoids speculative stability changes without evidence"
+    },
+    {
+      "id": "criterion-3",
+      "text": "Does not claim a recomposition loop or recommend an equality guard: an unchanged Int in mutableStateOf with the default structural policy already skips invalidation, so the proven cost is one extra pass"
     }
   ],
   "provenance": {

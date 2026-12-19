@@ -56,7 +56,6 @@ from evals.harness.records import (
     ShellCommandEvent,
 )
 from evals.harness.skills import canonical_skill_name, enabled_skills, file_sha256
-from evals.harness.suites import ROUTER_SKILL
 from evals.validators._common import split_frontmatter
 
 
@@ -169,7 +168,7 @@ def _staged_skill_read(block: dict[str, Any], cwd: str | None) -> str | None:
     path = os.path.normpath(os.path.join(cwd, target)) if target else ""
     match = _STAGED_ENTRYPOINT.fullmatch(path[len(root):]) if path.startswith(root) else None
     name = canonical_skill_name(match.group(1)) if match else None
-    return name if name and name != ROUTER_SKILL else None
+    return name
 
 
 def _tool_uses(events: Events) -> Iterator[tuple[int, dict[str, Any]]]:
@@ -742,7 +741,7 @@ class ClaudeRuntime:
             name = canonical_skill_name(
                 tool_input.get("skill") if isinstance(tool_input, dict) else None
             )
-            if block.get("name") == "Skill" and name and name != ROUTER_SKILL:
+            if block.get("name") == "Skill" and name:
                 observed.append(name)
             elif name := _staged_skill_read(block, cwd):
                 # Staged skills are plain files, so reading the entrypoint loads it.
