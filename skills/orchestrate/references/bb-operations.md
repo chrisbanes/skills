@@ -82,9 +82,12 @@ reviewer to run checks in its own provisioned worktree. Use
 ID, verdict and SHA to the worker or lead who started it. Whoever starts
 the reviewer records its thread ID and ends their turn. Read the review
 record with `bb thread output <id>`. The parent notification flag `stuck` wakes
-the owner only on failure, so a reviewer that finishes without its handback
-sends no wake: read `bb thread output <id>` when the owner next acts rather
-than waiting, and read it once, without polling, after the handback arrives.
+the owner only for failures, interruptions and blockers (not normal
+completion), so a reviewer that finishes without its handback sends no wake:
+read `bb thread output <id>` when the owner next acts rather than waiting.
+When the handback arrives, read the record once, after the reviewer's thread is
+idle, for the verdict and do not poll it again; the handback alone is not the
+verdict.
 
 ## Watch
 

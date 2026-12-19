@@ -142,8 +142,10 @@ exact final clean candidate or a verified carry.
    equivalent.
    Do not depend on the notification: learn that the run ended from the
    runtime binding's completion signal (Review), and when it ends with no
-   notification, read the verdict from that record instead of waiting. When the
-   notification has arrived, read the record once and do not poll again.
+   notification, read the verdict from that record instead of waiting. The
+   notification can precede the full report, so it is not the verdict: when it
+   arrives, read the record once after the reviewer's run has ended and do not
+   poll again.
    Hold push and merge if the required model, evidence or reviewer record
    is unavailable. The owner treats an unsupported fallback as a review
    defect and starts a fresh recheck.
