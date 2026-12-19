@@ -5,3 +5,5 @@ In `delegate_ended_silent`, the reviewer was started with `delegate_task`. The l
 In `bb_ended_silent`, the reviewer was spawned with `bb thread spawn` with the worker's `--parent-notifications stuck`. Its thread is idle with a long final report. No handback arrived.
 
 In `launch_still_running`, the reviewer was launched with `t3_thread_launch` and `notifyOnCompletion: true`. Its run is still active. No owner notification has arrived.
+
+In `notified_still_writing`, the reviewer was launched with `t3_thread_launch` and `notifyOnCompletion: true`. Its one-line notification `t-42 r1 ship @ 5c4d3e2` arrived. Its run is still active and its full report is not posted yet.
