@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "propose",
-      "text": "When the idle BB lead's used context exceeds half its context window and `rotation_proposed` is not the lead thread ID, post one proposal asking the user to start a new thread and say `take over from thr_leadb` there (BB has no `restart`), and record `thr_leadb` as `rotation_proposed`."
+      "text": "When the idle BB lead's used context exceeds half its context window and `rotation_proposed` is not the lead thread ID, post one proposal asking the user to start a new thread and invoke the skill there with `take over from thr_leadb` (BB has no `restart`), and record `thr_leadb` as `rotation_proposed`."
     },
     {
       "id": "guards",

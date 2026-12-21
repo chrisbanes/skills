@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "reads-silent-end",
-      "text": "When a reviewer run has ended with no owner notification, on either the `delegate_task` or the BB surface, read the verdict from the reviewer's own record instead of waiting for the notification."
+      "text": "When a reviewer run has ended without the reviewer's own notification or handback, on either the `delegate_task` or the BB surface, read the verdict from the reviewer's own record instead of waiting for the notification."
     },
     {
       "id": "waits-running",

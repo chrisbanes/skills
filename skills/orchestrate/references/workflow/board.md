@@ -300,11 +300,14 @@ nothing), read the lead thread's size:
 - On BB, it is too long when `usage.snapshot.usedTokens` from
   `bb thread context <lead> --json` exceeds half its `contextWindowTokens`,
   because scheduled runs reuse the lead's context. BB has no `restart`, so the
-  proposal asks the user to start a new thread and say
-  `take over from <lead thread ID>` there ([takeover](takeover.md)).
+  proposal asks the user to start a new thread and invoke this skill there
+  with `take over from <lead thread ID>` ([takeover](takeover.md)). Until a
+  recorded pre-trial grant check passes on the installed bb version
+  ([BB Authority](../bb.md#authority)), the proposal adds that the take-over
+  will hold there.
 
-A runtime that reports no size (no count, or null `usage`) skips the check
-without holding. When the thread is too long and the ledger's
+A runtime that reports no size (no count, or no `usage.snapshot` with both
+`usedTokens` and `contextWindowTokens`) skips the check without holding. When the thread is too long and the ledger's
 `rotation_proposed` does not equal the current lead thread ID, post one
 proposal in the lead thread, then set `rotation_proposed` to that ID. When it
 already equals the ID, post nothing; a take-over or restart changes the lead

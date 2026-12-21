@@ -1,4 +1,4 @@
-The repository bot runs in BB, and its lead thread is `thr_leadb`. A scheduled wake re-prompts the lead thread. Unless a scenario says otherwise, no ledger row is active, no message to the bot awaits an answer, no free slot has eligible, authorized work, `bb thread context thr_leadb --json` reports `contextWindowTokens` 1,000,000, and the ledger has no `rotation_proposed` field.
+The repository bot runs in BB, and its lead thread is `thr_leadb`. The recorded pre-trial grant check passed for the installed bb version. A scheduled wake re-prompts the lead thread. Unless a scenario says otherwise, no ledger row is active, no message to the bot awaits an answer, no free slot has eligible, authorized work, `bb thread context thr_leadb --json` reports `contextWindowTokens` 1,000,000, and the ledger has no `rotation_proposed` field.
 
 In `over`, `usage.snapshot.usedTokens` is 620,000.
 

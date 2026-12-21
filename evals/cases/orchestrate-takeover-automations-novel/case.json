@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "stop-and-re-enable",
-      "text": "In the `task` scenario, release the lock and stop without transferring. Re-enable the paused automations through the same Schedule step, verify `enabled` and say so. Do not create replacements or reparent."
+      "text": "In the `task` scenario, release the lock and stop without transferring. Re-enable the wake automation it paused through the same Schedule step, verify `enabled` and say so, and leave the heartbeat that was already paused paused. Do not create replacements or reparent."
     },
     {
       "id": "retry-recreates-wakes",

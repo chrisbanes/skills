@@ -74,7 +74,8 @@ asks for decisions in its own thread.
 Follow the [review workflow](../../lead-task/references/review.md). Spawn a
 separate reviewer thread titled per [Launch](#launch) with summary
 `Review r<n> @ <7-char SHA>`, using the worker’s parent and visibility flags,
-`--parent-notifications auto` and `--new-environment worktree --base-branch <reviewed SHA>`
+`--parent-notifications auto` when its starter is that parent (else the
+worker's `stuck`) and `--new-environment worktree --base-branch <reviewed SHA>`
 to keep its worktree separate from the worker's checkout. Provision a new
 reviewer and worktree at the repaired SHA for each recheck. Tell the
 reviewer to run checks in its own provisioned worktree. Use
@@ -82,8 +83,8 @@ reviewer to run checks in its own provisioned worktree. Use
 ID, verdict and SHA to the worker or lead who started it. Whoever starts
 the reviewer records its thread ID and ends their turn. Read the review
 record with `bb thread output <id>`. `auto` is the reviewer's completion
-signal: bb wakes the owner when each reviewer turn finishes, fails or is
-interrupted, unlike the workers' `stuck`. When a reviewer turn finishes
+signal: bb wakes the parent when each reviewer turn finishes, fails or is
+interrupted, unlike `stuck`. When a reviewer turn finishes
 without its handback, read `bb thread output <id>` rather than waiting.
 When the handback arrives, read the record once, after the reviewer's thread is
 idle, for the verdict and do not poll it again; the handback alone is not the
@@ -134,8 +135,8 @@ outside the configured set with `bb automation pause`, then verify with
 a mismatch, stop and report. On the same authorization, create the optional
 [heartbeat](workflow/board.md#run-a-heartbeat) the same way, bound to this lead, with `--cron "0 * * * *"` and the same timezone; retain its ID. Pause the retained heartbeat with
 `bb automation pause <id> --project <id>`, per the
-[heartbeat pause](workflow/board.md#run-a-heartbeat); resume and verify it
-as below.
+[heartbeat pause](workflow/board.md#run-a-heartbeat), resume it as below,
+and verify `enabled` with `bb automation show` after each toggle.
 Every wake and heartbeat `--prompt` is one line that invokes the skill and repeats none of its rules, so each run follows the current skill; replace a matching automation whose prompt is not in that form by recreating it with that prompt, pausing the old one and retaining the new ID (or edit its prompt in place if the CLI offers that), and leave a matching automation already in that form alone.
 Every `bb automation` command needs `--project <id>`. Use the
 automation ID and the run's `scheduledFor` from
