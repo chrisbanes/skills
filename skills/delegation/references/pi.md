@@ -33,7 +33,14 @@ model family, not Pi, decides which routing table applies.
    across families.
 3. Preserve user pins: user and project agent frontmatter `model` or
    `thinking`, `subagents.agentOverrides`, and provider-scoped overrides.
-   Per-run values override all of them, so omit pinned fields on dispatch.
+   A per-run `model` overrides all of them, and its suffix overrides pinned
+   thinking, so build it from the pins:
+   - Both pinned: omit `model`.
+   - Only `model` pinned: pass that exact pinned `provider/id` with the
+     table's thinking suffix, such as `opencode-go/glm-5.3:medium`.
+   - Only `thinking` pinned: pass the table's `provider/id` without a suffix,
+     so the pinned thinking still applies.
+
    Bundled package agents (`worker`, `reviewer`, `scout`) ship generic
    `thinking` defaults and inherit the parent model; these are package
    defaults, not user pins, so set both fields per run. Leaving `model` unset

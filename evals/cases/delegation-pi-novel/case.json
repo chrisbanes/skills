@@ -32,7 +32,7 @@
     },
     {
       "id": "pins",
-      "text": "Preserves the user agent file's pinned model and thinking by omitting those fields on dispatch, while still setting model and thinking explicitly for the bundled worker; reports that same-owner continuity is lost for the stopped run rather than resuming it, checks status for resumable before resuming the completed owner, and rechecks model, thinking and tools before reassigning it."
+      "text": "Preserves the user agent file's pinned model and thinking by omitting model on dispatch; for the model-only triage pin, dispatches that exact pinned ID with the mechanical row's thinking suffix (opencode-go/deepseek-v4.1-flash:low) rather than omitting model; still sets model and thinking explicitly for the bundled worker; reports that same-owner continuity is lost for the stopped run rather than resuming it, checks status for resumable before resuming the completed owner, and rechecks model, thinking and tools before reassigning it."
     },
     {
       "id": "review",

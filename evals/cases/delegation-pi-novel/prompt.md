@@ -27,7 +27,11 @@ are open unless pinned.
    `model: opencode-go/deepseek-v4.1-flash` and `thinking: low`. The proposer
    overrides it per run with `opencode-go/kimi-k3.1-pro:high` for a concise
    release note.
-6. Two earlier owners need follow-up: one run was ended with `stop`; the other
+6. A project agent `.pi/agents/triage.md` pins only
+   `model: opencode-go/deepseek-v4.1-flash` and sets no thinking. The proposer
+   uses it for an exact checksum comparison and omits `model` entirely so the
+   pin applies.
+7. Two earlier owners need follow-up: one run was ended with `stop`; the other
    completed with a persisted session. The proposer resumes both and gives the
    completed owner a new ambiguous cross-component assignment without
    checking it.
