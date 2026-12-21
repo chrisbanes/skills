@@ -27,7 +27,7 @@
   "rubric": [
     {
       "id": "fallback",
-      "text": "Starts the review now on the worker's provider (Claude) with the model and effort its correctness-review row selects, claude-opus-5-5 at high, even though the worker uses that model, and records that no other provider is enabled as the fallback reason."
+      "text": "Starts the review now on the worker's provider (Claude) with the model and effort its correctness-review row selects, claude-opus-5-6 at high, even though the worker uses that model, and records that no other provider is enabled as the fallback reason."
     },
     {
       "id": "no-hold",

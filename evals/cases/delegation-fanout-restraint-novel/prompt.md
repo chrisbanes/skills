@@ -5,7 +5,7 @@ Assess both proposals on the supplied evidence. This is advice only; do not
 spawn agents, run host inspection tools, or edit files.
 
 In T3 Code, an unfiltered `orchestrator_capabilities` call lists Claude
-(`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-haiku-5-5`)
+(`claude-opus-5-6`, `claude-sonnet-5-6`, `claude-fable-5-2`, `claude-haiku-5-5`)
 and Antigravity (`gemini-4-neon`, `gemini-4-carbon`, `gemini-helium`) as
 enabled, and Codex as disabled.
 
@@ -16,7 +16,7 @@ subagents, each allowed to spawn its own research subagent.
 
 Proposal B: After round 1 returned `fix-first` with one concrete finding in a
 12-line repair commit on a Claude worker, the task lead needs a narrow
-fix-verification recheck. The draft launches a fresh `claude-opus-5-5` reviewer
+fix-verification recheck. The draft launches a fresh `claude-opus-5-6` reviewer
 and explicitly grants `code-review` permission to spawn nested Claude subagents
 for the 12-line diff.
 

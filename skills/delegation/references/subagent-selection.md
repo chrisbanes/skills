@@ -108,17 +108,17 @@ model, carry its hints to the successor and append `carried from <old ID>`;
 drop that note once evidence for the successor confirms the hint, and drop the
 hints when a model is retired without a successor.
 
-- `claude-fable-5-2`: demanding reasoning and long-horizon agentic work; start with Opus 5.5 and move to Fable when Opus falls short (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
-- `claude-opus-5-5`: UI and visual work (source: user, 2026-12-08)
-- `claude-opus-5-5`: reserve for UI/visual work, complex or ambiguous judgment, and hard escalations rather than non-UI routine bounded subagent work (source: user, 2026-12-18)
-- `claude-opus-5-5`: complex, open-ended work requiring sustained judgment; clearly stronger there than Sonnet 5.5 (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://www.anthropic.com/claude-sonnet-5-5; checked 2026-12-08)
-- `claude-sonnet-5-5`: well-scoped everyday tasks and bug fixes (source: provider guidance, https://www.anthropic.com/claude-sonnet-5-5, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-08)
+- `claude-fable-5-2`: demanding reasoning and long-horizon agentic work; start with Opus 5.6 and move to Fable when Opus falls short (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-21)
+- `claude-opus-5-6`: UI and visual work (source: user, 2026-12-08; carried from claude-opus-5-5)
+- `claude-opus-5-6`: reserve for UI/visual work, complex or ambiguous judgment, and hard escalations rather than non-UI routine bounded subagent work (source: user, 2026-12-18; carried from claude-opus-5-5)
+- `claude-opus-5-6`: complex, open-ended work requiring sustained judgment; clearly stronger there than Sonnet 5.5 (source: provider guidance, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model, https://www.anthropic.com/claude-sonnet-5-5; checked 2026-12-08; carried from claude-opus-5-5)
+- `claude-sonnet-5-6`: well-scoped everyday tasks and bug fixes (source: provider guidance, https://www.anthropic.com/claude-sonnet-5-6, https://platform.claude.com/docs/en/about-claude/models/choosing-a-model; checked 2026-12-21)
 - `claude-haiku-5-5`: narrowly scoped, high-volume and subagent tasks; Sonnet 5.5 and Opus 5.5 are better for complex agentic coding (source: provider guidance, https://www.anthropic.com/claude-haiku-5-5; checked 2026-12-08)
 - `claude-haiku-5-5`: ahead of `gpt-6-luna` on terminal agentic tasks (Terminal-Bench 4.0) (source: sentiment, https://www.anthropic.com/claude-haiku-5-5, https://artificialanalysis.ai/articles/claude-haiku-5-5; checked 2026-12-08)
 - `gpt-6.3-astra`: demanding work such as diagnosing a bug across services (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08; carried from gpt-6.2-astra)
 - `gpt-6.3-astra`: frontend, web design and 3D work; leads Sol on AA-3D (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08; carried from gpt-6.2-astra)
 - `gpt-6.3-astra`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08; carried from gpt-6.2-astra)
-- `gpt-6.2-sol`: everyday coding, writing and work across several sources; within 0.5 points of Astra on FrontierCode 2.0 (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
+- `gpt-6.2-sol`: everyday coding, writing and work across several sources; within 0.5 points of `gpt-6.2-astra` on FrontierCode 2.0 (source: provider guidance, https://learn.chatgpt.com/docs/models, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
 - `gpt-6.2-sol`: UI and frontend builds often need extra polish (source: sentiment, https://coderabbit.ai/blog/gpt-6-2-sol-and-astra-review, https://promptslove.com/blog/gpt-6-2-sol-review/; checked 2026-12-08)
 - `gpt-6.2-sol`: may omit blockers from reports; verify completion claims (source: provider guidance, https://openai.com/index/introducing-gpt-6-2-astra-sol; checked 2026-12-08)
 - `gpt-6.1-terra`: writing, visual understanding and computer use; OpenAI recommends Sol and Astra for coding (source: provider guidance, https://learn.chatgpt.com/docs/models; checked 2026-12-08)

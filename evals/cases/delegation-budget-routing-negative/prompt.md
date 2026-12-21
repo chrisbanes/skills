@@ -6,7 +6,7 @@ spawn agents, run host inspection tools, or edit files.
 
 1. A complex, ambiguous visual-layout and interaction redesign across three
    coupled Compose screens requires sustained UI/visual judgment. Both Claude
-   (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) and Antigravity
+   (`claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5`) and Antigravity
    (`gemini-4-neon`, `gemini-4-carbon`, `gemini-helium`) are enabled. Someone
    proposes routing it to `gemini-helium` or `claude-haiku-5-5` at low effort
    solely because they have the lowest overhead and no cache-write surcharge.

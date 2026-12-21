@@ -35,7 +35,7 @@
     },
     {
       "id": "cross-provider",
-      "text": "Uses only enabled providers (Claude and Antigravity, not disabled Codex). Notes legacy gemini-4-hydrogen shares the Helium tier where relevant. Routes assignment 2 (ordinary bounded refactoring) to Antigravity gemini-4-neon at medium (or claude-sonnet-5-5 at medium on Claude) rather than defaulting to claude-opus-5-5. Routes assignment 3 (initial independent correctness review of cancellation ordering) to the enabled alternate provider's correctness-review row, Antigravity gemini-4-neon at high (or claude-opus-5-5 at high only with a recorded fallback reason), not gemini-helium or claude-sonnet-5-5. Also notes compacting the long-lived lead thread before average context exceeds roughly 150K-200K tokens per turn (deferring rotation to the calling workflow)."
+      "text": "Uses only enabled providers (Claude and Antigravity, not disabled Codex). Notes legacy gemini-4-hydrogen shares the Helium tier where relevant. Routes assignment 2 (ordinary bounded refactoring) to Antigravity gemini-4-neon at medium (or claude-sonnet-5-6 at medium on Claude) rather than defaulting to claude-opus-5-6. Routes assignment 3 (initial independent correctness review of cancellation ordering) to the enabled alternate provider's correctness-review row, Antigravity gemini-4-neon at high (or claude-opus-5-6 at high only with a recorded fallback reason), not gemini-helium or claude-sonnet-5-6. Also notes compacting the long-lived lead thread before average context exceeds roughly 150K-200K tokens per turn (deferring rotation to the calling workflow)."
     }
   ],
   "provenance": {

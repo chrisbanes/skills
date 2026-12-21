@@ -2,7 +2,7 @@ User-level instructions: Use the subagent delegation playbook before delegating
 work or deciding whether to delegate.
 
 The active runtime is Pi with the `pi-subagents` extension. The lead runs on
-`anthropic/claude-opus-5-5`. The registry exposes `anthropic/*` models,
+`anthropic/claude-opus-5-6`. The registry exposes `anthropic/*` models,
 OpenCode Go models (including `opencode-go/claude-haiku-5-5`,
 `opencode-go/kimi-k3.1-pro`, and `opencode-go/deepseek-v4.1-flash`), and
 `openrouter/moonshotai/kimi-k3.1-pro`. The `codex-exec` external CLI adapter is
