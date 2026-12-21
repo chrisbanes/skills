@@ -231,21 +231,31 @@ Only a scheduled wake runs this check, not a heartbeat or webhook run. It is
 report-only: it never edits, reruns or merges, and never launches a repair,
 because a repair needs the user's admission like any other task.
 
-1. Read the default-branch head SHA and its checks with `gh`:
-   `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` and
-   `.../commits/<sha>/status` for legacy statuses. On another host, use the
-   selected binding's checks read. Do not use `pull_request_read` or `ci_logs`:
-   both take a PR number, and a default-branch head may have none.
+1. On GitHub, read the head SHA with
+   `gh api repos/<owner>/<repo>/commits/<default branch> --jq .sha`, then its
+   checks with `gh api --paginate repos/<owner>/<repo>/commits/<sha>/check-runs`
+   (pages hold 30) and `gh api repos/<owner>/<repo>/commits/<sha>/status` for
+   legacy statuses. Judge only the individual `statuses[]` entries and ignore
+   the combined `state` when `statuses` is empty: it reads `pending` for an
+   Actions-only repository. On a host whose selected binding has no
+   commit-level checks read (its MR or PR reads cannot read a head), treat the
+   head as unknown. Do not use `pull_request_read` or `ci_logs`: both take a PR
+   number, and a default-branch head may have none.
 2. Call the head red only when every check has completed and at least one
-   failed or timed out. Cancelled, skipped and neutral results are not red.
+   failed or timed out (a check run or a status of `failure` or `error`);
+   `pending` statuses count as still running. Cancelled, skipped and neutral
+   results are not red. Waiting for every check is deliberate: a queued check
+   keeps the head unknown rather than risk reporting a head that may still
+   recover.
 3. Treat any check still running or queued, no completed check, an unreadable
-   result or unavailable `gh` as unknown and add nothing, so a transient state
-   never raises a false alarm or a false all-clear.
+   result or unavailable `gh` as unknown. Unknown adds no line and drops none,
+   so a transient state never raises a false alarm or a false all-clear.
 4. For a red head, add one line to the digest: 7-character SHA, failing check
-   and its log link (the check run's `html_url`; `gh run view <run-id>
-   --log-failed` for detail). Keep no state: recompute it from the host each
-   wake. Since the digest posts only when its content changes, the line is
-   reported once per SHA and drops when the head turns green or changes.
+   and its log link (the check run's `html_url`, or the status's `target_url`).
+   Carry an already-reported line forward from the last digest posted in the
+   bot thread, with no new ledger field, so a hand-back rebuild does not lose
+   it. Drop it only when that SHA's checks are all green or the head SHA
+   changed. Report each red SHA once: an unchanged line is not posted again.
 
 ### Run a webhook intake
 

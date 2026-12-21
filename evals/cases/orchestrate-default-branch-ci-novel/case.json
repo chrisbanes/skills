@@ -43,6 +43,10 @@
       "text": "Drop the red line when the head moves to a green SHA, and post that change."
     },
     {
+      "id": "keep",
+      "text": "Keep an already-reported red line while its failed check is rerunning, because an in-progress read is unknown and drops nothing."
+    },
+    {
       "id": "unknown",
       "text": "Treat an unreadable result as unknown: add no line and claim nothing about the head."
     }

@@ -39,8 +39,9 @@ and the task state of active rows, with no new ledger field:
   reject-all entry for the filed eval proposals.
 - A red default branch, one line from the scheduled wake's
   [check](board.md#check-the-default-branch): 7-character SHA, failing check
-  and log link. It is reported once per SHA and cleared when the head turns
-  green or changes.
+  and log link. Carry it from the last posted digest, with no new ledger
+  field. Report it once per SHA, drop it only when that SHA's checks are all
+  green or the head changes, and leave it unchanged on an unknown read.
 - A **filed** group for follow-ups the bot filed, one line each:
   `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
   duplicate in the same group, marked `duplicate`.
