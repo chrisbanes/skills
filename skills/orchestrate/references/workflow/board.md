@@ -77,7 +77,7 @@ authority after required child outcomes. Use the existing issue completion
 and closure gates.
 
 Persist the row and intention under lock before claiming or dispatching.
-On T3 Code, resume the heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
+Resume the heartbeat before Launch ([heartbeat pause](#run-a-heartbeat)).
 Refetch membership, authority, claim, dependencies and linked PRs just
 before the claim. Use the bot's own verified assignment and In Progress for
 Project scope, or the configured label for parent scope. Refetch after every
@@ -292,22 +292,31 @@ copied.
 ## Propose a fresh lead thread
 
 On a wake or heartbeat with no active ledger row (with any active row, propose
-nothing), read the lead thread's item count: on T3 Code, `itemCount` in
-`t3_thread_read`'s `thread` metadata. A runtime that reports no count skips the
-check without holding. Past 2,500 items, when the ledger's `rotation_proposed`
-does not equal the current lead thread ID, post one proposal in the lead thread
-asking the user to say `restart` there
-([takeover](takeover.md#restart-t3-code)), then set `rotation_proposed` to that
-ID. When it already equals the ID, post nothing; a take-over or restart changes
-the lead thread, so a new proposal is allowed after it. The bot never starts the
+nothing), read the lead thread's size:
+
+- On T3 Code, it is too long when `itemCount` in `t3_thread_read`'s
+  `thread` metadata exceeds 2,500. The proposal asks the user to say
+  `restart` in the lead thread ([takeover](takeover.md#restart-t3-code)).
+- On BB, it is too long when `usage.snapshot.usedTokens` from
+  `bb thread context <lead> --json` exceeds half its `contextWindowTokens`,
+  because scheduled runs reuse the lead's context. BB has no `restart`, so the
+  proposal asks the user to start a new thread and say
+  `take over from <lead thread ID>` there ([takeover](takeover.md)).
+
+A runtime that reports no size (no count, or null `usage`) skips the check
+without holding. When the thread is too long and the ledger's
+`rotation_proposed` does not equal the current lead thread ID, post one
+proposal in the lead thread, then set `rotation_proposed` to that ID. When it
+already equals the ID, post nothing; a take-over or restart changes the lead
+thread, so a new proposal is allowed after it. The bot never starts the
 rotation, launches threads or moves schedules itself.
 
 ## Run a heartbeat
 
-An authorized, optional heartbeat is a fresh session bound to the lead thread
-that runs every 60 minutes, every day; its checks below run only while a ledger
-row is active. The heartbeat pause applies on T3 Code only; the fast check
-applies on every runtime.
+An authorized, optional heartbeat is a scheduled run bound to the lead thread
+(a fresh session where the runtime offers one), every 60 minutes, every
+day; its checks below run only while a ledger row is active. The
+heartbeat pause and the fast check apply on every runtime.
 
 **Heartbeat pause.** The retained heartbeat is enabled exactly while a ledger
 row is active: resume it before any Launch, whatever admitted the row, and
