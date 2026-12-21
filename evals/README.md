@@ -327,7 +327,7 @@ scenarios. The surrounding corpus also contains the calibration-only
 missing-provider challenge described above.
 The three `sharpen` cases cover deepening a summary-driven investigation with primary data and an outside judge, raising altitude and method-based range without persona roleplay while naming missing prerequisites, and leaving an already-sharp, reproducer-backed bug fix unchanged.
 The `delegation` Codex and Claude benchmark triads—and the
-calibration-only Antigravity triad—cover assignment-level model
+calibration-only Antigravity and Pi/open-model triads—cover assignment-level model
 routing, parallel briefs, installed custom-role precedence, fresh independent
 audits, runtime-specific result delivery and workspace lifecycle, task-wide
 invocation, and solo-work restraint with evidence reuse. Each prompt supplies

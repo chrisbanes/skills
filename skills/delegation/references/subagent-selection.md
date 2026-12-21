@@ -129,6 +129,7 @@ hints when a model is retired without a successor.
 - `gemini-4-carbon`: long-horizon asynchronous work and deep verification; slowest of the three; escalate to it when Neon at high or xhigh gets stuck (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08)
 - `gemini-helium`: preferred low-overhead executor (no cache-write surcharge) for bounded discovery, mechanical checks, and narrow fix-verification rechecks (source: user, 2026-12-18)
 - `gemini-helium`: fast executor for routine code edits and parallel worker subagents (source: provider guidance, https://aistudio.google.com/docs/choosing-a-model; checked 2026-12-08; carried from gemini-4-hydrogen)
+- `kimi-k3.1-pro`: natively multimodal agentic model for coding and other agentic work; 65.7 on Terminal-Bench 4.0 against 66.4 for `claude-opus-5-5`, run at `max` effort in the Claude Code harness (source: provider guidance, https://huggingface.co/moonshotai/Kimi-K3.1-Pro; checked 2026-12-21)
 
 ## Implementation ownership
 
