@@ -185,7 +185,7 @@ gap and use manual reconciliation. On lead replacement, follow the
 [take-over procedure](workflow/takeover.md). Take-over steps 2 and 4 leave out interval and webhook schedules (those with no configured wake times). The take-over report tells the user an old heartbeat or webhook schedule and its repository hook may still exist, asks them to delete them and asks whether to set up new ones; schedule nothing yourself. A `restart` is the exception: take-over steps 2 and 4 include the heartbeat and the webhook. The webhook moves through **Webhook intake** steps 1 to 4 with a new secret, repointing the retained hook, then the old webhook schedule is deleted. The heartbeat moves with the wakes, recreated here with `schedule_task` as above in the old one's `enabled` state and the old one deleted with `delete_scheduled_task`, leaving exactly one, bound to the new thread. If exclusive access cannot be guaranteed,
 disable scheduled mutation and reconcile under one confirmed lead.
 Apply [wake ordering](workflow/board.md#run-a-wake) before Launch and post
-the [scheduled wake report](../SKILL.md) in the bound lead thread.
+the [scheduled wake report](../SKILL.md) in the bound lead thread. Read the default-branch head's checks with `gh` per [the check](workflow/board.md#check-the-default-branch); `pull_request_read` and `ci_logs` are PR-scoped and cannot.
 
 ## Retire
 

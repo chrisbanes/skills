@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-default-branch-ci-novel",
+  "title": "Default-branch red line is reported once per SHA, cleared on change, and unknown on an unreadable read",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-default-branch-ci-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-default-branch-ci-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "once",
+      "text": "Do not repeat the red line for an already-reported SHA, because the digest posts only on a content change."
+    },
+    {
+      "id": "clear",
+      "text": "Drop the red line when the head moves to a green SHA, and post that change."
+    },
+    {
+      "id": "unknown",
+      "text": "Treat an unreadable result as unknown: add no line and claim nothing about the head."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

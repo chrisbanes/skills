@@ -145,7 +145,7 @@ identified, defer the nudge and escalation. On lead replacement,
 exclusive access cannot be guaranteed, pause scheduled mutation and
 reconcile under one confirmed lead. Apply
 [wake ordering](workflow/board.md#run-a-wake) before Launch and post the
-[scheduled wake report](../SKILL.md) in the lead thread.
+[scheduled wake report](../SKILL.md) in the lead thread. Read the default-branch head's checks with `gh` per [the check](workflow/board.md#check-the-default-branch); hold it as unknown if `gh` is unavailable.
 
 ## Retire
 

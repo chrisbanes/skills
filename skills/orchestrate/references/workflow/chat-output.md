@@ -37,6 +37,10 @@ and the task state of active rows, with no new ledger field:
   then close the entry. Under an active follow-up grant,
   file them per [follow-ups](follow-ups.md) and keep the same accept-all or
   reject-all entry for the filed eval proposals.
+- A red default branch, one line from the scheduled wake's
+  [check](board.md#check-the-default-branch): 7-character SHA, failing check
+  and log link. It is reported once per SHA and cleared when the head turns
+  green or changes.
 - A **filed** group for follow-ups the bot filed, one line each:
   `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
   duplicate in the same group, marked `duplicate`.

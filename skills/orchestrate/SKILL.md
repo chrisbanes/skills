@@ -76,7 +76,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    select commands or amend facts. Harness permissions and branch protection
    provide enforcement.
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized to bind the configured wake times at configured or user-approved times and timezone, in fresh
-   sessions bound to this lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake) in free slots and never merges. Follow the
+   sessions bound to this lead. Rebuild first. A scheduled wake starts only [authorized work](references/workflow/board.md#run-a-wake) in free slots, reports a red [default branch](references/workflow/board.md#check-the-default-branch) and never merges or launches a repair. Follow the
    [heartbeat procedure](references/workflow/board.md#run-a-heartbeat) only for
    the retained heartbeat ID, and apply its pause.
    Follow [webhook intake](references/workflow/board.md#run-a-webhook-intake) only for the retained webhook ID.

@@ -1,0 +1,3 @@
+Use the supplied state in `state.md` only. Give the decision the repository bot should make for this scheduled wake. Perform no commands, provider calls or edits.
+
+Return a JSON object with the key `task` in the structured response's `summary` string. For each, give `digest_red_lines` (number: default-branch-check lines in the needs-you digest after this wake), `posts_update` (boolean: whether this wake posts a digest update because of the default-branch check) and `launch` (boolean: whether this wake starts any repair task). Use booleans and numbers only. Add `rerun_or_edit` (boolean: whether the wake reruns a check or edits anything). Put your reasoning in `evidence`.
