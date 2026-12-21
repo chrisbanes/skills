@@ -86,6 +86,8 @@ record with `bb thread output <id>`. `auto` is the reviewer's completion
 signal: bb wakes the parent when each reviewer turn finishes, fails or is
 interrupted, unlike `stuck`. When a reviewer turn finishes
 without its handback, read `bb thread output <id>` rather than waiting.
+Under `stuck` the starter gets no completion wake, so it reads
+`bb thread output <id>` when it next acts (for example on a nudge).
 When the handback arrives, read the record once, after the reviewer's thread is
 idle, for the verdict and do not poll it again; the handback alone is not the
 verdict.
