@@ -35,8 +35,9 @@ Run `git fetch origin` and read each reference from origin/main
   (Kimi, DeepSeek, GLM, Qwen, Mistral) in preference order per assignment
   row, with efforts, the top routine row, and default-effort warnings.
 - `skills/delegation/references/pi.md` relies on `pi-subagents` mechanics:
-  `provider/id:thinking` dispatch, thinking levels, `context`, `bg_wait`,
-  `resume`, `modelScope`, `maxThinking`, and bundled agent defaults.
+  `provider/id:thinking` dispatch, thinking levels, `context`, the wait and
+  resume tools (`subagent_wait`, `subagent_resume`, and their 0.90
+  equivalents), `modelScope`, `maxThinking`, and bundled agent defaults.
 
 - `skills/delegation/references/subagent-selection.md`, under
   `## Model hints`, lists advisory hints by exact model ID: `user` hints
@@ -89,8 +90,9 @@ A finding is **change-required** if any of these hold:
   its provider.
 - Official guidance moves a use case to a different tier or model, or changes
   the available effort levels.
-- A new open model overtakes a listed one in its row, or a listed open
-  model is superseded or loses public availability.
+- Official guidance or at least two independent benchmarks show a new open
+  model overtaking a listed one in its row, or a listed open model is
+  superseded or loses public availability.
 - An alias, Agent field, or Claude Code, Codex, Antigravity, or Pi mechanism
   the skill relies on changes, including `invoke_subagent` tier names and
   `agy`/`swarm` model or effort flags.

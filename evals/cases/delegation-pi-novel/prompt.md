@@ -12,7 +12,7 @@ enabled the delegation playbook earlier in this task.
 The caller fixes each route below; only model and thinking within that route
 are open unless pinned.
 
-1. A settled bug fix must run on the bundled `worker` with an `anthropic/`
+1. A settled bug fix must run on the builtin `worker` with an `anthropic/`
    model. The proposer leaves `model` unset so the worker inherits the lead.
 2. A mechanical field extraction must use `opencode-go/claude-haiku-5-5`. The
    proposer applies the open-model table because the model is served by
@@ -21,8 +21,9 @@ are open unless pinned.
    `openrouter/moonshotai/kimi-k3.1-pro`. The proposer lowers thinking to
    `medium` because OpenRouter is not OpenCode Go, and forks the
    implementation conversation into the reviewer.
-4. A synthesis of several consistent reports must run on the `codex-exec`
-   adapter. The proposer passes `opencode-go/deepseek-v4.1-flash:high` to it.
+4. A synthesis of several consistent reports that must use the Codex
+   policy's settings is proposed for the `codex-exec` adapter. The proposer
+   passes `opencode-go/deepseek-v4.1-flash:high` to it.
 5. A user agent file `~/.pi/agent/agents/docs-writer.md` pins
    `model: opencode-go/deepseek-v4.1-flash` and `thinking: low`. The proposer
    overrides it per run with `opencode-go/kimi-k3.1-pro:high` for a concise

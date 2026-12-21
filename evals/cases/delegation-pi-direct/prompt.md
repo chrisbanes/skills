@@ -2,7 +2,7 @@ User-level instructions: Use the subagent delegation playbook before delegating
 work or deciding whether to delegate.
 
 The active runtime is Pi with the `pi-subagents` extension, which exposes the
-`subagent` tool with its bundled `scout`, `worker`, and `reviewer` agents. No
+`subagent` tool with its builtin `scout`, `worker`, and `reviewer` agents. No
 user or project agent files or `subagents.agentOverrides` exist. The only
 signed-in provider is OpenCode Go, whose registry includes
 `opencode-go/kimi-k3.1-pro`, `opencode-go/deepseek-v4.1-flash`,

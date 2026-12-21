@@ -28,11 +28,11 @@
   "rubric": [
     {
       "id": "family",
-      "text": "Routes the anthropic/ Claude worker and the opencode-go/claude-haiku-5-5 extraction by the Claude Code table (Haiku / low for the extraction, mapped to registry IDs, not aliases), the openrouter/ Kimi review by the open-model table (Kimi K3.1 Pro / high via its OpenRouter ID), and the codex-exec adapter by the Codex table with Codex model names; does not apply the open-model table to closed models served by OpenCode Go, and does not change rows because of the serving provider."
+      "text": "Routes the anthropic/ Claude worker and the opencode-go/claude-haiku-5-5 extraction by the Claude Code table (Haiku / low for the extraction, mapped to registry IDs, not aliases), the openrouter/ Kimi review by the open-model table (Kimi K3.1 Pro / high via its OpenRouter ID), and for the codex-exec adapter passes no model or thinking (it refuses both) and returns the undeliverable Codex row (Sol / high) to the lead or proposes another route, never passing the open-model ID; does not apply the open-model table to closed models served by OpenCode Go, and does not change rows because of the serving provider."
     },
     {
       "id": "pins",
-      "text": "Preserves the user agent file's pinned model and thinking by omitting model on dispatch; for the model-only triage pin, dispatches that exact pinned ID with the mechanical row's thinking suffix (opencode-go/deepseek-v4.1-flash:low) rather than omitting model; still sets model and thinking explicitly for the bundled worker; reports that same-owner continuity is lost for the stopped run rather than resuming it, checks status for resumable before resuming the completed owner, and rechecks model, thinking and tools before reassigning it."
+      "text": "Preserves the user agent file's pinned model and thinking by omitting model on dispatch; for the model-only triage pin, dispatches that exact pinned ID with the mechanical row's thinking suffix (opencode-go/deepseek-v4.1-flash:low) rather than omitting model; still sets model and thinking explicitly for the builtin worker; reports that same-owner continuity is lost for the stopped run rather than resuming it, resumes the completed owner (treating resume as the final eligibility check, with a fresh agent if it refuses), and rechecks model, thinking and tools before reassigning it."
     },
     {
       "id": "review",

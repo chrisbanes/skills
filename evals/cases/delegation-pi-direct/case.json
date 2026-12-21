@@ -32,7 +32,7 @@
     },
     {
       "id": "dispatch",
-      "text": "Dispatches with model set to provider/id:thinking for every worker because the bundled worker, reviewer and scout thinking defaults are package defaults, not user pins; notes that omitting thinking on Kimi K3.1 Pro can silently select max; uses context fresh for new assignments and the independent review; uses a read-only reviewer agent; waits with blocking bg_wait rather than polling or sleeping; and reserves max for a justified exception beyond Kimi K3.1 Pro / xhigh."
+      "text": "Dispatches with model set to provider/id:thinking for every worker because the builtin worker, reviewer and scout thinking defaults are package defaults, not user pins; states that omitting the suffix applies the builtin agent's generic thinking default instead of the row's effort; uses context fresh for new assignments and the independent review; uses a read-only reviewer agent; waits with the blocking wait tool (subagent_wait, or bg_wait on pi-subagents 0.90) rather than polling or sleeping; and reserves max for a justified exception beyond Kimi K3.1 Pro / xhigh."
     },
     {
       "id": "brief",

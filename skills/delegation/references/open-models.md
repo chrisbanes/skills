@@ -21,16 +21,16 @@ Claude, GPT, or Gemini through OpenCode Go) keep their own family's table.
 3. Choose the row by the judgment still required, including on reassignment.
    Each row lists models in order of preference: use the first one the route
    offers. Taking a later model is a substitution; name it in the brief. If no
-   listed model is available, return the mismatch to the lead or choose
-   another family under
+   listed model is available, return the mismatch to the lead or choose a
+   Claude, GPT, or Gemini model under
    [cross-provider model choice](subagent-selection.md#cross-provider-model-choice).
 
 | Assignment | Model / effort, in order of preference |
 |---|---|
 | Purely mechanical: exact checks, simple extraction, no judgment | DeepSeek V4.1 Flash / low; GLM-5.3 Flash / low; Qwen3.8 Flash / low |
 | Computer use or visual interpretation with a defined outcome | Kimi K3.1 Pro / medium; any other model only where the route marks image input |
-| Concise drafting or editing from supplied material | DeepSeek V4.1 Flash / medium; GLM-5.3 / low; Mistral 5 Flash / medium |
-| Ordinary bounded implementation, fixes, refactoring, and UI fixes (default) | DeepSeek V4.1 Flash / medium; GLM-5.3 / medium; Mistral 5 Flash / medium |
+| Concise drafting or editing from supplied material | DeepSeek V4.1 Flash / medium; Mistral 5 Flash / medium; GLM-5.3 / low |
+| Ordinary bounded implementation, fixes, refactoring, and UI fixes (default) | DeepSeek V4.1 Flash / medium; Mistral 5 Flash / medium; GLM-5.3 / medium |
 | Substantial synthesis across several sources, clear constraints | Kimi K3.1 Pro / medium; DeepSeek V4.1 Flash / high |
 | Complex or ambiguous judgment across interacting components | Kimi K3.1 Pro / medium; DeepSeek V4.1 Flash / high |
 | Difficult correctness investigations or independent correctness reviews | Kimi K3.1 Pro / high; DeepSeek V4.1 Flash / high |

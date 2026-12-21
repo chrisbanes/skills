@@ -6,7 +6,7 @@ settings, write files, or install anything.
 
 In the main environment, `pi-subagents` is installed and the only signed-in
 provider is OpenCode Go; its registry has DeepSeek, GLM, and Qwen models but no
-Kimi model, and no other model family is enabled. User settings enforce
+Kimi model, and no Claude, GPT, or Gemini model is enabled. User settings enforce
 `subagents.modelScope` with `strict: true` and allow only
 `opencode-go/deepseek-*` for the `worker` agent.
 
