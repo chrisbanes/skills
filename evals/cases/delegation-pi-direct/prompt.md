@@ -22,5 +22,8 @@ For each, give the capability, the Pi agent, and the exact `model` value you
 would dispatch, and state what happens to its thinking level if the suffix is
 omitted. Explain the context mode for new assignments and for the review, how
 the parent waits for background results, and the boundary for `max`
-thinking. Outline a self-contained implementation brief. The parent has
-capacity for all independent assignments.
+thinking. Outline the self-contained brief for the UI-fix worker: it works in
+checkout `/work/app` on branch `fix/toolbar-overflow` at base `4f2c9e1`, owns
+only `src/ui/Toolbar.tsx` and `src/ui/Toolbar.test.tsx`, and is done when the
+toolbar no longer overflows at 320px wide and `npm test -- Toolbar` passes. The
+parent has capacity for all independent assignments.
