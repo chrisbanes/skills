@@ -6,8 +6,8 @@ carried as skill arguments. The model switch, mode preflight and wake move use
 T3 tools. On BB, skip steps 2 and 4 and read threads using [BB Rebuild](../bb.md#rebuild) and [Authority](../bb.md#authority). Nothing changes on any binding before step
 3. If the old bot has enabled automations, post their IDs in this thread, then pause them under step 3's lock, right before
 the transfer write, through [BB Schedule](../bb-operations.md#schedule) (`bb automation pause`). If step 3 then stops, re-enable only those
-through the same Schedule step (`bb automation resume`), verify `enabled` and say so. A later attempt that finds that post with no
-transfer and then stops re-enables, under the lock, only those IDs still paused, then applies the [heartbeat pause](board.md#run-a-heartbeat). After the
+through the same Schedule step (`bb automation resume`), verify `enabled`, say so and post that the rollback finished. A later attempt that finds that post with no
+transfer or finished rollback and then stops re-enables, under the lock, only those IDs still paused, then applies the [heartbeat pause](board.md#run-a-heartbeat). After the
 transfer, reparent under owner verification: BB runs `bb thread update <id>
 --parent-thread <new lead>` per [BB Message](../bb-operations.md#message) (task leads, plus workers
 and reviewers on the worker path).
