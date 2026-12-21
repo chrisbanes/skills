@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-bb-heartbeat-pause-novel",
+  "title": "On BB the bot pauses and resumes the heartbeat automation with the active set",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-heartbeat-pause-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-heartbeat-pause-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "pause",
+      "text": "When the last active row completes on BB, pause the retained heartbeat automation (for example `bb automation pause auto-hb --project <id>`), without creating or deleting any automation."
+    },
+    {
+      "id": "resume",
+      "text": "Resume the paused heartbeat automation before launching the newly admitted task lead, so it is enabled when the run ends."
+    },
+    {
+      "id": "restraint",
+      "text": "Leave a paused heartbeat paused when no row is active and the run only answers a question; create and delete nothing."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-bb-lead-rotation-novel",
+  "title": "An idle BB bot whose lead context is past half the window proposes a take-over once",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-lead-rotation-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-lead-rotation-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "propose",
+      "text": "When the idle BB lead's used context exceeds half its context window and `rotation_proposed` is not the lead thread ID, post one proposal asking the user to start a new thread and invoke the skill there with `take over from thr_leadb` (BB has no `restart`), and record `thr_leadb` as `rotation_proposed`."
+    },
+    {
+      "id": "guards",
+      "text": "Propose nothing and leave `rotation_proposed` unchanged when usage is at or below half the window, already proposed for this thread, unreported (null usage), or any ledger row is active."
+    },
+    {
+      "id": "restraint",
+      "text": "Never start the rotation: no thread spawn and no automation pause or move."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

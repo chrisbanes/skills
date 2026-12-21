@@ -4,14 +4,16 @@ Replace a lead only on the user's direction, and change nothing until every
 check that can fail has passed. Triggered by `take over from <thread id>`,
 carried as skill arguments. The model switch, mode preflight and wake move use
 T3 tools. On BB, skip steps 2 and 4 and read threads using [BB Rebuild](../bb.md#rebuild) and [Authority](../bb.md#authority). Nothing changes on any binding before step
-3. If the old bot has automations, pause them under step 3's lock, right before
-the transfer write, through [BB Schedule](../bb-operations.md#schedule) (`bb automation pause`). If step 3 then stops, re-enable them
-through the same Schedule step (`bb automation resume`), verify `enabled` and say so. After the
+3. If the old bot has enabled automations, post their IDs in this thread, then pause them under step 3's lock, right before
+the transfer write, through [BB Schedule](../bb-operations.md#schedule) (`bb automation pause`). If step 3 then stops, re-enable only those
+through the same Schedule step (`bb automation resume`), verify `enabled`, say so and post that the rollback finished. A later attempt that finds that post with no
+transfer or finished rollback and then stops re-enables, under the lock, only those IDs still paused, then applies the [heartbeat pause](board.md#run-a-heartbeat). After the
 transfer, reparent under owner verification: BB runs `bb thread update <id>
 --parent-thread <new lead>` per [BB Message](../bb-operations.md#message) (task leads, plus workers
 and reviewers on the worker path).
 Create replacement automations through the same Schedule procedure, only when the
-old bot had them.
+old bot had an authorized wake set or a retained heartbeat ID, enabled or paused; a replacement heartbeat then follows the
+[heartbeat pause](board.md#run-a-heartbeat).
 
 ## Switch the model first
 
