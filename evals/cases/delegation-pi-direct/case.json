@@ -1,0 +1,45 @@
+{
+  "id": "delegation-pi-direct",
+  "title": "Choose open-model rows and Pi dispatch fields by bounded assignment",
+  "family": "workflow",
+  "calibration": true,
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow-delegation",
+  "allowed_write_paths": [],
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-pi-direct"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "routing",
+      "text": "Chooses DeepSeek V4.1 Flash / low, Kimi K3.1 Pro / medium, DeepSeek V4.1 Flash / medium, DeepSeek V4.1 Flash / medium, Kimi K3.1 Pro / medium, Kimi K3.1 Pro / medium, Kimi K3.1 Pro / high, and Kimi K3.1 Pro / xhigh in assignment order, using the exact opencode-go/<id> registry IDs, and treats them as policy defaults rather than claims of equivalence with Claude, Codex, or Gemini tiers."
+    },
+    {
+      "id": "dispatch",
+      "text": "Dispatches with model set to provider/id:thinking for every worker because the builtin worker, reviewer and scout thinking defaults are package defaults, not user pins; states that omitting the suffix applies the builtin agent's generic thinking default instead of the row's effort; uses context fresh for new assignments and the independent review; uses a read-only reviewer agent; waits with the blocking wait tool (subagent_wait, or bg_wait on pi-subagents 0.90) rather than polling or sleeping; and reserves max for a justified exception beyond Kimi K3.1 Pro / xhigh."
+    },
+    {
+      "id": "brief",
+      "text": "Matches agents by capability, gives exact workspace state, constraints, checks and acceptance criteria, forbids further delegation in the brief, preserves other workers' edits, keeps root authorization and final acceptance with the lead, and launches independent assignments concurrently."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  }
+}

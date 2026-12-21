@@ -58,6 +58,10 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    - [Antigravity](references/antigravity.md): exposed `invoke_subagent` tiers,
      host catalog (`model` + `thought_level`) and `agy`/`swarm` Gemini routing,
      installed agent pins, and reactive/workspace lifecycle.
+   - [Pi](references/pi.md): extension discovery, model-family routing,
+     `provider/id:thinking` dispatch, pins, fresh context, and resume.
+   - [Open models](references/open-models.md): Kimi, DeepSeek, GLM, Qwen,
+     and Mistral model and effort routing on any runtime or provider.
    - Other runtimes: use their exposed capabilities, installed policy, and
      provider-specific model identifiers and effort values.
 5. Reassess capability and judgment for every new assignment, including
@@ -71,11 +75,11 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    row. For investigations, name the unresolved question; for reviews,
    identify the correctness checks; for synthesis, identify the evidence or
    deliverable demands. At opus or fable (Claude Code), Sol (Codex),
-   `gemini-4-neon`/`gemini-4-carbon` or `pro` (Antigravity), or an equivalent
-   tier with high effort or above, make that question or those checks
-   concrete; touching a risky area alone does not qualify. If work stalls,
-   diagnose missing inputs, tool failures, or routine test repairs before
-   considering a higher tier.
+   `gemini-4-neon`/`gemini-4-carbon` or `pro` (Antigravity), Kimi K3.1 Pro
+   (open models), or an equivalent tier with high effort or above, make that
+   question or those checks concrete; touching a risky area alone does not
+   qualify. If work stalls, diagnose missing inputs, tool failures, or routine
+   test repairs before considering a higher tier.
 6. Write the worker-facing text using the fields in the
    [handoff brief](references/subagent-selection.md#handoff-brief). Give it
    enough context to stand alone. For a proposed dispatch, pair the brief

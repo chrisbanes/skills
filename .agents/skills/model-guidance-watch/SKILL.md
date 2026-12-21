@@ -31,6 +31,13 @@ Run `git fetch origin` and read each reference from origin/main
   effort/`thought_level` values per assignment row, `invoke_subagent` tiers
   (`inherit`/`flash_lite`/`flash`/`pro`), `agy`/`swarm` slugs and `--effort`
   values, and the Carbon-unavailable fallback.
+- `skills/delegation/references/open-models.md` lists open-model names
+  (Kimi, DeepSeek, GLM, Qwen, Mistral) in preference order per assignment
+  row, with efforts, the top routine row, and default-effort warnings.
+- `skills/delegation/references/pi.md` relies on `pi-subagents` mechanics:
+  `provider/id:thinking` dispatch, thinking levels, `context`, the wait and
+  resume tools (`subagent_wait`, `subagent_resume`, and their 0.90
+  equivalents), `modelScope`, `maxThinking`, and bundled agent defaults.
 
 - `skills/delegation/references/subagent-selection.md`, under
   `## Model hints`, lists advisory hints by exact model ID: `user` hints
@@ -61,11 +68,18 @@ Official sources are sufficient on their own:
 - Antigravity: the official Antigravity docs and changelog (`invoke_subagent`
   tiers, `define_subagent`, `agy`/`swarm` model and effort options, agent
   definition locations).
+- Open models: each family's official model card or release post (Moonshot
+  Kimi, DeepSeek, Z.ai GLM, Qwen, Mistral on Hugging Face or the vendor
+  blog), including whether weights are public and image input is supported.
+- Pi: the `pi-subagents` docs
+  (<https://github.com/nicobailon/pi-subagents/tree/main/docs>) and changelog.
 
 Benchmarks only corroborate:
 
-- Public agentic-coding leaderboards: SWE-bench (Verified/Pro) and
-  Terminal-Bench.
+- Public agentic-coding leaderboards: SWE-bench (Verified/Pro),
+  Terminal-Bench, and the Artificial Analysis Intelligence and Coding Agent
+  indexes (open-weights rankings). Vendor-run scores in a model card count
+  as provider guidance, not independent benchmarks.
 - This repository's own results in `evals/artifacts/` on origin/main.
 
 ## 3. Classify each finding
@@ -76,8 +90,11 @@ A finding is **change-required** if any of these hold:
   its provider.
 - Official guidance moves a use case to a different tier or model, or changes
   the available effort levels.
-- An alias, Agent field, or Claude Code, Codex, or Antigravity mechanism the
-  skill relies on changes, including `invoke_subagent` tier names and
+- Official guidance or at least two independent benchmarks show a new open
+  model overtaking a listed one in its row, or a listed open model is
+  superseded or loses public availability.
+- An alias, Agent field, or Claude Code, Codex, Antigravity, or Pi mechanism
+  the skill relies on changes, including `invoke_subagent` tier names and
   `agy`/`swarm` model or effort flags.
 - At least two independent benchmarks agree that two adjacent tiers should
   swap order.
@@ -120,7 +137,7 @@ isolation `worktree`, role `implementation`, and title
   `README.md`, and `evals/README.md`, and update them consistently, except
   the `<old ID>` in a `carried from <old ID>` note. Eval cases
   that name models include `delegation-*`,
-  `delegation-antigravity-*`, `subagent-handoff-*`, and
+  `delegation-antigravity-*`, `delegation-pi-*`, `subagent-handoff-*`, and
   `shepherd-large-log-helper-novel`. Do not
   edit `evals/artifacts/`, which is historical. If
   `skills/delegation/references/subagent-selection.md` would change,
@@ -141,6 +158,6 @@ Finish by posting a brief report:
 
 - Sources checked, one line each, including any that failed to load.
 - Findings by class (change-required, noted, already-handled), each with its
-  source and provider (Anthropic, OpenAI, or Google).
+  source and provider (Anthropic, OpenAI, Google, an open-model vendor, or Pi).
 - Action taken: none, a PR comment (link), or a started task (task ID or
   thread link).
