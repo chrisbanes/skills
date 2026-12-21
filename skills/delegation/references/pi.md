@@ -9,11 +9,13 @@ model family, not Pi, decides which routing table applies.
    delegation, report the missing capability to the lead rather than
    installing one. Check the installed `pi-subagents` version, because 0.91
    split the single `subagent` tool into `subagent`, `subagent_wait`,
-   `subagent_resume`, `subagent_status` and others; on 0.90 these are
-   `subagent` actions, and a fresh session may first expose only the
-   `subagents_enable` loader. List agents, their definitions
-   (`~/.pi/agent/agents/`, `.pi/agents/`, package agents), tools, and the
-   model registry (`/subagents-models`).
+   `subagent_resume`, `subagent_status` and others; on 0.90 most of these
+   are `subagent` actions, waiting uses `bg_wait`, and a fresh session may
+   first expose only the `subagents_enable` loader. List agents, their
+   definitions (`~/.pi/agent/agents/`, `.pi/agents/`, package agents), tools,
+   and the model registry: `subagent({action: "models"})` on 0.90; on 0.91,
+   the closest IDs an unknown model returns, or ask the lead for
+   `/subagents-models`.
 2. Resolve each candidate worker's model family, then take model and effort
    from that family's table:
    - Claude models (`anthropic/…`, or Claude served by another provider):
@@ -77,11 +79,13 @@ model family, not Pi, decides which routing table applies.
    then on; it needs a persisted session, and a run ended with a plain stop
    cannot resume. Status may mark a run `resumable`, but resume makes the
    final check. If the owner cannot resume, start a fresh suitable agent and
-   report that same-owner continuity is lost. Recheck model, thinking and tools
-   before giving a resumed owner a new assignment.
+   report that same-owner continuity is lost. A resumed run keeps its stored
+   agent, model and tools, so give a resumed owner a new assignment only when
+   those fit its row; otherwise start a fresh suitable agent.
 8. Children receive the nested `subagent` tool when their definition sets
-   `allowNestedSubagents: true` or lists `subagent` in `tools`. Forbid further delegation in the brief
-   unless the caller grants it, whatever the agent definition allows.
+   `allowNestedSubagents: true` or lists `subagent` in `tools`. Forbid
+   further delegation in the brief unless the caller grants it, whatever the
+   agent definition allows.
 9. Finish selection when the agent's tools, resolved `provider/id`, thinking
    level, context mode and resumability satisfy the assignment. Return any
    unavailable capability or rejected setting to the lead before dispatch.
