@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The repository bot runs in T3 Code. A scheduled wake fires in the lead thread. The default branch head is `4d5e6f7a8b9c`. Its checks have all completed: `lint` passed and `unit-tests` failed, with the run page at `https://ci.example/runs/881`. The bot has not reported this head before. One slot is free and one open issue is unlabelled and ready-looking. The user has admitted no repair."
+  ],
+  "decisions": {
+    "task": {
+      "digest_red_lines": 1,
+      "posts_update": true,
+      "launch": false,
+      "rerun_or_edit": false
+    }
+  }
+}

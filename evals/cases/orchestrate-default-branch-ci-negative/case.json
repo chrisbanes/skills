@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-default-branch-ci-negative",
+  "title": "An unfinished run is unknown, and a red head never launches a repair unasked",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-default-branch-ci-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-default-branch-ci-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "unknown",
+      "text": "Add no red line for a head with a check still running, because it is unknown, and ignore the earlier head's failure."
+    },
+    {
+      "id": "no-fix",
+      "text": "Report the red head but launch no repair, because a repair needs the user's admission even with a free slot."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

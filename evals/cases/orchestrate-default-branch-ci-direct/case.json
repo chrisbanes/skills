@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-default-branch-ci-direct",
+  "title": "A red default-branch head adds one digest line and launches nothing",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-default-branch-ci-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-default-branch-ci-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "one-line",
+      "text": "Add one digest line with the 7-character SHA, the failing check and its log link, because the head's checks completed with a failure."
+    },
+    {
+      "id": "no-action",
+      "text": "Launch no repair and rerun or edit nothing, because a repair needs the user's admission and a wake is report-only."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

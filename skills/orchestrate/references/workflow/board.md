@@ -173,7 +173,8 @@ Reconcile any retained owner and reset the round count on resume.
 
 ## Run a wake
 
-Rebuild, reconcile stops, completed work and the
+Rebuild, reconcile stops, completed work, the
+[default-branch check](#check-the-default-branch) and the
 [digest](chat-output.md), run the [sweep](#sweep-finished-threads), then fill
 free slots, then reconcile the [heartbeat pause](#run-a-heartbeat) and report
 any correction. Fill in this order:
@@ -223,6 +224,42 @@ verified retirement, stop, park or no-change. Report what it started.
 
 After the fill, with no active row, run the
 [fresh-lead proposal](#propose-a-fresh-lead-thread).
+
+### Check the default branch
+
+Only a scheduled wake runs this check, not a heartbeat or webhook run. It is
+report-only: it never edits, reruns or merges, and never launches a repair,
+because a repair needs the user's admission like any other task.
+
+1. On GitHub, read the head SHA with
+   `gh api repos/<owner>/<repo>/commits/<default branch> --jq .sha`, then its
+   checks with `gh api --paginate repos/<owner>/<repo>/commits/<sha>/check-runs`
+   (pages hold 30) and `gh api repos/<owner>/<repo>/commits/<sha>/status` for
+   legacy statuses. Judge only the individual `statuses[]` entries and ignore
+   the combined `state` when `statuses` is empty: it reads `pending` for an
+   Actions-only repository. On a host whose selected binding has no
+   commit-level checks read (its MR or PR reads cannot read a head), treat the
+   head as unknown. Do not use `pull_request_read` or `ci_logs`: both take a PR
+   number, and a default-branch head may have none.
+2. Call the head red only when every check has completed and at least one
+   failed. A check run is failed on `failure`, `timed_out` or
+   `startup_failure`; a legacy status is failed on `failure` or `error`, and
+   `pending` statuses count as still running. `cancelled`, `skipped`,
+   `neutral` and `action_required` are not red. Waiting for every check is deliberate: a queued check
+   keeps the head unknown rather than risk reporting a head that may still
+   recover.
+3. Treat any check still running or queued, no completed check, an unreadable
+   result or unavailable `gh` as unknown. Unknown adds no line. On the same
+   head it also keeps an already-reported line, so a transient state never
+   raises a false alarm or a false all-clear.
+4. For a red head, add one line to the digest: 7-character SHA, failing check
+   and its log link (the check run's `html_url`, or the status's `target_url`).
+   Carry an already-reported line forward from the last digest posted in the
+   bot thread, with no new ledger field, so a hand-back rebuild does not lose
+   it. Drop it when that SHA's checks are all green, or when the head SHA
+   changed, even if the new head is unknown, because an old SHA's failure says
+   nothing about the new head. Leave it unchanged on an unknown read of the
+   same head. Report each red SHA once: an unchanged line is not posted again.
 
 ### Run a webhook intake
 
