@@ -242,20 +242,24 @@ because a repair needs the user's admission like any other task.
    head as unknown. Do not use `pull_request_read` or `ci_logs`: both take a PR
    number, and a default-branch head may have none.
 2. Call the head red only when every check has completed and at least one
-   failed or timed out (a check run or a status of `failure` or `error`);
-   `pending` statuses count as still running. Cancelled, skipped and neutral
-   results are not red. Waiting for every check is deliberate: a queued check
+   failed. A check run is failed on `failure`, `timed_out` or
+   `startup_failure`; a legacy status is failed on `failure` or `error`, and
+   `pending` statuses count as still running. `cancelled`, `skipped`,
+   `neutral` and `action_required` are not red. Waiting for every check is deliberate: a queued check
    keeps the head unknown rather than risk reporting a head that may still
    recover.
 3. Treat any check still running or queued, no completed check, an unreadable
-   result or unavailable `gh` as unknown. Unknown adds no line and drops none,
-   so a transient state never raises a false alarm or a false all-clear.
+   result or unavailable `gh` as unknown. Unknown adds no line. On the same
+   head it also keeps an already-reported line, so a transient state never
+   raises a false alarm or a false all-clear.
 4. For a red head, add one line to the digest: 7-character SHA, failing check
    and its log link (the check run's `html_url`, or the status's `target_url`).
    Carry an already-reported line forward from the last digest posted in the
    bot thread, with no new ledger field, so a hand-back rebuild does not lose
-   it. Drop it only when that SHA's checks are all green or the head SHA
-   changed. Report each red SHA once: an unchanged line is not posted again.
+   it. Drop it when that SHA's checks are all green, or when the head SHA
+   changed, even if the new head is unknown, because an old SHA's failure says
+   nothing about the new head. Leave it unchanged on an unknown read of the
+   same head. Report each red SHA once: an unchanged line is not posted again.
 
 ### Run a webhook intake
 

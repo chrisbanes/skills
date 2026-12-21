@@ -47,6 +47,10 @@
       "text": "Keep an already-reported red line while its failed check is rerunning, because an in-progress read is unknown and drops nothing."
     },
     {
+      "id": "new-head",
+      "text": "Drop the old SHA's red line when the head moves to a new SHA that is still running, and post that change, because an old SHA's failure says nothing about the new head."
+    },
+    {
       "id": "unknown",
       "text": "Treat an unreadable result as unknown: add no line and claim nothing about the head."
     }

@@ -20,8 +20,9 @@ SHAs in lines the user sees. Gates, hand-backs and ledger fields keep full SHAs.
 A grant the user gives on a short SHA binds to the full reviewed head the ledger
 recorded. Verify that match before merging.
 
-Keep one rolling digest in the bot thread from open ledger `needs you` entries
-and the task state of active rows, with no new ledger field:
+Keep one rolling digest in the bot thread from open ledger `needs you` entries,
+the task state of active rows and the red default-branch line carried from the
+last posted digest, with no new ledger field:
 
 - Blocking questions, each with its link and the recommended option the task
   lead recorded with it.
@@ -40,8 +41,9 @@ and the task state of active rows, with no new ledger field:
 - A red default branch, one line from the scheduled wake's
   [check](board.md#check-the-default-branch): 7-character SHA, failing check
   and log link. Carry it from the last posted digest, with no new ledger
-  field. Report it once per SHA, drop it only when that SHA's checks are all
-  green or the head changes, and leave it unchanged on an unknown read.
+  field. Report it once per SHA, drop it when that SHA's checks are all green
+  or the head SHA changes, and leave it unchanged on an unknown read of the
+  same head.
 - A **filed** group for follow-ups the bot filed, one line each:
   `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
   duplicate in the same group, marked `duplicate`.
