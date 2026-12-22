@@ -16,11 +16,12 @@ if the commit is absent from BB's launch repository.
 Add `--parent-thread <lead thread ID>`,
 `--parent-notifications` and `--visibility visible`.
 Give every worker that a task lead launches the runtime's completion signal,
-so the lead wakes when the worker's run ends or fails. When a usage limit fails
-a worker's or reviewer's first run, follow
+so the lead wakes when the worker's run ends or fails. That
+signal is `--parent-notifications auto`, which wakes the lead each time any
+worker turn finishes, fails or is interrupted.
+When a usage limit fails a worker's or reviewer's launch or first run, follow
 [Reroute a usage limit](../../lead-task/references/task-contract.md#reroute-a-usage-limit).
-That signal is `--parent-notifications auto`, which wakes the lead when a worker
-turn finishes, fails or is interrupted. For every other spawn under this
+For every other spawn under this
 paragraph pass `stuck`, which wakes the parent only for failures, interruptions
 and blockers. Never pass
 `--lifecycle-owner-thread`. Archiving or deleting a parent also archives
