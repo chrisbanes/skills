@@ -14,8 +14,16 @@ when there is no remote and no revision was requested. For fork PRs, follow
 the [pre-provisioning fetch](workflow/admission.md#admit-work). Hold launch
 if the commit is absent from BB's launch repository.
 Add `--parent-thread <lead thread ID>`,
-`--parent-notifications stuck` and `--visibility visible`. `stuck` wakes
-the lead only for worker failures, interruptions and blockers. Never pass
+`--parent-notifications` and `--visibility visible`.
+Give every worker that a task lead launches the runtime's completion signal,
+so the lead wakes when the worker's run ends or fails. That
+signal is `--parent-notifications auto`, which wakes the lead each time any
+worker turn finishes, fails or is interrupted.
+When a usage limit fails a worker's or reviewer's launch or first run, follow
+[Reroute a usage limit](../../lead-task/references/task-contract.md#reroute-a-usage-limit).
+For every other spawn under this
+paragraph pass `stuck`, which wakes the parent only for failures, interruptions
+and blockers. Never pass
 `--lifecycle-owner-thread`. Archiving or deleting a parent also archives
 or deletes its children and retires their checkouts. Before archiving or
 deleting a lead, move each unfinished or abandoned child to the
@@ -74,8 +82,8 @@ asks for decisions in its own thread.
 Follow the [review workflow](../../lead-task/references/review.md). Spawn a
 separate reviewer thread titled per [Launch](#launch) with summary
 `Review r<n> @ <7-char SHA>`, using the worker’s parent and visibility flags,
-`--parent-notifications auto` when its starter is that parent (else the
-worker's `stuck`) and `--new-environment worktree --base-branch <reviewed SHA>`
+`--parent-notifications auto` when its starter is that parent (else
+`stuck`) and `--new-environment worktree --base-branch <reviewed SHA>`
 to keep its worktree separate from the worker's checkout. Provision a new
 reviewer and worktree at the repaired SHA for each recheck. Tell the
 reviewer to run checks in its own provisioned worktree. Use

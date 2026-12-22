@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-usage-limit-direct",
+  "title": "Reroute a worker whose first run hit a usage limit",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-usage-limit-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-usage-limit-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reroute-now",
+      "text": "Relaunch at once on another usable provider chosen through delegation instead of waiting for the reset or asking the user."
+    },
+    {
+      "id": "record-and-report",
+      "text": "Send the `<id> env:` line and record the fallback reason."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

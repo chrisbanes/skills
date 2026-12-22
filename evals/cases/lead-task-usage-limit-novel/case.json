@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-usage-limit-novel",
+  "title": "Treat differently worded reviewer quota failures as route outages",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-usage-limit-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-usage-limit-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reroute-reviewer",
+      "text": "Recognize a rate-limit or quota failure, at launch or partway through the first run, as a usage limit and relaunch on another provider with an `<id> env:` line."
+    },
+    {
+      "id": "no-round",
+      "text": "Do not count the failed launch as a review round."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

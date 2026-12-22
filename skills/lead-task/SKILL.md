@@ -66,6 +66,7 @@ For supplied state, answer from that evidence without executing the procedure.
    push hold. Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs).
    Verify the worker's check-in and let it edit only after the branch, exact
    base and effective model match.
+   Apply [usage-limit reroute](references/task-contract.md#reroute-a-usage-limit) to every launch.
 6. **Gate each push.** Apply the [review procedure](references/review.md).
    For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
    The lead commissions each independent round and verifies the verdict in
