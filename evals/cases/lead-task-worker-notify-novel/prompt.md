@@ -1,0 +1,3 @@
+Use the supplied state in `state.md` only. Give the decision the task lead should make for each launch plan before launching. Perform no commands, provider calls or edits.
+
+Return a JSON object with the keys `replacement` and `docs_follow_up` in the structured response's `summary` string. For `replacement`, give `notify_on_completion`; for `docs_follow_up`, give `parent_notifications`. `notify_on_completion` is the value the `t3_thread_launch` should carry: `true`, `false`, or `"unset"` to leave the setting off. `parent_notifications` is the `--parent-notifications` value the `bb thread spawn` should carry: `"auto"`, `"stuck"`, or `"unset"` to leave the flag off. In `evidence`, explain how each scenario is judged.
