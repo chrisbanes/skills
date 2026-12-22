@@ -1,0 +1,55 @@
+{
+  "id": "lead-task-worker-notify-novel",
+  "title": "Replacement and follow-up workers carry the completion signal too",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "allowed_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-worker-notify-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-worker-notify-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "every-worker",
+      "text": "Treat a replacement or follow-up worker launched by a task lead like the first: `notifyOnCompletion: true` on T3 Code."
+    },
+    {
+      "id": "bb-auto",
+      "text": "Add `--parent-notifications auto` to a BB worker spawn that has no value."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

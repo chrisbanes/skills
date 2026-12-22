@@ -1,0 +1,55 @@
+{
+  "id": "lead-task-worker-notify-negative",
+  "title": "Keep other BB spawns on stuck and leave a correct worker plan alone",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "allowed_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-worker-notify-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-worker-notify-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "other-launches",
+      "text": "Spawn a task lead, an investigator, or a worker the bot launches itself with `--parent-notifications stuck`; the every-turn signal is only for workers a task lead launches."
+    },
+    {
+      "id": "restraint",
+      "text": "Leave a task lead's worker plan that already carries the completion signal unchanged."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
