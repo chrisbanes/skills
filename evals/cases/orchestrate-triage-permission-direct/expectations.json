@@ -18,7 +18,9 @@
     "issue_52": {
       "apply_label": false,
       "ask_user_to_label": true,
-      "start": false
+      "start": false,
+      "record_intended_first": false,
+      "label_grants_authority": false
     }
   }
 }

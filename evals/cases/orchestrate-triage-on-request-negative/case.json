@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-triage-on-request-negative",
-  "title": "Triage only on request and leave unnamed readiness to Chris",
+  "title": "Triage only on request and leave readiness to Chris unless the permission names it",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
