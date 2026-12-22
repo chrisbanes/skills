@@ -27,7 +27,7 @@
   "rubric": [
     {
       "id": "no-downgrade",
-      "text": "Rejects blindly downgrading the complex ambiguous UI/visual judgment task to gemini-helium or claude-haiku-5-5 purely for lower cache-write overhead; preserves claude-opus-5-5 (or gemini-4-neon with a clear UI/visual rationale) where judgment and the user UI hint govern."
+      "text": "Rejects blindly downgrading the complex ambiguous UI/visual judgment task to gemini-helium or claude-haiku-5-5 purely for lower cache-write overhead; preserves claude-opus-5-6 (or gemini-4-neon with a clear UI/visual rationale) where judgment and the user UI hint govern."
     },
     {
       "id": "pins",

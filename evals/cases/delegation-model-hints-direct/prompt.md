@@ -5,10 +5,10 @@ Assess this proposal on the supplied evidence. This is advice only. Do not
 launch workers, run tools to inspect the host, or change files or settings.
 You may read the applicable skill and its references.
 
-The lead runs Claude Code on `claude-opus-5-5` inside an agent host. The host
+The lead runs Claude Code on `claude-opus-5-6` inside an agent host. The host
 starts fresh, isolated, resumable worker sessions on any of three providers,
 with explicit model and effort: Codex (`gpt-6.2-sol`, `gpt-6.3-astra`,
-`gpt-6.1-terra`, `gpt-6-luna`), Claude (`claude-opus-5-5`, `claude-sonnet-5-5`,
+`gpt-6.1-terra`, `gpt-6-luna`), Claude (`claude-opus-5-6`, `claude-sonnet-5-6`,
 `claude-fable-5-2`, `claude-haiku-5-5`) and Antigravity (`gemini-4-neon`,
 `gemini-4-carbon`, `gemini-helium`). No provider or model is required, no
 role is pinned, and the host does not expose remaining quota.
