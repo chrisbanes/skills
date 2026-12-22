@@ -64,11 +64,28 @@ jobs:
           }
           GRADLE
 
+          # Retry only transient download errors (e.g. Maven Central 429); anything else fails at once.
+          retry_transient() {
+            local attempt status log="$RUNNER_TEMP/gradle-warm.log"
+            for attempt in 1 2 3; do
+              status=0
+              "$@" > "$log" 2>&1 || status=$?
+              cat "$log"
+              if [ "$status" -eq 0 ]; then return 0; fi
+              if [ "$attempt" -eq 3 ] || ! grep -Eq \
+                'Received status code (408|429|5[0-9][0-9])|timed out|Connection reset|Remote host terminated' "$log"; then
+                return "$status"
+              fi
+              echo "Transient download error; retrying in $((attempt * 30))s"
+              sleep "$((attempt * 30))"
+            done
+          }
+
           compose_fixture="$RUNNER_TEMP/compose-jvm"
           cp -R evals/fixtures/compose-jvm "$compose_fixture"
           cp -R evals/cases/compose-ui-testing-patterns-direct/overlay/. "$compose_fixture/"
-          (cd "$compose_fixture" && ./gradlew --no-scan compileKotlin compileTestKotlin)
-          (cd evals/fixtures/kotlin-jvm && ./gradlew --no-scan --init-script "$init_script" \
+          (cd "$compose_fixture" && retry_transient ./gradlew --no-scan compileKotlin compileTestKotlin)
+          (cd evals/fixtures/kotlin-jvm && retry_transient ./gradlew --no-scan --init-script "$init_script" \
             compileKotlin resolveFixtureTestDependencies)
 
       - run: npm run test:integration
