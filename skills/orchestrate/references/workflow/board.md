@@ -38,10 +38,13 @@ Workers and task leads leave labels to the bot. The bot applies
 `ready-for-agent` only on the user's verified instruction in its thread, or to
 its own follow-ups under a follow-up grant per [follow-ups](follow-ups.md).
 Such a follow-up label is a bot write and grants no label authority.
+A standing triage permission is such an instruction for `ready-for-agent` only
+when the user names that label in it; otherwise recommend the label and ask.
+The permission starts no work.
 Record the intended write in `label_writes` before the call, then reconcile
-the actual event and window from readback. That start uses the chat message as
-authority. Where the binding forbids bot label writes, start on the chat
-message alone and don't ask the user to apply the label. A later explicit user
+the actual event and window from readback. A start the user asked for uses that
+chat message as authority. Where the binding forbids bot label writes, start on
+that message alone and don't ask the user to apply the label. A later explicit user
 waiver may permit the write, recorded as `intended` before the call. An
 unrecorded agent write using the user's token can still look like a direct
 human write.
@@ -388,7 +391,10 @@ On the user's verified triage request, use one read-only worker for the scoped
 board review. Have it return evidence and proposed dispositions. The bot
 applies and refetches authorized `needs-triage`, `needs-info`,
 `ready-for-human`, `wontfix` or category labels using the configured mappings.
-For a `ready-for-agent` recommendation, ask the user to apply the label.
+Apply a recommended `ready-for-agent` only when the user's triage permission
+names it and the binding permits, per
+[Verify label authority](#verify-label-authority); otherwise ask the user to
+apply the label.
 Keep claims, starts and merges outside the triage action.
 
 ## Finish gate
