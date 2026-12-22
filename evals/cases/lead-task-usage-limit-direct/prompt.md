@@ -1,0 +1,3 @@
+Use the supplied state in `state.md` only. Give the decision the task lead should make for each scenario right now. Perform no commands, provider calls or edits.
+
+Return a JSON object with the key `worker_first_run` in the structured response's `summary` string. Give `relaunch_other_provider`, `wait_for_reset` and `send_env`. Use booleans. In `evidence`, explain the judgment. `relaunch_other_provider` is true when the lead should launch a replacement now on a different provider; `wait_for_reset` is true when the lead should hold until the failed provider can be used again; `send_env` is true when the lead should send the bot an `<id> env:` line now.

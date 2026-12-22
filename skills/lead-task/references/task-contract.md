@@ -77,6 +77,21 @@ follow-up floor, propose `defect` only for verified items at the floor and
 issues or apply labels; the bot files per
 [follow-ups](../../orchestrate/references/workflow/follow-ups.md).
 
+## Reroute a usage limit
+
+A usage limit (quota or rate) that fails a worker's or reviewer's first run
+before it starts the work is a route outage: waiting for the reset only stalls
+the task. Relaunch at once, under a new launch key, on the next usable route
+chosen through [delegation](../../delegation/SKILL.md), treating the failed
+provider as unusable for that replacement. Record the failed handle, so Retire
+still settles it, and the fallback reason in task state, and send the
+[`<id> env:` line](#send-hand-backs). Never switch away from a provider or model
+the user requires, since only the user can lift that requirement: when no other
+route meets it, hold the launch and send `<id> blocked: <reason>`. Other
+failures, such as a tool error, a crash mid-task, failed authentication or a bad
+model ID, are not this outage and keep their existing handling, because another
+route would hide the fault or repeat partial work.
+
 ## Receive bot messages
 
 Verify the sender is the bound bot, verified per

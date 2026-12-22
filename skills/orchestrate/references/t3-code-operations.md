@@ -21,6 +21,11 @@ verified local default if no revision was requested. Pass
 `startFromOrigin: false` for any verified ref available only locally,
 including fetched PR head refs, and for repositories without a remote.
 Pass a stand-alone message for a worker or investigator.
+Give every worker that a task lead launches the runtime's completion signal,
+so the lead wakes when the worker's run ends or fails. When a usage limit fails
+a worker's or reviewer's first run, follow
+[Reroute a usage limit](../../lead-task/references/task-contract.md#reroute-a-usage-limit).
+That signal is `notifyOnCompletion: true` on the worker's `t3_thread_launch`.
 Launch every task lead, worker and reviewer, by `t3_thread_launch` or
 `delegate_task` and including a replacement task lead, in the bot thread's
 runtime mode, because T3 blocks `t3_thread_send` from a child in another

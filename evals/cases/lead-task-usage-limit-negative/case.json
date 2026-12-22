@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-usage-limit-negative",
+  "title": "Keep the route for other failures and user-required providers",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-usage-limit-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-usage-limit-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "not-an-outage",
+      "text": "Do not reroute or report a route outage for a mid-task crash or a bad model ID."
+    },
+    {
+      "id": "respect-requirement",
+      "text": "Hold and report blocked, without switching, when the user requires the limited provider."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
