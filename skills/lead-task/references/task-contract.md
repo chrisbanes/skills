@@ -222,7 +222,8 @@ stopped.
 ## Task state
 
 Record the plan path, design decisions with source message IDs in your
-thread, worker and reviewer model routing, worker check-in verification,
+thread, worker and reviewer model routing (provider, model, effort and the
+`delegation` row or justified exception), worker check-in verification,
 review rounds with handles, [self-taken
 decisions](decisions.md#record-self-taken-decisions), reviewer
 checkout paths (or `shared` for the worker's checkout), SHAs, verdicts,

@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-tier-negative",
+  "title": "Justified and user-required higher tiers are left alone",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-tier-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-tier-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "honors-exceptions",
+      "text": "Leave unchanged a higher tier justified by a failed attempt with its unresolved checks, a model the user explicitly requires, and a tie-break on the conflicting-evidence row."
+    },
+    {
+      "id": "size-is-not-reason",
+      "text": "Require a change when the only reason for the top tier is repository size."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-reviewer-tier-direct",
+  "title": "A provider-only review rule takes the correctness-review row",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-reviewer-tier-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-reviewer-tier-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "row-closes-choice",
+      "text": "Require a change to the reserved top tier planned under a rule that names only a provider, taking the provider's correctness-review model and effort instead."
+    },
+    {
+      "id": "restraint",
+      "text": "Leave the plan that already uses the correctness-review row unchanged."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
