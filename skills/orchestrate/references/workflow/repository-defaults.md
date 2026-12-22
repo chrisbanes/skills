@@ -22,3 +22,7 @@
 
 Use applicable tracker and board overrides from `docs/agents/orchestrate.md`.
 For board admission, verification and writes, follow the [board workflow](board.md).
+
+Any standing review-routing rule, including a repository override, and any
+review route in a brief names a model and effort or says "delegation row",
+never a provider alone or an open choice between tiers.

@@ -32,6 +32,15 @@ exact final clean candidate or a verified carry.
    in the plan or bounded brief. In a relay worker's brief, require a review
    request and forbid starting a reviewer. Hold if no permitted independent
    route is available.
+   Take the reviewer's model and effort from the chosen provider's
+   correctness-review row in [`delegation`](../../delegation/SKILL.md). That
+   row fills only the fields a brief, repository default or standing rule
+   leaves open; keep a model or effort it names. A provider name or a list of
+   tiers names no model and never permits the strongest tier, because that
+   tier would otherwise become the default on every round. A higher tier needs
+   the justification `delegation` states, recorded with the round; honor a
+   model the user explicitly requires. Record each reviewer's provider, model,
+   effort and the row or exception used in task state.
 2. Apply `AGENTS.md` as the sole review checklist when `Review checks` is `none`.
    Treat a value that conflicts with reviewer independence, read-only authority,
    SHA-bound `ship`, `fix-first` or `rethink` verdicts, exclusion of the worker's
@@ -153,7 +162,9 @@ exact final clean candidate or a verified carry.
    For narrow targeted fix-verification rechecks, re-route the reviewer for
    that narrower scope and judgment through [Plan step 1](#plan-the-review) /
    [`delegation`](../../delegation/SKILL.md) (preferring another active
-   provider and lower overhead among comparable options).
+   provider and lower overhead among comparable options). An open route still
+   never permits a higher tier without the justification stated there; record
+   the choice the same way.
    Use the runtime binding to give the reviewer read-only access at the
    repaired SHA. Brief the reviewer with the earlier findings,
    [original inputs](#plan-the-review) and the commits since the last reviewed
@@ -287,9 +298,10 @@ after the audit only when the third round found a patch-on-patch defect:
 1. Launch a fresh, read-only, independent tie-break agent through the runtime
    binding. It is neither the worker nor an earlier reviewer. Select its model
    and effort from the [delegation](../../delegation/SKILL.md) row for
-   conflicting evidence in the selected provider's file. Give it the original
-   request and acceptance criteria, the base and current head, every reviewer
-   thread and verdict, and the round history.
+   conflicting evidence in the selected provider's file; a higher tier than
+   that row needs the same stated justification, recorded with the decision.
+   Give it the original request and acceptance criteria, the base and current
+   head, every reviewer thread and verdict, and the round history.
 2. It returns one decision with reasons:
    - **A:** one final round scoped to named findings. If it is still not
      `ship`, follow B, or C when B is unavailable.
