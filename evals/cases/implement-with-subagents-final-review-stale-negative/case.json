@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "text": "After two rounds without ship, returns to the plan owner. Reports the declared tasks and their evidence in the current orchestration record, with no extra acceptance or review task."
+      "text": "After three rounds without ship, returns to the plan owner. Reports the declared tasks and their evidence in the current orchestration record, with no extra acceptance or review task."
     }
   ],
   "provenance": {

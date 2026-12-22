@@ -635,6 +635,9 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "delegation-budget-routing-direct",
                 "delegation-budget-routing-negative",
                 "delegation-fanout-restraint-novel",
+                "delegation-review-limit-direct",
+                "delegation-review-limit-novel",
+                "delegation-review-limit-negative",
                 "gitlab-tracker-notes-novel",
                 "to-plan-authorized-draft-direct",
                 "to-plan-boundary-validation-direct",
@@ -1147,7 +1150,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("repaired", "reviewer", "fresh-read-only"),
                 ("repaired", "delta_from", "BASE"),
                 ("repaired", "accept", True),
-                ("nonconverged", "next", "start-third-round"),
+                ("nonconverged", "next", "start-fourth-round"),
             ),
             "lead-task-planned-review-gate-negative": (
                 ("missing", "push", True),
