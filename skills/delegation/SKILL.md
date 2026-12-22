@@ -94,12 +94,18 @@ the lead. Installed agent definitions are authoritative for pinned settings.
    field forbidden unless the caller explicitly grants nesting and justifies
    its overhead.
 8. Choose independent audits proportionally to risk unless the calling
-   workflow requires one. Use a fresh read-only
-   reviewer without the implementation conversation. Supply original
+   workflow requires one. A trivial edit that cannot change behavior (typo,
+   comment, wording fix) needs none. Size alone never makes a behavior change
+   trivial: a one-line condition or agent-instruction change is not. Use a fresh
+   read-only reviewer without the implementation conversation. Supply original
    requirements, the plan when available, and exact review scope; require a
    `ship`, `fix-first`, or `rethink` verdict with evidence. Keep repairs with
    the original worker and context where possible; the lead may take ownership
-   or explicitly reassign them.
+   or explicitly reassign them. Run at most three review rounds on one change.
+   If the third verdict is not `ship`, start no fourth round and do not accept
+   the work: report the open findings to the user and let them decide. A calling
+   workflow's own rules (required reviews, round limit or escalation) override
+   this step's trivial-edit exemption and round limit.
 9. Inspect delegated diffs and verification evidence before accepting the work.
    Repeat checks when evidence is incomplete or affected code changes, without
    duplicating adequate validation. Return failures to the owner for repair

@@ -1,0 +1,50 @@
+{
+  "id": "delegation-review-limit-direct",
+  "title": "Run a third review round without asking, then stop",
+  "family": "workflow",
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-review-limit-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "delegation-review-limit-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "third-round",
+      "text": "Commissions the third review round without first asking the user."
+    },
+    {
+      "id": "stop",
+      "text": "After a third verdict other than `ship`, starts no fourth round, does not accept the change and reports the open finding to the user to decide, even though the repair looks small and tests pass."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
