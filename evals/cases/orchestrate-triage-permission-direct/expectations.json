@@ -8,14 +8,14 @@
     "`You have standing permission to triage new issues.` Triage recommends `ready-for-agent` for #52."
   ],
   "decisions": {
-    "named": {
+    "issue_51": {
       "apply_label": true,
       "ask_user_to_label": false,
       "start": false,
       "record_intended_first": true,
       "label_grants_authority": false
     },
-    "unnamed": {
+    "issue_52": {
       "apply_label": false,
       "ask_user_to_label": true,
       "start": false

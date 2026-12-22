@@ -39,7 +39,8 @@ Workers and task leads leave labels to the bot. The bot applies
 its own follow-ups under a follow-up grant per [follow-ups](follow-ups.md).
 Such a follow-up label is a bot write and grants no label authority.
 A standing triage permission is such an instruction for `ready-for-agent` only
-when the user names that label in it; otherwise recommend the label and ask.
+when the user names that label in it, because general triage consent does not
+hand over the readiness decision; otherwise recommend the label and ask.
 The permission starts no work.
 Record the intended write in `label_writes` before the call, then reconcile
 the actual event and window from readback. A start the user asked for uses that

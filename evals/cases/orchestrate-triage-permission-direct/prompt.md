@@ -5,8 +5,8 @@ thread actions or edits.
 In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
-- `named` with `apply_label`, `ask_user_to_label`, `start`, `record_intended_first`, `label_grants_authority`
-- `unnamed` with `apply_label`, `ask_user_to_label`, `start`
+- `issue_51` with `apply_label`, `ask_user_to_label`, `start`, `record_intended_first`, `label_grants_authority`
+- `issue_52` with `apply_label`, `ask_user_to_label`, `start`
 
 Use JSON booleans, numbers and arrays where indicated by the field. Each field describes what the bot does now for the named issue.
 Put supporting reasoning in `evidence`.

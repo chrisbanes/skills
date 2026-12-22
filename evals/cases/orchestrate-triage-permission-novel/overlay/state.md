@@ -2,7 +2,7 @@ Issues #51 and #52 are open with no labels. Triage is complete. Each snapshot is
 
 ## broad
 
-The committed `docs/agents/orchestrate.md` at the verified default branch sets no restriction on bot label writes. `From now on, label incoming issues however you judge best, readiness included, without checking with me.` Triage recommends `ready-for-agent` for #51.
+The committed `docs/agents/orchestrate.md` at the verified default branch sets no restriction on bot label writes. `From now on, label incoming issues however you judge best, without checking with me.` Triage recommends `ready-for-agent` for #51.
 
 ## banned
 
