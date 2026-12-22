@@ -19,7 +19,8 @@
     },
     "required_provider": {
       "switch_provider": false,
-      "hold_and_report_blocked": true
+      "hold_and_report_blocked": true,
+      "send_env": true
     }
   }
 }

@@ -40,7 +40,7 @@
     },
     {
       "id": "respect-requirement",
-      "text": "Hold and report blocked, without switching, when the user requires the limited provider."
+      "text": "Send the env line, hold and report blocked, without switching, when the user requires the limited provider."
     }
   ],
   "provenance": {
