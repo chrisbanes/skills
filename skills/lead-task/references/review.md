@@ -263,8 +263,9 @@ failure, relaunch on another route and send the
 [`<id> env:` line](task-contract.md#send-hand-backs) right away. When the bot owns review, it
 records the outage note directly under
 [ledger-gates step 6](../../orchestrate/references/workflow/ledger-gates.md).
-For a usage limit, also follow
-[Reroute a usage limit](task-contract.md#reroute-a-usage-limit). A
+For a usage limit,
+[Reroute a usage limit](task-contract.md#reroute-a-usage-limit) also applies,
+including when to hold instead of relaunching. A
 new, distinct finding in a later round is not a repeat.
 
 Count rounds toward the cap from the task's start, or from its tie-break
