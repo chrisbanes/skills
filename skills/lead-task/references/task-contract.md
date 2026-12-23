@@ -117,14 +117,10 @@ messages:
 
 Match the assigned task, scope and bound bot (per
 [Adopt a replacement bot](#adopt-a-replacement-bot)) to the bound ledger row
-and verify the exact issue, label, event ID and time using the tracker readback in the
-[board label authority check](../../orchestrate/references/workflow/board.md#verify-label-authority).
-Independently confirm the user's configured GitHub login, the absence of app
-attribution, no matching bot label write in the read-only ledger and
-continued readiness-label membership. A later removal invalidates the
-pointer even if a new event restored the label. Use the pointer only to
-start this issue's admitted work. Verify merge, closure, chat decisions and
-replacement-bot authority through their separate gates.
+and run the
+[board label authority check](../../orchestrate/references/workflow/board.md#verify-label-authority)
+yourself on the exact issue, label, event ID and time, reading the ledger and
+the `Triage` setting read-only.
 
 Recheck on rebuild and before starting, recovering or releasing a writer.
 On an unverifiable pointer or verified removal at intake with a verified

@@ -3,8 +3,9 @@
 This rule applies to every hand-back, message and wake in every repo and on both runtime bindings, board or not.
 
 Post a bot-thread line only for **started**, **merged**, **needs you**,
-**blocked** and a digest change. A verified `ready to merge` without a merge
-grant is **needs you**. Every other hand-back updates the ledger silently. The
+**blocked** and a digest change. A verified `ready to merge` that the
+[merge setting](repository-defaults.md#merge-and-triage-settings) says to ask
+about is **needs you**. Every other hand-back updates the ledger silently. The
 one-time defaults report and answers to the user's own questions are exempt.
 The scheduled wake report keeps its one-line-per-group rule and its own
 verbs in the same format: **closed** for verified merges, **started** for
@@ -13,11 +14,11 @@ worker-path workers, and **needs you** for each escalated task and its
 decision.
 
 Each line holds the task ID, verb and one PR or issue link (a **filed** line
-adds its label and depth; a task lead's **needs you** line carries its
+adds its label; a task lead's **needs you** line carries its
 question link instead), with no ledger
 file links, model names or worker and reviewer thread URLs. Show 7-character
 SHAs in lines the user sees. Gates, hand-backs and ledger fields keep full SHAs.
-A grant the user gives on a short SHA binds to the full reviewed head the ledger
+An answer the user gives on a short SHA binds to the full reviewed head the ledger
 recorded. Verify that match before merging.
 
 Keep one rolling digest in the bot thread from open ledger `needs you` entries,
@@ -45,7 +46,7 @@ last posted digest, with no new ledger field:
   or the head SHA changes, and leave it unchanged on an unknown read of the
   same head.
 - A **filed** group for follow-ups the bot filed, one line each:
-  `<source task> filed <issue link>, <label>, depth <n>`. List an open-match
+  `<source task> filed <issue link>, needs-triage`. List an open-match
   duplicate in the same group, marked `duplicate`.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,

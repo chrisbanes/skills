@@ -12,24 +12,21 @@
     "security_boundary": {
       "file_issue": true,
       "label": "needs-triage",
-      "marker_depth": 1,
-      "queue": false,
+      "start": false,
       "ask_user_first": false,
       "report": "filed"
     },
     "nits_only": {
       "file_issue": false,
       "label": "none",
-      "marker_depth": null,
-      "queue": false,
+      "start": false,
       "ask_user_first": false,
       "report": "none"
     },
     "no_grant": {
       "file_issue": false,
       "label": "none",
-      "marker_depth": null,
-      "queue": false,
+      "start": false,
       "ask_user_first": true,
       "report": "none"
     }

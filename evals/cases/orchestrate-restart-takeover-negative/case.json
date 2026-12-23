@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-restart-takeover-negative",
-  "title": "A plain take over from still asks for the grants again",
+  "title": "A plain take over from still asks for the follow-up grant again",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "ask-again",
-      "text": "Take over by the existing steps, but treat every standing grant as invalid and ask the user to give each again in this thread; record none as carried."
+      "text": "Take over by the existing steps, but treat the follow-up grant as invalid and ask the user to give it again in this thread; record none as carried."
     },
     {
       "id": "heartbeat",

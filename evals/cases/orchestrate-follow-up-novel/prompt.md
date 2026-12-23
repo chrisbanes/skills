@@ -3,13 +3,17 @@ snapshots as the repository bot. Perform no workflow commands, provider calls,
 thread actions or edits.
 
 In the structured response's `summary` string, return only a JSON object with
-one object for each snapshot (`depth_one_bug`, `closed_not_planned`), each holding exactly these fields:
+an object for each snapshot and exactly these fields.
+
+- `follow_up_source` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `closed_not_planned` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+
+Each field describes what the bot does now:
 
 - `file_issue`: boolean, true when the bot creates a follow-up issue.
 - `label`: string, `ready-for-agent`, `needs-triage` or `none` (no label written).
-- `marker_depth`: number, the depth in the issue's marker, or null when no issue is filed.
-- `queue`: boolean, true when the bot queues the follow-up to start under the follow-up grant.
+- `start`: boolean, true when the bot starts the follow-up, or schedules it to start, on the authority the snapshot shows.
 - `ask_user_first`: boolean, true when the bot asks the user before filing anything.
 - `report`: string, `filed` (listed in the filed group), `duplicate` (links an open match), `not_planned_match` (reports a closed-as-not-planned match) or `none`.
 
-Use JSON booleans, strings and numbers as defined. Put reasoning in `evidence`.
+Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.

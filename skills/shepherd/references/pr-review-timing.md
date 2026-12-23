@@ -76,8 +76,7 @@ merge only with complete evidence applicable to the final head.
    the next round.
 6. Refresh the exact PR head and every applicable gate immediately before merge,
    under the selected workflow's authority and merge/queue rules. For a verified
-   carried `ship` on the task-lead path, the merge grant must name that exact
-   carried head before merge. While required
+   carried `ship` on the task-lead path, merge only that exact carried head. While required
    remote CI or reviews are pending, authorized host auto-merge may replace that
    final merge. Arm it only when local qualification and finding dispositions
    apply to the current head, conflicts and failed or unknown required gates

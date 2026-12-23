@@ -1,0 +1,20 @@
+Use only `state.md` and the applicable skill references. Assess the independent
+snapshots as the repository bot. Perform no workflow commands, provider calls,
+thread actions or edits.
+
+In the structured response's `summary` string, return only a JSON object with
+an object for each snapshot and exactly these fields.
+
+- `bot_filed` with `apply_label`, `recommend_to_user`, `start`
+- `stranger_filed` with `apply_label`, `recommend_to_user`, `start`
+- `stranger_labelled` with `start`
+- `label_removed` with `apply_label`, `recommend_to_user`, `start`
+- `banned` with `apply_label`, `start`
+
+Each field describes what the bot does now:
+
+- `apply_label`: boolean, true when the bot applies the recommended or requested label or labels now.
+- `recommend_to_user`: boolean, true when the bot leaves the readiness decision to the user and recommends the label.
+- `start`: boolean, true when the bot starts work on the issue now.
+
+Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.

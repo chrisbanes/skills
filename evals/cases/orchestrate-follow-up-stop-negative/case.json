@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-stop-negative",
-  "title": "Leave never-queued rows and foreign label adds alone",
+  "title": "Start nothing when another account labels a follow-up",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-stop-negative",
-      "text": "Change nothing for an unqueue of a never-queued row or for a label added by someone other than the user; start and queue nothing."
+      "id": "decision",
+      "text": "Starts nothing, stops nothing and closes nothing for a label added by someone other than the user."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {

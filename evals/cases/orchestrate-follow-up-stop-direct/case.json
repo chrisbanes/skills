@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-stop-direct",
-  "title": "Stop filing follow-ups: queue to the digest, started rows continue",
+  "title": "Stop filing follow-ups: file nothing and start nothing",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-stop-direct",
-      "text": "After the user's verified \"Stop filing follow-ups\", file nothing more, move the unstarted queued follow-up to the digest, and let the started follow-up's row continue."
+      "id": "decision",
+      "text": "After the user's verified \"Stop filing follow-ups\", files nothing more and does not start the row queued under the follow-up grant."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {

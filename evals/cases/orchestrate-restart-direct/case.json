@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-restart-direct",
-  "title": "Restart carries standing grants and moves the heartbeat",
+  "title": "Restart carries the follow-up grant, no merge permission, and moves the heartbeat",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -40,7 +40,7 @@
     },
     {
       "id": "grants",
-      "text": "Carry the standing merge and follow-up grants without asking again, recording each with its source message ID and the `restart` message ID. Before each merge, reread the source message in the old thread and still verify the reviewed head at the host."
+      "text": "Carry the follow-up grant without asking again, recording it with its source message ID and the `restart` message ID, and reread the source message in the old thread before each filing. Do not carry the merge permission: it authorizes nothing."
     },
     {
       "id": "heartbeat",

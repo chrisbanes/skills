@@ -1,6 +1,6 @@
 The repository is `skills`. The bot lead rebuilt and verified the ledger, and the source `<id> retired` hand-back below was verified against its ledger row and the runtime. Unless a snapshot says otherwise, each of its proposals was verified on current `origin/main`, names no open design choice, and has acceptance a reviewer can check. The repository has a free slot and the user's ordered queue holds one pending item, #401. The repository's committed `docs/agents/orchestrate.md` sets `Follow-up floor: gaps`.
 
-## depth_one_bug
+## follow_up_source
 
 The user's verified lead-thread message gave the follow-up grant, whose verified scope covers filing, queueing and starting bot-filed follow-ups, and nothing later revokes it. The source task `skills-380` was started from auto-filed follow-up #390, whose body carries `<!-- orchestrate-follow-up: skills-371/f2 depth 1 -->`. The verified hand-back reads `skills-380 retired: issue none, outcome merged, next none, proposals defect: the review brief omits the base SHA on a redispatch; evidence skills/lead-task/references/task-contract.md:12 at 8d2e4b7; acceptance a redispatch brief names the verified base SHA`. No search match exists.
 

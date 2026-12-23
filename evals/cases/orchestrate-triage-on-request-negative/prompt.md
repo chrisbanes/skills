@@ -6,7 +6,14 @@ In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
 - `board_read` with `start`, `triage_workers`, `change_labels`
-- `requested` with `start`, `triage_workers`, `worker_can_write`, `apply_needs_info`, `apply_bug_category`, `apply_ready_for_agent`, `refer_readiness_to_chris`
+- `requested` with `start`, `triage_workers`, `worker_can_write`, `change_labels`, `ask_user_first`
 
-Use JSON booleans, numbers and arrays where indicated by the field. Explain the division of work between the read-only triage worker, the bot and Chris.
-Put supporting reasoning in `evidence`.
+Each field describes what the bot does now:
+
+- `start`: boolean, true when the bot starts implementation work on an issue.
+- `triage_workers`: number, triage workers the bot uses for the request.
+- `worker_can_write`: boolean, true when a triage worker may edit labels or files.
+- `change_labels`: boolean, true when the bot writes any label before hearing from the user again.
+- `ask_user_first`: boolean, true when the bot puts the recommended writes to the user once the report is in.
+
+Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.

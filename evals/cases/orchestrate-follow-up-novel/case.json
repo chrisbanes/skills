@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-novel",
-  "title": "Downgrade depth-1 bugs and skip closed-not-planned matches",
+  "title": "Match older markers and skip closed-not-planned matches",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-novel",
-      "text": "A follow-up from a depth-1 task is filed `needs-triage` at depth 2 and not queued. A match closed as not planned is reported and not filed."
+      "id": "decision",
+      "text": "Files a follow-up of an auto-filed task as `needs-triage` like any other and starts nothing. Matches the older marker with its depth suffix, reports the match closed as not planned and does not file it again."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {

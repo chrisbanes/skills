@@ -25,8 +25,8 @@ state, when the choice:
 - is irreversible.
 
 When you cannot tell whether a choice is reversible or in scope, ask. A choice
-that decides nothing new needs no record. Merge stays outside this rule: it
-always keeps the user's grant at the reviewed head.
+that decides nothing new needs no record. Merge stays outside this rule:
+only the bot merges, through its own gate.
 
 ## Record self-taken decisions
 
