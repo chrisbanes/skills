@@ -9,8 +9,7 @@ grant. Work through the ordered steps; the finish gate is at the end.
    recorded. "Stop filing follow-ups" revokes it: file nothing more.
    The grant covers filing only and starts no work, whatever its text says.
    Drop an unstarted row that an earlier version queued under it. With no
-   grant or an uncertain one, file nothing
-   and ask before filing, as the digest does.
+   grant or an uncertain one, file nothing and ask before filing, as the digest does.
 2. **Take items only from verified sources.** Use the `proposals` of a verified
    `<id> retired`, or the bot's own review record on the
    [worker path](worker-path.md). Each item has the
@@ -46,9 +45,8 @@ grant. Work through the ordered steps; the finish gate is at the end.
    the new issue's body and record the create per
    [row fields](ledger-gates.md#row-fields). Reconcile an unknown create by
    marker before any retry.
-5. **File as `needs-triage`.** Write no other triage-state label.
-   Follow the record-then-readback rule in
-   [Verify label authority](board.md#verify-label-authority). It starts only as
+5. **File as `needs-triage`.** Write no other triage-state label. Follow the
+   record-then-readback rule in [Verify label authority](board.md#verify-label-authority). It starts only as
    an [issue the user did not file](repository-defaults.md#who-filed-an-issue).
 6. **Eval proposals.** File one issue per skill or theme. The user's accept in
    the digest authorizes `ready-for-agent` on each listed proposal's issue and

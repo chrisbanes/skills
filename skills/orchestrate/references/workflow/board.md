@@ -193,10 +193,10 @@ already started. Under parent scope use native sub-issue order with priority
 unset. Without a board position for a chat row, use its issue number if
 available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
-stopped, still-blocked and unchanged parked rows out of the runnable set. With no board
-binding, also list open tracker issues with no triage-state label or with
-`needs-triage` that have no ledger row (a triage row does not count) and are not class 3, from the live
-tracker read. With `Triage` off, put them in the digest, asking the user to
+stopped, still-blocked and unchanged parked rows out of the runnable set.
+With no board binding, also list open tracker issues with no triage-state
+label or with `needs-triage` that have no ledger row (a triage row does not
+count) and are not class 3, from the live tracker read. With `Triage` off, put them in the digest, asking the user to
 triage them, and drop each once triaged. With `Triage` on, a scheduled wake
 [triages them](#triage-issues) instead after the fill, when a slot is free.
 Being listed starts nothing. A scheduled wake never merges.
