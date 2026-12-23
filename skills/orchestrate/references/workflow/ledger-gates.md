@@ -69,8 +69,11 @@ in the runtime.
    entry at task or repository scope with the question, blocked action and
    question message ID once available. Recover pending questions on every wake
    and check the thread for replies. Keep the question's action blocked until
-   its answer is verified or a setting that is
-   [on](repository-defaults.md#settings) covers it. For a task lead's `needs you` entry,
+   its answer is verified. The one exception is a question that asked only for
+   permission a setting now gives: close it as the
+   [`On` rule](repository-defaults.md#settings) says, after its hold read. A
+   question about a hold, a doubtful message, an unknown fact or a change to
+   the bot's own rules stays open. For a task lead's `needs you` entry,
    read the user's exact answer to that question in the row's bound task-lead
    thread. On T3 Code, require an original item with `createdBy: "user"`
    and no `senderThreadId`; on BB, require the user-event fields in the

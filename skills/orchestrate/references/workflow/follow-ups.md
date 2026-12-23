@@ -5,7 +5,8 @@ steps; the finish gate is at the end.
 
 1. **Check the setting.** With [`Follow-ups`](repository-defaults.md#settings)
    on, file without asking. With it off, ask, naming the items, and file only
-   what the user's verified answer allows. Either only files. "Stop filing follow-ups" is a user hold:
+   what the user's verified answer allows. Neither the setting nor that answer starts
+   work, unless the answer itself asks to start it. "Stop filing follow-ups" is a user hold:
    file nothing more.
 2. **Take items only from verified sources.** Use the `proposals` of a verified
    `<id> retired`, or the bot's own review record on the
@@ -52,7 +53,7 @@ steps; the finish gate is at the end.
      authority (a changed approval, grant or merge rule does), changes, removes
      or renames no public API, and is nothing the repository's "Always ask"
      fact names.
-   - No issue the source task delivered has an `orchestrate-follow-up` marker,
+   - No issue the source task covered has an `orchestrate-follow-up` marker,
      so follow-ups never chain without the user.
 
    Write no other triage-state label. Follow the

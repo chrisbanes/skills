@@ -380,7 +380,8 @@ in the bot thread: ask on its carve-outs and on product direction, and take the
 recommended option on a reversible, in-scope choice. Record that choice, naming
 the issue, in a top-level ledger `self_decisions` array in that file's
 [entry format](../../../lead-task/references/decisions.md#record-self-taken-decisions),
-with the bot thread as `override`. List it in the [digest](chat-output.md) and
+with `override` naming the bot thread, or the lead's thread once that lead
+starts. List it in the [digest](chat-output.md) and
 put it in the brief of the lead that delivers the issue. It authorizes no label
 write or start.
 
