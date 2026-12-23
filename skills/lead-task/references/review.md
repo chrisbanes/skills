@@ -208,8 +208,8 @@ task state. The earlier `ship` then carries to exactly that head, and the
 pushed head must equal it. Before readiness the bot reads the original `ship`
 for the earlier head in the reviewer's own thread, fetches both SHAs from the
 host, reruns the script and step 3 itself and fails closed on any doubt. The
-carried head becomes the reviewed head in the ledger and the head the user's
-merge grant names. This is not a review round.
+carried head becomes the reviewed head in the ledger, the only head the bot
+may merge. This is not a review round.
 
 ## Retire reviewer checkouts
 

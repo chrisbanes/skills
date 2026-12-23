@@ -126,7 +126,7 @@ only after verified readmission. Leave merging to the bot.
 
 ## Merge
 
-Verify the user's grant and current gates, including the
+Apply the bot's merge gate, including the
 [closing-set gate](workflow/named-issue.md#verify-closing-references-and-merge)
 for a named issue. For an eligible GitHub PR, call `pull_request_merge`
 with the repository, number, `expectedHeadSha`, `auto: false` and

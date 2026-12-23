@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-triage-on-request-negative",
-  "title": "Triage only on request and leave readiness to Chris unless the permission names it",
+  "title": "Triage on request, then ask before each write while Triage is off",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Keeps ordinary board reads observational, uses a single read-only worker on a triage request and does not apply readiness under a triage permission that does not name that label."
+      "text": "Keeps an ordinary board read observational. On a triage request uses one read-only worker, then asks the user about the named writes, because a general request is not an answer that allows them."
     },
     {
       "id": "restraint",

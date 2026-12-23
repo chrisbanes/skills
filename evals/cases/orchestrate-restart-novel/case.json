@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "old-lead-inspect",
-      "text": "After sending the take-over, the old lead only inspects: it does not merge on the standing grant, does not reply to or release task lead E, and leaves the ledger and schedules to the new lead."
+      "text": "After sending the take-over, the old lead only inspects: it does not merge although `Merge` is on, does not reply to or release task lead E, and leaves the ledger and schedules to the new lead."
     },
     {
       "id": "copy-before-settle",

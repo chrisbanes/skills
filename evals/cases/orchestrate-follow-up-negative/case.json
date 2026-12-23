@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-negative",
-  "title": "Keep security items, nits and ungranted filing out of the queue",
+  "title": "File no nits and nothing without a follow-up grant",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-negative",
-      "text": "Send a security-boundary follow-up to `needs-triage` and the filed group without queueing it, file no nits, and ask before filing when no follow-up grant is recorded."
+      "id": "decision",
+      "text": "Files no nits, and asks before filing when no follow-up grant is recorded."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {

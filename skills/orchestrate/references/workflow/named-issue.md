@@ -67,15 +67,16 @@ its merge at the host before sending the merged hand-back.
    set for plain links. Compare sets only when the provider read establishes
    completeness. Unknown or unintended links hold acceptance and merge
    until the task lead coordinates an authorized correction and fresh readback.
-3. Before merge, the bot verifies the current exact-head merge grant in its
-   own thread and independently checks the reviewer's own verdict, host
+3. Before merge, the bot applies the
+   [merge setting](repository-defaults.md#merge-and-triage-settings) at the
+   exact head and independently checks the reviewer's own verdict, host
    gates and any separate user closure authority for native effects. Read
    closure authority at its original user message and recheck scope and
    revocation. Refresh host policy and the tracker Done policy, including
    verified absence. Stop on fingerprint drift or unreadable inputs.
    Use the selected host's reviewed-head merge operation and read back
    the delivered head and base. A queued or ambiguous outcome remains
-   pending. Auto-merge stays off.
+   pending.
 
 ## Reconcile issue completion
 

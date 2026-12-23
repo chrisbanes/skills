@@ -80,7 +80,7 @@ the new provider and model by reading the thread again and report any mismatch.
    ledger `notes` entry and a repository-scope `needs you` entry
    ([ledger-gates step 4](ledger-gates.md)). Never backfill it. Then transfer
    ownership to this thread, append `lead_history` with step 1's verified
-   authority and invalidate prior merge grants, except those a restart carries, per
+   authority and invalidate prior answers that allow a merge, per
    [ledger-gates step 3](ledger-gates.md). Release the lock
    after that atomic write, so a stop or wait in steps 4 to 6 never defers
    other wakes. Before each later mutation, re-take the lock and verify the
@@ -99,11 +99,11 @@ the new provider and model by reading the thread again and report any mismatch.
    remains, bound to this thread, and after a restart exactly one heartbeat
    and one webhook schedule, with its hook repointed, if the old bot had them. On a mismatch, stop and report. Do not
    delete the new set.
-5. **Re-ask merge grants.** After a restart, re-ask only what it does not
-   carry: standing grants carry, per-task grants do not. Record one `needs you` entry per pending task with
+5. **Ask about pending merges.** Do this only for tasks ready to merge that the
+   [merge setting](repository-defaults.md#merge-and-triage-settings) says to ask
+   about. Record one `needs you` entry per task with
    its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
-   message listing every pending task and its reviewed head. That message counts
-   as the needs-you update. Grants stay invalid until verified in this thread.
+   message listing them all.
 6. **Notify the leads.** Confirm step 3's `lead_history` entry is durable
    before sending; it is the task leads' evidence, and the message only
    prompts each lead to recheck the ledger. Send every task lead
@@ -115,7 +115,7 @@ the new provider and model by reading the thread again and report any mismatch.
    [digest](chat-output.md) of other pending items,
    if any. Include any unrecorded earlier replacement from step 3, and say
    that task leads launched before it will hold until the user decides. Do not
-   repeat the merge grants from step 5.
+   repeat the merges from step 5.
 
 Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled configured wake set if wakes are authorized and none

@@ -85,9 +85,8 @@ For supplied state, answer from that evidence without executing the procedure.
    [`<id> blocked: ci-parked <fingerprint>`](references/task-contract.md#hand-back-stalled-board-ci).
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when delivery checks and the matching verdict
-   pass. A verified no-change outcome goes to step 10. The bot alone merges
-   with the user's verified grant. Direct any request
-   to merge or enable auto-merge to the bot's merge gate.
+   pass. A verified no-change outcome goes to step 10. The bot alone merges.
+   Direct any request to merge or enable auto-merge to it.
 9. **Escalate only when needed.** Ask only questions the
    [decision rule](references/decisions.md) or
    [review rounds](references/review.md#escalate-review-rounds) require.

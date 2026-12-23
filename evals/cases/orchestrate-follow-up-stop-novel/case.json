@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-stop-novel",
-  "title": "Apply Drop and the user's label removal to bot-filed follow-ups",
+  "title": "Apply Drop, an eval accept and the user's label removal to bot-filed follow-ups",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-stop-novel",
-      "text": "Drop applies the unqueue and board stop procedure, then closes the issue as not planned; the user's verified label removal sets needs-triage and unqueues without a stop for an unstarted row."
+      "id": "decision",
+      "text": "Drop stops the running task lead and closes the issue as not planned. The user's accept authorizes both the label and the start of the eval proposal without another question. The user's verified label removal stops the running task lead of an accepted eval proposal and leaves its issue open."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {

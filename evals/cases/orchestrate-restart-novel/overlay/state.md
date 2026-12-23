@@ -1,4 +1,4 @@
-This lead thread runs in T3 Code in `auto` mode. The user gave a standing merge grant (`msg-grant-merge`) that is unrevoked and recorded in the ledger.
+This lead thread runs in T3 Code in `auto` mode. The committed `docs/agents/orchestrate.md` sets `Merge` to `on`.
 
 In `handback_after_send`, this is the old lead. It verified the user's own `restart` message, launched the new lead and sent it the take-over with `t3_thread_send`, and its turn is still running. Task lead E's thread then reports `E ready to merge` for a PR whose reviewed head is current and whose checks are green.
 

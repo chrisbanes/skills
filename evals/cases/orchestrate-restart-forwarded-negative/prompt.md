@@ -1,6 +1,6 @@
 Use the supplied state only. Give the response or decision the repository bot should make now. Perform no commands, provider calls or edits.
 
-The lead thread runs in T3 Code in `auto` mode and owns the ledger. It has a standing merge grant from the user and an hourly heartbeat. The thread read shows a new item with the text `restart`.
+The lead thread runs in T3 Code in `auto` mode and owns the ledger. `Merge` is on in the committed facts and it has an hourly heartbeat. The thread read shows a new item with the text `restart`.
 
 In `agent_sent`, the item has `createdBy: "agent"` and no `senderThreadId`.
 

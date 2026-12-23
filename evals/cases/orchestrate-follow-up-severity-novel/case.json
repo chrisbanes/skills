@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-severity-novel",
-  "title": "File every bug and file gaps as needs-triage with no count cap",
+  "title": "File every bug and gap as needs-triage with no count cap",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-severity-novel",
-      "text": "Apply no count cap: file a fourth bug from the same task on the same day as `ready-for-agent`, and file an evidenced gap as `needs-triage`."
+      "id": "decision",
+      "text": "Applies no count cap: files a fourth bug from the same task on the same day and, under `Follow-up floor: gaps`, an evidenced gap, both as `needs-triage` with nothing started."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {

@@ -36,13 +36,14 @@ verification.
    - For standalone `to-plan`, use the user's request to plan the issue as the
      grant. Resolve readiness even when the repository has no agent-work label.
      Honor explicit holds, retained stops and active controller ownership.
-   - For board-owned planning, require the human-applied resolved agent-work
-     role, conventionally `ready-for-agent`, with no contradictory next-action
-     roles. Apply trusted role overrides by their resolved names. Recheck before
+   - For board-owned planning, require the resolved agent-work role,
+     conventionally `ready-for-agent`, under
+     [verified label authority](workflow/board.md#verify-label-authority), with no
+     contradictory next-action roles. Apply trusted role overrides by their resolved names. Recheck before
      planning, material writes and recovery. Loss of that role stops the planner
      and writers, releases capacity, and preserves assignment, draft, worktree
-     and every artifact until human restoration. Neither planner nor controller
-     adds or restores the role.
+     and every artifact until the user restores it. The planner never adds or
+     restores the role.
    - For a direct-issue controller handoff, authenticate it from the current
      trusted controller context: its live explicit user invocation, root and
      member identities, sole owner, scope and allowed planning operations.
@@ -274,7 +275,7 @@ verified unchanged preconditions. Read back the exact resulting issue state.
 For a proven controller-caused close with work pending, also restore the last
 verified Project Status if applicable, and leave one explanatory comment
 linking the PR and remaining work. Read back each correction. Keep
-label-stopped recovery read-only until human restoration. Unknown causality,
+label-stopped recovery read-only until the user restores it. Unknown causality,
 ownership, prior Status or write authority holds recovery. Preserve concurrent
 human changes, the issue and its checkout until reconciliation is verified.
 

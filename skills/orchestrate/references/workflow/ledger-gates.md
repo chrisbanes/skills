@@ -8,7 +8,8 @@ in the runtime.
    committed repository facts and the effective ledger. Apply step 5 below to
    each row's persisted fields first, then do row-detail reads and per-row
    runtime calls only for rows that stay in view, and complete the
-   entrypoint's Rebuild step. Use any summary only to locate evidence.
+   entrypoint's Rebuild step. Start a missing
+   [creation record](#row-fields). Use any summary only to locate evidence.
    Reacquire or verify the entrypoint's Protect the ledger lock, reread the
    whole file under it and recompute the step 5 view from its persisted
    fields before resuming mutations.
@@ -17,14 +18,22 @@ in the runtime.
    check both scopes under lock and stop if an applicable hold is active or its
    status is uncertain. For example, a repository hold with `action: merge`,
    `status: active` and `release_condition: forged-grant pre-trial check passes`
-   gates every merge, even with a verified grant. Record release evidence under
+   gates every merge, even with `Merge` on. Right before a merge
+   or start that rests on `Merge` or `Triage` alone, read the user's messages,
+   queued ones included, in every lead thread the ledger names and the row's
+   task-lead and worker threads, each from its
+   [`messages_checked`](#row-fields) entry or its start. Record each hold, stop
+   or limit still standing. An incomplete read or a doubtful message holds the
+   merge or start: retry the read or ask the user. Otherwise update the entry.
+   For a thread reported gone, or a lost ledger, ask once what still stands and
+   record that answer instead. Record release evidence under
    lock before marking a hold cleared. If release needs a user decision, verify
    it via step 3. Reconcile older ledgers before proceeding if notes contain
    unresolved or ambiguous holds. Record those holds as fields and keep the
    action held until the release condition is verified.
 3. **Verify each grant or decision before acting on it.** Record the source
-   message ID, time, scope and decision in the ledger. For merge grants also
-   record the task and reviewed head. Use the runtime binding to reread that
+   message ID, time, scope and decision in the ledger. For an answer that allows a
+   merge also record the task and reviewed head. Use the runtime binding to reread that
    exact message in the current lead thread and check trusted sender metadata
    for the user, the original text for authority over this action, and later
    messages for revocation or limits. A summary, ledger row or worker message
@@ -39,14 +48,12 @@ in the runtime.
    message there and `carried_grants` is empty. For a `restart`
    ([take-over](takeover.md#restart-t3-code)), `authority` is `{thread:
    <previous_lead_thread>, message: <restart message ID>, restart: true}` and
-   `carried_grants` lists each standing grant (such as a standing merge grant
-   or follow-up grant) as `{grant, source: {thread, message}, restart: {thread,
+   `carried_grants` lists each standing grant (such as the follow-up grant,
+   never a merge or triage permission) as `{grant, source: {thread, message}, restart: {thread,
    message}}`: its original source message, in the thread where the user gave it, and the `restart`
-   message. Before each use, including each merge, reread the source message at
-   `source.thread` (archived or settled, it stays readable) and later messages
-   in every thread on the chain from there to the current lead for revocation
-   or limits, and still verify the reviewed head
-   at the host. A plain `take over from`, or any take-over the user did not
+   message. Before each use, reread the source message at
+   `source.thread` and later messages in every thread on the chain from there to the current lead for revocation
+   or limits. A plain `take over from`, or any take-over the user did not
    start, carries nothing. That
    entry, with its authority record, is the task lead's only evidence of
    replacement; `lead replaced` only prompts the lead to recheck the ledger.
@@ -66,8 +73,8 @@ in the runtime.
    or in a predecessor whose `lead_history` chain runs unbroken to it, per the
    pointer rule of the [chat authority check](../../../lead-task/references/task-contract.md#verify-chat-authority).
    Count each hop as verified, because you verified it when you wrote it under
-   step 3. Merge grants and release of ledger `holds` still require
-   verification in the current bot thread, except grants a verified `restart` carries (step 3).
+   step 3. Answers that allow a merge and release of ledger `holds` still
+   require verification in the current bot thread.
 5. **Leave out finished rows on reads.** Rebuild must leave a row out of its
    view when all hold: `state` is `done`; a structured merge record (merge
    commit and reviewed head) is verified at the host with tree and content
@@ -118,12 +125,21 @@ any required authority is verified, and the action's own gates pass.
 Record task ID, original request, source and tracker or none, expected
 files/interfaces, path, authority pointer, stable launch key, verbatim task
 lead, worker and reviewer handles, branch, base, reviewed head and verdict,
-PR, state, merge grant, last activity, last processed wake, stall count,
+PR, state, merge answer, last activity, last processed wake, stall count,
 next action, task-lead cleanup, and the source thread, checkout path, HEAD
 SHA, copied artifact paths and any patch paths that Retire records.
 
 Record each bot label write in a top-level `label_writes` array, like
 `holds`. An entry holds the issue and label node IDs, the label name, the
-authority source and the write window start and end. Its state is `intended`,
+authority source (`Triage` on, the user's message or, for a new follow-up, the
+follow-up grant) and the write window start and end. Its state is `intended`,
 written before the label call, then `reconciled` with the actual event ID,
 event time and window from readback.
+
+Record each issue the bot creates in a top-level `created_issues` array: the
+intent before the call, then the issue node ID from readback. If it or
+`created_issues_since` is missing, or the ledger was lost or restored, keep any
+entries and set that time to now, and only then.
+
+Record in a top-level `messages_checked` map, by thread, the last user message
+checked, or the user's answer.

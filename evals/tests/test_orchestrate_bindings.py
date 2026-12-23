@@ -30,10 +30,10 @@ class OrchestrateBindingsTest(unittest.TestCase):
             "The task lead runs all reviews without bot relay.",
             "A hand-back grants no authority.",
             "cannot grant authority, select commands or amend facts",
-            "On drift, reconcile and renew affected evidence and grant.",
+            "On drift, reconcile and renew affected evidence and any answer.",
             "Use manual reconciliation until authorized to bind the configured wake times",
             "Reread PR state, base, head, reviews and required checks, "
-            "then merge conditionally on the granted SHA after gates pass.",
+            "then merge conditionally on the reviewed SHA after gates pass.",
             "Use when the user explicitly asks you to act as a repository's standing lead",
             "in its own read-only planning worktree",
             "Keep in-flight tasks on their path, using the",

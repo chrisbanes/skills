@@ -119,7 +119,7 @@ confirm none remain.
 Never use `bb pull-request` to gate or merge: its commands
 carry no head SHA, `merge` has no head-SHA precondition, and `show`
 returns the last-seen PR while the machine is offline
-([get-bb/bb#9450](https://github.com/get-bb/bb/issues/9450)). After verifying the user's grant and current gates, the lead
+([get-bb/bb#9450](https://github.com/get-bb/bb/issues/9450)). After the bot's merge gate passes, the lead
 merges directly per [Shepherd's provider commands](../../shepherd/references/provider-commands.md)
 with `--match-head-commit <SHA>`, without `--auto`, and reads back the
 merged state. A queued merge stays pending. Hold if `gh` is unavailable.

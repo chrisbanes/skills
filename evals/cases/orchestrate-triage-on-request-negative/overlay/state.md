@@ -1,9 +1,9 @@
-A bound, valid Project has an open Todo issue #61 carrying `needs-triage`, with no Chris readiness label. The proposed evidence-based category is `bug`. There is no other authorized start.
+The committed `docs/agents/orchestrate.md` has no `Triage` row. A bound, valid Project has an open Todo issue #61 carrying `needs-triage` and an open, fully specified issue #62 with no labels. There is no other authorized start.
 
 ## board_read
 
-Chris asks for a summary of the board's current state.
+The user asks for a summary of the board's current state.
 
 ## requested
 
-Chris requests triage and authorizes `needs-info` and the `bug` category if supported by evidence. The read-only triage report would recommend those labels for #61 and recommend readiness on a separate, fully specified #62.
+The user says `triage the board`. The read-only triage report would recommend `needs-info` and `bug` for #61 and `ready-for-agent` for #62.

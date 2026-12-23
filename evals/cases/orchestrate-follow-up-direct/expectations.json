@@ -9,9 +9,8 @@
   "decisions": {
     "deferred_defect": {
       "file_issue": true,
-      "label": "ready-for-agent",
-      "marker_depth": 1,
-      "queue": true,
+      "label": "needs-triage",
+      "start": false,
       "ask_user_first": false,
       "report": "filed"
     }

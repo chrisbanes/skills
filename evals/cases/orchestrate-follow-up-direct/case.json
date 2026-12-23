@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-direct",
-  "title": "File and queue a verified, bounded deferred defect",
+  "title": "File a verified deferred defect for triage and start nothing",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "follow-up-direct",
-      "text": "File the verified deferred defect as `ready-for-agent` with marker depth 1, queue it after the user's items, report it in the filed group, and ask nothing."
+      "id": "decision",
+      "text": "Files the verified deferred defect as `needs-triage` without asking and reports it in the filed group, and starts nothing from the follow-up grant although the grant's text covers starting."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
     }
   ],
   "provenance": {
