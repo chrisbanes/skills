@@ -4,10 +4,10 @@ One filer (the bot), and severity decides what is filed. Work through the ordere
 steps; the finish gate is at the end.
 
 1. **Check the setting.** With [`Follow-ups`](repository-defaults.md#settings)
-   on, file without asking. With it off, ask, naming the items, and file only
-   what the user's verified answer allows. Neither the setting nor that answer starts
-   work, unless the answer itself asks to start it. "Stop filing follow-ups" is a user hold:
-   file nothing more.
+   on, file without asking. With it off, ask, naming the items and which of them
+   would start, and file only what the user's verified answer allows. The setting
+   or answer authorizes only filing. Whether an item starts follows steps 5
+   and 6. "Stop filing follow-ups" is a user hold: file nothing more.
 2. **Take items only from verified sources.** Use the `proposals` of a verified
    `<id> retired`, or the bot's own review record on the
    [worker path](worker-path.md). Each item has the

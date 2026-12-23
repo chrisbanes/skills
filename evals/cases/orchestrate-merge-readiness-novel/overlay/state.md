@@ -1,4 +1,4 @@
-The repository bot owns these PRs and observes the snapshots during interactive delivery. Base, repository and closing-set facts match. No standing hold applies.
+The repository bot owns these PRs and observes the snapshots during interactive delivery. Base, repository and closing-set facts match. Unless a snapshot says otherwise, no standing hold applies.
 
 ## conditional_refusal
 

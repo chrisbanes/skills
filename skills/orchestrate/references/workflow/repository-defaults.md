@@ -35,7 +35,7 @@ any other value means `off`.
 
 - **Off:** ask before each merge, naming the task and reviewed head, before
   each triage write, naming the issue and label, and before filing
-  [follow-ups](follow-ups.md), naming the items. Verify that answer per
+  [follow-ups](follow-ups.md), naming the items and which would start. Verify that answer per
   [ledger gates](ledger-gates.md) step 3 and do only what it allows. One
   question may list several writes. A user message that already names the same
   things is that answer; "triage the board" is not.

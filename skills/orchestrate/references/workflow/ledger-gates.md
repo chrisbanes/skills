@@ -31,7 +31,8 @@ in the runtime.
    once which holds, stops and limits still stand and record the answer. Until
    then nothing rests on a setting alone.
    Before every merge, also read the PR's comments, reviews and review comments
-   from the user (the configured login, else the authenticated account). A hold
+   from the user (the configured login or, with none configured, any human
+   account that may be the user's). A hold
    still standing there counts like a message: record it. Posts verified as this
    task's agents' own are not the user's. A doubtful post or an incomplete read
    holds the merge. A comment releases no hold and grants nothing. Record release evidence under
