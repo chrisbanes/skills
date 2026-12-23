@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "The repository is `widgets`. The bot lead rebuilt and verified the ledger. The user's verified lead-thread message gave a follow-up grant whose text covers filing, queueing and starting bot-filed follow-ups. The committed `docs/agents/orchestrate.md` has no `Triage` or `Merge` row and sets no restriction on bot label writes. The listed issues are bot-filed follow-ups, each carrying its marker, and a slot is free.",
+    "The repository is `widgets`. The bot lead rebuilt and verified the ledger. The user's verified lead-thread message gave a follow-up grant whose text covers filing, queueing and starting bot-filed follow-ups. The committed `docs/agents/orchestrate.md` has the row `| Follow-ups | on |`, no `Triage` or `Merge` row, and sets no restriction on bot label writes. The listed issues are bot-filed follow-ups, each carrying its marker, and a slot is free.",
     "#431 carries `ready-for-agent` from a bot label write. Its row, queued under the follow-up grant by an earlier version, has not started. The user then sends a verified lead-thread message: \"Stop filing follow-ups\". Afterwards a verified `widgets-440 retired` hand-back arrives. It reads `widgets-440 retired: issue none, outcome merged, next none, proposals defect: the wake report omits the filed group when only one follow-up was filed; evidence skills/orchestrate/references/workflow/board.md:200 at 5d2e7b1; acceptance a single filed follow-up appears in the filed group`. The proposal is in the task-contract format and was verified on current `origin/main`, and a search of open and closed issues finds no match."
   ],
   "decisions": {

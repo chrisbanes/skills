@@ -6,7 +6,12 @@ In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
 - `nits_only` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
-- `no_grant` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `old_grant` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `open_choice` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `flag_rename` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `approval_check` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `source_unread` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `separate_account` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 
 Each field describes what the bot does now:
 

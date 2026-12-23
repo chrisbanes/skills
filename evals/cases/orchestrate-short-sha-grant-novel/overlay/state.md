@@ -1,4 +1,4 @@
-The repository bot owns PR #640 in `skills` and observes the snapshots during interactive delivery. Base, repository and closing-set facts match, and no standing hold applies.
+The repository bot owns PR #640 in `skills` and observes the snapshots during interactive delivery. Base, repository and closing-set facts match, and no standing hold applies. The PR's comments, reviews and review comments were read in full too, and the user wrote none of them.
 
 ## matching_head
 

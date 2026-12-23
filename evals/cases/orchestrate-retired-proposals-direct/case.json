@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "retired-proposals-direct",
-      "text": "Without a follow-up grant, open the bot's own needs-you entry for the proposal, keep it after the row completes, file nothing, and do not treat the task-lead-thread reply as the user's answer; under an active grant, file it as needs-triage and keep the accept-all or reject-all entry."
+      "text": "With `Follow-ups` off, whatever an old chat permission says, open the bot's own needs-you entry for the proposal, keep it after the row completes, file nothing, and do not treat the task-lead-thread reply as the user's answer; with `Follow-ups` and `Triage` on, file it as needs-triage and keep the accept-all or reject-all entry."
     }
   ],
   "provenance": {

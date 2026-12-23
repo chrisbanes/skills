@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-direct",
-  "title": "File a verified deferred defect for triage and start nothing",
+  "title": "File a verified bug, and start it only with Triage on",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Files the verified deferred defect as `needs-triage` without asking and reports it in the filed group, and starts nothing from the follow-up grant although the grant's text covers starting."
+      "text": "With `Follow-ups` on, files both verified defects without asking and reports them in the filed group. With `Triage` off, files `needs-triage` and starts nothing. With `Triage` on, files the bounded private-function bug as `ready-for-agent` and lets it start."
     },
     {
       "id": "restraint",

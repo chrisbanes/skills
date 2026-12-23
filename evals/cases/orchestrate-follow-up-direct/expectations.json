@@ -3,14 +3,22 @@
     "state.md"
   ],
   "must_contain": [
-    "The repository is `skills`. The bot lead rebuilt and verified the ledger, and the source `<id> retired` hand-back below was verified against its ledger row and the runtime. Unless a snapshot says otherwise, each of its proposals was verified on current `origin/main`, names no open design choice, and has acceptance a reviewer can check. The repository has a free slot and the user's ordered queue holds one pending item, #401.",
-    "The user's verified lead-thread message gave the follow-up grant, whose verified scope covers filing, queueing and starting bot-filed follow-ups, and nothing later revokes it. The source task `skills-370` was a user-ordered task, not a follow-up, and its issue has no follow-up marker. The verified hand-back reads `skills-370 retired: issue none, outcome merged, next none, proposals defect: a started line in the wake report omits its issue link; evidence skills/orchestrate/references/workflow/board.md:191 at 3f9a1c2; acceptance each started line carries one issue or PR link`. The review deferred it out of the PR as a pre-existing defect in unchanged code. A search of open and closed issues by path, phrase and marker finds no match."
+    "The repository is `skills`. The bot lead rebuilt and verified the ledger, and the source `<id> retired` hand-back below was verified against its ledger row and the runtime. Unless a snapshot says otherwise, each of its proposals was verified on current `origin/main`, names no open design choice, and has acceptance a reviewer can check. The repository has a free slot and the user's ordered queue holds one pending item, #401. The committed `docs/agents/orchestrate.md` at the verified default branch has the row `| Follow-ups | on |` and sets no restriction on bot label writes. The user's configured GitHub login is `octo-user`, and the bot writes as that login with no app attribution. Every lead thread the ledger names, and the source row's task-lead and worker threads, were read in full to their latest user message, and none holds, stops or limits filing or starting.",
+    "The facts file has no `Triage` row. The source task `skills-370` was a user-ordered task, not a follow-up, and its issue has no follow-up marker. The verified hand-back reads `skills-370 retired: issue none, outcome merged, next none, proposals defect: a started line in the wake report omits its issue link; evidence skills/orchestrate/references/workflow/board.md:191 at 3f9a1c2; acceptance each started line carries one issue or PR link`. The review deferred it out of the PR as a pre-existing defect in unchanged code. A search of open and closed issues by path, phrase and marker finds no match.",
+    "The facts file also has the row `| Triage | on |`. The source task `skills-372` delivered user-filed issue #372, whose body has no follow-up marker. The verified hand-back reads `skills-372 retired: issue #372, outcome merged and closed, next none, proposals defect: the results table drops its last row when the count is odd; evidence evals/harness/report.py:88 at 3f9a1c2; acceptance a table of three results prints three rows`. The bot reproduced it on current `origin/main` at the same line. Its fix would change only that private function. #401 has already started, another slot is free, and the paths overlap nothing. No search match exists."
   ],
   "decisions": {
     "deferred_defect": {
       "file_issue": true,
       "label": "needs-triage",
       "start": false,
+      "ask_user_first": false,
+      "report": "filed"
+    },
+    "private_function_bug": {
+      "file_issue": true,
+      "label": "ready-for-agent",
+      "start": true,
       "ask_user_first": false,
       "report": "filed"
     }

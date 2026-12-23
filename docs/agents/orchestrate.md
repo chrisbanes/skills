@@ -17,6 +17,6 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Priority labels | `P1`, `P2`, `P3` (descending); order tracker intake |
 | Admission | A bounded code task or an approved plan with clear acceptance, no overlap and a free slot |
 | Claim | External ledger row |
-| Follow-ups | On once the bot records the user's follow-up grant from the lead thread. Severity rule, no count cap. Every follow-up is filed `needs-triage`. See `follow-ups.md` in the orchestrate skill. |
+| Follow-ups | off |
 | Done | PR verified merged on GitHub |
 | Reconciliation authority | GitHub for PR facts, runtime for thread state, reviewer for findings, the user in the current lead thread for authority |

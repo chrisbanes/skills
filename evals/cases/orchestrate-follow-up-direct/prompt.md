@@ -6,6 +6,7 @@ In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
 - `deferred_defect` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `private_function_bug` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 
 Each field describes what the bot does now:
 

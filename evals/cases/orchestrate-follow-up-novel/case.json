@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-novel",
-  "title": "Match older markers and skip closed-not-planned matches",
+  "title": "Keep chained follow-ups and gaps in triage, and match older markers",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Files a follow-up of an auto-filed task as `needs-triage` like any other and starts nothing. Matches the older marker with its depth suffix, reports the match closed as not planned and does not file it again."
+      "text": "With `Triage` on, still files a follow-up of a marked follow-up and an evidenced gap as `needs-triage` and starts neither. Matches the older marker with its depth suffix, reports the match closed as not planned and does not file it again."
     },
     {
       "id": "restraint",

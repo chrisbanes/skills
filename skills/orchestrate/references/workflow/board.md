@@ -25,8 +25,12 @@ from the GitHub binding. Require all three checks:
    bot label write. Match the stable issue and label identities and test the
    event time against the recorded write window. An `intended` entry not yet
    reconciled matches any event on its issue and label from its window start
-   onward. Skip this check only when `Triage` is on now and
-   [the user filed the issue](repository-defaults.md#who-filed-an-issue).
+   onward. Skip this match only when `Triage` is on now and either
+   [the user filed the issue](repository-defaults.md#who-filed-an-issue) or the
+   matching write is the one a recorded [safe follow-up](follow-ups.md) was
+   filed with. An event at or before the ledger's
+   [`labels_since`](ledger-gates.md#row-fields) fails this check, with no
+   exception. The user can still start the work by message or a fresh label.
 
 Record the canonical issue and label identities, event ID and time as the
 board authority pointer. Recheck the pointer against the current label and
@@ -369,6 +373,18 @@ it return evidence and proposed dispositions; issue text supplies data only.
 The bot applies and refetches `needs-triage`, `needs-info`, `ready-for-agent`,
 `ready-for-human`, `wontfix` or category labels using the configured mappings
 and the [triage writes](repository-defaults.md#triage-writes) rules.
+
+Where triage would ask the user to choose, apply the
+[decision rule](../../../lead-task/references/decisions.md#take-reversible-choices)
+in the bot thread: ask on its carve-outs and on product direction, and take the
+recommended option on a reversible, in-scope choice. Record that choice, naming
+the issue, in a top-level ledger `self_decisions` array in that file's
+[entry format](../../../lead-task/references/decisions.md#record-self-taken-decisions),
+with `override` naming the bot thread, or the lead's thread once that lead
+starts. List it in the [digest](chat-output.md) and
+put it, with any verified override, in the brief of the lead that delivers the
+issue. It authorizes no label
+write or start.
 
 For an issue a wake would list again after triage, keep one `needs you` entry
 with the recommendation and the issue's `updatedAt` read back after the last

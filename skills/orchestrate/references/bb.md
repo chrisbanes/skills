@@ -51,8 +51,8 @@ revocation. Until a recorded [pre-trial](pre-trial-checks.md) grant check
 passes on the installed bb version, a bot hosted in BB treats every user
 grant read from BB, chat replies included, as unverifiable, because bb
 0.52.0 logs an agent's `bb thread tell` with `BB_THREAD_ID` unset with these
-same fields: it holds merges, triage writes and every other grant-gated action,
-whatever `Merge` and `Triage` say, reports the hold, and the user acts outside
+same fields: it holds merges, triage writes, follow-up filing and every other grant-gated
+action, whatever the [settings](workflow/repository-defaults.md#settings) say, reports the hold, and the user acts outside
 BB or runs the bot from T3 Code. A task lead under a bot in another runtime
 takes its authority from that bot's brief.
 
