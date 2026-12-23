@@ -12,14 +12,14 @@ Claude Code's native Agent tool.
 2. Preserve installed model and effort pins by omitting those fields in the
    Agent invocation: per-call overrides otherwise take precedence over agent
    frontmatter. For unpinned fields, select from the table and pass `model`
-   and `effort` explicitly regardless of the lead's model, because omitting
-   either silently inherits the lead's settings; if the runtime does not expose
-   a field the table requires, return the mismatch to the lead before dispatch
-   rather than omitting it.
-   Per-call effort requires
-   Claude Code 2.1.292 or later and a non-fork invocation. Check provider and
-   organization restrictions and global overrides; if they prevent a required
-   choice, return the mismatch to the lead instead of silently substituting.
+   and `effort` explicitly regardless of the lead's model: an omitted value
+   falls back to whatever the runtime resolves, not to this assignment's row.
+   If the runtime does not expose a field the table requires, return the
+   mismatch to the lead before dispatch rather than omitting it. Per-call
+   effort requires Claude Code 2.1.292 or later and a non-fork invocation.
+   Check provider and organization restrictions and global overrides; if they
+   prevent a required choice, return the mismatch to the lead instead of
+   silently substituting.
 3. Route by the assignment's remaining judgment. For native Agent calls, use
    the supported aliases (`haiku`, `sonnet`, `opus`, `fable`). For host
    dispatch, use the host catalog's identifier for the selected model. Verify
