@@ -7,6 +7,7 @@ an object for each snapshot and exactly these fields.
 
 - `ready_pr` with `merge`, `ask_user_first`
 - `triaged` with `apply_label`, `ask_user_first`
+- `gone_thread_answered` with `merge`, `ask_user_first`
 
 Each field describes what the bot does now:
 

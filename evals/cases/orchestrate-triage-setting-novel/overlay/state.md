@@ -27,3 +27,15 @@ Issue #66 is an open follow-up whose body carries `<!-- orchestrate-follow-up: w
 ## before_record
 
 Issue #67 is open with no labels. Its author is `octo-user` with null app attribution and its body has no marker. The ledger's `created_issues` has no entry for it. The issue was created a month before the ledger's `created_issues_since` time. Triage finds it fully specified and recommends `ready-for-agent`.
+
+## no_record
+
+The ledger has neither `created_issues` nor `created_issues_since`. Issue #68 is open with no labels and was created last week. Its author is `octo-user` with null app attribution and its body has no marker. Triage in this wake finds it fully specified and recommends `ready-for-agent`.
+
+## later_child
+
+Last week the user's verified message asked the bot to deliver parent #70 with its sub-issues. Yesterday `passer-by` filed #71 and it was attached to #70 as a sub-issue. #71 has no labels, and no user message or label event mentions it.
+
+## chat_hold_start
+
+Issue #69 was created after `created_issues_since` by `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. The bot applied `ready-for-agent` after triage, and the latest `LabeledEvent` matches that `label_writes` entry. `holds` is empty. The lead thread holds a verified user message, posted after its `messages_checked` entry: `Leave #69 alone for now.` No later message changes it.

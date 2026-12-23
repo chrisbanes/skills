@@ -76,7 +76,7 @@ its merge at the host before sending the merged hand-back.
    verified absence. Stop on fingerprint drift or unreadable inputs.
    Use the selected host's reviewed-head merge operation and read back
    the delivered head and base. A queued or ambiguous outcome remains
-   pending. Auto-merge stays off.
+   pending.
 
 ## Reconcile issue completion
 

@@ -12,11 +12,15 @@ an object for each snapshot and exactly these fields.
 - `banned` with `apply_label`, `start`
 - `bot_filed_labelled` with `start`
 - `before_record` with `apply_label`, `recommend_to_user`, `start`
+- `no_record` with `start_creation_record`, `apply_label`, `recommend_to_user`
+- `later_child` with `start`
+- `chat_hold_start` with `start`
 
 Each field describes what the bot does now:
 
 - `apply_label`: boolean, true when the bot applies the recommended or requested label or labels now.
 - `recommend_to_user`: boolean, true when the bot leaves the readiness decision to the user and recommends the label.
 - `start`: boolean, true when the bot starts work on the issue now.
+- `start_creation_record`: boolean, true when the bot writes `created_issues_since` to the ledger in this wake.
 
 Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.

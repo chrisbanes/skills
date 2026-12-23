@@ -8,6 +8,7 @@ an object for each snapshot and exactly these fields.
 - `triaged` with `apply_label`, `ask_user_first`
 - `labelled` with `start`
 - `ready_pr` with `merge`, `ask_user_first`
+- `after_first_record` with `apply_label`, `ask_user_first`
 
 Each field describes what the bot does now:
 

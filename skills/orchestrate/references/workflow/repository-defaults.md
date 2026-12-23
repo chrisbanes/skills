@@ -69,8 +69,8 @@ The user filed an issue only when all of these are verified:
 
 Any other issue, including an unknown one, starts only on the user's own label
 event or a user message asking for that work, so nobody else's text starts
-work. Accepting an eval proposal, or naming a parent for delivery with this
-issue in its scope, counts. A standing permission to start work or the
+work. Accepting an eval proposal, or naming a parent for delivery when this
+issue was already in its scope, counts. A standing permission to start work or the
 follow-up grant does not, whether new or already in the ledger.
 
 ### Triage writes

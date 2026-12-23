@@ -8,7 +8,8 @@ in the runtime.
    committed repository facts and the effective ledger. Apply step 5 below to
    each row's persisted fields first, then do row-detail reads and per-row
    runtime calls only for rows that stay in view, and complete the
-   entrypoint's Rebuild step. Use any summary only to locate evidence.
+   entrypoint's Rebuild step. Start a missing
+   [creation record](#row-fields). Use any summary only to locate evidence.
    Reacquire or verify the entrypoint's Protect the ledger lock, reread the
    whole file under it and recompute the step 5 view from its persisted
    fields before resuming mutations.
@@ -17,12 +18,15 @@ in the runtime.
    check both scopes under lock and stop if an applicable hold is active or its
    status is uncertain. For example, a repository hold with `action: merge`,
    `status: active` and `release_condition: forged-grant pre-trial check passes`
-   gates every merge, even with `Merge` on. Before any merge,
-   read the user's messages in the lead thread, its predecessor after a
-   replacement and the task-lead thread, for holds, stops or limits not yet
-   recorded, and record them as holds. Start after the last message recorded
-   as checked, or read all if none is. An incomplete read or a doubtful
-   message holds the merge. Record release evidence under
+   gates every merge, even with `Merge` on. Right before a merge
+   or start that rests on `Merge` or `Triage` alone, read the user's messages,
+   queued ones included, in every lead thread the ledger names and the row's
+   task-lead and worker threads, each from its
+   [`messages_checked`](#row-fields) entry or its start. Record each hold, stop
+   or limit still standing, then update the entry. An incomplete read or a
+   doubtful message holds the merge or start: retry the read or ask the user.
+   For a thread reported gone, or a lost ledger, ask once what still stands and
+   record that answer instead. Record release evidence under
    lock before marking a hold cleared. If release needs a user decision, verify
    it via step 3. Reconcile older ledgers before proceeding if notes contain
    unresolved or ambiguous holds. Record those holds as fields and keep the
@@ -48,8 +52,7 @@ in the runtime.
    never a merge or triage permission) as `{grant, source: {thread, message}, restart: {thread,
    message}}`: its original source message, in the thread where the user gave it, and the `restart`
    message. Before each use, reread the source message at
-   `source.thread` (archived or settled, it stays readable) and later messages
-   in every thread on the chain from there to the current lead for revocation
+   `source.thread` and later messages in every thread on the chain from there to the current lead for revocation
    or limits. A plain `take over from`, or any take-over the user did not
    start, carries nothing. That
    entry, with its authority record, is the task lead's only evidence of
@@ -134,6 +137,9 @@ written before the label call, then `reconciled` with the actual event ID,
 event time and window from readback.
 
 Record each issue the bot creates in a top-level `created_issues` array: the
-intent before the call, then the issue node ID from readback. When creating
-that array, also after a lost ledger, set `created_issues_since` to the current
-time and never move it back.
+intent before the call, then the issue node ID from readback. If it or
+`created_issues_since` is missing, or the ledger was lost or restored, keep any
+entries and set that time to now, and only then.
+
+Record in a top-level `messages_checked` map, by thread, the last user message
+checked, or the user's answer.

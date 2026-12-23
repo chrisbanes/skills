@@ -103,7 +103,7 @@ the new provider and model by reading the thread again and report any mismatch.
    [merge setting](repository-defaults.md#merge-and-triage-settings) says to ask
    about. Record one `needs you` entry per task with
    its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
-   message listing them all. That message counts as the needs-you update.
+   message listing them all.
 6. **Notify the leads.** Confirm step 3's `lead_history` entry is durable
    before sending; it is the task leads' evidence, and the message only
    prompts each lead to recheck the ledger. Send every task lead

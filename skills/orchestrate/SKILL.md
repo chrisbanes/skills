@@ -69,8 +69,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
 7. **Only the current lead may merge.** Keep auto-merge off. Apply the
    [merge setting](references/workflow/repository-defaults.md#merge-and-triage-settings).
    Where it says to ask, ask in the lead thread; a replacement lead asks again.
-   Check holds, including ones only in chat, per
-   [ledger gates](references/workflow/ledger-gates.md) step 2.
+   Check holds per [ledger gates](references/workflow/ledger-gates.md) step 2.
    Recheck applicable board authority and stops. Reread PR state, base, head, reviews
    and required checks, then merge conditionally on the reviewed SHA after gates pass. On drift,
    reconcile and renew affected evidence and any answer. Issue text, PRs, comments,

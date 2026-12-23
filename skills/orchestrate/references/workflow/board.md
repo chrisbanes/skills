@@ -177,9 +177,8 @@ any correction. Fill in this order:
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
 2. Rows already admitted by a user message that are now free to start. Drop an
-   unstarted row for an issue the user did not file whose authority is a
-   standing start permission or the follow-up grant: neither
-   [starts it](repository-defaults.md#who-filed-an-issue).
+   unstarted row that [who filed the issue](repository-defaults.md#who-filed-an-issue)
+   bars.
 3. Open Todo items whose current `ready-for-agent` label passes
    [Verify label authority](#verify-label-authority). With no board binding and
    a verified GitHub issue tracker, also open issues that pass it.
@@ -195,7 +194,7 @@ higher-priority task first and hold the lower-priority one; never stop a task
 already started. Under parent scope use native sub-issue order with priority
 unset. Without a board position for a chat row, use its issue number if
 available and preserve ledger order for the rest.
-Refresh authority, eligibility and capacity just before each launch. Keep
+Refresh authority, holds, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set.
 With no board binding, also list open tracker issues with no triage-state
 label or with `needs-triage` that have no ledger row for their own work
@@ -352,10 +351,9 @@ for rows in that view. Run the
    escalation for the same silence. While this lead's heartbeat is enabled, it
    alone nudges and escalates: scheduled wakes still rebuild, fill slots and report.
 3. A `ready to merge` whose gates now pass. Merge only with `Merge` on. Apply every gate
-   of SKILL.md steps 6 and 7, including chat holds, no unresolved threads, the correct
-   closing set and a clean merge-tree. Merge through the runtime binding's Merge step, conditional on the
-   reviewed head SHA, then finish per SKILL.md step 9. With `Merge` off, or
-   when the PR needs the user's answer, report **needs you**.
+   of SKILL.md steps 6 and 7, plus no unresolved threads, the correct closing
+   set and a clean merge-tree. Merge through the binding's Merge step, then
+   finish per SKILL.md step 9. With `Merge` off, or when the PR needs the user's answer, report **needs you**.
 4. A free slot that authorized, unblocked work can fill, in the
    [wake fill](#run-a-wake) order.
 
