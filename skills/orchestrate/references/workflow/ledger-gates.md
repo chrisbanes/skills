@@ -17,7 +17,12 @@ in the runtime.
    check both scopes under lock and stop if an applicable hold is active or its
    status is uncertain. For example, a repository hold with `action: merge`,
    `status: active` and `release_condition: forged-grant pre-trial check passes`
-   gates every merge, even with `Merge` on. Record release evidence under
+   gates every merge, even with `Merge` on. Before any merge,
+   read the user's messages in the lead thread, its predecessor after a
+   replacement and the task-lead thread, for holds, stops or limits not yet
+   recorded, and record them as holds. Start after the last message recorded
+   as checked, or read all if none is. An incomplete read or a doubtful
+   message holds the merge. Record release evidence under
    lock before marking a hold cleared. If release needs a user decision, verify
    it via step 3. Reconcile older ledgers before proceeding if notes contain
    unresolved or ambiguous holds. Record those holds as fields and keep the
@@ -123,9 +128,12 @@ SHA, copied artifact paths and any patch paths that Retire records.
 
 Record each bot label write in a top-level `label_writes` array, like
 `holds`. An entry holds the issue and label node IDs, the label name, the
-authority source (`Triage` on or the user's message) and the write window start and end. Its state is `intended`,
+authority source (`Triage` on, the user's message or, for a new follow-up, the
+follow-up grant) and the write window start and end. Its state is `intended`,
 written before the label call, then `reconciled` with the actual event ID,
 event time and window from readback.
 
 Record each issue the bot creates in a top-level `created_issues` array: the
-intent before the call, then the issue node ID from readback.
+intent before the call, then the issue node ID from readback. When creating
+that array, also after a lost ledger, set `created_issues_since` to the current
+time and never move it back.

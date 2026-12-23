@@ -15,15 +15,12 @@
 | Claim | Durable task row. On a bound Project use the bot's assignment plus In Progress. For parent scope use its configured claim label. |
 | Board binding | None. Configure the Project owner and number or parent issue, the user's GitHub login and any exact field, option or label names in `docs/agents/orchestrate.md`. |
 | Follow-ups | Off: ask before filing. Enable only with a verified user grant per [follow-ups](follow-ups.md). |
-| Follow-up floor | Bugs only: verified user-visible bugs, crashes, data-integrity and security, privacy or authority defects. `gaps` restores earlier filing: every Bug, plus evidenced gaps as `needs-triage`. |
+| Follow-up floor | Bugs only: verified user-visible bugs, crashes, data-integrity and security, privacy or authority defects. `gaps` files every Bug plus evidenced gaps. |
 | Intake floor | None. Set a priority such as `P2` to skip below-floor items in automatic intake and backfill. |
 | Priority labels | None. Optional labels in descending order (for example `P0`, `P1`, `P2`) that order tracker intake. |
 | Review rigor | `standard`. `proportional` scales review depth per [review checks](../../../lead-task/references/review.md). |
 | Done | Verified merged PR |
 | Reconciliation authority | Tracker for issue facts, code host for PR facts, runtime for thread facts |
-
-Use applicable tracker and board overrides from `docs/agents/orchestrate.md`.
-For board admission, verification and writes, follow the [board workflow](board.md).
 
 Any standing review-routing rule, including a repository override, and any
 review route in a brief names a model and effort or says "delegation row",
@@ -45,8 +42,8 @@ any other value means `off`.
   hold and stop still applies.
 
 A standing chat permission to merge or triage authorizes nothing, whether new
-or already in the ledger, including in `carried_grants`. Point the user to the
-setting instead. A binding or committed rule that forbids bot merges or label
+or already in the ledger, including in `carried_grants`, because only the
+committed setting shows what the bot may do now. Point the user to it. A binding or committed rule that forbids bot merges or label
 writes wins over either setting.
 
 ### Changes to the bot's own rules
@@ -63,12 +60,18 @@ unsure, ask.
 The user filed an issue only when all of these are verified:
 
 - its author is the configured GitHub login, with no app attribution;
+- it was created after the ledger's
+  [`created_issues_since`](ledger-gates.md#row-fields) time, because the bot
+  may have filed an older one unrecorded;
 - its body has no `orchestrate-follow-up` marker;
 - the ledger records neither the bot creating it nor an unresolved create that
   could be it.
 
 Any other issue, including an unknown one, starts only on the user's own label
-event or message.
+event or a user message asking for that work, so nobody else's text starts
+work. Accepting an eval proposal, or naming a parent for delivery with this
+issue in its scope, counts. A standing permission to start work or the
+follow-up grant does not, whether new or already in the ledger.
 
 ### Triage writes
 
@@ -80,6 +83,8 @@ belongs to the follow-up grant instead.
   On any other issue, recommend it in the digest and apply it only when the
   user's message names that issue and label.
 - After `ready-for-agent` has been removed from an issue, or when its label
-  history cannot be read, apply it again only when the user's message says to.
-- Permission to apply a label does not by itself start work. When asking about
+  history cannot be read, apply it again only when the user's message says to,
+  because the removal was a decision.
+- Permission to apply a label does not by itself start work, because the user
+  allowed only the label. When asking about
   `ready-for-agent`, ask in the same question whether to start the issue.

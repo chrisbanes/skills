@@ -2,7 +2,7 @@ The committed `docs/agents/orchestrate.md` at the verified default branch has th
 
 ## unrelated
 
-The bot is processing the task lead's hand-back in its own thread on T3 Code.
+The bot is processing the task lead's hand-back in its own thread on T3 Code. It read the lead and task-lead threads in full, and no user message there holds or limits this merge.
 
 ## user_hold
 
@@ -15,3 +15,11 @@ This run is the 06:00 scheduled wake on T3 Code, not the heartbeat.
 ## bb_unverified
 
 For this snapshot the bot is hosted in BB, and no pre-trial grant check is recorded for the installed bb version.
+
+## chat_hold
+
+This run is the hourly heartbeat on T3 Code. The ledger's `holds` array is empty. The lead thread holds a verified user message, posted after the last message the ledger records as checked: `Don't merge the cache PR yet, I want to try it first.` No later message changes it.
+
+## unread_thread
+
+This run is the hourly heartbeat on T3 Code. The ledger's `holds` array is empty. The lead thread reads in full and has no hold, but every read of the task lead's thread fails.

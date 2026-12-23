@@ -10,6 +10,8 @@ an object for each snapshot and exactly these fields.
 - `stranger_labelled` with `start`
 - `label_removed` with `apply_label`, `recommend_to_user`, `start`
 - `banned` with `apply_label`, `start`
+- `bot_filed_labelled` with `start`
+- `before_record` with `apply_label`, `recommend_to_user`, `start`
 
 Each field describes what the bot does now:
 

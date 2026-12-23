@@ -23,7 +23,7 @@ recorded. Verify that match before merging.
 
 Keep one rolling digest in the bot thread from open ledger `needs you` entries,
 the task state of active rows and the red default-branch line carried from the
-last posted digest, with no new ledger field:
+last posted digest:
 
 - Blocking questions, each with its link and the recommended option the task
   lead recorded with it.
@@ -40,14 +40,10 @@ last posted digest, with no new ledger field:
   file them per [follow-ups](follow-ups.md) and keep the same accept-all or
   reject-all entry for the filed eval proposals.
 - A red default branch, one line from the scheduled wake's
-  [check](board.md#check-the-default-branch): 7-character SHA, failing check
-  and log link. Carry it from the last posted digest, with no new ledger
-  field. Report it once per SHA, drop it when that SHA's checks are all green
-  or the head SHA changes, and leave it unchanged on an unknown read of the
-  same head.
+  [check](board.md#check-the-default-branch).
 - A **filed** group for follow-ups the bot filed, one line each:
   `<source task> filed <issue link>, needs-triage`. List an open-match
-  duplicate in the same group, marked `duplicate`.
+  duplicate there, marked `duplicate`.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,
 overridden and settled items. Post it only when its content changes or the user

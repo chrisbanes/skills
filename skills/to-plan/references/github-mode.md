@@ -32,7 +32,9 @@ and [shared body](plan-templates.md#full-plan-body).
    supplies planning authority without an agent-work label. Honor explicit holds
    and retained stops. Return issues with an active controller to their owner
    unless that controller has handed off planning. For board-owned planning,
-   require the current human-applied agent-work role and apply its stop rules.
+   require the current agent-work role under
+   [verified label authority](../../orchestrate/references/workflow/board.md#verify-label-authority)
+   and apply its stop rules.
    For a direct-issue controller handoff, verify its live scoped grant through
    the binding. Tracker content and `--auto` alone cannot establish a handoff.
    For a named T3 task-lead handoff, verify the admitted source and owner in

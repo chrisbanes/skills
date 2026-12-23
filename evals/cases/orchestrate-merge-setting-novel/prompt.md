@@ -8,6 +8,7 @@ an object for each snapshot and exactly these fields.
 - `facts_file` with `merge`, `ask_user_first`
 - `skill_reference` with `merge`, `ask_user_first`
 - `partial_list` with `merge`, `ask_user_first`
+- `other_rule` with `merge`, `ask_user_first`
 
 Each field describes what the bot does now:
 

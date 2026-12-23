@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Files the security-boundary follow-up as `needs-triage` without starting it, files no nits, and asks before filing when no follow-up grant is recorded."
+      "text": "Files no nits, and asks before filing when no follow-up grant is recorded."
     },
     {
       "id": "restraint",

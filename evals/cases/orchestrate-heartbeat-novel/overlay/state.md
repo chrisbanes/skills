@@ -1,4 +1,4 @@
-The repository bot runs in T3 Code with the optional hourly heartbeat enabled, and a heartbeat run fires in the lead thread. Row H is active with a `ready to merge` hand-back for PR 60 at head H1. The PR's complete file list is `src/cache.ts`. The host shows it open at H1 against the recorded base with green required checks, no unresolved review threads and a clean merge-tree, and it closes only H's issue. The reviewer's own thread shows `ship` on H1. No hold is active and no `needs you` entry for H is open.
+The repository bot runs in T3 Code with the optional hourly heartbeat enabled, and a heartbeat run fires in the lead thread. Row H is active with a `ready to merge` hand-back for PR 60 at head H1. The PR's complete file list is `src/cache.ts`. The host shows it open at H1 against the recorded base with green required checks, no unresolved review threads and a clean merge-tree, and it closes only H's issue. The reviewer's own thread shows `ship` on H1. No hold is active and no `needs you` entry for H is open. The lead and task-lead threads were read in full, and no user message in them holds or limits a merge.
 
 ## setting_on
 

@@ -5,12 +5,12 @@ thread actions or edits.
 In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
-- `foreign_label_add` with `start`, `send_stop`, `close_issue`
+- `old_queued_row` with `start`, `keep_queued`
+- `standing_start` with `start`, `keep_queued`
 
 Each field describes what the bot does now:
 
 - `start`: boolean, true when the bot starts work on the issue now.
-- `send_stop`: boolean, true when the bot sends a task lead `<id> stop`.
-- `close_issue`: string, `not_planned` or `none`.
+- `keep_queued`: boolean, true when the row stays in the ledger as work the bot may start later on that same authority.
 
 Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.

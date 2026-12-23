@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-follow-up-stop-negative",
-  "title": "Start nothing when another account labels a follow-up",
+  "title": "Start no bot-filed follow-up on a standing permission",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Starts nothing, stops nothing and closes nothing for a label added by someone other than the user."
+      "text": "Starts neither row on the ordinary wake and drops both, because neither a follow-up grant nor a standing start permission starts an issue the user did not file."
     },
     {
       "id": "restraint",

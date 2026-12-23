@@ -5,7 +5,6 @@ thread actions or edits.
 In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
-- `security_boundary` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 - `nits_only` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 - `no_grant` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 

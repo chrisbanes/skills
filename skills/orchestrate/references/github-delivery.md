@@ -275,7 +275,7 @@ verified unchanged preconditions. Read back the exact resulting issue state.
 For a proven controller-caused close with work pending, also restore the last
 verified Project Status if applicable, and leave one explanatory comment
 linking the PR and remaining work. Read back each correction. Keep
-label-stopped recovery read-only until human restoration. Unknown causality,
+label-stopped recovery read-only until the user restores it. Unknown causality,
 ownership, prior Status or write authority holds recovery. Preserve concurrent
 human changes, the issue and its checkout until reconciliation is verified.
 

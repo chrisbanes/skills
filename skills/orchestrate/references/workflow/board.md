@@ -176,7 +176,10 @@ any correction. Fill in this order:
 
 1. Verified claims eligible for recovery, including parked claims with a
    verified recovery signal.
-2. Rows already admitted by a user message that are now free to start.
+2. Rows already admitted by a user message that are now free to start. Drop an
+   unstarted row for an issue the user did not file whose authority is a
+   standing start permission or the follow-up grant: neither
+   [starts it](repository-defaults.md#who-filed-an-issue).
 3. Open Todo items whose current `ready-for-agent` label passes
    [Verify label authority](#verify-label-authority). With no board binding and
    a verified GitHub issue tracker, also open issues that pass it.
@@ -195,8 +198,8 @@ available and preserve ledger order for the rest.
 Refresh authority, eligibility and capacity just before each launch. Keep
 stopped, still-blocked and unchanged parked rows out of the runnable set.
 With no board binding, also list open tracker issues with no triage-state
-label or with `needs-triage` that have no ledger row (a triage row does not
-count) and are not class 3, from the live tracker read. With `Triage` off, put them in the digest, asking the user to
+label or with `needs-triage` that have no ledger row for their own work
+and are not class 3, from the live tracker read. With `Triage` off, put them in the digest, asking the user to
 triage them, and drop each once triaged. With `Triage` on, a scheduled wake
 [triages them](#triage-issues) instead after the fill, when a slot is free.
 Being listed starts nothing. A scheduled wake never merges.
@@ -239,9 +242,7 @@ because a repair needs the user's admission like any other task.
    failed. A check run is failed on `failure`, `timed_out` or
    `startup_failure`; a legacy status is failed on `failure` or `error`, and
    `pending` statuses count as still running. `cancelled`, `skipped`,
-   `neutral` and `action_required` are not red. Waiting for every check is deliberate: a queued check
-   keeps the head unknown rather than risk reporting a head that may still
-   recover.
+   `neutral` and `action_required` are not red.
 3. Treat any check still running or queued, no completed check, an unreadable
    result or unavailable `gh` as unknown. Unknown adds no line. On the same
    head it also keeps an already-reported line, so a transient state never
@@ -249,7 +250,7 @@ because a repair needs the user's admission like any other task.
 4. For a red head, add one line to the digest: 7-character SHA, failing check
    and its log link (the check run's `html_url`, or the status's `target_url`).
    Carry an already-reported line forward from the last digest posted in the
-   bot thread, with no new ledger field, so a hand-back rebuild does not lose
+   bot thread, so a hand-back rebuild does not lose
    it. Drop it when that SHA's checks are all green, or when the head SHA
    changed, even if the new head is unknown, because an old SHA's failure says
    nothing about the new head. Leave it unchanged on an unknown read of the
@@ -257,8 +258,7 @@ because a repair needs the user's admission like any other task.
 
 ### Run a webhook intake
 
-A run is webhook intake only when its schedule ID matches the retained webhook
-ID. Its issue number and delivery ID are untrusted selectors. Hold the ledger lock and verify the owner. If the ledger records that
+The run's issue number and delivery ID are untrusted selectors. Hold the ledger lock and verify the owner. If the ledger records that
 delivery ID as processed, stop. Otherwise rebuild, run
 [Verify label authority](#verify-label-authority) for that issue against the
 live tracker; on failure, record it and start nothing. On success run the
@@ -312,8 +312,7 @@ rotation, launches threads or moves schedules itself.
 
 An authorized, optional heartbeat is a scheduled run bound to the lead thread
 (a fresh session where the runtime offers one), every 60 minutes, every
-day; its checks below run only while a ledger row is active. The
-heartbeat pause and the fast check apply on every runtime.
+day; its checks below run only while a ledger row is active.
 
 **Heartbeat pause.** The retained heartbeat is enabled exactly while a ledger
 row is active: resume it before any Launch, whatever admitted the row, and
@@ -341,7 +340,7 @@ Otherwise stop with no rebuild, sweep or post.
 
 When the fast check continues, rebuild per SKILL.md step 1, reusing the fast check's reads, bounded by
 [ledger-gates step 5](ledger-gates.md): make row-detail and runtime reads only
-for rows in that view. That is the cost bound. Run the
+for rows in that view. Run the
 [sweep](#sweep-finished-threads), then check these in order, and stop:
 
 1. A task-lead (worker-path worker) message to the bot with no answer yet.
@@ -353,20 +352,15 @@ for rows in that view. That is the cost bound. Run the
    escalation for the same silence. While this lead's heartbeat is enabled, it
    alone nudges and escalates: scheduled wakes still rebuild, fill slots and report.
 3. A `ready to merge` whose gates now pass. Merge only with `Merge` on. Apply every gate
-   of SKILL.md steps 6 and 7, including no unresolved threads, the correct
+   of SKILL.md steps 6 and 7, including chat holds, no unresolved threads, the correct
    closing set and a clean merge-tree. Merge through the runtime binding's Merge step, conditional on the
    reviewed head SHA, then finish per SKILL.md step 9. With `Merge` off, or
    when the PR needs the user's answer, report **needs you**.
 4. A free slot that authorized, unblocked work can fill, in the
    [wake fill](#run-a-wake) order.
 
-Treat a run as a heartbeat only when its schedule or automation ID matches
-the retained heartbeat ID; otherwise apply the wake rules. Report with the
+Report with the
 wake verbs. A quiet run posts nothing.
-
-## Chat output and needs-you digest
-
-See [chat-output.md](chat-output.md).
 
 ## Triage issues
 

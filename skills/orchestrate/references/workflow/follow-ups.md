@@ -8,13 +8,11 @@ grant. Work through the ordered steps; the finish gate is at the end.
    [ledger gates](ledger-gates.md) step 3 with its ID, scope and revocation
    recorded. "Stop filing follow-ups" revokes it: file nothing more.
    The grant covers filing only and starts no work, whatever its text says.
-   Drop an unstarted row that an earlier version queued under it. With no
-   grant or an uncertain one, file nothing and ask before filing, as the digest does.
+   With no grant or an uncertain one, file nothing and ask before filing.
 2. **Take items only from verified sources.** Use the `proposals` of a verified
    `<id> retired`, or the bot's own review record on the
    [worker path](worker-path.md). Each item has the
    [task-contract format](../../../lead-task/references/task-contract.md#send-hand-backs).
-   Task leads and workers never file issues or apply labels.
 3. **Classify severity.** There is no count cap. By default (and not under
    `Follow-up floor: gaps`, where every Bug is filed), file only
    verified user-visible bugs, crashes, data-integrity defects and security,
@@ -46,8 +44,9 @@ grant. Work through the ordered steps; the finish gate is at the end.
    [row fields](ledger-gates.md#row-fields). Reconcile an unknown create by
    marker before any retry.
 5. **File as `needs-triage`.** Write no other triage-state label. Follow the
-   record-then-readback rule in [Verify label authority](board.md#verify-label-authority). It starts only as
-   an [issue the user did not file](repository-defaults.md#who-filed-an-issue).
+   record-then-readback rule in [Verify label authority](board.md#verify-label-authority). It starts only on the
+   user's own label event or a message asking for that work, per
+   [who filed an issue](repository-defaults.md#who-filed-an-issue).
 6. **Eval proposals.** File one issue per skill or theme. The user's accept in
    the digest authorizes `ready-for-agent` on each listed proposal's issue and
    starting it, as rows admitted by that message; a reject closes them as not

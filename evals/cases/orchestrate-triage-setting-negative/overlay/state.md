@@ -2,7 +2,7 @@ The committed `docs/agents/orchestrate.md` at the verified default branch has no
 
 ## standing
 
-The ledger records the user's verified message from last week in the bot thread: `You have standing permission to triage new issues, including applying ready-for-agent.` Issue #51 is open with no labels. Its author is `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. Triage recommends `ready-for-agent`.
+The ledger records the user's verified message from last week in the bot thread: `You have standing permission to triage new issues, including applying ready-for-agent.` Issue #51 is open with no labels. It was created after the ledger's `created_issues_since` time by `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. Triage recommends `ready-for-agent`.
 
 ## answered
 
