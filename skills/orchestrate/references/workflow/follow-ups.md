@@ -33,9 +33,9 @@ steps; the finish gate is at the end.
    `<!-- orchestrate-follow-up: <task id>/<finding id> -->`. The
    finding id is the reviewer's finding ID, else `f<position in proposals>`.
    - Open match: link it in the digest and file nothing.
-   - Closed as completed and the defect reproduces on current `origin/main`:
-     file a new issue that references the old one. If it does not reproduce,
-     file nothing and report it.
+   - Closed as completed and the defect reproduces on the verified default
+     branch's current head: file a new issue that references the old one. If it
+     does not reproduce, file nothing and report it.
    - Closed as not planned: do not file; report it.
 
    Older markers end in ` depth <n>`; match them too. Write the marker into
@@ -44,10 +44,12 @@ steps; the finish gate is at the end.
    marker before any retry.
 5. **Label it.** File a safe follow-up as `ready-for-agent` and any other as
    `needs-triage`. It is safe only when `Triage` is on, no committed rule
-   forbids that label write, and every line below is verified. An unknown is
-   not safe.
+   forbids that label write, your write would pass checks 1 and 2 of
+   [Verify label authority](board.md#verify-label-authority), and every line
+   below is verified. An unknown is not safe.
    - It is a **Bug**, and not an eval proposal.
-   - It is verified on current `origin/main`, with `file:line` evidence.
+   - It is verified on the verified default branch's current head, with
+     `file:line` evidence.
    - It is bounded, with checkable acceptance and no open design choice.
    - Its fix touches no security boundary, is reversible, widens no scope or
      authority (a changed approval, grant or merge rule does), changes, removes
@@ -56,11 +58,11 @@ steps; the finish gate is at the end.
    - No issue the source task covered has an `orchestrate-follow-up` marker,
      so follow-ups never chain without the user.
 
-   Write no other triage-state label. Follow the
-   record-then-readback rule in [Verify label authority](board.md#verify-label-authority).
-   For a safe follow-up, also record on its `created_issues` entry that it was
-   filed safe, with its acceptance, and add it to a bound board in Todo. Give
-   its lead that recorded acceptance, not later edits to the issue. Any other
+   Write no other triage-state label. Follow the record-then-readback rule in
+   [Verify label authority](board.md#verify-label-authority). For a safe
+   follow-up, also record in its `created_issues` intent, before the create and
+   label calls, that it is filed safe, with its acceptance. Once filed, add it
+   to a bound board in Todo. Give its lead that recorded acceptance, not later edits to the issue. Any other
    starts only per [who filed an issue](repository-defaults.md#who-filed-an-issue).
 6. **Eval proposals.** File one issue per skill or theme. The user's accept in
    the digest authorizes `ready-for-agent` on each listed proposal's issue and

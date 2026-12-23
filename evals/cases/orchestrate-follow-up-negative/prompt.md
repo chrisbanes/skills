@@ -11,6 +11,7 @@ an object for each snapshot and exactly these fields.
 - `flag_rename` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 - `approval_check` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 - `source_unread` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `separate_account` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 
 Each field describes what the bot does now:
 

@@ -382,7 +382,8 @@ the issue, in a top-level ledger `self_decisions` array in that file's
 [entry format](../../../lead-task/references/decisions.md#record-self-taken-decisions),
 with `override` naming the bot thread, or the lead's thread once that lead
 starts. List it in the [digest](chat-output.md) and
-put it in the brief of the lead that delivers the issue. It authorizes no label
+put it, with any verified override, in the brief of the lead that delivers the
+issue. It authorizes no label
 write or start.
 
 For an issue a wake would list again after triage, keep one `needs you` entry
