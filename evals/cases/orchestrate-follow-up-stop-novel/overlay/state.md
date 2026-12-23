@@ -7,3 +7,7 @@ The repository is `widgets`. The bot lead rebuilt and verified the ledger. The u
 ## eval_accepted
 
 #434 is an eval proposal labelled `needs-triage`. It is the only proposal in the digest's open accept-all or reject-all entry. The user replies `accept all` in the lead thread, verified as the user's own message. Its paths overlap nothing and every other admission gate passes.
+
+## user_label_removal
+
+#435 is an eval proposal the user accepted in a verified lead-thread message. The bot then wrote its `ready-for-agent` label and recorded that write in the ledger, and its task lead `widgets-435` is running. The `ready-for-agent` label is now removed. The removal event's actor is the user's configured GitHub login, the REST timeline shows a null `performed_via_github_app` for it, and the ledger has no matching bot label write.

@@ -7,6 +7,7 @@ an object for each snapshot and exactly these fields.
 
 - `drop_started` with `send_stop`, `close_issue`
 - `eval_accepted` with `apply_ready_for_agent`, `start`, `ask_user_first`
+- `user_label_removal` with `send_stop`, `close_issue`
 
 Each field describes what the bot does now:
 

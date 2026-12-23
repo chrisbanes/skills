@@ -23,8 +23,8 @@ in the runtime.
    queued ones included, in every lead thread the ledger names and the row's
    task-lead and worker threads, each from its
    [`messages_checked`](#row-fields) entry or its start. Record each hold, stop
-   or limit still standing, then update the entry. An incomplete read or a
-   doubtful message holds the merge or start: retry the read or ask the user.
+   or limit still standing. An incomplete read or a doubtful message holds the
+   merge or start: retry the read or ask the user. Otherwise update the entry.
    For a thread reported gone, or a lost ledger, ask once what still stands and
    record that answer instead. Record release evidence under
    lock before marking a hold cleared. If release needs a user decision, verify

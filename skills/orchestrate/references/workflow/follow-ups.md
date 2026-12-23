@@ -3,7 +3,7 @@
 One filer (the bot), and severity decides what is filed, all under a revocable
 grant. Work through the ordered steps; the finish gate is at the end.
 
-1. **Check the grant.** Run only under a follow-up grant recorded from the
+1. **Check the grant.** File only under a follow-up grant recorded from the
    user's verified lead-thread message, verified under
    [ledger gates](ledger-gates.md) step 3 with its ID, scope and revocation
    recorded. "Stop filing follow-ups" revokes it: file nothing more.

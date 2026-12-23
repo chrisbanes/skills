@@ -112,9 +112,10 @@ issue or board operation is unavailable, report the exact pending action.
 ## Stop and resume
 
 Check current label membership and timeline on rebuild, board changes and
-before recovery or material writes for label-authorized work, including
-CI-parked and waiting rows. A verified later removal stops that work even if
-the label is now present again. Unknown evidence holds affected writes.
+before recovery or material writes for label-authorized work and bot-filed
+follow-ups, including CI-parked and waiting rows. A verified later removal
+stops that work even if the label is now present again. Unknown evidence
+holds affected writes.
 Record the stop and send the verified task lead `<id> stop` once. For a
 worker-path row use the existing abandonment route.
 

@@ -42,8 +42,8 @@ last posted digest:
 - A red default branch, one line from the scheduled wake's
   [check](board.md#check-the-default-branch).
 - A **filed** group for follow-ups the bot filed, one line each:
-  `<source task> filed <issue link>, needs-triage`. List an open-match
-  duplicate there, marked `duplicate`.
+  `<source task> filed <issue link>, needs-triage`. For an open-match
+  duplicate, write `duplicate` instead.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,
 overridden and settled items. Post it only when its content changes or the user

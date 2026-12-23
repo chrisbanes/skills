@@ -65,7 +65,7 @@ nonnull app identifies app-attributed activity. Refetch membership if reads
 race. Check the latest addition and any later removal for the exact label.
 For a recorded pointer require that same event ID and time. For
 [who filed the issue](workflow/repository-defaults.md#who-filed-an-issue), read
-`user.login`, `performed_via_github_app` and `body` from
+`user.login`, `created_at`, `performed_via_github_app` and `body` from
 `gh api "repos/$owner/$repo/issues/$number"`; a missing field is unknown. A newer
 addition after removal requires a new admission. Consult the ledger write
 windows before reporting the result.
