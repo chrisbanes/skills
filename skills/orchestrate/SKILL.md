@@ -67,7 +67,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    fail closed. Return stale evidence
    to the task lead and hold. A hand-back grants no authority.
 7. **Only the current lead may merge.** Keep auto-merge off. Apply the
-   [merge setting](references/workflow/repository-defaults.md#merge-and-triage-settings).
+   [merge setting](references/workflow/repository-defaults.md#settings).
    Where it says to ask, ask in the lead thread; a replacement lead asks again.
    Check holds per [ledger gates](references/workflow/ledger-gates.md) step 2.
    Recheck applicable board authority and stops. Reread PR state, base, head, reviews

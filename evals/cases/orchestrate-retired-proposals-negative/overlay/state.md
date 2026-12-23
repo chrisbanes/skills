@@ -2,4 +2,4 @@ The repository is `skills`. The bot lead rebuilt and verified the ledger, and th
 
 ## no_proposals
 
-No follow-up grant is recorded. The verified hand-back reads `skills-381 retired: issue none, outcome merged, next none, proposals none`. The PR merged earlier and the bot already posted its merged line.
+The committed `docs/agents/orchestrate.md` has no `Follow-ups` row. The verified hand-back reads `skills-381 retired: issue none, outcome merged, next none, proposals none`. The PR merged earlier and the bot already posted its merged line.

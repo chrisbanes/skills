@@ -18,15 +18,23 @@ in the runtime.
    check both scopes under lock and stop if an applicable hold is active or its
    status is uncertain. For example, a repository hold with `action: merge`,
    `status: active` and `release_condition: forged-grant pre-trial check passes`
-   gates every merge, even with `Merge` on. Right before a merge
-   or start that rests on `Merge` or `Triage` alone, read the user's messages,
+   gates every merge, even with `Merge` on. Right before a merge,
+   start, label write or follow-up create that rests on a
+   [setting](repository-defaults.md#settings) alone, read the user's messages,
    queued ones included, in every lead thread the ledger names and the row's
    task-lead and worker threads, each from its
    [`messages_checked`](#row-fields) entry or its start. Record each hold, stop
-   or limit still standing. An incomplete read or a doubtful message holds the
-   merge or start: retry the read or ask the user. Otherwise update the entry.
-   For a thread reported gone, or a lost ledger, ask once what still stands and
-   record that answer instead. Record release evidence under
+   or limit still standing. An incomplete read or a doubtful message holds that
+   action: retry the read or ask the user. Otherwise update the entry.
+   For a thread reported gone, ask once what still stands and
+   record that answer instead. When rebuilding a lost or restored ledger, ask
+   once which holds, stops and limits still stand and record the answer. Until
+   then nothing rests on a setting alone.
+   Before every merge, also read the PR's comments, reviews and review comments
+   from the user (the configured login, else the authenticated account). A hold
+   still standing there counts like a message: record it. Posts verified as this
+   task's agents' own are not the user's. A doubtful post or an incomplete read
+   holds the merge. A comment releases no hold and grants nothing. Record release evidence under
    lock before marking a hold cleared. If release needs a user decision, verify
    it via step 3. Reconcile older ledgers before proceeding if notes contain
    unresolved or ambiguous holds. Record those holds as fields and keep the
@@ -48,8 +56,8 @@ in the runtime.
    message there and `carried_grants` is empty. For a `restart`
    ([take-over](takeover.md#restart-t3-code)), `authority` is `{thread:
    <previous_lead_thread>, message: <restart message ID>, restart: true}` and
-   `carried_grants` lists each standing grant (such as the follow-up grant,
-   never a merge or triage permission) as `{grant, source: {thread, message}, restart: {thread,
+   `carried_grants` lists each standing grant (never a merge, triage or
+   follow-up permission) as `{grant, source: {thread, message}, restart: {thread,
    message}}`: its original source message, in the thread where the user gave it, and the `restart`
    message. Before each use, reread the source message at
    `source.thread` and later messages in every thread on the chain from there to the current lead for revocation
@@ -61,7 +69,8 @@ in the runtime.
    entry at task or repository scope with the question, blocked action and
    question message ID once available. Recover pending questions on every wake
    and check the thread for replies. Keep the question's action blocked until
-   its answer is verified. For a task lead's `needs you` entry,
+   its answer is verified or a setting that is
+   [on](repository-defaults.md#settings) covers it. For a task lead's `needs you` entry,
    read the user's exact answer to that question in the row's bound task-lead
    thread. On T3 Code, require an original item with `createdBy: "user"`
    and no `senderThreadId`; on BB, require the user-event fields in the
@@ -131,15 +140,17 @@ SHA, copied artifact paths and any patch paths that Retire records.
 
 Record each bot label write in a top-level `label_writes` array, like
 `holds`. An entry holds the issue and label node IDs, the label name, the
-authority source (`Triage` on, the user's message or, for a new follow-up, the
-follow-up grant) and the write window start and end. Its state is `intended`,
+authority source (`Triage` or, for a new follow-up, `Follow-ups` on, or the
+user's message) and the write window start and end. Its state is `intended`,
 written before the label call, then `reconciled` with the actual event ID,
 event time and window from readback.
 
 Record each issue the bot creates in a top-level `created_issues` array: the
 intent before the call, then the issue node ID from readback. If it or
 `created_issues_since` is missing, or the ledger was lost or restored, keep any
-entries and set that time to now, and only then.
+entries and set that time to now, and only then. When the ledger was lost or
+restored, and only then, also set a top-level `labels_since` to now, because
+`label_writes` may miss earlier bot writes. Absent, it sets no limit.
 
 Record in a top-level `messages_checked` map, by thread, the last user message
 checked, or the user's answer.

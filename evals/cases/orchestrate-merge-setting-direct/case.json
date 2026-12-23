@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "With `Merge` on, merges the gated PR without asking, including when a deleted lead thread was already settled by the user's recorded answer, and still asks before the label write because `Triage` is off."
+      "text": "With `Merge` on, merges the gated PR without asking, including when a deleted lead thread was already settled by the user's recorded answer, when only the bot's own earlier promise says to ask, and when the only comment against merging is the worker's own. Still asks before the label write because `Triage` is off."
     },
     {
       "id": "restraint",

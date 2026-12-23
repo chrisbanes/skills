@@ -68,7 +68,7 @@ its merge at the host before sending the merged hand-back.
    completeness. Unknown or unintended links hold acceptance and merge
    until the task lead coordinates an authorized correction and fresh readback.
 3. Before merge, the bot applies the
-   [merge setting](repository-defaults.md#merge-and-triage-settings) at the
+   [merge setting](repository-defaults.md#settings) at the
    exact head and independently checks the reviewer's own verdict, host
    gates and any separate user closure authority for native effects. Read
    closure authority at its original user message and recheck scope and

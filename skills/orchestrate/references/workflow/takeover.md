@@ -100,7 +100,7 @@ the new provider and model by reading the thread again and report any mismatch.
    and one webhook schedule, with its hook repointed, if the old bot had them. On a mismatch, stop and report. Do not
    delete the new set.
 5. **Ask about pending merges.** Do this only for tasks ready to merge that the
-   [merge setting](repository-defaults.md#merge-and-triage-settings) says to ask
+   [merge setting](repository-defaults.md#settings) says to ask
    about. Record one `needs you` entry per task with
    its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
    message listing them all.

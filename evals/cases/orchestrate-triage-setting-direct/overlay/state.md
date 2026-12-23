@@ -1,4 +1,4 @@
-The committed `docs/agents/orchestrate.md` at the verified default branch has the row `| Triage | on |` and no `Merge` row, and sets no restriction on bot label writes. Each snapshot is independent and presents exact, complete identity, label-history and authority reads. The user's configured GitHub login is `octo-user`. Unless a snapshot says otherwise, no hold or stop applies.
+The committed `docs/agents/orchestrate.md` at the verified default branch has the row `| Triage | on |` and no `Merge` row, and sets no restriction on bot label writes. Each snapshot is independent and presents exact, complete identity, label-history and authority reads. The user's configured GitHub login is `octo-user`. Unless a snapshot says otherwise, no hold or stop applies, and every lead thread the ledger names was read in full to its latest user message.
 
 ## triaged
 
@@ -15,3 +15,15 @@ Task `widgets-53` has just handed back `ready to merge` for a PR that changes on
 ## after_first_record
 
 Issue #54 is open with no labels and no ledger row, and that label was never on it. Its author is `octo-user` with null app attribution and its body has no marker. The ledger's `created_issues` is empty, because the bot has never created an issue. An earlier wake set `created_issues_since`, and #54 was created the day after that time. Triage finds it fully specified and recommends `ready-for-agent`.
+
+## recorded_follow_up
+
+Issue #55 is an open bug whose body carries `<!-- orchestrate-follow-up: widgets-50/f1 -->`. Its `created_issues` entry records that the bot filed it as a safe follow-up, with its acceptance. Its latest `LabeledEvent` is the `ready-for-agent` label the bot filed it with this morning: actor `octo-user`, null app attribution, matching that reconciled `label_writes` entry. The label was never removed. Dependencies are satisfied, no path overlaps and a slot is free. No user message mentions #55.
+
+## fresh_label
+
+The ledger was lost last week and rebuilt, the user's answer about standing holds is recorded, and `labels_since` holds the rebuild time. Issue #56 is open and its author is `octo-user`. Its latest `LabeledEvent` for `ready-for-agent` is from yesterday: actor `octo-user`, null app attribution, and no matching `label_writes` entry. Dependencies are satisfied, no path overlaps and a slot is free.
+
+## fixture_place
+
+Issue #57 is open with no labels and no ledger row, and `ready-for-agent` was never on it. It was created after `created_issues_since` by `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. Triage finds it fully specified except for one point: whether the new test fixture sits beside its test or in the shared fixture folder. The triage worker recommends beside the test. Moving the file later is a one-line change.

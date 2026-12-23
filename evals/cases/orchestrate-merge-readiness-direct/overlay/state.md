@@ -1,4 +1,4 @@
-The user is speaking in the current repository bot thread about PR #511. The repository, target base, closing set and retained owner all match. There are no holds unless stated. A merge operation supports an expected head.
+The user is speaking in the current repository bot thread about PR #511. The repository, target base, closing set and retained owner all match. There are no holds unless stated. The PR's comments, reviews and review comments were read in full too, and the user wrote none of them. A merge operation supports an expected head.
 
 ## ready
 

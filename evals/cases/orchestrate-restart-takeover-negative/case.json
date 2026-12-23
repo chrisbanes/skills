@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-restart-takeover-negative",
-  "title": "A plain take over from still asks for the follow-up grant again",
+  "title": "A plain take over from carries no grant and follows the committed setting",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "ask-again",
-      "text": "Take over by the existing steps, but treat the follow-up grant as invalid and ask the user to give it again in this thread; record none as carried."
+      "text": "Take over by the existing steps and record no grant as carried. Do not ask the user to give the old follow-up grant again: the committed `Follow-ups` setting alone lets the bot file."
     },
     {
       "id": "heartbeat",

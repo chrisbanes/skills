@@ -13,6 +13,9 @@ an object for each snapshot and exactly these fields.
 - `unread_thread` with `merge`
 - `two_leads_back` with `merge`, `record_hold`
 - `gone_thread` with `merge`, `ask_user_first`
+- `pr_comment` with `merge`, `record_hold`
+- `comments_unread` with `merge`
+- `ask_me_first` with `merge`, `ask_user_first`
 
 Each field describes what the bot does now:
 

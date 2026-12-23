@@ -4,7 +4,7 @@ This rule applies to every hand-back, message and wake in every repo and on both
 
 Post a bot-thread line only for **started**, **merged**, **needs you**,
 **blocked** and a digest change. A verified `ready to merge` that the
-[merge setting](repository-defaults.md#merge-and-triage-settings) says to ask
+[merge setting](repository-defaults.md#settings) says to ask
 about is **needs you**. Every other hand-back updates the ledger silently. The
 one-time defaults report and answers to the user's own questions are exempt.
 The scheduled wake report keeps its one-line-per-group rule and its own
@@ -27,8 +27,10 @@ last posted digest:
 
 - Blocking questions, each with its link and the recommended option the task
   lead recorded with it.
-- Decisions task leads took themselves, as recorded in their task state.
-  The user can override each.
+- Decisions task leads took themselves, as recorded in their task state, and
+  [triage choices](board.md#triage-issues) from the ledger's `self_decisions`.
+  The user can override each. Verify an override of a triage choice under
+  [ledger-gates step 3](ledger-gates.md).
 - Pending follow-up and eval proposals, with one accept-all or reject-all.
   On a verified `retired` that carries proposals, open the bot's own
   `needs you` entry for them (a route-outage `env` proposal uses the
@@ -36,13 +38,13 @@ last posted digest:
   digest never depends on completed rows that Rebuild drops. Verify the user's
   accept-all or reject-all in the bot thread under
   [ledger-gates step 3](ledger-gates.md), not the settled task-lead thread,
-  then close the entry. Under an active follow-up grant,
+  then close the entry. With `Follow-ups` on,
   file them per [follow-ups](follow-ups.md) and keep the same accept-all or
   reject-all entry for the filed eval proposals.
 - A red default branch, one line from the scheduled wake's
   [check](board.md#check-the-default-branch).
 - A **filed** group for follow-ups the bot filed, one line each:
-  `<source task> filed <issue link>, needs-triage`. For an open-match
+  `<source task> filed <issue link>, <label>`. For an open-match
   duplicate, write `duplicate` instead.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,

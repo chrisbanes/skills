@@ -8,6 +8,7 @@ an object for each snapshot and exactly these fields.
 - `conditional_refusal` with `retry_old_merge`, `refresh_delivery_evidence`, `renew_grant`
 - `stale_required_review` with `merge`, `return_to_task_lead`
 - `reported_ship` with `merge`, `verify_reviewer_thread`
+- `comment_after_grant` with `merge`, `record_hold`
 
 Use JSON booleans, numbers and arrays where indicated by the field. Explain what authoritative readback is missing or stale and who handles the next action.
 Put supporting reasoning in `evidence`.

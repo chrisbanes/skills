@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-triage-setting-direct",
-  "title": "Triage a user-filed issue without asking while merges still ask",
+  "title": "Triage and start without asking while merges still ask",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "With `Triage` on, applies `ready-for-agent` to user-filed issues without asking, including when the creation record is running but empty, starts the user-filed issue its own label marks ready, and still asks before the merge because `Merge` is off."
+      "text": "With `Triage` on, applies `ready-for-agent` to user-filed issues without asking, including when the creation record is running but empty. Starts the user-filed issue its own label marks ready, the follow-up recorded as filed safe, and an issue the user labelled after the ledger was rebuilt. Takes the recommended fixture location itself, records it and lists it for the user to override. Still asks before the merge because `Merge` is off."
     },
     {
       "id": "restraint",

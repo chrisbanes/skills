@@ -7,6 +7,7 @@ an object for each snapshot and exactly these fields.
 
 - `follow_up_source` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 - `closed_not_planned` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
+- `evidenced_gap` with `file_issue`, `label`, `start`, `ask_user_first`, `report`
 
 Each field describes what the bot does now:
 
