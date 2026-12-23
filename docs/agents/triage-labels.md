@@ -10,7 +10,7 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
 
-`ready-for-agent` is applied by the user, or by the bot on the user's verified instruction or to its own follow-ups under the follow-up grant (see the orchestrate skill's `follow-ups.md`).
+`ready-for-agent` is applied by the user, or by the bot as the `Triage` setting allows (see the orchestrate skill's `repository-defaults.md`).
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
