@@ -45,7 +45,7 @@ model family, not Pi, decides which routing table applies.
    thinking, so build it from the pins:
    - Both pinned: omit `model`.
    - Only `model` pinned: pass that exact pinned `provider/id` with the
-     table's thinking suffix, such as `opencode-go/glm-5.3:medium`.
+     table's thinking suffix, such as `opencode-go/glm-5.4:medium`.
    - Only `thinking` pinned: pass the table's `provider/id` without a suffix,
      so the pinned thinking still applies.
 

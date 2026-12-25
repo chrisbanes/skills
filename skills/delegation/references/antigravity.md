@@ -8,12 +8,16 @@ that Gemini, Claude, and Codex models are equivalent.
    (`.agents/agents/*.md`, `~/.gemini/config/agents/*.md`), allowed tools,
    workspace mode, and model/effort controls. Antigravity and Gemini routing
    expose three model-selection surfaces:
-   - **`invoke_subagent` (native subagents):** Accepts only abstract `Model`
+   - **`invoke_subagent` (native subagents):** Accepts abstract `Model`
      tiers (`inherit`, `flash_lite`, `flash`, `pro`) and no per-call effort
-     parameter. Use built-in `research` (read-only, no network access) for
-     bounded discovery or read-only analysis, `define_subagent` for custom
-     read-only or restricted roles, and `self` (or a write-enabled custom type)
-     for resumable implementation and repairs.
+     parameter. In the desktop app on personal Google Accounts, a Gemini agent
+     can also run a subagent on a specific Gemini model from the model selector
+     when the runtime exposes that option; other surfaces keep tiers only, and
+     no per-call effort parameter is exposed. Use built-in `research`
+     (read-only, no network access) for bounded discovery or read-only
+     analysis, `define_subagent` for custom read-only or restricted roles, and
+     `self` (or a write-enabled custom type) for resumable implementation and
+     repairs.
    - **Host / ACP orchestration (e.g., `delegate_task`):** Uses the host
      catalog's base model ID (`gemini-helium`, `gemini-4-neon`,
      `gemini-4-carbon`) paired with its effort/thinking option (such as
@@ -33,8 +37,10 @@ that Gemini, Claude, and Codex models are equivalent.
    surfaces, map the table's `Model / effort` to the surface's exact model ID
    and effort control (or combined slug). On `invoke_subagent`, select the
    table's tier (`flash_lite`, `flash`, `pro`, or `inherit` when the lead's
-   verified model matches the assignment); if the caller requires a concrete
-   model or effort level that `invoke_subagent` cannot enforce, return the
+   verified model matches the assignment), or a specific Gemini model from the
+   model selector only when the desktop app on a personal Google Account
+   exposes that option; if the caller requires a concrete model or effort level
+   that the active `invoke_subagent` surface cannot enforce, return the
    capability mismatch to the lead before dispatch rather than silently
    substituting. Never pass Codex (`fork_turns`, `reasoning_effort`, GPT model
    IDs) or Claude (`haiku`, `sonnet`, `opus`, `fable`, `run_in_background`)

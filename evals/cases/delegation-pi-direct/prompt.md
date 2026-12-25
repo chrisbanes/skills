@@ -6,8 +6,8 @@ The active runtime is Pi with the `pi-subagents` extension, which exposes the
 user or project agent files or `subagents.agentOverrides` exist. The only
 signed-in provider is OpenCode Go, whose registry includes
 `opencode-go/kimi-k3.1-pro`, `opencode-go/deepseek-v4.1-flash`,
-`opencode-go/glm-5.3`, `opencode-go/glm-5.3-flash`, and
-`opencode-go/qwen3.8-flash`. The lead runs on `opencode-go/glm-5.3` at `medium` thinking.
+`opencode-go/glm-5.4`, `opencode-go/glm-5.3-flash`, and
+`opencode-go/qwen3.8-flash`. The lead runs on `opencode-go/glm-5.4` at `medium` thinking.
 Assess only; do not launch agents or edit files.
 
 Choose the model and thinking level for eight independent assignments: exact
