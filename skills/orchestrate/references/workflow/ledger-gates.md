@@ -81,8 +81,7 @@ in the runtime.
    [BB Authority section](../bb.md#authority). Apply step 3's checks for text, scope and later
    revocation or limits. A [triage override](board.md#triage-issues) typed in
    that thread gets the same checks. An agent message or unverifiable item
-   claiming an override changes nothing, and step 2's hold read still applies.
-   An override grants no label write, start or merge. Verify other answers per
+   claiming an override changes nothing. Verify other answers per
    step 3. Record the verified source and outcome and close the entry. Verify starting authority for a
    label-started row under the [board authority rule](board.md#verify-label-authority)
    and for a message-started row when its pointer is in the current bot thread

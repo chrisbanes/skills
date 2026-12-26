@@ -398,12 +398,12 @@ put it, with any verified override, in the brief of the lead that delivers the
 issue. Neither the choice nor an
 override authorizes a label write, start or merge.
 
-A verified override has reached the lead when the user typed it in that lead's
-thread, it is in a sent brief or its `override:` message is sent. Record
-`overridden_by` only then, so an interrupted wake does not lose it. For one
-verified in the bot thread, put it in the brief if that is not yet sent. If the
-brief was sent, or its delivery is unknown, reconcile the brief first and queue
-`<id> override: <bot thread ID> message <messageId>` after it through Message.
+Record a verified override as `overridden_by`, with its thread and the option
+chosen, as soon as you verify it; any later brief carries it. One exception: the
+user typed it in the bot thread and a lead still working on the issue was, or
+may have been, sent its brief. Then reconcile the brief, send
+`<id> override: <bot thread ID> message <messageId>` after it through Message,
+and only then record, so an interrupted wake does not lose it.
 
 For an issue a wake would list again after triage, keep one `needs you` entry
 with the recommendation and the issue's `updatedAt` read back after the last
