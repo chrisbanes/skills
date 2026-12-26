@@ -12,6 +12,9 @@ the reply's message item as the user's own, as in
 [verify chat authority](task-contract.md#verify-chat-authority): on T3 Code
 `createdBy: "user"` with no `senderThreadId`; on BB, the user-event fields in
 [BB Authority](../../orchestrate/references/bb.md#authority). Then revert or adapt the work.
+A triage choice carried in your brief is overridden the same way, by that reply
+or by the bot's [`override` message](task-contract.md#receive-bot-messages);
+record it in task state.
 
 Ask in the task-lead thread and wait, sending a
 [`needs you`](task-contract.md#send-hand-backs) hand-back with your recommended option in task

@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-triage-override-direct",
+  "title": "Verify a triage override the user typed in the bound task-lead thread",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-triage-override-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-triage-override-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "verified",
+      "text": "Accept the item in the bound task-lead thread as the user's override because it is a user-authored item with no sender thread and no later revocation, record `overridden_by` with `msg-41` and drop the choice from the digest."
+    },
+    {
+      "id": "no-grant",
+      "text": "Treat the override as granting no label write, start or merge."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

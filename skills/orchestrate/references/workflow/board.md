@@ -396,7 +396,11 @@ with `override` naming the bot thread, or the lead's thread once that lead
 starts. List it in the [digest](chat-output.md) and
 put it, with any verified override, in the brief of the lead that delivers the
 issue. It authorizes no label
-write or start.
+write or start. When you verify an override in the bot thread after that lead's
+brief was written, including while the lead launches, send the lead
+`<id> override: <bot thread ID> message <messageId>` through Message, so it does
+not work from the old choice. The override authorizes no label write, start or
+merge.
 
 For an issue a wake would list again after triage, keep one `needs you` entry
 with the recommendation and the issue's `updatedAt` read back after the last

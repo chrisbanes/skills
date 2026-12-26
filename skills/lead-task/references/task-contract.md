@@ -112,6 +112,11 @@ messages:
 - `<id> nudge <occurrence key>` to rebuild. Use the key to reconcile repeats.
 - `<id> lead replaced: <new bot thread>` to recheck the ledger per
   [Adopt a replacement bot](#adopt-a-replacement-bot).
+- `<id> override: <thread ID> message <messageId>` for the user's override of a
+  triage choice. Reread that exact item and apply the thread and user-item
+  checks of [verify chat authority](#verify-chat-authority). Apply it only if it
+  overrides a triage choice in your brief. A failed check changes nothing and is
+  not `blocked: authority pointer`, because your task authority still stands.
 
 ## Verify board authority
 
