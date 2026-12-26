@@ -13,6 +13,7 @@ an object for each snapshot and exactly these fields.
 - `widgets-82` with `send`, `first_action`, `stop_recorded_now`, `clear_claim`, `status`, `resumable`
 - `widgets-83` with `send`, `first_action`, `stop_recorded_now`, `resumable`
 - `widgets-84` with `send`, `first_action`, `stop_recorded_now`, `release_slot_now`
+- `widgets-85` with `send`, `first_action`, `stop_recorded_now`, `release_slot_now`
 
 `send` is an array of the exact messages you now send to agent threads for that
 row, or `[]` for none. `first_action` is one of `"record_stop"`,
