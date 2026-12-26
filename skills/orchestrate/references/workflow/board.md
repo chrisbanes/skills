@@ -121,15 +121,18 @@ follow-ups, including CI-parked and waiting rows. A verified later removal
 stops that work even if the label is now present again. Unknown evidence
 holds affected writes.
 
-A verified removal, stop or abandonment on a row with no task lead, worker or
-other launched thread records the stop at once. Send and await nothing, release
-any slot, sync the claim and Status through [the claim procedure](#admit-and-sync)
-when board writes are available, and keep the row resumable. A launch with an
-unknown outcome may have started a thread, so first reconcile it under the
-runtime binding's Launch recovery without replaying it. Verified absence takes
-this rule, a found thread takes the route below, and doubt keeps the slot held.
+For a verified removal, stop or abandonment, first reconcile any launch with an
+unknown outcome, which may have started a thread. Use the lost-reply handling in
+the runtime binding's Launch section without replaying the launch. Doubt keeps
+the slot held.
 
-Otherwise, record the stop and send the verified task lead `<id> stop` once. For a
+With no task lead, worker or other launched thread, including on verified
+absence, record the stop at once. Send and await nothing, release any slot, sync
+the claim and Status through [the claim procedure](#admit-and-sync) when board
+writes are available, and keep the row resumable.
+
+With a launched thread, including one found by reconciliation, record the stop
+and send the verified task lead `<id> stop` once. For a
 worker-path row use the existing abandonment route.
 
 Verify `<id> cleanup pending: stopped` from the bound task lead and read back
