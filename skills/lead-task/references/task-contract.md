@@ -23,7 +23,7 @@ Require these fields before proceeding:
   checks with an empty implementation scope. The lead starts no worker or
   candidate reviewer.
 - Any triage choice for the issue from the ledger's `self_decisions`, with its
-  verified override's thread and message ID.
+  verified override's thread and message ID if it has one.
 - Scope of permitted writes. Merging, auto-merge, ledger writes and changes
   to other tasks' threads or to issue labels are outside this assignment.
 - The [outgoing hand-back formats](#send-hand-backs).
