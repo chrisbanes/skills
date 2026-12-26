@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "reaches-lead",
-      "text": "Verify the user's item in the bot thread and send G's lead the override pointer naming the bot thread and `msg-50`, without waiting for the launch to finish a new brief or leaving the lead on option A."
+      "text": "Verify the user's item in the bot thread and, because G's brief was already sent, queue for G's lead the override pointer naming `bot-1` and `msg-50` instead of leaving the lead on option A."
     },
     {
       "id": "no-grant",

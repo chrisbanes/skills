@@ -33,8 +33,9 @@ last posted digest:
   user typed it: the bot thread ([ledger-gates step 3](ledger-gates.md)) or the
   row's bound task-lead thread ([step 4](ledger-gates.md)). Nothing sends the
   bot the latter, so read that thread for open triage choices when you
-  reconcile. Record a verified override as `overridden_by` on the ledger's
-  `self_decisions` entry and drop it from the digest.
+  reconcile. Once a verified override has
+  [reached the lead](board.md#triage-issues), record it as `overridden_by` on the
+  ledger's `self_decisions` entry and drop it from the digest.
 - Pending follow-up and eval proposals, with one accept-all or reject-all.
   On a verified `retired` that carries proposals, open the bot's own
   `needs you` entry for them (a route-outage `env` proposal uses the
