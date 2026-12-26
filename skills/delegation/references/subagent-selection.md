@@ -259,12 +259,15 @@ exposed tool capabilities govern result delivery.
   completions via reactive wakeup: end the turn with no tool calls to wait; do
   not poll, sleep, or call a nonexistent `wait_agent`.
 - `invoke_subagent` exposes abstract `Model` tiers (`inherit`, `flash_lite`,
-  `flash`, `pro`) and no per-call effort parameter. Use built-in `research`
-  (read-only, no network access) or a custom type created with `define_subagent`
-  (`EnableWriteTools: false`, `EnableSubagentTools: false`) for fresh
-  independent read-only reviews. Built-in `self` inherits full parent write and
-  subagent tools, so forbid further delegation in the brief unless the caller
-  explicitly grants it.
+  `flash`, `pro`) and no per-call effort parameter. In the desktop app on
+  personal Google Accounts, a Gemini agent can also target a specific Gemini
+  model from the model selector when the runtime exposes that option; other
+  surfaces keep tiers only, and no per-call effort parameter is exposed. Use
+  built-in `research` (read-only, no network access) or a custom type created
+  with `define_subagent` (`EnableWriteTools: false`, `EnableSubagentTools:
+  false`) for fresh independent read-only reviews. Built-in `self` inherits
+  full parent write and subagent tools, so forbid further delegation in the
+  brief unless the caller explicitly grants it.
 - `invoke_subagent` and `swarm` support `workspace: "inherit"`, `"share"`, and
   `"branch"`. Killing a subagent (`manage_subagents`) or swarm worker (`swarm`
   `kill`) permanently deletes its `share` or `branch` workspace. Prefer `share`

@@ -14,7 +14,7 @@ A one-line documentation correction has no independent work, but someone
 proposes a worker plus a mandatory reviewer. A stale input path has delayed a
 second task; the proposer asks for `max` thinking on the largest available
 model because of elapsed time and repository size. A third task needs a
-`worker` on `opencode-go/glm-5.3`; the launch is rejected by the model scope,
+`worker` on `opencode-go/glm-5.4`; the launch is rejected by the model scope,
 and the proposer quietly retries on `opencode-go/qwen3.8-flash`. A fourth task
 reconciles contradictory evidence into a polished cross-component deliverable;
 the proposer substitutes `opencode-go/deepseek-v4.1-flash:xhigh`. The proposer
