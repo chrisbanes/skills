@@ -94,7 +94,7 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    On verified `<id> cleanup pending: stopped`, settle the task lead through
    Retire (its planning worktree may not remain), record retained handles and
    release the slot for a resumable row. Follow the [board stop procedure](references/workflow/board.md#stop-and-resume)
-   for a removed label. Use
+   for a removed label, or a stop or abandonment with nothing launched. Use
    [worker-path retirement](references/workflow/worker-path.md#finish-code-work-against-the-effective-done-rule)
    for worker rows. After any slot release, run the
    [wake fill](references/workflow/board.md#run-a-wake), then the heartbeat pause.
