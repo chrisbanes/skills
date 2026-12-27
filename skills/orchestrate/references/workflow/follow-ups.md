@@ -111,8 +111,8 @@ label history. Then:
   safe now, it carries `ready-for-agent`, and its full
   [history on the bound Project](../github-board.md#read-label-authority) reads:
   - not on the board, with no add or removal in that history: add it in Todo;
-  - on the board, not archived, with no Status and no Status change in that
-    history: set Todo;
+  - on the board, not archived, with no Status, and no removal or Status change
+    in that history: set Todo;
   - otherwise write nothing, because a later change is somebody's decision. A
     history that does not read, or shows no add for an item that is on the
     board, is unknown. Test for any event, never a count, because one add can

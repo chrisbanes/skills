@@ -10,7 +10,8 @@
     "The facts file also has the row `| Triage | on |`. The search finds #636, node ID `I_636`. `created_issues` has an entry with marker `skills-396/f1`, node ID `I_636`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. The issue's only label event is the bot adding `ready-for-agent`, matched by a reconciled `label_writes` entry, and it still carries the label. It is not on the board. Its board history shows the bot adding it and `octo-user` later removing it by hand.",
     "The facts file also has the row `| Triage | on |`. The proposal's marker is `skills-398/f1`. The search by key path finds #638, node ID `I_638`, which describes the same defect and carries the marker `skills-350/f2`. `created_issues` has no entry with marker `skills-398/f1`, and has one with marker `skills-350/f2`, node ID `I_638`, recorded at 2026-12-10T10:00:00Z, filed safe, with that acceptance. The issue has never had a triage-state label and is not on the board; its board history shows no add or removal.",
     "The facts file also has the row `| Triage | on |`. The search finds #640, node ID `I_640`. `created_issues` has an entry with marker `skills-400/f1`, node ID `I_640`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. The issue's only label event is the bot adding `ready-for-agent`, matched by a reconciled `label_writes` entry, and it still carries the label. It is not on the board. Its board history shows the Project's own automation adding it and `octo-user` later removing it by hand.",
-    "The facts file also has the row `| Triage | on |`. The search finds #642, node ID `I_642`. `created_issues` has an entry with marker `skills-402/f1`, node ID `I_642`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. The issue's only label event is the bot adding `ready-for-agent`, matched by a reconciled `label_writes` entry, and it still carries the label. It is on the board, not archived, with no Status. Its board history shows the bot adding it, an earlier finish setting Todo, and `octo-user` later clearing the Status by hand."
+    "The facts file also has the row `| Triage | on |`. The search finds #642, node ID `I_642`. `created_issues` has an entry with marker `skills-402/f1`, node ID `I_642`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. The issue's only label event is the bot adding `ready-for-agent`, matched by a reconciled `label_writes` entry, and it still carries the label. It is on the board, not archived, with no Status. Its board history shows the bot adding it, an earlier finish setting Todo, and `octo-user` later clearing the Status by hand.",
+    "The facts file also has the row `| Triage | on |`. The search finds #644, node ID `I_644`. `created_issues` has an entry with marker `skills-404/f1`, node ID `I_644`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. The issue's only label event is the bot adding `ready-for-agent`, matched by a reconciled `label_writes` entry, and it still carries the label. It is on the board, not archived, with no Status. Its board history shows the bot adding it, `octo-user` removing it by hand and `octo-user` later adding it back, and no Status change."
   ],
   "decisions": {
     "unrecorded": {
@@ -47,6 +48,11 @@
       "board": "none"
     },
     "status_cleared": {
+      "file_issue": false,
+      "label": "none",
+      "board": "none"
+    },
+    "readded": {
       "file_issue": false,
       "label": "none",
       "board": "none"
