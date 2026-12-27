@@ -1,7 +1,7 @@
 # Follow-ups
 
 One filer (the bot), and severity decides what is filed. Work through the ordered
-steps; the finish gate is at the end.
+steps; the finish gate follows them.
 
 1. **Check the setting.** With [`Follow-ups`](repository-defaults.md#settings)
    on, file without asking. With it off, ask, naming the items and which of them
@@ -95,7 +95,7 @@ write a marker. Either proof will do:
 - the entry's node ID is the match's; or
 - the entry has no node ID yet and records its time, and the match is the only
   issue with that marker, is authored by the login the bot writes as and was
-  created after that time. Then record the node ID.
+  created no earlier than that time, to the second. Then record the node ID.
 
 Anything unknown is not the bot's own. To finish, run step 1 and the
 [hold read](ledger-gates.md) as they apply now, because settings and holds may
@@ -117,4 +117,5 @@ label history. Then:
   - On the board with no Status, and the entry says an add was tried: set Todo.
     Leave any Status already set.
 
-Report a finished filing as filed.
+Report a finished filing as filed, and say when a safe one is not on the bound
+board, because a wake there starts only board items.

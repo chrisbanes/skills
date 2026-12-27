@@ -158,7 +158,9 @@ tried; change that to tried before the add call. If the array or
 `created_issues_since` is missing, or the ledger was lost or restored, keep any
 entries and set that time to now, and only then. When the ledger was lost or
 restored, and only then, also set a top-level `labels_since` to now, because
-`label_writes` may miss earlier bot writes. Absent, it sets no limit.
+`label_writes` may miss earlier bot writes. Absent, it sets no limit. Then also
+mark every kept entry's board add as tried, because the copy may predate the
+attempt.
 
 Record in a top-level `messages_checked` map, by thread, the last user message
 checked, or the user's answer.
