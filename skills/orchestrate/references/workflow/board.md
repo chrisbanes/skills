@@ -403,7 +403,14 @@ chosen, as soon as you verify it; any later brief carries it. One exception: the
 user typed it in the bot thread and a lead still working on the issue was, or
 may have been, sent its brief. Then reconcile the brief, send
 `<id> override: <bot thread ID> message <messageId>` after it through Message,
-and only then record, so an interrupted wake does not lose it.
+and only then record, so an interrupted wake does not lose it. Because a
+recorded choice has left the digest, before writing any brief that carries a
+triage choice, reread the bot thread and every task-lead thread that has worked
+on the issue (including a replaced lead's thread, not only the newly bound one)
+for later verified user items on that choice. The latest verified item replaces
+the recorded `overridden_by`, its thread and the option chosen under the same
+recording rules; record a return to the original option the same way, keeping
+`overridden_by` set so the brief carries the user's latest word.
 
 For an issue a wake would list again after triage, keep one `needs you` entry
 with the recommendation and the issue's `updatedAt` read back after the last
