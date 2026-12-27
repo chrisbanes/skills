@@ -139,12 +139,12 @@ any required authority is verified, and the action's own gates pass.
 
 Record task ID, original request, source and tracker or none, expected
 files/interfaces, path, authority pointer, stable launch key, verbatim task
-lead (keeping replaced task-lead handles so every task-lead thread that has
-worked on the issue can be found), worker and reviewer handles, branch, base,
-reviewed head and verdict, PR, state, merge answer, last activity, last
-processed wake, stall count, next action, task-lead cleanup, and the source
-thread, checkout path, HEAD SHA, copied artifact paths and any patch paths
-that Retire records.
+lead, worker and reviewer handles, branch, base, reviewed head and verdict,
+PR, state, merge answer, last activity, last processed wake, stall count,
+next action, task-lead cleanup, and the source thread, checkout path, HEAD
+SHA, copied artifact paths and any patch paths that Retire records. Keep
+replaced task-lead handles so every task-lead thread that has worked on the
+issue can be found.
 
 Record each bot label write in a top-level `label_writes` array, like
 `holds`. An entry holds the issue and label node IDs, the label name, the
