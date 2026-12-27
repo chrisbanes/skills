@@ -21,7 +21,7 @@ affected row and report what is missing. A task title alone is ambiguous.
 
 Use `t3_thread_read` with pagination for activity, handbacks, the original
 user grant, authority pointer, task-lead question answers and reviewer verdict.
-For a task-lead answer or a triage override typed there, read the row's bound task-lead thread. For a bot grant, read
+For a task-lead answer, read the row's bound task-lead thread; for a triage override typed outside the bot thread, read any task-lead thread that has worked on the issue. For a bot grant, read
 the current bound bot thread, except for a grant carried by a verified `restart`: read it at its
 `source.thread` per [ledger-gates step 3](workflow/ledger-gates.md). For a named-issue outcome, verify the sender
 against the admitted task lead and refresh the exact tracker and host facts.

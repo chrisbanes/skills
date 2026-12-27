@@ -30,9 +30,9 @@ last posted digest:
 - Decisions task leads took themselves, as recorded in their task state, and
   [triage choices](board.md#triage-issues) from the ledger's `self_decisions`.
   The user can override each. Verify an override of a triage choice where the
-  user typed it: the bot thread ([ledger-gates step 3](ledger-gates.md)) or the
-  row's bound task-lead thread ([step 4](ledger-gates.md)). Read
-  both threads for open triage choices when you reconcile, because nothing else
+  user typed it: the bot thread ([ledger-gates step 3](ledger-gates.md)) or any
+  task-lead thread that has worked on the issue ([step 4](ledger-gates.md)). Read
+  those threads for open triage choices when you reconcile, because nothing else
   brings back a missed override. The user's latest verified item on a choice
   wins, including a return to the original.
   [Record it](board.md#triage-issues) and drop the choice from the digest.
