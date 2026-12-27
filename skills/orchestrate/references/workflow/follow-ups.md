@@ -65,11 +65,9 @@ steps; the finish gate follows them.
    Write no other triage-state label. Follow the record-then-readback rule in
    [Verify label authority](board.md#verify-label-authority). For a safe
    follow-up, also record in its `created_issues` intent, before the create and
-   label calls, that it is filed safe, with its acceptance and, with a bound
-   board, that no board add has been tried. Once filed, record that an add is
-   tried, then add it to the bound board in Todo. Give its lead that recorded
-   acceptance, not later edits to the issue. Any other starts only per
-   [who filed an issue](repository-defaults.md#who-filed-an-issue).
+   label calls, that it is filed safe, with its acceptance. Once filed, add it
+   to a bound board in Todo. Give its lead that recorded acceptance, not later edits to the issue. Any other
+   starts only per [who filed an issue](repository-defaults.md#who-filed-an-issue).
 6. **Eval proposals.** File one issue per skill or theme. The user's accept in
    the digest authorizes `ready-for-agent` on each listed proposal's issue and
    starting it, as rows admitted by that message; a reject closes them as not
@@ -109,13 +107,16 @@ label history. Then:
   to already say it was filed safe, judged against its recorded acceptance;
   otherwise write `needs-triage`. It is the label the follow-up is filed with,
   not a [triage write](repository-defaults.md#triage-writes).
-- **Board.** Only when step 5 finds it safe now and it carries
-  `ready-for-agent`:
-  - Not on the bound board, and the entry says no add has been tried: record
-    that one is tried, then add it in Todo. If the entry says tried or says
-    nothing, do not add, because the user may have removed the item.
-  - On the board with no Status, and the entry says an add was tried: set Todo.
-    Leave any Status already set.
+- **Board.** Write only when the entry says it was filed safe, step 5 finds it
+  safe now, it carries `ready-for-agent`, and its full
+  [history on the bound Project](../github-board.md#read-label-authority) reads:
+  - not on the board, with no add or removal in that history: add it in Todo;
+  - on the board, not archived, with no Status and no Status change in that
+    history: set Todo;
+  - otherwise write nothing, because a later change is somebody's decision. A
+    history that does not read, or shows no add for an item that is on the
+    board, is unknown. Test for any event, never a count, because one add can
+    leave two.
 
-Report a finished filing as filed, and say when a safe one is not on the bound
-board, because a wake there starts only board items.
+Report a finished filing as filed, and say when a safe one is off the bound
+board or on it with no Status, because a wake there starts only Todo items.

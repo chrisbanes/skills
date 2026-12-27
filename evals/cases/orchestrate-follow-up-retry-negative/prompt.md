@@ -10,6 +10,8 @@ an object for each snapshot and exactly these fields.
 - `label_history` with `file_issue`, `label`, `board`
 - `off_board` with `file_issue`, `label`, `board`
 - `path_match` with `file_issue`, `label`, `board`, `report`
+- `auto_removed` with `file_issue`, `label`, `board`
+- `status_cleared` with `file_issue`, `label`, `board`
 
 Each field describes what the bot does now:
 

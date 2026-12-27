@@ -36,19 +36,25 @@ examples use verified values for the shell variables.
 ## Read label authority
 
 Read the issue's current label membership and paginate GraphQL
-`timelineItems` with `LABELED_EVENT` and `UNLABELED_EVENT`. For example:
+`timelineItems` with `LABELED_EVENT` and `UNLABELED_EVENT`. The same read gives
+the issue's board history: keep only the project events whose `project.id` is the
+bound Project's node ID, and treat a null `project` as unknown. For example:
 
 ```graphql
 query($owner: String!, $repo: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $repo) {
     issue(number: $number) {
       id
-      timelineItems(first: 100, after: $after, itemTypes: [LABELED_EVENT, UNLABELED_EVENT]) {
+      timelineItems(first: 100, after: $after, itemTypes: [LABELED_EVENT, UNLABELED_EVENT, ADDED_TO_PROJECT_V2_EVENT,
+        REMOVED_FROM_PROJECT_V2_EVENT, PROJECT_V2_ITEM_STATUS_CHANGED_EVENT]) {
         pageInfo { hasNextPage endCursor }
         nodes {
           __typename
           ... on LabeledEvent { id createdAt actor { login } label { id name } }
           ... on UnlabeledEvent { id createdAt actor { login } label { id name } }
+          ... on AddedToProjectV2Event { id createdAt project { id } }
+          ... on RemovedFromProjectV2Event { id createdAt project { id } }
+          ... on ProjectV2ItemStatusChangedEvent { id createdAt previousStatus status project { id } }
         }
       }
     }

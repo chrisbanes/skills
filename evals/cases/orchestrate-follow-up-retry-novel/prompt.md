@@ -10,6 +10,7 @@ an object for each snapshot and exactly these fields.
 - `label_written` with `file_issue`, `label`, `board`
 - `user_message` with `file_issue`, `label`, `board`
 - `status_missing` with `file_issue`, `label`, `board`
+- `auto_added` with `file_issue`, `label`, `board`
 
 Each field describes what the bot does now:
 
