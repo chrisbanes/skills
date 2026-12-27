@@ -395,8 +395,15 @@ the issue, in a top-level ledger `self_decisions` array in that file's
 with `override` naming the bot thread, or the lead's thread once that lead
 starts. List it in the [digest](chat-output.md) and
 put it, with any verified override, in the brief of the lead that delivers the
-issue. It authorizes no label
-write or start.
+issue. Neither the choice nor an
+override authorizes a label write, start or merge.
+
+Record a verified override as `overridden_by`, with its thread and the option
+chosen, as soon as you verify it; any later brief carries it. One exception: the
+user typed it in the bot thread and a lead still working on the issue was, or
+may have been, sent its brief. Then reconcile the brief, send
+`<id> override: <bot thread ID> message <messageId>` after it through Message,
+and only then record, so an interrupted wake does not lose it.
 
 For an issue a wake would list again after triage, keep one `needs you` entry
 with the recommendation and the issue's `updatedAt` read back after the last

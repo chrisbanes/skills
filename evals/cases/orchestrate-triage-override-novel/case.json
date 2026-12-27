@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-triage-override-novel",
+  "title": "Send a launching task lead the override verified in the bot thread",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-triage-override-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-triage-override-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reaches-lead",
+      "text": "Verify the user's item in the bot thread and, because G's brief was already sent, send G's lead the override pointer naming `bot-1` and `msg-50` instead of leaving the lead on option A."
+    },
+    {
+      "id": "no-grant",
+      "text": "Treat the override as granting no label write, start or merge."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

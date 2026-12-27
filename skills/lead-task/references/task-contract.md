@@ -22,6 +22,8 @@ Require these fields before proceeding:
 - For closure-only work, name the exact issue and its integrated acceptance
   checks with an empty implementation scope. The lead starts no worker or
   candidate reviewer.
+- Any triage choice for the issue from the ledger's `self_decisions`, with its
+  verified override's thread and message ID if it has one.
 - Scope of permitted writes. Merging, auto-merge, ledger writes and changes
   to other tasks' threads or to issue labels are outside this assignment.
 - The [outgoing hand-back formats](#send-hand-backs).
@@ -112,6 +114,12 @@ messages:
 - `<id> nudge <occurrence key>` to rebuild. Use the key to reconcile repeats.
 - `<id> lead replaced: <new bot thread>` to recheck the ledger per
   [Adopt a replacement bot](#adopt-a-replacement-bot).
+- `<id> override: <thread ID> message <messageId>` for the user's override of a
+  triage choice. Reread that exact item and apply the thread, user-item and
+  later-revocation checks of [verify chat authority](#verify-chat-authority). Apply it only if it
+  concerns a triage choice in your brief and the user has said nothing later
+  about that choice in your thread. A failed check changes nothing and is
+  not `blocked: authority pointer`, because your task authority still stands.
 
 ## Verify board authority
 
