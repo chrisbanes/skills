@@ -152,7 +152,8 @@ written before the label call, then `reconciled` with the actual event ID,
 event time and window from readback.
 
 Record each issue the bot creates in a top-level `created_issues` array: the
-intent before the call, then the issue node ID from readback. If it or
+intent, with its marker and time, before the call, then the issue node ID from
+readback and any board add. If it or
 `created_issues_since` is missing, or the ledger was lost or restored, keep any
 entries and set that time to now, and only then. When the ledger was lost or
 restored, and only then, also set a top-level `labels_since` to now, because

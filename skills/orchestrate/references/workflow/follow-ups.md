@@ -32,7 +32,10 @@ steps; the finish gate is at the end.
    and phrase, and by the body marker
    `<!-- orchestrate-follow-up: <task id>/<finding id> -->`. The
    finding id is the reviewer's finding ID, else `f<position in proposals>`.
-   - Open match: link it in the digest and file nothing.
+   - Open match that is [the bot's own unfinished filing](#finish-an-interrupted-filing):
+     finish it and file nothing.
+   - Any other open match: link it in the digest, file nothing and write
+     nothing to it.
    - Closed as completed and the defect reproduces on the verified default
      branch's current head: file a new issue that references the old one. If it
      does not reproduce, file nothing and report it.
@@ -62,7 +65,8 @@ steps; the finish gate is at the end.
    [Verify label authority](board.md#verify-label-authority). For a safe
    follow-up, also record in its `created_issues` intent, before the create and
    label calls, that it is filed safe, with its acceptance. Once filed, add it
-   to a bound board in Todo. Give its lead that recorded acceptance, not later edits to the issue. Any other
+   to a bound board in Todo and record the add
+   in that entry. Give its lead that recorded acceptance, not later edits to the issue. Any other
    starts only per [who filed an issue](repository-defaults.md#who-filed-an-issue).
 6. **Eval proposals.** File one issue per skill or theme. The user's accept in
    the digest authorizes `ready-for-agent` on each listed proposal's issue and
@@ -75,7 +79,32 @@ steps; the finish gate is at the end.
    [board stop procedure](board.md#stop-and-resume) if it started, then closes
    it as not planned.
 
-Finish gate: account for every proposal as filed (link and label), linked
-duplicate, reported not-planned or non-reproducing match, `env` digest entry or
-skipped nit or below-floor item (reported like a nit), and read back every
-create and label write.
+## Finish an interrupted filing
+
+A filing is the bot's own only by a `created_issues` entry with the match's
+marker, because anyone can write a marker. Either proof will do:
+
+- the entry's node ID is the match's; or
+- the entry has no node ID yet and records its time, and the match is the only
+  issue with that marker, is authored by the login the bot writes as and was
+  created after that time. Then record the node ID.
+
+Anything unknown is not the bot's own. To finish, run step 1 and the
+[hold read](ledger-gates.md) as they apply now, because settings and holds may
+have changed since the create. Then:
+
+- **Label** only when the issue's full label history reads and shows no
+  triage-state label ever added or removed, because a later label or a removal
+  is somebody's decision. Choose it by step 5 as it stands now.
+  `ready-for-agent` also needs the entry to already say it was filed safe,
+  judged against its recorded acceptance; otherwise write `needs-triage`.
+- **Board.** Add it to a bound board in Todo only when step 5 finds it safe
+  now, it carries `ready-for-agent`, it is not on the board and the entry
+  records no earlier add, because a removed item stays removed. Record the add.
+
+Report a finished filing as filed.
+
+Finish gate: account for every proposal as filed or finished (link and its
+label, or why a finish wrote none), linked duplicate, reported not-planned or
+non-reproducing match, `env` digest entry or skipped nit or below-floor item
+(reported like a nit), and read back every create and label write.

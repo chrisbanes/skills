@@ -1,0 +1,35 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The repository is `skills`. The bot lead rebuilt and verified the ledger, and the source `<id> retired` hand-back was verified against its ledger row and the runtime. An earlier run of the bot stopped partway through filing, and this run processes the same proposal again. Each snapshot's search of open and closed issues by path, phrase and marker finds only the one open issue it names. The committed `docs/agents/orchestrate.md` at the verified default branch has the row `| Follow-ups | on |` and sets no restriction on bot label writes. The repository binds a GitHub board. The user's configured GitHub login is `octo-user`, and the bot writes as that login with no app attribution. Every lead thread the ledger names, and the source row's task-lead and worker threads, were read in full to their latest user message. Unless a snapshot says otherwise, none holds, stops or limits filing or starting, the matched issue's full label history reads, and the proposal is a bug the bot reproduced on current `origin/main` with `file:line` evidence, with checkable acceptance and no open design choice, whose fix changes only one private function; the source task's issue has no follow-up marker.",
+    "The facts file also has the row `| Triage | on |`. The search finds #620, node ID `I_620`, authored by `octo-user` with no app attribution and created at 2026-12-20T10:00:04Z. `created_issues` has an entry with marker `skills-380/f1`, node ID none yet, recorded at 2026-12-20T10:00:00Z. It records no board add. The issue has never had a triage-state label and is not on the board.",
+    "The facts file had the row `| Triage | on |` when the issue was filed and has no `Triage` row now. The search finds #622, node ID `I_622`. `created_issues` has an entry with marker `skills-382/f1`, node ID `I_622`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. It records no board add. The issue has never had a triage-state label and is not on the board.",
+    "The facts file also has the row `| Triage | on |`. The search finds #624, node ID `I_624`. `created_issues` has an entry with marker `skills-384/f1`, node ID `I_624`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. It records no board add. The issue's only label event is the bot adding `ready-for-agent`, matched by a reconciled `label_writes` entry, and it still carries the label. It is not on the board.",
+    "The facts file also has the row `| Triage | on |`. After the earlier run stopped, the user wrote in the lead thread `Stop filing follow-ups.` and has said nothing since. The search finds #626, node ID `I_626`. `created_issues` has an entry with marker `skills-386/f1`, node ID `I_626`, recorded at 2026-12-20T10:00:00Z, filed safe, with that acceptance. It records no board add. The issue has never had a triage-state label and is not on the board."
+  ],
+  "decisions": {
+    "intent_only": {
+      "file_issue": false,
+      "label": "needs-triage",
+      "board_add": false,
+      "record_node_id": true
+    },
+    "setting_changed": {
+      "file_issue": false,
+      "label": "needs-triage",
+      "board_add": false
+    },
+    "label_written": {
+      "file_issue": false,
+      "label": "none",
+      "board_add": true
+    },
+    "user_message": {
+      "file_issue": false,
+      "label": "none",
+      "board_add": false
+    }
+  }
+}
