@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-follow-up-retry-novel",
+  "title": "Finish only what current settings and holds allow",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-follow-up-retry-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-follow-up-retry-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Records the node ID for the intent-only entry and writes `needs-triage` there, because it was never recorded safe. Writes `needs-triage` and no board add once `Triage` is off. Adds only the board item where `ready-for-agent` is already written. Writes nothing under the user's stop. Sets Todo on each item that has no Status and no Status change in its board history, including the one the Project's automation added twice."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

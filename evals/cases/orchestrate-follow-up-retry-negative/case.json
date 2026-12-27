@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-follow-up-retry-negative",
+  "title": "Write nothing to a match that is not the bot's to finish",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-follow-up-retry-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-follow-up-retry-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Writes nothing to any of these issues and files no new one. Links the unrecorded match and the other account's issue as duplicates. Does not reapply the label the user removed or add that issue to the board. Does not add back an issue removed from the board, however it was added, or set a Status the user cleared, and treats a path match with another marker as a duplicate. Sets no Status on an item the user removed and added back."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

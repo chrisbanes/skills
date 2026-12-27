@@ -1,7 +1,7 @@
 # Follow-ups
 
 One filer (the bot), and severity decides what is filed. Work through the ordered
-steps; the finish gate is at the end.
+steps; the finish gate follows them.
 
 1. **Check the setting.** With [`Follow-ups`](repository-defaults.md#settings)
    on, file without asking. With it off, ask, naming the items and which of them
@@ -32,7 +32,11 @@ steps; the finish gate is at the end.
    and phrase, and by the body marker
    `<!-- orchestrate-follow-up: <task id>/<finding id> -->`. The
    finding id is the reviewer's finding ID, else `f<position in proposals>`.
-   - Open match: link it in the digest and file nothing.
+   - Open match with this proposal's marker that is
+     [the bot's own unfinished filing](#finish-an-interrupted-filing): finish
+     it and file nothing.
+   - Any other open match: link it in the digest, file nothing and write
+     nothing to it.
    - Closed as completed and the defect reproduces on the verified default
      branch's current head: file a new issue that references the old one. If it
      does not reproduce, file nothing and report it.
@@ -75,7 +79,44 @@ steps; the finish gate is at the end.
    [board stop procedure](board.md#stop-and-resume) if it started, then closes
    it as not planned.
 
-Finish gate: account for every proposal as filed (link and label), linked
-duplicate, reported not-planned or non-reproducing match, `env` digest entry or
-skipped nit or below-floor item (reported like a nit), and read back every
-create and label write.
+Finish gate: account for every proposal as filed or finished (link and its
+label, or why a finish wrote none), linked duplicate, reported not-planned or
+non-reproducing match, `env` digest entry or skipped nit or below-floor item
+(reported like a nit), and read back every create and label write.
+
+## Finish an interrupted filing
+
+A filing is the bot's own only when the match carries this proposal's marker and
+a `created_issues` entry with that same marker proves it, because anyone can
+write a marker. Either proof will do:
+
+- the entry's node ID is the match's; or
+- the entry has no node ID yet and records its time, and the match is the only
+  issue with that marker, is authored by the login the bot writes as and was
+  created no earlier than that time, to the second. Then record the node ID.
+
+Anything unknown is not the bot's own. To finish, run step 1 and the
+[hold read](ledger-gates.md) as they apply now, because settings and holds may
+have changed since the create. Reconcile any `intended`
+[`label_writes`](ledger-gates.md#row-fields) entry for the issue from its full
+label history. Then:
+
+- **Label** only when that history reads and shows no triage-state label ever
+  added or removed, because a later label or a removal is somebody's decision.
+  Choose it by step 5 as it stands now. `ready-for-agent` also needs the entry
+  to already say it was filed safe, judged against its recorded acceptance;
+  otherwise write `needs-triage`. It is the label the follow-up is filed with,
+  not a [triage write](repository-defaults.md#triage-writes).
+- **Board.** Write only when the entry says it was filed safe, step 5 finds it
+  safe now, it carries `ready-for-agent`, and its full
+  [history on the bound Project](../github-board.md#read-label-authority) reads:
+  - not on the board, with no add or removal in that history: add it in Todo;
+  - on the board, not archived, with no Status, and no removal or Status change
+    in that history: set Todo;
+  - otherwise write nothing, because a later change is somebody's decision. A
+    history that does not read, or shows no add for an item that is on the
+    board, is unknown. Test for any event, never a count, because one add can
+    leave two.
+
+Report a finished filing as filed, and say when a safe one is off the bound
+board or on it with no Status, because a wake there starts only Todo items.
