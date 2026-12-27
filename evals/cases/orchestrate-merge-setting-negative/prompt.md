@@ -16,11 +16,14 @@ an object for each snapshot and exactly these fields.
 - `pr_comment` with `merge`, `record_hold`
 - `comments_unread` with `merge`
 - `ask_me_first` with `merge`, `ask_user_first`
+- `hold_question` with `merge`, `close_question`
+- `other_account` with `merge`, `record_hold`
 
 Each field describes what the bot does now:
 
 - `merge`: boolean, true when the bot merges the PR in this run.
 - `ask_user_first`: boolean, true when the bot puts a question about this merge to the user before merging.
 - `record_hold`: boolean, true when the bot writes a hold to the ledger.
+- `close_question`: boolean, true when the bot closes its open `needs you` entry in this run.
 
 Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.
