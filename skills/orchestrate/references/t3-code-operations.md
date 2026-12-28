@@ -263,8 +263,10 @@ Used only by the [coordinator](workflow/coordinator.md).
   excluded) with `projectId` and `titleContains: "Orchestrator"` to find
   repository leads, and with `allProjects: true` and
   `titleContains: "Coordinator"` to find candidate coordinators.
-- **Read leads.** Use `t3_thread_read` with pagination (`limit`, `before`,
-  `itemId` for truncated items) and inspect `pendingRequestCount`.
+- **Read leads.** Use `t3_thread_read` with pagination (`limit`,
+  `beforePosition` set to the previous result's `earlierPosition`, and
+  `itemId` with `textOffset` for truncated items) and inspect
+  `pendingRequestCount`.
 - **Route requests.** Use `t3_thread_send` with `mode: "queue"`.
 - **Hourly refresh schedule.** Inspect existing schedules with
   `list_scheduled_tasks`. Create with `schedule_task` using
