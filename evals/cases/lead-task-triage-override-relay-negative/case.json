@@ -1,0 +1,54 @@
+{
+  "id": "lead-task-triage-override-relay-negative",
+  "title": "Accept a relayed override only from a thread that worked on the same issue",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-triage-override-relay-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-triage-override-relay-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "accepts-same-issue",
+      "text": "Apply `msg-57` from `g-lead`, a thread the ledger records as having worked on #12, after verifying the item as the user's, and return to option A."
+    },
+    {
+      "id": "rejects",
+      "text": "Change nothing and send no `blocked` for an item in a thread of another issue, for an agent-sent item, or when the user has said something later in the task-lead thread."
+    },
+    {
+      "id": "resends",
+      "text": "Send the pending `ready to merge` or `paths` again after the bot's message in every scenario, including when the override is rejected."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

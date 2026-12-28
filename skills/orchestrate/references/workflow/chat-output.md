@@ -32,11 +32,13 @@ last posted digest:
   The user can override each. Verify an override of a triage choice where the
   user typed it: the bot thread ([ledger-gates step 3](ledger-gates.md)) or any
   task-lead thread that has worked on the issue ([step 4](ledger-gates.md)).
-  Read the bot thread and the row's bound task-lead thread for open triage
-  choices when you reconcile, because nothing else brings back a missed
-  override. The user's latest verified item on a choice
-  wins, including a return to the original.
-  [Record it](board.md#triage-issues) and drop the choice from the digest.
+  When you reconcile, for each triage choice still open in the digest, and each
+  recorded one on an active issue, read the bot thread and every task-lead
+  thread that has worked on the issue, replaced leads included, because nothing
+  else brings back a missed or later override.
+  The user's latest verified item on a choice wins, including a return to the
+  original. [Record it](board.md#triage-issues) and drop the choice from the
+  digest.
 - Pending follow-up and eval proposals, with one accept-all or reject-all.
   On a verified `retired` that carries proposals, open the bot's own
   `needs you` entry for them (a route-outage `env` proposal uses the

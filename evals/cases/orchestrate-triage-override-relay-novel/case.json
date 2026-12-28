@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-triage-override-relay-novel",
+  "title": "Relay an override typed in a replaced lead's thread to the working lead",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-triage-override-relay-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-triage-override-relay-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "relays",
+      "text": "Read the replaced lead's thread at reconcile even though the choice is already recorded, verify `msg-57` as the user's later item, and send `g-lead-2` the override pointer naming `g-lead` and `msg-57` before recording it."
+    },
+    {
+      "id": "holds-merge",
+      "text": "Do not merge the handed-back head: the override message cancels that `ready to merge`, so wait for `g-lead-2` to send it again."
+    },
+    {
+      "id": "no-grant",
+      "text": "Treat the override as granting no label write, start or merge."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
