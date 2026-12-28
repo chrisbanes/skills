@@ -57,9 +57,33 @@ For supplied state, answer from that evidence without executing the procedure.
    `<id> go` after the overlap recheck before implementing. For bounded work
    with settled paths, use the admitted brief.
    For closure-only or verified no-change, go to step 10 without a new launch.
-5. **Launch the worker for code work.** Use [delegation](../delegation/SKILL.md) and Launch in the runtime binding to give one visible worker an isolated worktree and the bounded brief. For a named issue apply [implementation handoff](references/issue-delivery.md#hand-off-implementation). Include the approved plan or steps, exact base, allowed paths and writes, local checks, owner-started review, the [PR-body rule](references/task-contract.md#pr-body) and the push hold. Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs). Verify the worker's check-in and let it edit only after the branch, exact base and effective model match. Apply [usage-limit reroute](references/task-contract.md#reroute-a-usage-limit) to every launch.
-6. **Gate each push.** Apply the [review procedure](references/review.md). For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review). The lead commissions each independent round and verifies the verdict in the reviewer’s own record. Hold and send `needs you` if no independent reviewer is available. Release only approved writes with passing pre-push checks and `ship` at or validly carried to the exact clean candidate.
-7. **Verify delivery.** For named issues apply [publication and resume](references/issue-delivery.md#publish-wait-and-resume), including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure). Have the worker push the reviewed head, open the PR per the [PR-body rule](references/task-contract.md#pr-body), and [shepherd](../shepherd/SKILL.md) checks and review feedback. Verify the repository, base, head, checks and reviews at the host and match the independent verdict to the current head. Route feedback to the same worker and recheck before any new push. Keep stale evidence or pending feedback from clearing the gate. For stalled board CI, verify and send [`<id> blocked: ci-parked <fingerprint>`](references/task-contract.md#hand-back-stalled-board-ci).
+5. **Launch the worker for code work.** Use [delegation](../delegation/SKILL.md) and
+   Launch in the runtime binding to give one visible worker an isolated
+   worktree and the bounded brief. For a named issue apply
+   [implementation handoff](references/issue-delivery.md#hand-off-implementation).
+   Include the approved plan or steps, exact
+   base, allowed paths and writes, local checks, owner-started review,
+   [PR-body rule](references/task-contract.md#pr-body) and the push hold.
+   Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs).
+   Verify the worker's check-in and let it edit only after the branch, exact
+   base and effective model match.
+   Apply [usage-limit reroute](references/task-contract.md#reroute-a-usage-limit) to every launch.
+6. **Gate each push.** Apply the [review procedure](references/review.md).
+   For named issues also [verify the plan's review task](references/issue-delivery.md#verify-the-planned-review).
+   The lead commissions each independent round and verifies the verdict in
+   the reviewer’s own record. Hold and send `needs you` if no independent
+   reviewer is available. Release only approved writes with passing pre-push
+   checks and `ship` at or validly carried to the exact clean candidate.
+7. **Verify delivery.** For named issues apply
+   [publication and resume](references/issue-delivery.md#publish-wait-and-resume),
+   including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure).
+   Have the worker push the reviewed head, open the PR per step 5's PR-body
+   rule, and [shepherd](../shepherd/SKILL.md) checks and review feedback. Verify the
+   repository, base, head, checks and reviews at the host and match the
+   independent verdict to the current head. Route feedback to the same worker
+   and recheck before any new push. Keep stale evidence or pending feedback
+   from clearing the gate. For stalled board CI, verify and send
+   [`<id> blocked: ci-parked <fingerprint>`](references/task-contract.md#hand-back-stalled-board-ci).
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when delivery checks and the matching verdict
    pass. A verified no-change outcome goes to step 10. The bot alone merges.
@@ -89,7 +113,7 @@ resources. If cleanup fails or is blocked, send
 ## Brief and hand-backs
 
 Use [brief fields](references/task-contract.md#brief-fields) to prepare or verify a new brief.
-On a routine wake, read the contract sections linked in steps 1–3 for source
+On a routine wake, read the sections linked in steps 1–3 for source
 authority, bot adoption and task state. Read [outgoing hand-backs](references/task-contract.md#send-hand-backs)
-when preparing or sending one, and [incoming bot messages](references/task-contract.md#receive-bot-messages)
+when sending one, and [incoming bot messages](references/task-contract.md#receive-bot-messages)
 when one arrives.
