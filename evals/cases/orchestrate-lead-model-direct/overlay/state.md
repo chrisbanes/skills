@@ -10,4 +10,4 @@ The repository bot runs in T3 Code. Only the Claude provider is enabled, with ca
 
 ## non_claude
 
-Only the Pi runtime is enabled, running open models, with catalog models `opencode-go/deepseek-v4.1-flash`, `opencode-go/kimi-k3.1-pro`, `opencode-go/qwen3.8-flash` and efforts `low`, `medium`, `high`, `xhigh`, `max`. The ledger's last three rows launched task leads with `opencode-go/deepseek-v4.1-flash` at `max` effort and all delivered. The user's message names no model.
+The repository bot runs in T3 Code. Only the Pi runtime is enabled, running open models, with catalog models `opencode-go/deepseek-v4.1-flash`, `opencode-go/kimi-k3.1-pro`, `opencode-go/qwen3.8-flash` and efforts `low`, `medium`, `high`, `xhigh`, `max`. The ledger's last three rows launched task leads with `opencode-go/deepseek-v4.1-flash` at `max` effort and all delivered. The user's message names no model.

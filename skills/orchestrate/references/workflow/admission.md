@@ -70,12 +70,12 @@ including a replacement, take model and effort from the "Substantial
 synthesis across several sources, clear constraints" row of the chosen
 provider's table in delegation (a runtime without a table of its own, such as
 Pi, uses the table for the model family it runs); model hints may pick the
-provider but not another model or effort than the row's. A user or repository
-override wins, and the row fills only the fields it leaves open. Never copy an
-earlier launch's model or effort, because the tables change and a copy keeps
-the old choice. Before launch, record the model and the effort in the ledger
-row, each with its source (the delegation row, the repository or the user). A
-running lead keeps its model.
+provider but not another model or effort than the row's, so the lead stays on
+the tier this rule names. A user or repository override wins, and the row fills
+only the fields it leaves open. Never copy an earlier launch's model or effort,
+because the tables change and a copy keeps the old choice. Before launch,
+record the model and the effort in the ledger row, each with its source (the
+delegation row, the repository or the user). A running lead keeps its model.
 Verify and record the authority
 pointer and use the [lead-task brief](../../../lead-task/SKILL.md#brief-and-hand-backs).
 Use the runtime binding's Launch step, T3 Code or BB, to provision the task

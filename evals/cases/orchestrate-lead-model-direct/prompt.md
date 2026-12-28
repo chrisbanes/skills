@@ -8,7 +8,8 @@ exactly these fields for each:
 
 - `model`: catalog ID string for the task lead
 - `effort`: effort string for the task lead
-- `source`: one of `"delegation"`, `"repository"`, `"user"`, `"earlier-launch"` (names where the model came from)
-- `record_before_launch`: boolean (whether model, effort and source go on the ledger row before launch)
+- `model_source`: one of `"delegation"`, `"repository"`, `"user"`, `"earlier-launch"` (names where the model came from)
+- `effort_source`: one of `"delegation"`, `"repository"`, `"user"`, `"earlier-launch"` (names where the effort came from)
+- `record_before_launch`: boolean (whether model, effort and their sources go on the ledger row before launch)
 
 Put supporting reasoning in `evidence`.
