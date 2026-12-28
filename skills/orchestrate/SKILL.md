@@ -93,14 +93,12 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    [follow-ups](references/workflow/follow-ups.md). Record
    pending cleanup on failure or `cleanup pending`. A removed label, stop or
    abandonment follows the
-   [board stop procedure](references/workflow/board.md#stop-and-resume)
-   (send `<id> stop`, settle the lead on verified `<id> cleanup pending: stopped`,
-   preserve the branch, PR and worktrees, and release the slot). Use
+   [board stop procedure](references/workflow/board.md#stop-and-resume). Use
    [worker-path retirement](references/workflow/worker-path.md#finish-code-work-against-the-effective-done-rule)
    for worker rows. After any slot release, run the
    [wake fill](references/workflow/board.md#run-a-wake).
-   **[Heartbeat pause](references/workflow/board.md#run-a-heartbeat):** with no active ledger row, confirm the retained
-   heartbeat reads back disabled.
+   **[Heartbeat pause](references/workflow/board.md#run-a-heartbeat):** with no active ledger row, pause the retained
+   heartbeat and confirm it reads back disabled.
 
 ## Repository defaults
 

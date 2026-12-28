@@ -284,15 +284,17 @@ mislead a run. Do not run it on a heartbeat fast check or webhook intake.
 2. A prompt is **in form** when it is the binding's one-line prompt invoking
    the skill and repeating none of its rules; a webhook prompt's documented
    `issue=`/`delivery=` selectors are in form. Any other prompt is **stale**.
-3. Replace a stale schedule only under authorization that already covers it:
-   authorized scheduled setup, the move a restart or take-over already makes,
-   or the user's verified yes to replacing that schedule. The heartbeat's setup
-   authorization on its own covers only toggling `enabled`, not creating,
-   deleting or editing a schedule.
+3. Replace a stale schedule only under authorization that covers this
+   replacement: a scheduled-setup run the user authorized now, the move a
+   restart or take-over already makes, or the user's verified yes to replacing
+   that schedule. No past setup grant (wake, heartbeat or webhook) covers
+   replacement on a later wake; the heartbeat's setup authorization covers only
+   toggling `enabled`, not creating, deleting or editing a schedule.
 4. Without covering authorization, change nothing: do not create, delete or
    edit any schedule. Record one repository-scope `needs you` entry naming the
    schedule ([ledger-gates step 4](ledger-gates.md)) and ask the user whether
-   to replace it. Later wakes do not ask again while that entry stays open.
+   to replace it. Later wakes do not ask again while that entry stays open, or
+   after the user declines replacing that same prompt.
 5. A stale heartbeat prompt never stops the [heartbeat pause](#run-a-heartbeat)
    toggle.
 

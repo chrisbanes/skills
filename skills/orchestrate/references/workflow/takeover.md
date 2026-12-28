@@ -104,9 +104,12 @@ the new provider and model by reading the thread again and report any mismatch.
    Verify with `list_scheduled_tasks` that exactly one configured wake set
    remains, bound to this thread, and after a restart exactly one heartbeat
    (reading back disabled when no row is active) and one webhook schedule, with
-   its hook repointed, if the old bot had them, and verify every retained
-   schedule's prompt form per [Check schedule prompts](board.md#check-schedule-prompts).
-   On a mismatch, stop and report. Do not delete the new set.
+   its hook repointed, if the old bot had them, and verify the prompt form of
+   every schedule this take-over or restart created or moved per
+   [Check schedule prompts](board.md#check-schedule-prompts). On a mismatch,
+   stop and report. Do not delete the new set. For any other retained schedule
+   whose prompt is stale, record `needs you` per
+   [Check schedule prompts](board.md#check-schedule-prompts) and continue.
 5. **Ask about pending merges.** Do this only for tasks ready to merge that the
    [merge setting](repository-defaults.md#settings) says to ask
    about. Record one `needs you` entry per task with
@@ -129,8 +132,9 @@ Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled configured wake set if wakes are authorized and none
 otherwise (after a restart, also one heartbeat, reading back disabled when no
 row is active, and one webhook schedule with its single repository hook if the
-old bot had them), every retained schedule's prompt verified in form per
-[Check schedule prompts](board.md#check-schedule-prompts), and
+old bot had them), every schedule this take-over or restart created or moved
+verified in form per [Check schedule prompts](board.md#check-schedule-prompts)
+(with any other stale retained schedule recorded as `needs you`), and
 delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
 
