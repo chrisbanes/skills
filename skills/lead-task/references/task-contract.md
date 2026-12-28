@@ -115,8 +115,11 @@ messages:
 - `<id> lead replaced: <new bot thread>` to recheck the ledger per
   [Adopt a replacement bot](#adopt-a-replacement-bot).
 - `<id> override: <thread ID> message <messageId>` for the user's override of a
-  triage choice. Reread that exact item and apply the thread, user-item and
-  later-revocation checks of [verify chat authority](#verify-chat-authority). Apply it only if it
+  triage choice. The named thread must pass the thread check of
+  [verify chat authority](#verify-chat-authority), or be a task-lead thread that
+  the ledger, read-only, records as having worked on your issue, because the
+  user may have typed it to a lead you replaced. Reread that exact item there
+  and apply that section's user-item and later-revocation checks. Apply it only if it
   concerns a triage choice in your brief and the user has said nothing later
   about that choice in your thread. A failed check changes nothing and is
   not `blocked: authority pointer`, because your task authority still stands.

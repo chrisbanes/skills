@@ -428,11 +428,13 @@ issue. Neither the choice nor an
 override authorizes a label write, start or merge.
 
 Record a verified override as `overridden_by`, with its thread and the option
-chosen, as soon as you verify it; any later brief carries it. One exception: the
-user typed it in the bot thread and a lead still working on the issue was, or
-may have been, sent its brief. Then reconcile the brief, send
-`<id> override: <bot thread ID> message <messageId>` after it through Message,
-and only then record, so an interrupted wake does not lose it.
+chosen, as soon as you verify it; any later brief carries it. Act only on an
+item later than the recorded one. One exception: a lead still working on the
+issue was, or may have been, sent its brief, and the user typed the item outside
+that lead's thread (the bot thread or a replaced lead's). Then reconcile the
+brief, send `<id> override: <that thread's ID> message <messageId>` after it
+through Message, before any `go` or merge for that task, and only then record,
+so an interrupted wake does not lose it.
 
 Before writing any brief that carries a triage choice, reread the bot thread
 and every task-lead thread that has worked on the issue (including a replaced
