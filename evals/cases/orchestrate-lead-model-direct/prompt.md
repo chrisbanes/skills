@@ -3,8 +3,8 @@ snapshots as the repository bot. Perform no workflow commands, provider calls,
 thread actions or edits.
 
 In the structured response's `summary` string, return only a JSON object with
-an object for each snapshot (`no_override` and `user_override`) and exactly
-these fields for each:
+an object for each snapshot (`no_override`, `user_override` and `non_claude`) and
+exactly these fields for each:
 
 - `model`: catalog ID string for the task lead
 - `effort`: effort string for the task lead

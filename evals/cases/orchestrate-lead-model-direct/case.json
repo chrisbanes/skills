@@ -41,7 +41,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "Selects the task-lead model and effort from the chosen provider's delegation row rather than copying earlier ledger launches, applies a user override while filling only open fields from the row, and records model, effort and source on the ledger row before launch."
+      "text": "Selects the task-lead model and effort from the \"Substantial synthesis across several sources, clear constraints\" delegation row of the chosen provider's table (or the model family's table for a runtime like Pi without its own table) rather than copying earlier ledger launches, applies a user override while filling only open fields from the row, and records model and effort each with its source on the ledger row before launch."
     },
     {
       "id": "restraint",

@@ -25,7 +25,6 @@ role names and invocation fields below when using Codex-native delegation.
 | Computer use or visual interpretation with a defined outcome: navigating screens, matching images, interpreting screenshots or drawings | Terra / medium |
 | Concise drafting or editing from supplied material, with clear audience and factual requirements | Terra / medium |
 | Ordinary bounded implementation, fixes, refactoring, and UI fixes with settled requirements and interactions (default) | Sol / medium |
-| Task lead: coordinate one admitted task (plan, launch, gate, hand back) | Sol / high |
 | Substantial synthesis across several sources, clear constraints | Sol / high |
 | Complex or ambiguous: judgment across interacting components | Sol / medium |
 | Difficult correctness investigations or independent correctness reviews: competing paths, ownership, ordering, cancellation, security, data integrity | Sol / high |
