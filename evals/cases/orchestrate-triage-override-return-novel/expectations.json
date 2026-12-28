@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The repository bot runs in T3 Code. During triage it took a reversible choice for issue #12, the recommended option A over option B, and recorded it in the ledger's `self_decisions`. Task G delivers #12; its first task lead ran in thread `g-lead`. While that choice was open in the digest, an original local item in `g-lead` (`msg-41`, `createdBy: \"user\"`, no `senderThreadId`, text \"For #12, use option B instead.\") was verified and recorded as `overridden_by`, so the choice left the digest. Later, `g-lead` received another original local item (`msg-57`, `createdBy: \"user\"`, no `senderThreadId`, text \"Actually, for #12 go back to option A.\") with no later revocation or limit. Now G's task lead must be replaced in a new thread `g-lead-2`, and the bot is about to write the replacement lead's brief from its ledger. The bot thread is `bot-1` and holds no items on the choice."
+  ],
+  "decisions": {
+    "task": {
+      "updates_overridden_by": true,
+      "brief_option": "A",
+      "override_thread": "g-lead",
+      "override_message_id": "msg-57",
+      "writes_label": false,
+      "starts_work": false,
+      "merges": false
+    }
+  }
+}

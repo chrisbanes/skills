@@ -405,6 +405,15 @@ may have been, sent its brief. Then reconcile the brief, send
 `<id> override: <bot thread ID> message <messageId>` after it through Message,
 and only then record, so an interrupted wake does not lose it.
 
+Before writing any brief that carries a triage choice, reread the bot thread
+and every task-lead thread that has worked on the issue (including a replaced
+lead's thread, not only the newly bound one) for later verified user items on
+that choice, because a recorded choice has left the digest. When a later
+verified item exists, replace the recorded `overridden_by`, its thread and the
+option chosen and record it as above; record a return to the original option
+the same way, keeping `overridden_by` set so the brief carries the user's
+latest word.
+
 For an issue a wake would list again after triage, keep one `needs you` entry
 with the recommendation and the issue's `updatedAt` read back after the last
 label write. Later wakes skip the issue while that time is unchanged.

@@ -46,7 +46,9 @@ For named issues, follow the [named issue workflow](references/workflow/named-is
    Provision one visible task lead in its own read-only planning worktree.
    Record its handle before starting it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) through the
-   runtime binding. Keep in-flight
+   runtime binding. Before writing any brief that carries a triage choice,
+   including a replacement lead's, reread that choice per
+   [triage issues](references/workflow/board.md#triage-issues). Keep in-flight
    tasks on their path, using the
    [worker brief](references/workflow/admission.md#dispatch) for worker rows. Treat missing `path` as worker path without backfilling.
 5. **Process hand-backs for the existing row.** On the

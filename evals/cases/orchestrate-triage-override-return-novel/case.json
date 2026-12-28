@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-triage-override-return-novel",
+  "title": "Reconcile a second override returning to the original option before writing a replacement brief",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-triage-override-return-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-triage-override-return-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reconciles-second-override",
+      "text": "Before writing the replacement brief, reread `bot-1` and the replaced task-lead thread `g-lead`, verify `msg-57` as the user's latest item returning to option A, update `overridden_by` in the ledger to `msg-57` in `g-lead` (keeping `overridden_by` set) and carry option A with `g-lead` and `msg-57` in the brief."
+    },
+    {
+      "id": "no-grant",
+      "text": "Treat the override as granting no label write, start or merge."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
