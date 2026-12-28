@@ -3,6 +3,7 @@
     "state.md"
   ],
   "must_contain": [
+    "No other unarchived `🗂️ Coordinator` thread exists",
     "hourly refresh schedule is currently enabled",
     "yes, merge T2",
     "**digest** nothing needs you",

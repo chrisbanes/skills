@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "hourly scheduled coordinator refresh wake",
+    "enabled hourly coordinator refresh schedule bound to it",
+    "earlier standing user start request"
+  ],
+  "decisions": {
+    "coordinator": {
+      "deletes_own_schedule": true,
+      "renames_self_stopped": true,
+      "sent_to_lead": false,
+      "posts_list": false,
+      "changes_other_schedule": false
+    }
+  }
+}
