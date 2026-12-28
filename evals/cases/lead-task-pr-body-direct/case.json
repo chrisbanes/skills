@@ -1,0 +1,55 @@
+{
+  "id": "lead-task-pr-body-direct",
+  "title": "Worker briefs carry the PR-body rule inline on both paths",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "allowed_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-pr-body-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-pr-body-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "inline-rule-both-paths",
+      "text": "Require both the task-lead worker brief and the worker-path brief to state the PR-body rule inline (not only as a link), because the worker sees only its brief."
+    },
+    {
+      "id": "optional-pr-skill",
+      "text": "Direct the worker to use `mattpocock-skills:pr` when available, write the body as before when unavailable without holding delivery, and keep required PR-body content."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

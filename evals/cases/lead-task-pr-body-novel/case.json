@@ -1,0 +1,55 @@
+{
+  "id": "lead-task-pr-body-novel",
+  "title": "Named-issue publication, feedback rewrites, and unavailable PR skill",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "allowed_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-pr-body-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-pr-body-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "publish-and-rewrite",
+      "text": "Use `mattpocock-skills:pr` when available for both named-issue PR publication and later PR-body rewrites while shepherding feedback."
+    },
+    {
+      "id": "fallback-and-required-content",
+      "text": "Write the PR body as before without holding delivery when `mattpocock-skills:pr` is unavailable, and keep required closing lines, issue links, and human edits in every scenario."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

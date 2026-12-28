@@ -62,8 +62,8 @@ For supplied state, answer from that evidence without executing the procedure.
    worktree and the bounded brief. For a named issue apply
    [implementation handoff](references/issue-delivery.md#hand-off-implementation).
    Include the approved plan or steps, exact
-   base, allowed paths and writes, local checks, owner-started review and the
-   push hold. Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs).
+   base, allowed paths and writes, local checks, owner-started review, the
+   [PR-body rule](references/task-contract.md#pr-body) and the push hold. Send handles per the [hand-back rule](references/task-contract.md#send-hand-backs).
    Verify the worker's check-in and let it edit only after the branch, exact
    base and effective model match.
    Apply [usage-limit reroute](references/task-contract.md#reroute-a-usage-limit) to every launch.

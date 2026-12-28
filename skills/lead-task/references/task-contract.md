@@ -28,6 +28,18 @@ Require these fields before proceeding:
   to other tasks' threads or to issue labels are outside this assignment.
 - The [outgoing hand-back formats](#send-hand-backs).
 
+## PR body
+
+When writing or rewriting a delivery PR body (including on a later update while
+shepherding feedback), use the `mattpocock-skills:pr` skill when it is
+available; otherwise write or update the body as before so an absent skill
+never holds delivery. Keep all required PR-body content (such as closing lines,
+issue links and other existing requirements) in either case.
+
+Carry this rule itself in the worker's brief — not only a link — because a
+worker sees only its brief. Apply the same rule if the lead or bot writes or
+rewrites the PR body directly.
+
 ## Send hand-backs
 
 Send through Message in the runtime binding to the bot, with the task ID first.

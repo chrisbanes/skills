@@ -96,7 +96,10 @@ existing task-lead push gate. Record issue completion separately from delivery.
 ## Publish, wait and resume
 
 1. With current write authority and passing pre-push gates, have the worker
-   open or update the single verified draft at the reviewed head. Use the
+   open or update the single verified draft at the reviewed head. Apply the
+   [PR-body rule](task-contract.md#pr-body) (carrying the rule itself in any
+   publication or feedback-update instruction to the worker if its brief does
+   not already include it). Use the
    [selected binding](../../orchestrate/references/provider-bindings.md),
    link the exact source, and read back repository, target base, head,
    draft state and effective closing references. Apply the
