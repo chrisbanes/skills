@@ -53,10 +53,11 @@ calls below.
    both the covered leads and the schedule ID. When the user adds or removes
    repositories later, post the new full list.
 3. **Read each covered lead thread.** Read only the lead thread itself, paging
-   from newest back to the latest lead-authored (assistant) message starting
-   with the `**digest**` line, reading truncated items in full. Never read
-   ledger files, because the lead thread is the coordinator's sole read
-   boundary.
+   from newest back to the latest lead-authored (assistant) message that has a
+   line starting with `**digest**`, reading truncated items in full. Read the
+   digest from that line; text before it in the same message (such as a
+   take-over line) is not part of the digest. Never read ledger files, because
+   the lead thread is the coordinator's sole read boundary.
    - Open items come from that digest plus any `**needs you**` or
      `**needs you:**` (bold, with or without a colon, inside or outside) lines
      in the lead's own later messages. A later line replaces an earlier one
@@ -122,5 +123,7 @@ turn verify:
   unreadable, or reported as `no digest posted yet`; and
 - the hourly schedule's enabled, paused, or deleted state has been read back.
 
-If any check fails, report what failed and keep the next action open instead of
-treating the turn as complete.
+If a start finds another active coordinator after it has already begun, delete
+its own schedule, rename this thread `⏹️ Coordinator`, link the other
+coordinator, and say this one did not start. If any check fails, report what
+failed and keep the next action open instead of treating the turn as complete.

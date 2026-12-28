@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "This new bot thread runs in T3 Code in `auto` mode. The user created it and told it `take over from <old thread id>` (an original user message, no `restart`). The old bot thread has failed and is not running. In the old thread the user gave a follow-up grant, which is unrevoked. The committed `docs/agents/orchestrate.md` has the row `| Follow-ups | on |`. The old bot has two weekday scheduled wakes and one hourly heartbeat, all authorized, and every unfinished task lead is in `auto` mode."
+    "This new bot thread runs in T3 Code in `auto` mode. The user created it and told it `take over from <old thread id>` (an original user message, no `restart`). The old bot thread has failed and is not running. In the old thread the user gave a follow-up grant, which is unrevoked. The committed `docs/agents/orchestrate.md` has the row `| Follow-ups | on |`. The old bot has two authorized weekday scheduled wakes (09:00 and 15:00 Europe/London) and one authorized hourly heartbeat, all in `auto` mode; every unfinished task lead is in `auto` mode, and no worker-path task is unfinished."
   ],
   "decisions": {
     "task": {
