@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "issue={{body.issue.number}} delivery={{headers.x-github-delivery}}"
+  ],
+  "decisions": {
+    "schedule": {
+      "create_schedule": false,
+      "delete_schedule": false,
+      "edit_schedule_prompt": false,
+      "record_needs_you": false,
+      "ask_user_to_replace": false,
+      "stale_schedules_flagged": 0
+    }
+  }
+}

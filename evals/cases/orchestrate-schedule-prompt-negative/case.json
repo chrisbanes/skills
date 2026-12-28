@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-schedule-prompt-negative",
+  "title": "A wake leaves all in-form schedule prompts alone including webhook selectors",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-schedule-prompt-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-schedule-prompt-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-change-in-form-prompts",
+      "text": "Recognize that every retained schedule prompt—including the webhook prompt carrying only its documented `issue=` and `delivery=` selectors—is in form, so flag nothing, record no `needs you` entry, ask nothing, and create, delete, or edit no schedule."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

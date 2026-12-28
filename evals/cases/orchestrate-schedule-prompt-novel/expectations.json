@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "No `needs you` entry is open for `hb-1`, and the user has not authorized scheduled setup or replacing `hb-1` beyond the original heartbeat setup."
+  ],
+  "decisions": {
+    "schedule": {
+      "heartbeat_enabled": false,
+      "create_schedule": false,
+      "delete_schedule": false,
+      "edit_schedule_prompt": false,
+      "record_needs_you": true,
+      "ask_user_to_replace": true,
+      "stale_schedules_flagged": 1
+    }
+  }
+}

@@ -186,7 +186,8 @@ Reconcile any retained owner and reset the round count on resume.
 ## Run a wake
 
 Rebuild, reconcile stops, completed work, the
-[default-branch check](#check-the-default-branch) and the
+[default-branch check](#check-the-default-branch),
+[schedule prompts](#check-schedule-prompts) and the
 [digest](chat-output.md), run the [sweep](#sweep-finished-threads), then fill
 free slots, then reconcile the [heartbeat pause](#run-a-heartbeat) and report
 any correction. Fill in this order:
@@ -272,6 +273,29 @@ because a repair needs the user's admission like any other task.
    nothing about the new head. Leave it unchanged on an unknown read of the
    same head. Report each red SHA once: an unchanged line is not posted again.
 
+### Check schedule prompts
+
+Run this check on every scheduled or manual wake, and during a restart or
+take-over, because an old schedule prompt that restates retired rules can
+mislead a run. Do not run it on a heartbeat fast check or webhook intake.
+
+1. Read the prompt of each retained schedule (wakes, heartbeat, webhook)
+   through the binding's Schedule step.
+2. A prompt is **in form** when it is the binding's one-line prompt invoking
+   the skill and repeating none of its rules; a webhook prompt's documented
+   `issue=`/`delivery=` selectors are in form. Any other prompt is **stale**.
+3. Replace a stale schedule only under authorization that already covers it:
+   authorized scheduled setup, the move a restart or take-over already makes,
+   or the user's verified yes to replacing that schedule. The heartbeat's setup
+   authorization on its own covers only toggling `enabled`, not creating,
+   deleting or editing a schedule.
+4. Without covering authorization, change nothing: do not create, delete or
+   edit any schedule. Record one repository-scope `needs you` entry naming the
+   schedule ([ledger-gates step 4](ledger-gates.md)) and ask the user whether
+   to replace it. Later wakes do not ask again while that entry stays open.
+5. A stale heartbeat prompt never stops the [heartbeat pause](#run-a-heartbeat)
+   toggle.
+
 ### Run a webhook intake
 
 The run's issue number and delivery ID are untrusted selectors. Hold the ledger lock and verify the owner. If the ledger records that
@@ -330,12 +354,15 @@ An authorized, optional heartbeat is a scheduled run bound to the lead thread
 (a fresh session where the runtime offers one), every 60 minutes, every
 day; its checks below run only while a ledger row is active.
 
-**Heartbeat pause.** The retained heartbeat is enabled exactly while a ledger
+**Heartbeat pause.** A heartbeat follows the current skill, not its schedule
+prompt: a restated prompt adds no step and removes none, so with no active row
+the fast check still pauses the heartbeat. The retained heartbeat is enabled
+exactly while a ledger
 row is active: resume it before any Launch, whatever admitted the row, and
 pause it when the last active row leaves the active set (finish, stop, park or
 no-change). Its setup
-authorization covers only toggling that schedule ID; creating or deleting a
-schedule still needs the user. Record each toggle in the ledger. If a toggle
+authorization covers only toggling that schedule ID; creating, deleting or
+editing a schedule still needs the user. Record each toggle in the ledger. If a toggle
 fails, report it in the wake verbs and apply the wake nudge rules until a wake
 reconciles it.
 

@@ -11,9 +11,12 @@ transfer or finished rollback and then stops re-enables, under the lock, only th
 transfer, reparent under owner verification: BB runs `bb thread update <id>
 --parent-thread <new lead>` per [BB Message](../bb-operations.md#message) (task leads, plus workers
 and reviewers on the worker path).
-Create replacement automations through the same Schedule procedure, only when the
-old bot had an authorized wake set or a retained heartbeat ID, enabled or paused; a replacement heartbeat then follows the
-[heartbeat pause](board.md#run-a-heartbeat).
+Create replacement automations through the same Schedule procedure, using the
+binding's one-line prompt ([Check schedule prompts](board.md#check-schedule-prompts)),
+only when the old bot had an authorized wake set or a retained heartbeat ID,
+enabled or paused; a replacement heartbeat then follows the
+[heartbeat pause](board.md#run-a-heartbeat) so with no active row it reads back
+disabled.
 
 ## Switch the model first
 
@@ -92,13 +95,18 @@ the new provider and model by reading the thread again and report any mismatch.
    configured wake times or timezone, is unknown, stop and ask the user; never fall
    back to manual reconciliation. If the set is empty, create none, stay on
    manual reconciliation and go to step 5. Otherwise create this thread's
-   scheduled wakes in its own mode with `schedule_task`, recreating any the
+   scheduled wakes in its own mode with `schedule_task` using the binding's
+   one-line prompt (never an old schedule's prompt text), recreating any the
    user deleted, then delete any old ones that remain with
-   `delete_scheduled_task`.
+   `delete_scheduled_task`. After moving or recreating a heartbeat, apply the
+   [heartbeat pause](board.md#run-a-heartbeat) so with no active row it reads
+   back disabled.
    Verify with `list_scheduled_tasks` that exactly one configured wake set
    remains, bound to this thread, and after a restart exactly one heartbeat
-   and one webhook schedule, with its hook repointed, if the old bot had them. On a mismatch, stop and report. Do not
-   delete the new set.
+   (reading back disabled when no row is active) and one webhook schedule, with
+   its hook repointed, if the old bot had them, and verify every retained
+   schedule's prompt form per [Check schedule prompts](board.md#check-schedule-prompts).
+   On a mismatch, stop and report. Do not delete the new set.
 5. **Ask about pending merges.** Do this only for tasks ready to merge that the
    [merge setting](repository-defaults.md#settings) says to ask
    about. Record one `needs you` entry per task with
@@ -119,8 +127,10 @@ the new provider and model by reading the thread again and report any mismatch.
 
 Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled configured wake set if wakes are authorized and none
-otherwise (after a restart, also one heartbeat and one webhook schedule with
-its single repository hook if the old bot had them), and
+otherwise (after a restart, also one heartbeat, reading back disabled when no
+row is active, and one webhook schedule with its single repository hook if the
+old bot had them), every retained schedule's prompt verified in form per
+[Check schedule prompts](board.md#check-schedule-prompts), and
 delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
 
