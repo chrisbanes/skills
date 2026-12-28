@@ -123,7 +123,10 @@ turn verify:
   unreadable, or reported as `no digest posted yet`; and
 - the hourly schedule's enabled, paused, or deleted state has been read back.
 
-If a start finds another active coordinator after it has already begun, delete
-its own schedule, rename this thread `⏹️ Coordinator`, link the other
-coordinator, and say this one did not start. If any check fails, report what
-failed and keep the next action open instead of treating the turn as complete.
+If a start finds another active coordinator after it has already begun, the
+coordinator with the earlier user start request keeps running; only the later
+one deletes its own schedule, renames itself `⏹️ Coordinator`, links the other
+coordinator, and says it did not start.
+
+If any check fails, report what failed and keep the next action open instead of
+treating the turn as complete.
