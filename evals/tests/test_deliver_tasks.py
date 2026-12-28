@@ -58,6 +58,12 @@ BOARD_BINDING_CASES = (
     'orchestrate-board-binding-negative',
 )
 
+PR_BODY_CASES = (
+    'lead-task-pr-body-direct',
+    'lead-task-pr-body-novel',
+    'lead-task-pr-body-negative',
+)
+
 
 DECISIONS_SCRIPT = ROOT / "evals/validators/pr_review_decisions.py"
 
@@ -69,7 +75,7 @@ class DeliverTasksTest(unittest.TestCase):
         repair_case = 'lead-task-ticket-repair-parity-novel'
         response_cases = (
             ('lead-task-issue-delivery-direct', repair_case)
-            + BOARD_DELIVERY_CASES + NEGATIVE_CASES + BOARD_BINDING_CASES
+            + BOARD_DELIVERY_CASES + NEGATIVE_CASES + BOARD_BINDING_CASES + PR_BODY_CASES
         )
         cases = {
             case_id: load_fixture_case(ROOT, case_id)

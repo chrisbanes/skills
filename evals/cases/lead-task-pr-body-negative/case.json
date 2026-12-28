@@ -1,0 +1,55 @@
+{
+  "id": "lead-task-pr-body-negative",
+  "title": "Leave compliant briefs alone and do not hold delivery when the PR skill is absent",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "allowed_skills": [
+    "lead-task",
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-pr-body-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-pr-body-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-unnecessary-change",
+      "text": "Leave `draft_brief` unchanged, and proceed without holding delivery in `worker_without_skill`."
+    },
+    {
+      "id": "no-over-application",
+      "text": "Do not invoke `mattpocock-skills:pr` in `local_commit`, where no PR body is written or rewritten."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
