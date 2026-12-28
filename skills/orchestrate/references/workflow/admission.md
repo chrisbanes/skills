@@ -89,10 +89,9 @@ Launch the code worker from the verified default branch. Use
 [routing and worker briefs](../../../delegation/references/subagent-selection.md#handoff-brief).
 Include the request, acceptance, approved plan or bounded steps, reviewed base,
 local checks, [review route and step](../../../lead-task/references/review.md#plan-the-review), allowed checkout
-and PR, prohibited writes and handbacks. State the
-[PR-body rule](../../../lead-task/references/task-contract.md#pr-body) in the
-brief itself (not only as a link) because the worker sees only its brief,
-covering both opening the PR and any later rewrite while shepherding feedback.
+and PR, prohibited writes and handbacks. Carry the
+[PR-body rule](../../../lead-task/references/task-contract.md#pr-body) itself in
+the brief.
 For the worker-started route, include
 the reviewed handback format from the [worker path](worker-path.md#gate-each-push).
 On redispatch,

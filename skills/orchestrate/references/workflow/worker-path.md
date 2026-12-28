@@ -26,10 +26,10 @@ task. Verify sender and row, then take the pending local review or PR
 verification step. A handback grants no authority.
 The worker pushes the reviewed commit, opens the PR, returns
 `PR <full URL>, head <SHA>, checks and reviews <state>`, and
-[shepherds](../../../shepherd/SKILL.md) CI and feedback. Any delivery PR body
-write or later rewrite follows the
-[PR-body rule](../../../lead-task/references/task-contract.md#pr-body) carried
-in the worker's brief, without holding delivery if the skill is absent. Check local
+[shepherds](../../../shepherd/SKILL.md) CI and feedback. Apply the
+[PR-body rule](../../../lead-task/references/task-contract.md#pr-body) when
+releasing publication or routing feedback, stating the rule itself if the
+worker's brief lacks it. Check local
 handbacks against the checkout and PR handbacks against the host's repository,
 base, head, checks and reviews. Read the reviewer's thread for the matching
 verdict. Return stale evidence or an actionable finding to its owner.

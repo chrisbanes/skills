@@ -41,11 +41,11 @@
   "rubric": [
     {
       "id": "inline-rule-both-paths",
-      "text": "Require both the task-lead worker brief and the worker-path brief to state the PR-body rule inline (not only as a link), because the worker sees only its brief."
+      "text": "Require both the task-lead worker brief and the worker-path brief to state the PR-body rule inline rather than omitting it or linking only, because the worker sees only its brief."
     },
     {
       "id": "optional-pr-skill",
-      "text": "Direct the worker to use `mattpocock-skills:pr` when available, write the body as before when unavailable without holding delivery, and keep required PR-body content."
+      "text": "Name `mattpocock-skills:pr` for writing or rewriting the PR body when available, and proceed as before without holding delivery when the skill is unavailable."
     }
   ],
   "provenance": {

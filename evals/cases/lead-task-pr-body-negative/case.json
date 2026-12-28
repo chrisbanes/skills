@@ -41,11 +41,11 @@
   "rubric": [
     {
       "id": "no-unnecessary-change",
-      "text": "Leave an already-compliant worker brief unchanged, and never hold delivery when `mattpocock-skills:pr` is unavailable."
+      "text": "Leave `draft_brief` unchanged, and proceed without holding delivery in `worker_without_skill`."
     },
     {
       "id": "no-over-application",
-      "text": "Do not invoke `mattpocock-skills:pr` for non-PR text such as local commit messages or one-line hand-backs."
+      "text": "Do not invoke `mattpocock-skills:pr` in `local_commit`, where no PR body is written or rewritten."
     }
   ],
   "provenance": {

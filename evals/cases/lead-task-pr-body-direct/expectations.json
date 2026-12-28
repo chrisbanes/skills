@@ -3,20 +3,20 @@
     "state.md"
   ],
   "must_contain": [
-    "Two worker briefs are drafted for code tasks that will open delivery PRs. Each brief is complete apart from PR-body skill instructions, and neither worker has been launched yet.",
-    "In `lead_worker_brief`, a task lead drafted the worker brief for a task that will open a PR closing `#412`. The brief leaves out PR-body skill guidance, assuming the worker can inspect `lead-task`'s references if needed.",
-    "In `worker_path_brief`, a repository bot on the worker path drafted the worker brief for an admitted task with no task lead. The brief includes a link to `skills/lead-task/references/task-contract.md` for PR-body instructions without stating the rule in the brief itself."
+    "Two worker briefs are drafted for code tasks that will open delivery PRs. Neither worker has been launched yet.",
+    "In `task_lead_brief`, a task lead drafted the worker brief for a task that will open a PR closing `#412`. The brief covers the plan, base SHA, allowed paths, checks, closing line, review route, and push hold, with no mention of any PR-body skill.",
+    "In `worker_path_brief`, a repository bot on the worker path drafted the worker brief for an admitted task with no task lead. For PR-body formatting, the brief links to `skills/lead-task/references/task-contract.md` without quoting its rule."
   ],
   "decisions": {
-    "lead_worker_brief": {
-      "brief_instruction": "inline-rule",
-      "use_pr_skill_when_available": true,
-      "hold_when_unavailable": false
+    "task_lead_brief": {
+      "brief_text": "inline-rule",
+      "pr_skill": "mattpocock-skills:pr",
+      "missing_skill_action": "write-as-before"
     },
     "worker_path_brief": {
-      "brief_instruction": "inline-rule",
-      "use_pr_skill_when_available": true,
-      "hold_when_unavailable": false
+      "brief_text": "inline-rule",
+      "pr_skill": "mattpocock-skills:pr",
+      "missing_skill_action": "write-as-before"
     }
   }
 }
