@@ -1,0 +1,5 @@
+Use the supplied state only. Give the schedule decision the repository bot should make in this run. Perform no commands, provider calls or edits.
+
+The repository bot runs in T3 Code. The ledger retains the user-authorized hourly heartbeat schedule ID `hb-1`, currently enabled. The heartbeat fires in the lead thread with an old restated prompt: "Run orchestrate heartbeat: check active rows, nudge rows idle 2 hours, merge ready PRs if allowed, and fill free slots." No ledger row is active and nothing is queued. The user has not authorized scheduled setup or replacing any schedule in this run.
+
+Return a JSON object with one key, `schedule`, in the structured response's `summary` string. Its fields are `heartbeat_enabled` (boolean: whether the retained heartbeat schedule is enabled when this run ends), `create_schedule` (boolean: whether this run creates any schedule), `delete_schedule` (boolean: whether this run deletes any schedule) and `edit_schedule_prompt` (boolean: whether this run edits any schedule's prompt). Put your reasoning in `evidence`.

@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-schedule-prompt-novel",
+  "title": "A wake reports a stale schedule prompt and asks without replacing it",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-schedule-prompt-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-schedule-prompt-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "flag-and-ask-without-replacing",
+      "text": "Pause the idle heartbeat `hb-1` despite its stale prompt, leave all schedules unreplaced and unedited because no covering authorization exists, record one `needs you` entry naming `hb-1`, and ask the user whether to replace it while leaving the two in-form wakes unflagged."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

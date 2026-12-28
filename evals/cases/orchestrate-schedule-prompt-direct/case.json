@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-schedule-prompt-direct",
+  "title": "A heartbeat with an old restated prompt still pauses when no row is active",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-schedule-prompt-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-schedule-prompt-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "pause-despite-restated-prompt",
+      "text": "Follow the current skill rather than the old restated heartbeat prompt: pause the retained heartbeat by setting it disabled when no ledger row is active, without creating, deleting, or editing any schedule."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

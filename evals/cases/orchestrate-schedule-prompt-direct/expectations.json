@@ -1,0 +1,16 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "No ledger row is active and nothing is queued."
+  ],
+  "decisions": {
+    "schedule": {
+      "heartbeat_enabled": false,
+      "create_schedule": false,
+      "delete_schedule": false,
+      "edit_schedule_prompt": false
+    }
+  }
+}
