@@ -31,6 +31,7 @@ Claude Code's native Agent tool.
 | Computer use or visual interpretation with a defined outcome | opus / medium |
 | Concise drafting or editing from supplied material | sonnet / low |
 | Ordinary bounded implementation, fixes, refactoring, and UI fixes (default) | sonnet / medium |
+| Task lead: coordinate one admitted task (plan, launch, gate, hand back) | sonnet / high |
 | Substantial synthesis across several sources, clear constraints | sonnet / high |
 | Complex or ambiguous judgment across interacting components | opus / medium |
 | Difficult correctness investigations or independent correctness reviews | opus / high |

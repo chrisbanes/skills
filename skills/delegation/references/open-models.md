@@ -31,6 +31,7 @@ Claude, GPT, or Gemini through OpenCode Go) keep their own family's table.
 | Computer use or visual interpretation with a defined outcome | Kimi K3.1 Pro / medium; any other model only where the route marks image input |
 | Concise drafting or editing from supplied material | DeepSeek V4.1 Flash / medium; Mistral 5 Flash / medium; GLM-5.4 / low |
 | Ordinary bounded implementation, fixes, refactoring, and UI fixes (default) | DeepSeek V4.1 Flash / medium; Mistral 5 Flash / medium; GLM-5.4 / medium |
+| Task lead: coordinate one admitted task (plan, launch, gate, hand back) | DeepSeek V4.1 Flash / high; Mistral 5 Flash / high; GLM-5.4 / high |
 | Substantial synthesis across several sources, clear constraints | Kimi K3.1 Pro / medium; DeepSeek V4.1 Flash / high |
 | Complex or ambiguous judgment across interacting components | Kimi K3.1 Pro / medium; DeepSeek V4.1 Flash / high |
 | Difficult correctness investigations or independent correctness reviews | Kimi K3.1 Pro / high; DeepSeek V4.1 Flash / high |

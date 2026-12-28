@@ -58,6 +58,7 @@ that Gemini, Claude, and Codex models are equivalent.
 | Computer use or visual interpretation with a defined outcome: navigating screens, matching images, interpreting screenshots or drawings | Helium / medium | `flash` |
 | Concise drafting or editing from supplied material, with clear audience and factual requirements | Helium / medium | `flash` |
 | Ordinary bounded implementation, fixes, refactoring, and UI fixes with settled requirements and interactions (default) | Neon / medium | `flash` (or `inherit` if lead is Neon) |
+| Task lead: coordinate one admitted task (plan, launch, gate, hand back) | Neon / high | `pro` |
 | Substantial synthesis across several sources, clear constraints | Neon / high | `pro` |
 | Complex or ambiguous: judgment across interacting components | Neon / medium | `pro` |
 | Difficult correctness investigations or independent correctness reviews: competing paths, ownership, ordering, cancellation, security, data integrity | Neon / high | `pro` |
