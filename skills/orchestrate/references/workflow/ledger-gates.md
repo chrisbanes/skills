@@ -44,12 +44,11 @@ in the runtime.
    `self_decisions`, before answering its `paths` with `go` and before every
    merge of it, read the bot thread and each task-lead thread that has worked
    on the issue for later user items on that choice; an incomplete read holds
-   that action. Whenever you send the working lead an `override` message, then
-   or at any reconcile, it is your answer to every `paths` and `ready to merge`
-   that lead sent before it: clear them from the row when you record the
-   override and send no `go` and do not merge on them, so the old option cannot
-   run or ship. The lead sends each again after every `override` message; act
-   on that one. This is no `holds` entry and needs no release.
+   that action. An `override` message to the working lead, sent then or at any
+   reconcile, cancels that lead's pending request: a `paths` with no `go` yet,
+   held or not, or a `ready to merge` not yet merged. Send no `go` and do not
+   merge on it, so the old option cannot run or ship; act on the one the lead
+   sends after the message. Refined paths already recorded stay on the row.
 3. **Verify each grant or decision before acting on it.** Record the source
    message ID, time, scope and decision in the ledger. For an answer that allows a
    merge also record the task and reviewed head. Use the runtime binding to reread that

@@ -125,10 +125,10 @@ messages:
   replayed relay cannot undo a newer one.
   A failed check changes no choice or work and is not
   `blocked: authority pointer`, because your task authority still stands.
-  Whatever the checks decide, if a `paths` of yours is unanswered or you have
-  sent `ready to merge`, send it again once your paths or work reflect the
-  user's latest choice, even unchanged, because the bot treats this message as
-  its answer to the earlier one and acts only on the next.
+  Whatever the checks decide, this message cancels your pending request, a
+  `paths` with no `go` yet (even one the bot is holding) or a `ready to merge`
+  not yet merged: send it again once your paths or work reflect the user's
+  latest choice, even unchanged, because the bot acts only on the new one.
 
 ## Verify board authority
 

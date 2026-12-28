@@ -434,7 +434,7 @@ issue was, or may have been, sent its brief, and the user typed the item outside
 that lead's thread (the bot thread or a replaced lead's). Then reconcile the
 brief, send `<id> override: <that thread's ID> message <messageId>` after it
 through Message, and only then record, so an interrupted wake does not lose it.
-It answers that lead's earlier `paths` and `ready to merge`, per
+It cancels that lead's pending request, per
 [ledger gates step 2](ledger-gates.md).
 
 Before writing any brief that carries a triage choice, reread the bot thread

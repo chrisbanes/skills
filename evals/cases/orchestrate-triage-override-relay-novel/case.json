@@ -40,7 +40,7 @@
     },
     {
       "id": "holds-merge",
-      "text": "Do not merge the handed-back head: the override message answers that `ready to merge`, so wait for `g-lead-2` to send it again."
+      "text": "Do not merge the handed-back head: the override message cancels that `ready to merge`, so wait for `g-lead-2` to send it again."
     },
     {
       "id": "no-grant",
