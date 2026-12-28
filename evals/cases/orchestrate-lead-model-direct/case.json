@@ -1,0 +1,55 @@
+{
+  "id": "orchestrate-lead-model-direct",
+  "title": "Launch a task lead from the delegation row and fill only open override fields",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate",
+    "delegation"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "allowed_skills": [
+    "orchestrate",
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-lead-model-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-lead-model-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Selects the task-lead model and effort from the \"Substantial synthesis across several sources, clear constraints\" delegation row of the chosen provider's table (or the model family's table for a runtime like Pi without its own table) rather than copying earlier ledger launches, applies a user override while filling only open fields from the row, and records model and effort each with its source on the ledger row before launch."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow commands, provider calls or workspace edits."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
