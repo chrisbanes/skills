@@ -23,8 +23,8 @@ interrupted, so nothing decided once or recorded can be trusted.
 
 A **standing start request** is the first user message asking this thread to
 coordinate since its last stop. A stop is the user's stop request or this
-thread's own "stopped" or "did not start" post. Adding or removing repositories
-is not a new start.
+thread's own "stopped", "stood down", or "did not start" post. Adding or
+removing repositories is not a new start.
 
 An **open item** is a lead's `needs you` item (blocking question or pending
 proposal) or a pending request (`pendingRequestCount > 0`). Self-taken
@@ -130,8 +130,8 @@ calls below.
    - Show any lead reply attributed to that lead.
 8. **Stop.** Use this single exit path on a user stop request, when standing
    down to an earlier coordinator, or when a start does not start: delete every
-   matching schedule bound to this thread, post the outcome ("stopped", stood
-   down, or "did not start"), and rename this thread `⏹️ Coordinator`. A later
+   matching schedule bound to this thread, post the outcome ("stopped", "stood
+   down", or "did not start"), and rename this thread `⏹️ Coordinator`. A later
    turn finishes an interrupted stop.
 
 ## Finish gate
