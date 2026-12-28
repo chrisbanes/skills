@@ -122,11 +122,13 @@ messages:
   and apply that section's user-item and later-revocation checks. Apply it only if it
   concerns a triage choice in your brief and is later than every verified user
   item on that choice in your brief, task state and thread, so an old or
-  replayed relay cannot undo a newer one. A failed check changes nothing and is
-  not `blocked: authority pointer`, because your task authority still stands.
-  If you had already sent `ready to merge`, send it again once the work reflects
-  the user's latest choice, even at the same head, because the bot holds the
-  merge until then.
+  replayed relay cannot undo a newer one.
+  A failed check changes no choice or work and is not
+  `blocked: authority pointer`, because your task authority still stands.
+  Whatever the checks decide, if a `paths` of yours is unanswered or you have
+  sent `ready to merge`, send it again once your paths or work reflect the
+  user's latest choice, even unchanged, because the bot treats this message as
+  its answer to the earlier one and acts only on the next.
 
 ## Verify board authority
 
