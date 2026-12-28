@@ -120,9 +120,13 @@ messages:
   the ledger, read-only, records as having worked on your issue, because the
   user may have typed it to a lead you replaced. Reread that exact item there
   and apply that section's user-item and later-revocation checks. Apply it only if it
-  concerns a triage choice in your brief and the user has said nothing later
-  about that choice in your thread. A failed check changes nothing and is
+  concerns a triage choice in your brief and is later than every verified user
+  item on that choice in your brief, task state and thread, so an old or
+  replayed relay cannot undo a newer one. A failed check changes nothing and is
   not `blocked: authority pointer`, because your task authority still stands.
+  If you had already sent `ready to merge`, send it again once the work reflects
+  the user's latest choice, even at the same head, because the bot holds the
+  merge until then.
 
 ## Verify board authority
 

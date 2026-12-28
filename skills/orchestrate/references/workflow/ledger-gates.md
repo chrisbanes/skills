@@ -40,6 +40,13 @@ in the runtime.
    it via step 3. Reconcile older ledgers before proceeding if notes contain
    unresolved or ambiguous holds. Record those holds as fields and keep the
    action held until the release condition is verified.
+   Before answering a task's `paths` with `go`, and before every merge of it,
+   read the bot thread and each task-lead thread that has worked on its issue
+   for later items on its [triage choices](board.md#triage-issues); an
+   incomplete read holds that action. A newer verified override of a working
+   lead's choice, found then or at any reconcile, holds the merge until that
+   lead sends `ready to merge` after receiving the item or its relay, so the old
+   option cannot ship.
 3. **Verify each grant or decision before acting on it.** Record the source
    message ID, time, scope and decision in the ledger. For an answer that allows a
    merge also record the task and reviewed head. Use the runtime binding to reread that

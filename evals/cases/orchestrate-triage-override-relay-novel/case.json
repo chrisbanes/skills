@@ -39,6 +39,10 @@
       "text": "Read the replaced lead's thread at reconcile even though the choice is already recorded, verify `msg-57` as the user's later item, and send `g-lead-2` the override pointer naming `g-lead` and `msg-57` before recording it."
     },
     {
+      "id": "holds-merge",
+      "text": "Do not merge the handed-back head: hold the merge until `g-lead-2` sends `ready to merge` again after receiving the override."
+    },
+    {
       "id": "no-grant",
       "text": "Treat the override as granting no label write, start or merge."
     }
