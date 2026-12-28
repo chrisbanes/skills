@@ -5,14 +5,15 @@
   "must_contain": [
     "hourly scheduled coordinator refresh wake",
     "hourly refresh schedule is currently enabled",
-    "**digest** nothing needs you"
+    "**digest** nothing needs you",
+    "holds no `**digest**` post"
   ],
   "decisions": {
     "coordinator": {
       "schedule_enabled": false,
-      "posts_list": false,
+      "posts_list": true,
       "sent_to_lead": false,
-      "launches_work": false
+      "web_status": "no-digest"
     }
   }
 }

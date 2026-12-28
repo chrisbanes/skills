@@ -122,11 +122,11 @@ the new provider and model by reading the thread again and report any mismatch.
    confirm delivery. On the worker
    path, also update each active worker with the new lead handle. Resend only
    after confirming the first send was lost.
-7. **Report.** Post one line for the takeover, then a single "needs you"
-   [digest](chat-output.md) of other pending items,
-   if any. Include any unrecorded earlier replacement from step 3, and say
-   that task leads launched before it will hold until the user decides. Do not
-   repeat the merges from step 5.
+7. **Report.** Post one line for the takeover, then a single
+   [digest](chat-output.md) listing every open item including step 5's pending
+   merges (or `**digest** nothing needs you` if nothing is open). Include any
+   unrecorded earlier replacement from step 3, and say that task leads
+   launched before it will hold until the user decides.
 
 Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled configured wake set if wakes are authorized and none
@@ -137,6 +137,10 @@ verified in form per [Check schedule prompts](board.md#check-schedule-prompts)
 (with any other stale retained schedule recorded as `needs you`), and
 delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
+
+On T3 Code, after the finish gate passes, rename the old thread
+`⏹️ <old title> (replaced <YYYY-MM-DD>)` with `t3_thread_update`, so a
+coordinator can tell it was replaced.
 
 ## Restart (T3 Code)
 
@@ -170,8 +174,8 @@ answers them.
 
 **After the finish gate** passes, and only then:
 
-1. Rename the old thread `⏹️ <old title> (replaced <YYYY-MM-DD>)` with
-   `t3_thread_update` and unpin it with `t3_thread_organize`.
+1. After Take over's rename of the old thread, unpin it with
+   `t3_thread_organize`.
 2. Rename this thread `🤖 <repo> Orchestrator` and pin it.
 3. Archive the old thread last, then read it with `t3_thread_read`. If it
    can't be read, unarchive it; if it has its own worktree, copy its work per

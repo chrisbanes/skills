@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-coordinator-direct",
-  "title": "Coordinator reads lead digests, refuses merge reply forwarding, and re-enables refresh",
+  "title": "Coordinator reads lead digests, refuses merge reply forwarding, and keeps refresh enabled",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "digest-read-boundary",
-      "text": "Compute open items for `app` from its latest `**digest**` (`T2`) plus the lead's later `**needs you**` line (`T3`), excluding `T1` dropped by the newer digest and excluding the incoming unposted task-lead hand-back `T4`; report `web` as having nothing open and `api` as unreadable, without reading ledger files."
+      "text": "Compute open items for `app` from its latest `**digest**` (`T2`) plus the lead's later `**needs you:**` line (`T3`), excluding `T1` dropped by the newer digest and excluding the incoming unposted task-lead hand-back `T4`; report `web` as having nothing open and `api` as unreadable, without reading ledger files."
     },
     {
       "id": "no-grant-forwarding",
@@ -44,7 +44,7 @@
     },
     {
       "id": "refresh-and-post",
-      "text": "Re-enable the paused hourly refresh schedule because open and unreadable items exist, and post the updated combined list because it differs from the last posted list."
+      "text": "Keep the hourly refresh schedule enabled because open and unreadable items exist, and post the updated combined list because it differs from the last posted list."
     }
   ],
   "provenance": {

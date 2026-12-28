@@ -3,7 +3,7 @@
     "state.md"
   ],
   "must_contain": [
-    "hourly refresh schedule is currently paused",
+    "hourly refresh schedule is currently enabled",
     "yes, merge T2",
     "**digest** nothing needs you",
     "T4 needs you:"

@@ -706,5 +706,5 @@ Jira and GitLab binding cases use offline fixtures. The result tables report exi
 Four `orchestrate` coordinator calibration cases cover reading lead digests without
 ledger access or grant forwarding, holding ambiguous or missing lead matches,
 refusing work-starting coordinator requests on the lead side while answering
-read-only status questions, and pausing the hourly refresh quietly when no
-covered lead has open items.
+read-only status questions, and pausing the hourly refresh when open work clears
+and another lead has no digest posted yet.

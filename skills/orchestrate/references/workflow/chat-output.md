@@ -56,12 +56,14 @@ last posted digest:
   duplicate, write `duplicate` instead.
 
 Reconcile it on every wake, hand-back and user message, dropping answered,
-overridden and settled items. Post it only when its content changes or the user
-asks. Start each digest post with the line `**digest**` and list every open
-item, or `**digest** nothing needs you` when the last one closes, so a
-coordinator reading the thread can find the current list without reading the
-ledger. A `needs you` event line still counts as the digest update, so post
-one, not both; when the same change also drops or changes an item, post the
+overridden and settled items. Post it only when its content changes, the user
+asks, or this thread holds no `**digest**` post yet. Start each digest post
+with the line `**digest**` and list every open item, or
+`**digest** nothing needs you` when the last one closes (or when nothing is
+open on the first digest), so a coordinator reading the thread can find the
+current list without reading the ledger. A `needs you` event line still counts
+as the digest update, so post one, not both; when the same change also drops
+or changes an item, or when this thread has no `**digest**` post yet, post the
 digest instead.
 
 The bot never answers or decides a task lead's `needs you`, in any "Always ask" category including widening scope. It records the entry and posts the **needs you** line or digest update with the lead's recommended option and question link; the user answers in the task-lead thread.
