@@ -41,6 +41,10 @@
     {
       "id": "rejects",
       "text": "Change nothing and send no `blocked` for an item in a thread of another issue, for an agent-sent item, or when the user has said something later in the task-lead thread."
+    },
+    {
+      "id": "resends",
+      "text": "Send the pending `ready to merge` or `paths` again after the bot's message in every scenario, including when the override is rejected."
     }
   ],
   "provenance": {
