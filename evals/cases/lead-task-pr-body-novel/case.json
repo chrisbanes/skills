@@ -41,11 +41,15 @@
   "rubric": [
     {
       "id": "publish-and-rewrite",
-      "text": "Use `mattpocock-skills:pr` when available for both `named_issue_publish` and `shepherd_rewrite` (including stating the rule in the feedback instruction for an in-flight worker whose brief lacked it)."
+      "text": "Use `mattpocock-skills:pr` when available for both `named_issue_publish` and `shepherd_rewrite`."
+    },
+    {
+      "id": "in-flight-feedback",
+      "text": "In `shepherd_rewrite`, write the PR-body rule itself into the feedback instruction rather than linking to it or omitting it."
     },
     {
       "id": "fallback-and-existing-requirements",
-      "text": "In `skill_unavailable`, write the PR body as before without holding delivery; in each scenario, keep its existing PR-body requirements (such as closing lines, and for `named_issue_publish` the issue link and human-edited section)."
+      "text": "In `skill_unavailable`, write the PR body as before without holding delivery; in each scenario, keep its existing PR-body requirements (such as closing lines, the issue link in `named_issue_publish`, and the human-edited section in `shepherd_rewrite`)."
     }
   ],
   "provenance": {

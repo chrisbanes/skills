@@ -77,8 +77,8 @@ For supplied state, answer from that evidence without executing the procedure.
 7. **Verify delivery.** For named issues apply
    [publication and resume](references/issue-delivery.md#publish-wait-and-resume),
    including [ticket failure handling](references/issue-delivery.md#resolve-a-ticket-failure).
-   Have the worker push the reviewed head, open the PR per step 5's PR-body
-   rule, and [shepherd](../shepherd/SKILL.md) checks and review feedback. Verify the
+   Have the worker push the reviewed head, open the PR and [shepherd](../shepherd/SKILL.md)
+   checks and review feedback, per step 5's PR-body rule. Verify the
    repository, base, head, checks and reviews at the host and match the
    independent verdict to the current head. Route feedback to the same worker
    and recheck before any new push. Keep stale evidence or pending feedback

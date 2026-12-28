@@ -38,8 +38,7 @@ issue links and other existing requirements) in either case.
 
 Carry this rule itself in the worker's brief — not only a link — because a
 worker sees only its brief. If an in-flight worker's brief lacks the rule, state
-the rule itself in the next publication or feedback-update instruction. Apply
-the same rule if the lead or bot writes or rewrites the PR body directly.
+the rule itself in the next publication or feedback-update instruction.
 
 ## Send hand-backs
 
