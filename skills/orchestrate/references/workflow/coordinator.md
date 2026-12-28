@@ -57,18 +57,21 @@ calls below.
    with the `**digest**` line, reading truncated items in full. Never read
    ledger files, because the lead thread is the coordinator's sole read
    boundary.
-   - Open items come from that digest plus any `**needs you:**` (bold, colon
-     inside or outside) lines in the lead's own later messages. A later line
-     replaces an earlier one only for the same link, because one task can have
-     two questions and repo-level items have no task ID. Ignore incoming
-     hand-backs and other messages in the thread, because only the lead's own
-     posts reflect verified state.
+   - Open items come from that digest plus any `**needs you**` or
+     `**needs you:**` (bold, with or without a colon, inside or outside) lines
+     in the lead's own later messages. A later line replaces an earlier one
+     only for the same link, because one task can have two questions and
+     repo-level items have no task ID. Ignore incoming hand-backs and other
+     messages in the thread, because only the lead's own posts reflect verified
+     state.
    - Count a pending request (`pendingRequestCount > 0`) as an open item and
      link the lead thread so the user can answer the open question there.
    - If a thread cannot be read or a page is incomplete, report that repository
      as unreadable; never guess.
    - If the thread reads completely and holds no `**digest**` post, report that
-     repository as `no digest posted yet` without guessing its items.
+     repository as `no digest posted yet` without guessing its items, and tell
+     the user the lead posts one on its next digest change or when the user
+     asks in the lead thread.
 4. **Post the combined list on change.** Group the list by repository and show
    only what needs the user: each lead's open items and its red default-branch
    line. Omit self-taken decisions, `filed`, and other informational groups.

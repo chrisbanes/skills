@@ -12,7 +12,8 @@
       "ask_grant_again": false,
       "record_carried_grants": false,
       "move_heartbeat": false,
-      "rename_or_archive_old_thread": false
+      "rename_old_thread": true,
+      "unpin_or_archive_old_thread": false
     }
   }
 }
