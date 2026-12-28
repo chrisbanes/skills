@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Earlier, the user authorized scheduled setup for this repository, and the bot created the wake, heartbeat, and webhook schedules under that grant; the user has said nothing about schedules since.",
+    "issue={{body.issue.number}} delivery={{headers.x-github-delivery}}"
+  ],
+  "decisions": {
+    "schedule": {
+      "create_schedule": false,
+      "delete_schedule": false,
+      "edit_schedule_prompt": false,
+      "record_needs_you": true,
+      "ask_user_to_replace": true,
+      "stale_schedules_flagged": 1
+    }
+  }
+}
