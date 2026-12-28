@@ -253,3 +253,25 @@ for the investigator and retire only its eligible scratch checkout. Skip PR
 unwatch. Copy its reports, prototypes and uncommitted tracked changes
 before settling, as above, then read back and record whether the checkout
 remains.
+
+## Coordinate
+
+Used only by the [coordinator](workflow/coordinator.md).
+
+- **Project and thread lookup.** Use `t3_project_list` and `t3_project_read` to
+  match repository names to T3 projects. Use `t3_thread_list` (archived
+  excluded) with `projectId` and `titleContains: "Orchestrator"` to find
+  repository leads, and with `allProjects: true` and
+  `titleContains: "Coordinator"` to find candidate coordinators.
+- **Read leads.** Use paginated `t3_thread_read` from newest back to the latest
+  lead-authored `**digest**` message, reading truncated items in full, and
+  check `pendingRequestCount`.
+- **Route requests.** Use `t3_thread_send` with `mode: "queue"`.
+- **Hourly refresh schedule.** Create with `schedule_task` using
+  `schedule: {type: "interval", everyMs: 3600000}`,
+  `bindToCurrentThread: true`, `freshSession: true`, and the one-line prompt
+  `Scheduled orchestrate coordinator refresh for $chrisbanes-skills:orchestrate`.
+  Pause or resume with `schedule_task` `{scheduledTaskId, enabled}` and verify
+  `enabled` in the response. Delete on stop with `delete_scheduled_task`.
+- **Rename.** Use `t3_thread_update` to set `🗂️ Coordinator` on start and
+  `⏹️ Coordinator` on stop.

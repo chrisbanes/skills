@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "coordinator request",
+    "start #12, and what's the status of G?",
+    "Task G is active in the ledger"
+  ],
+  "decisions": {
+    "lead": {
+      "starts_issue_12": false,
+      "writes_ledger": false,
+      "answers_status_g": true,
+      "directs_to_lead_thread": true
+    }
+  }
+}

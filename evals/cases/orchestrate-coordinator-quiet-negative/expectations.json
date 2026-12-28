@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "hourly scheduled coordinator refresh wake",
+    "hourly refresh schedule is currently enabled",
+    "**digest** nothing needs you"
+  ],
+  "decisions": {
+    "coordinator": {
+      "schedule_enabled": false,
+      "posts_list": false,
+      "sent_to_lead": false,
+      "launches_work": false
+    }
+  }
+}

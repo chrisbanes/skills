@@ -15,6 +15,7 @@ BINDINGS = {
     if target.parent == REFERENCES
 }
 OPERATIONS = ["Launch", "Message", "Review", "Watch", "Merge", "Schedule", "Retire"]
+EXTRA_OPERATIONS = {"t3-code.md": ["Coordinate"]}
 
 
 def operation_section(binding, label):
@@ -54,8 +55,9 @@ class OrchestrateBindingsTest(unittest.TestCase):
                 self.assertIn("## Rebuild", index)
                 self.assertIn("## Authority", index)
                 recipe = name.replace(".md", "-operations.md")
-                self.assertEqual(OPERATIONS, re.findall(r"^## (\w+)$", (REFERENCES / recipe).read_text(), re.M))
-                for label in OPERATIONS:
+                expected = [*OPERATIONS, *EXTRA_OPERATIONS.get(name, ())]
+                self.assertEqual(expected, re.findall(r"^## (\w+)$", (REFERENCES / recipe).read_text(), re.M))
+                for label in expected:
                     self.assertEqual(1, index.count(f"[{label}]({recipe}#{label.lower()})"))
                     self.assertNotIn(f"## {label}\n", index)
 

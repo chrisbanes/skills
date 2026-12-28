@@ -39,4 +39,4 @@ with these tools, and record outcomes for the installed T3 Code version.
 
 On every wake read this index, including Rebuild and Authority. Before an operation, read its linked section through the next heading, following any prerequisite it names. For a routine rebuild, this index suffices for the runtime instructions.
 
-[Launch](t3-code-operations.md#launch) · [Message](t3-code-operations.md#message) · [Review](t3-code-operations.md#review) · [Watch](t3-code-operations.md#watch) · [Merge](t3-code-operations.md#merge) · [Schedule](t3-code-operations.md#schedule) · [Retire](t3-code-operations.md#retire)
+[Launch](t3-code-operations.md#launch) · [Message](t3-code-operations.md#message) · [Review](t3-code-operations.md#review) · [Watch](t3-code-operations.md#watch) · [Merge](t3-code-operations.md#merge) · [Schedule](t3-code-operations.md#schedule) · [Retire](t3-code-operations.md#retire) · [Coordinate](t3-code-operations.md#coordinate)

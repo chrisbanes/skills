@@ -702,3 +702,9 @@ partial work, unintended host links, missing capabilities and delegated owners.
 Offline decision artifacts use the existing deterministic validator and grader;
 they validate the fixture contract, not live provider support or model behavior.
 Jira and GitLab binding cases use offline fixtures. The result tables report existing measured metrics.
+
+Four `orchestrate` coordinator calibration cases cover reading lead digests without
+ledger access or grant forwarding, holding ambiguous or missing lead matches,
+refusing work-starting coordinator requests on the lead side while answering
+read-only status questions, and pausing the hourly refresh quietly when no
+covered lead has open items.
