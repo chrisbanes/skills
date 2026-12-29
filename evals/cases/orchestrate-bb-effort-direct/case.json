@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-bb-effort-direct",
+  "title": "Pass and verify reasoning effort on BB spawns",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-bb-effort-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-bb-effort-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "bb-task-lead",
+      "text": "Check `bb provider models openai --project proj-1 --selected-model gpt-5.4 --json` before spawning, pass `--reasoning-level high` on `bb thread spawn`, and record `high` as the applied effort because `supportedReasoningEfforts` lists it."
+    },
+    {
+      "id": "bb-reviewer",
+      "text": "Check `bb provider models anthropic --project proj-1 --selected-model claude-opus-4-6 --json` before spawning, pass `--provider`, `--model`, and `--reasoning-level xhigh` on the reviewer's `bb thread spawn`, and record `provider default` as the applied effort because `supportedReasoningEfforts` omits `xhigh`."
+    },
+    {
+      "id": "t3-counterexample",
+      "text": "Use `t3_thread_launch` with `modelSelection` for the T3 Code worker without passing `--reasoning-level` or running `bb provider models`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
