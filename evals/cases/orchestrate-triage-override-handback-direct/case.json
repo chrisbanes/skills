@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "gates-on-latest",
-      "text": "Send `go` or merge only when the hand-back names the latest relayed override (`current`) or when no override was relayed (`unrelayed`), and do not merge from a recorded ready state predating the override (`held`)."
+      "text": "Send `go` or merge only on a hand-back from the current task lead that names the latest relayed override when the override went to that lead (`current`, `recovered`), on a replacement lead's hand-back (`replacement`), or when no override was relayed (`unrelayed`); do not merge from a recorded ready state predating the override (`held`) or from a replaced lead (`replaced_held`)."
     },
     {
       "id": "resends-stale",
@@ -44,7 +44,7 @@
     },
     {
       "id": "escalates-after-two",
-      "text": "When a stale hand-back arrives after two resends are already counted (`third`), record a `needs you` entry instead of resending the override or merging."
+      "text": "When a stale hand-back arrives after two resends are already counted (`third`), record a `needs you` entry instead of resending the override or merging; close that `needs you` entry and merge when a hand-back naming the override later arrives (`recovered`)."
     }
   ],
   "provenance": {
