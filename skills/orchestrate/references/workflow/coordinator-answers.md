@@ -40,8 +40,9 @@ hold or a stop.
    record only points: reread that message before relying on it, and treat a
    record that does not verify, or whose `leadThread` is another thread, as
    none.
-3. **Each read.** At rebuild (when the file or any record exists) and right
-   before acting on an answer, in this order:
+3. **Each read.** At rebuild (when the file, any record or any open coordinator
+   confirmation question exists) and right before acting on an answer, in this
+   order:
    1. Apply this lead thread's deciding messages not yet recorded, queued ones
       included, oldest first. If that read is incomplete, accept no coordinator
       answer.
