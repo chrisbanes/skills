@@ -44,12 +44,15 @@ in the runtime.
    `self_decisions`, before answering its `paths` with `go` and before every
    merge of it, read the bot thread and each task-lead thread that has worked
    on the issue for later user items on that choice; an incomplete read holds
-   that action. An `override` message to the working lead, sent then or at any
-   reconcile, cancels that lead's pending request: a `paths` with no `go` yet,
-   held or not, or a `ready to merge` not yet merged. Send no `go` and do not
-   merge on it, so the old option is not released or merged on it; act on the one
-   the lead sends after the message. Refined paths already recorded stay on the
-   row.
+   that action. Once the row records an `override`
+   [relayed](board.md#triage-issues) to its current task lead, send `go` or
+   merge only on a `paths` or `ready to merge` that names that
+   `<thread ID> message <messageId>`, however late it arrives. This gates every
+   `go` and merge, including one from a held hand-back, a recorded ready state
+   or an earlier answer. Until the row is merged, when any other `paths` or
+   `ready to merge` arrives, do not act on it: send the override message again
+   as a new send and count it on the row, or after two such sends record
+   `needs you`. Refined paths already recorded stay on the row.
 3. **Verify each grant or decision before acting on it.** Record the source
    message ID, time, scope and decision in the ledger. For an answer that allows a
    merge also record the task and reviewed head. Use the runtime binding to reread that
@@ -159,7 +162,9 @@ PR, state, merge answer, last activity, last processed wake, stall count,
 next action, task-lead cleanup, and the source thread, checkout path, HEAD
 SHA, copied artifact paths and any patch paths that Retire records. Keep
 replaced task-lead handles so every task-lead thread that has worked on the
-issue can be found.
+issue can be found. Also record the override last relayed to the row's task
+lead: thread ID, message ID, that lead's handle and the resend count, which a
+newer relay resets.
 
 Record each bot label write in a top-level `label_writes` array, like
 `holds`. An entry holds the issue and label node IDs, the label name, the

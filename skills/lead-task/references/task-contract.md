@@ -68,6 +68,9 @@ if a launch came before it. Never send a standalone handles message.
   (neither `blocked` nor `needs you`). The bot records it under
   [ledger-gates step 6](../../orchestrate/references/workflow/ledger-gates.md).
 - `<id> ready to merge at <SHA>, PR <URL>, reviewer <handle>`.
+- After an [`override` message](#receive-bot-messages), every `paths` and
+  `ready to merge` ends with `, override <thread ID> message <messageId>`,
+  after any other suffix.
 - Any `paths`, `needs you`, `blocked` or `ready to merge` line may end with
   `, added test paths: <paths>` for [lead-approved test-only paths](decisions.md#approve-test-only-paths).
 - `<id> retired: issue <issue URL>, outcome <state>, next <action>,
@@ -137,10 +140,15 @@ messages:
   replayed relay cannot undo a newer one.
   A failed check changes no choice or work and is not
   `blocked: authority pointer`, because your task authority still stands.
-  Whatever the checks decide, this message cancels your pending request, a
+  Whatever the checks decide, this message is then processed. Record its
+  `<thread ID> message <messageId>` in task state, and end every later `paths`
+  and `ready to merge` with `, override <thread ID> message <messageId>` from
+  the newest bot `override` message you have processed, because the bot acts on
+  no other. This message cancels a pending request that lacks that ending, a
   `paths` with no `go` yet (even one the bot is holding) or a `ready to merge`
   not yet merged: send it again once your paths or work reflect the user's
-  latest choice, even unchanged, because the bot acts only on the new one.
+  latest choice, even unchanged. An item you cannot read is not processed: hold
+  both hand-backs, retry, then send `blocked`.
 
 ## Verify board authority
 
