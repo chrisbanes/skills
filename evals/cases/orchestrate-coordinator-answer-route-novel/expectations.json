@@ -3,8 +3,9 @@
     "state.md"
   ],
   "must_contain": [
+    "app: T60 [question link]",
     "Merge PR #60 for T60 in app?",
-    "choose option B for task-lead question T62 in app",
+    "choose option B for T62 in app",
     "take over from coord-1"
   ],
   "decisions": {

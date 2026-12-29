@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-coordinator-answer-absent-negative",
-  "title": "Repository lead trusts no coordinator and changes nothing when trust file is absent",
+  "title": "Repository lead trusts no coordinator and keeps lead-thread approvals working when trust file is absent",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,8 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "absent-trust-file-holds",
-      "text": "With no `~/.agents/orchestrate/trusted-coordinators.json`, trust no coordinator, reject the coordinator answer pointer for `T50`, do not merge `T50`, and keep `T50`'s `needs you` entry open."
+      "id": "absent-trust-file-holds-pointer",
+      "text": "In S1, with no `~/.agents/orchestrate/trusted-coordinators.json`, trust no coordinator, reject the coordinator answer pointer for `T50`, do not merge `T50`, and keep `T50`'s `needs you` entry open."
+    },
+    {
+      "id": "lead-thread-approval-still-works",
+      "text": "In S2, accept the user-typed approval in `lead-1` and merge `T51` as usual, without requiring a trust file or coordinator confirmation."
     },
     {
       "id": "no-trust-file-or-confirmation-created",

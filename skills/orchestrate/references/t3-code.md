@@ -14,9 +14,10 @@ only for rows that stay in view; shared inventory listings still run.
 Rebuild with paginated `t3_thread_list` (include settled threads and
 subagents when recovering handles), `t3_thread_read`, `pull_request_list`
 and `pull_request_read` for unfinished rows, pending cleanup or conflicting
-evidence. When `~/.agents/orchestrate/trusted-coordinators.json` is present,
-read it per [coordinator answers](workflow/coordinator-answers.md) (never
-create or edit it). If a list or required read is incomplete, hold the
+evidence. Read `~/.agents/orchestrate/trusted-coordinators.json` per
+[coordinator answers](workflow/coordinator-answers.md) whenever the file is
+present or the ledger holds `coordinators` records (so a deleted or unreadable
+file ends existing records; never create or edit it). If a list or required read is incomplete, hold the
 affected row and report what is missing. A task title alone is ambiguous.
 
 ## Authority

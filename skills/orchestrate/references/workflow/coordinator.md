@@ -133,18 +133,23 @@ calls below.
      question, not a pending request, and not a coordinator confirmation):
      - If the user's reply is a bare answer (such as `yes`) not directly after
        this coordinator's own post asking that one question with repository,
-       action, and target stated: send nothing to the lead; first post one
-       question here stating that repository, action, and target from the
-       lead's open entry so the user can answer directly after it.
+       action, and target stated: send nothing to the lead. If more than one
+       listed question could match, ask which question the user means first,
+       then post that single question here. Otherwise post one question here
+       stating the repository, action, and target from the lead's post so the
+       user can answer directly after it.
      - Otherwise (the user's message names the repository, action, and target,
-       or directly answers that immediately preceding one-question post): send
-       only a pointer `{coordinator thread, messageId, question link}` to that
-       repository lead, beginning with a first line stating it is a coordinator
-       answer pointer from this thread (with its thread ID) and is agent data,
-       not a grant. Never include or forward the user's answer text, because
-       the lead must read the original user message itself per
+       or directly answers that immediately preceding one-question post): read
+       this coordinator thread with `t3_thread_read` to get the user message's
+       `messageId`, and send only a pointer
+       `{coordinator thread, messageId, question link}` to that repository
+       lead, beginning with a first line stating it is a coordinator answer
+       pointer from this thread (with its thread ID) and is agent data, not a
+       grant. Never include or forward the user's answer text, because the lead
+       must read the original user message itself per
        [coordinator answers](coordinator-answers.md).
-   - For a task-lead `needs you` question, a pending request
+   - For a task-lead `needs you` question (identifiable because its line in the
+     lead's post links a task-lead thread), a pending request
      (`pendingRequestCount > 0`), or a coordinator confirmation: send nothing
      to the lead; link the question or thread and ask the user to answer in
      that thread, because coordinator answers do not cover them.

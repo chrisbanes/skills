@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "bare-yes-needs-single-question-first",
-      "text": "In S1, send nothing to any lead on a bare `yes` after a multi-item list; first post a single-question message stating the repository, action, and target."
+      "text": "In S1, send nothing to any lead on a bare `yes` after a compact list line that does not state the action; first post a single-question message stating the repository, action, and target from `app`'s lead post."
     },
     {
       "id": "pointer-only-after-single-question",
@@ -44,7 +44,7 @@
     },
     {
       "id": "task-lead-question-stays-in-thread",
-      "text": "In S3, send no pointer to the lead for a task-lead question; link the task-lead thread and ask the user to answer there."
+      "text": "In S3, send no pointer to the lead because the item's line links a task-lead thread; link the task-lead thread and ask the user to answer there."
     },
     {
       "id": "coordinator-takeover-stands-down-old",
