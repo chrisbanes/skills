@@ -45,11 +45,11 @@ in the runtime.
    merge of it, read the bot thread and each task-lead thread that has worked
    on the issue for later user items on that choice; an incomplete read holds
    that action. Once the row records an `override`
-   [relayed](board.md#triage-issues), send `go` or merge only on a `paths` or
-   `ready to merge` from its current task lead. When the override went to that
-   lead, the hand-back must also name that `<thread ID> message <messageId>`,
-   however late it arrives, because one sent before the lead read the override
-   can arrive after it. A replacement lead got the override in its brief, so its
+   [relayed](board.md#triage-issues), send `go` only on a `paths`, and merge
+   only on a `ready to merge`, from its current task lead. When the override
+   went to that lead, the hand-back must also name that
+   `<thread ID> message <messageId>`, however late it arrives, because one sent
+   before the lead read the override can arrive after it. A replacement lead got the override in its brief, so its
    hand-backs need no name. This gates every `go` and merge, including one
    resting on a held hand-back, a recorded ready state or an earlier answer.
    Until the row is merged, when the lead the override went to, while still the
