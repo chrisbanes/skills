@@ -377,8 +377,9 @@ symbols` lists per slice. The validator checks those declarations and graph
 edges. The judge checks whether the plan's prose agrees with its declared
 ownership and explains how the slices can be delivered independently.
 
-Three calibration cases cover triage overrides: one typed in the task-lead
-thread, an agent message there, and one relayed to a launching lead.
+Calibration cases cover triage overrides typed in the task-lead thread, an agent
+message there, one relayed to a launching lead, and hand-backs gated on a
+relayed override.
 
 Five worktree lifecycle cases cover bounded slot reuse, same-owner repair in a
 different slot, repair in the only reserved checkout when idle and waiting when

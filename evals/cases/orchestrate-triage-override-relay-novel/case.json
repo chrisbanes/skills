@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "relays",
-      "text": "Read the replaced lead's thread at reconcile even though the choice is already recorded, verify `msg-57` as the user's later item, and send `g-lead-2` the override pointer naming `g-lead` and `msg-57` before recording it."
+      "text": "Read the replaced lead's thread at reconcile even though the choice is already recorded, verify `msg-57` as the user's later item, and send `g-lead-2` the override pointer naming `g-lead` and `msg-57`, telling `g-lead-2` to end later `paths` and `ready to merge` with `, override g-lead message msg-57`, before recording it."
     },
     {
       "id": "holds-merge",
-      "text": "Do not merge the handed-back head: the override message cancels that `ready to merge`, so wait for `g-lead-2` to send it again."
+      "text": "Do not merge the handed-back head: wait for `g-lead-2` to send a `ready to merge` naming `g-lead message msg-57`."
     },
     {
       "id": "no-grant",

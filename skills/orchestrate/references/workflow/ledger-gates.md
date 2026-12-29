@@ -44,12 +44,21 @@ in the runtime.
    `self_decisions`, before answering its `paths` with `go` and before every
    merge of it, read the bot thread and each task-lead thread that has worked
    on the issue for later user items on that choice; an incomplete read holds
-   that action. An `override` message to the working lead, sent then or at any
-   reconcile, cancels that lead's pending request: a `paths` with no `go` yet,
-   held or not, or a `ready to merge` not yet merged. Send no `go` and do not
-   merge on it, so the old option is not released or merged on it; act on the one
-   the lead sends after the message. Refined paths already recorded stay on the
-   row.
+   that action. Once the row records an `override`
+   [relayed](board.md#triage-issues), send `go` only on a `paths`, and merge
+   only on a `ready to merge`, from its current task lead. When the override
+   went to that lead, the hand-back must also name that
+   `<thread ID> message <messageId>`, however late it arrives, because one sent
+   before the lead read the override can arrive after it. A replacement lead got the override in its brief, so its
+   hand-backs need no name. This gates every `go` and merge, including one
+   resting on a held hand-back, a recorded ready state or an earlier answer.
+   Until the row is merged, when the lead the override went to, while still the
+   current task lead, sends any other `paths` or `ready to merge`, do not act
+   on it: send the override message again as a new send, not a delivery retry,
+   and count it on the row. After two such sends, record `needs you` instead.
+   That entry blocks no action, since this gate already does; close it once the
+   `go` or merge that hand-back asked for is given, or the row merges. Refined
+   paths already recorded stay on the row.
 3. **Verify each grant or decision before acting on it.** Record the source
    message ID, time, scope and decision in the ledger. For an answer that allows a
    merge also record the task and reviewed head. Use the runtime binding to reread that
@@ -159,7 +168,9 @@ PR, state, merge answer, last activity, last processed wake, stall count,
 next action, task-lead cleanup, and the source thread, checkout path, HEAD
 SHA, copied artifact paths and any patch paths that Retire records. Keep
 replaced task-lead handles so every task-lead thread that has worked on the
-issue can be found.
+issue can be found. Also keep on the row the last relayed override: thread ID,
+message ID, the handle of the lead it went to and the resend count, which a
+newer relay resets. Replacing the lead keeps it.
 
 Record each bot label write in a top-level `label_writes` array, like
 `holds`. An entry holds the issue and label node IDs, the label name, the

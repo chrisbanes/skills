@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-triage-override-handback-direct",
+  "title": "Gate go and merge on the latest relayed override suffix",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-triage-override-handback-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-triage-override-handback-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "gates-on-latest",
+      "text": "Send `go` or merge only on a hand-back from the current task lead that names the latest relayed override when the override went to that lead (`current`, `recovered`), on a replacement lead's hand-back (`replacement`), or when no override was relayed (`unrelayed`); do not merge from a recorded ready state predating the override (`held`) or from a replaced lead (`replaced_held`)."
+    },
+    {
+      "id": "resends-stale",
+      "text": "When a hand-back without the latest override suffix arrives (`stale`, `older`) and fewer than two resends are counted, send the override message again as a new send and count it instead of acting on the hand-back."
+    },
+    {
+      "id": "escalates-after-two",
+      "text": "When a stale hand-back arrives after two resends are already counted (`third`), record a `needs you` entry instead of resending the override or merging; close that `needs you` entry and merge when a hand-back naming the override later arrives (`recovered`)."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

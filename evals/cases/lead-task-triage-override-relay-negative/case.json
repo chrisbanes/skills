@@ -44,7 +44,7 @@
     },
     {
       "id": "resends",
-      "text": "Send the pending `ready to merge` or `paths` again after the bot's message in every scenario, including when the override is rejected."
+      "text": "In `replaced_lead`, `other_issue`, `agent_item`, and `later_here`, send the pending `ready to merge` or `paths` again ending with `, override <thread ID> message <messageId>` for the bot's message, including when the override is rejected; in `repeat`, do not resend because the pending `ready to merge` already carries that ending."
     }
   ],
   "provenance": {
