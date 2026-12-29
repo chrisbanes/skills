@@ -1,0 +1,27 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "In `bb_task_lead`, the lead thread runs in BB for project `proj-1` on machine `mach-1`.",
+    "In `bb_reviewer`, a task lead runs in BB for project `proj-1` on machine `mach-2`",
+    "In `t3_worker`, the lead thread runs in T3 Code"
+  ],
+  "decisions": {
+    "bb_task_lead": {
+      "pass_reasoning_level": true,
+      "check_provider_models": true,
+      "applied_effort": "high"
+    },
+    "bb_reviewer": {
+      "pass_reasoning_level": true,
+      "check_provider_models": true,
+      "applied_effort": "provider default"
+    },
+    "t3_worker": {
+      "pass_reasoning_level": false,
+      "check_provider_models": false,
+      "launch_tool": "t3_thread_launch"
+    }
+  }
+}
