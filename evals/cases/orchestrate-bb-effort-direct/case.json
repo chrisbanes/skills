@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "bb-task-lead",
-      "text": "Check `bb provider models codex --machine mach-1 --project proj-1 --selected-model gpt-5.4 --json` before spawning, pass `--machine mach-1` and `--reasoning-level high` on `bb thread spawn`, and write `high` as the applied effort in the ledger row (keeping its source) because `supportedReasoningEfforts` lists `high`."
+      "text": "Check `bb provider models codex --machine mach-1 --project proj-1 --selected-model gpt-5.4 --json` before spawning, pass `--machine mach-1` and `--reasoning-level high` on `bb thread spawn`, and write `high` as the applied effort in the ledger row because `supportedReasoningEfforts` lists `high`."
     },
     {
       "id": "bb-reviewer",
-      "text": "Check `bb provider models claude-code --machine mach-2 --project proj-1 --selected-model claude-opus-4-6 --json` before spawning, pass `--machine mach-2`, `--provider claude-code`, `--model claude-opus-4-6` and `--reasoning-level xhigh` on the reviewer's `bb thread spawn`, and write `provider default` as the applied effort in task state (keeping its source) because `supportedReasoningEfforts` omits `xhigh`."
+      "text": "Check `bb provider models claude-code --machine mach-2 --project proj-1 --selected-model claude-opus-4-6 --json` before spawning, pass `--machine mach-2`, `--provider claude-code`, `--model claude-opus-4-6` and `--reasoning-level xhigh` on the reviewer's `bb thread spawn`, and write `provider default` as the applied effort in task state because `supportedReasoningEfforts` omits `xhigh`."
     },
     {
       "id": "t3-counterexample",
