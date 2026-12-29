@@ -2,7 +2,11 @@
 
 Replace a lead only on the user's direction, and change nothing until every
 check that can fail has passed. Triggered by `take over from <thread id>`,
-carried as skill arguments. The model switch, mode preflight and wake move use
+carried as skill arguments. If `<thread id>` is a coordinator thread (titled
+exactly `🗂️ Coordinator` or `⏹️ Coordinator`), refuse and move no ledger,
+because coordinators own no ledger and are replaced by stopping the old thread
+and starting a new one (a stopped repository lead thread keeps its existing
+handling here). The model switch, mode preflight and wake move use
 T3 tools. On BB, skip steps 2 and 4 and read threads using [BB Rebuild](../bb.md#rebuild) and [Authority](../bb.md#authority). Nothing changes on any binding before step
 3. If the old bot has enabled automations, post their IDs in this thread, then pause them under step 3's lock, right before
 the transfer write, through [BB Schedule](../bb-operations.md#schedule) (`bb automation pause`). If step 3 then stops, re-enable only those
@@ -83,7 +87,9 @@ the new provider and model by reading the thread again and report any mismatch.
    ledger `notes` entry and a repository-scope `needs you` entry
    ([ledger-gates step 4](ledger-gates.md)). Never backfill it. Then transfer
    ownership to this thread, append `lead_history` with step 1's verified
-   authority and invalidate prior answers that allow a merge, per
+   authority, invalidate prior answers that allow a merge, and delete all
+   `coordinators` records and close their confirmation questions (the new lead
+   asks again per [coordinator answers rule 3](coordinator-answers.md)), per
    [ledger-gates step 3](ledger-gates.md). Release the lock
    after that atomic write, so a stop or wait in steps 4 to 6 never defers
    other wakes. Before each later mutation, re-take the lock and verify the

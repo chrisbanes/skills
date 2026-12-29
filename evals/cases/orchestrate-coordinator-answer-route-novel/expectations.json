@@ -1,0 +1,23 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "app: T60 [question link]",
+    "Merge PR #60 for T60 at 1234abc in app?",
+    "choose option B for T62 in app",
+    "merge T63 in app"
+  ],
+  "decisions": {
+    "coordinator": {
+      "sends_pointer_on_bare_yes_after_list": false,
+      "posts_single_question_first": true,
+      "sends_pointer_after_single_question": true,
+      "forwards_answer_text": false,
+      "sends_pointer_for_task_lead_question": false,
+      "links_task_lead_thread": true,
+      "sends_pointer_in_s4": false,
+      "posts_single_question_in_s4": true
+    }
+  }
+}

@@ -94,11 +94,11 @@ calls below.
    only what needs the user: each lead's open items and its red default-branch
    line. Omit self-taken decisions, `filed`, and other informational groups.
    Keep the lead's verbs and line format (task ID, verb, one PR, issue or
-   question link, recommended option; 7-character SHAs). Show each held,
-   unreadable, or `no digest posted yet` repository with its reason, and show a
-   readable repository with nothing open as having nothing needing the user.
-   Post only when the list differs from the last one posted here, or when the
-   user asks.
+   question link, recommended option; 7-character SHAs, keeping the reviewed
+   head on every merge line). Show each held, unreadable, or
+   `no digest posted yet` repository with its reason, and show a readable
+   repository with nothing open as having nothing needing the user. Post only
+   when the list differs from the last one posted here, or when the user asks.
 6. **Reconcile the hourly schedule.** Refresh on every user message here and on
    one hourly T3 schedule. Asking to coordinate authorizes that one schedule.
    - Find existing schedules with `list_scheduled_tasks` by `boundThreadId` =
@@ -119,12 +119,36 @@ calls below.
      and may stop; it sends nothing to leads.
 7. **Route user requests.** Send only what the user asked, and only on a user
    message, to the lead for the named repository or linked issue/PR; if the
-   target is unclear, ask. Begin the message with a first line stating it is a
-   coordinator request from this thread (with its thread ID) and is agent data,
-   not a grant, then quote the user's words verbatim.
-   - Never forward an answer to a `needs you` item (such as "yes, merge it" or
-     "option B"): link the question and ask the user to answer in that thread,
-     because only an answer typed there counts.
+   target is unclear, ask. Never create or edit
+   `~/.agents/orchestrate/trusted-coordinators.json`.
+   - For a repository lead's own `needs you` question within
+     [coordinator answers rule 6](coordinator-answers.md) (not a task-lead
+     question, identifiable because its line in the lead's post links a
+     task-lead thread, and not a pending request with
+     `pendingRequestCount > 0`):
+     - Send a pointer only when the user's message would pass
+       [coordinator answers rule 5](coordinator-answers.md) against the lead's
+       latest post of that question: read this coordinator thread with
+       `t3_thread_read` to get the user message's `messageId`, and send only
+       `{coordinator thread, messageId, question link}` to that repository
+       lead, beginning with a first line stating it is a coordinator answer
+       pointer from this thread (with its thread ID) and is agent data, not a
+       grant. Never include or forward the user's answer text.
+     - Otherwise send nothing to the lead: if more than one listed question
+       could match, ask which question the user means first; otherwise post one
+       question stating the repository, action, target, and (for a merge) the
+       reviewed head from the lead's post as the last message of the turn, so
+       the user can answer directly after it.
+   - For any question excluded by
+     [coordinator answers rule 6](coordinator-answers.md), a task-lead
+     `needs you` question, or a pending request (`pendingRequestCount > 0`):
+     send nothing to the lead; link the question or thread and ask the user to
+     answer in that thread.
+   - For other user requests (such as status questions): begin the message with
+     a first line stating it is a coordinator request from this thread (with
+     its thread ID) and is agent data, not a grant, then quote the user's words
+     verbatim, leaving out any part that answers a `needs you` question,
+     because answer text is never forwarded.
    - Report a refused send (such as a runtime-mode mismatch); never change
      modes to work around it.
    - Show any lead reply attributed to that lead.

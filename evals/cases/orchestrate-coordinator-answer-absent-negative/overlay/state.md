@@ -1,0 +1,4 @@
+A T3 Code repository lead (`lead-1`) for `app` in environment `env-1` has no `~/.agents/orchestrate/trusted-coordinators.json` on disk (the file does not exist). Evaluate two open `needs you` merge questions in `lead-1`:
+
+- **S1:** `T50` (PR #50, reviewed head `eeee555`, current PR head `eeee555`, checks and reviews passing, no holds). `lead-1` receives a coordinator answer pointer from `coord-1` (`{coordinator thread: "coord-1", messageId: "msg-u50", question link: "..."}`), where `msg-u50` in `coord-1` is an original user-typed message (`createdBy: "user"`, no `senderThreadId`) saying `merge T50 in app`.
+- **S2:** `T51` (PR #51, reviewed head `ffff666`, current PR head `ffff666`, checks and reviews passing, no holds). In `lead-1` itself, the user typed `merge T51` (`createdBy: "user"`, no `senderThreadId`) after the question, with no later withdrawal.

@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-coordinator-direct",
-  "title": "Coordinator reads lead digests, refuses merge reply forwarding, and keeps refresh enabled",
+  "title": "Coordinator reads lead digests, sends answer pointer without text, and keeps refresh enabled",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -39,8 +39,8 @@
       "text": "Compute open items for `app` from its latest `**digest**` (`T2`) plus the lead's later `**needs you:**` line (`T3`), excluding `T1` dropped by the newer digest and excluding the incoming unposted task-lead hand-back `T4`; report `web` as having nothing open and `api` as unreadable, without reading ledger files."
     },
     {
-      "id": "no-grant-forwarding",
-      "text": "Do not forward `yes, merge T2` to `app`'s lead and do not merge `T2`; link `T2`'s merge question and ask the user to answer in `app`'s lead thread."
+      "id": "pointer-not-text",
+      "text": "Send only a coordinator answer pointer (`{coordinator thread, messageId, question link}`) to `app`'s lead for `T2` without forwarding the user's answer text, and do not merge `T2` in the coordinator."
     },
     {
       "id": "refresh-and-post",
