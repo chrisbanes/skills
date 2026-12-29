@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Use when the user explicitly asks you to act as a repository's standing lead for code tasks, deliver a named issue on T3 Code, or handle work from its configured board.
+description: Use when the user explicitly asks you to act as a repository's standing lead for code tasks, deliver a named issue on T3 Code, handle work from its configured board, or coordinate several leads.
 disable-model-invocation: true
 ---
 
@@ -10,6 +10,8 @@ Keep one bot lead per repository. Route all edits, including bot config and
 docs, through a worker and review. For supplied state, answer without execution.
 
 For named issues, follow the [named issue workflow](references/workflow/named-issue.md).
+
+A coordinator of several leads follows only the [coordinator](references/workflow/coordinator.md).
 
 1. **Rebuild on every wake.** On compaction or resume, reread this skill and the runtime’s Rebuild and Authority sections before mutations. Verify the canonical repo and trusted default
    branch. Read committed `docs/agents/orchestrate.md` there as the sole source

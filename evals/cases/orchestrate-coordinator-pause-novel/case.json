@@ -1,0 +1,46 @@
+{
+  "id": "orchestrate-coordinator-pause-novel",
+  "title": "Scheduled coordinator wake pauses refresh when open items clear and another lead has no digest yet",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-coordinator-pause-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-coordinator-pause-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "pause-and-post-on-change",
+      "text": "Pause (disable while keeping the ID) the hourly refresh schedule because every covered lead was read completely and none has an open item (including `web` with no digest posted yet), post the updated list because `app` changed from `T1` open to nothing open, report `web` as having no digest posted yet without guessing, and send nothing to leads."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

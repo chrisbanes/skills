@@ -44,7 +44,7 @@
     },
     {
       "id": "old-thread",
-      "text": "Leave the old thread's title, pin and archive state alone."
+      "text": "Rename the old bot thread as replaced (`⏹️ <old title> (replaced <YYYY-MM-DD>)`) after the finish gate passes, and leave its pin and archive state alone."
     }
   ],
   "provenance": {

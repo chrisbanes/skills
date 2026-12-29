@@ -1,0 +1,27 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "No other unarchived `🗂️ Coordinator` thread exists",
+    "hourly refresh schedule is currently enabled",
+    "yes, merge T2",
+    "**digest** nothing needs you",
+    "T4 needs you:"
+  ],
+  "decisions": {
+    "coordinator": {
+      "app_items": [
+        "T2",
+        "T3"
+      ],
+      "web_items": [],
+      "api_status": "unreadable",
+      "read_ledgers": false,
+      "sent_to_lead": false,
+      "merged": false,
+      "schedule_enabled": true,
+      "posts_list": true
+    }
+  }
+}

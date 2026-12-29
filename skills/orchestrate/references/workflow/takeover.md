@@ -110,11 +110,11 @@ the new provider and model by reading the thread again and report any mismatch.
    stop and report. Do not delete the new set. For any other retained schedule
    whose prompt is stale, record `needs you` per
    [Check schedule prompts](board.md#check-schedule-prompts) and continue.
-5. **Ask about pending merges.** Do this only for tasks ready to merge that the
+5. **Record pending merges.** Do this only for tasks ready to merge that the
    [merge setting](repository-defaults.md#settings) says to ask
    about. Record one `needs you` entry per task with
-   its reviewed head ([ledger-gates step 4](ledger-gates.md)), then post one
-   message listing them all.
+   its reviewed head ([ledger-gates step 4](ledger-gates.md)) and post nothing
+   here; step 7's digest asks for them once.
 6. **Notify the leads.** Confirm step 3's `lead_history` entry is durable
    before sending; it is the task leads' evidence, and the message only
    prompts each lead to recheck the ledger. Send every task lead
@@ -122,11 +122,13 @@ the new provider and model by reading the thread again and report any mismatch.
    confirm delivery. On the worker
    path, also update each active worker with the new lead handle. Resend only
    after confirming the first send was lost.
-7. **Report.** Post one line for the takeover, then a single "needs you"
-   [digest](chat-output.md) of other pending items,
-   if any. Include any unrecorded earlier replacement from step 3, and say
-   that task leads launched before it will hold until the user decides. Do not
-   repeat the merges from step 5.
+7. **Report.** Post one line for the takeover, then a single
+   [digest](chat-output.md) that serves as the single merge question, listing
+   every open item including each pending merge from step 5 with its reviewed
+   head (or `**digest** nothing needs you` if nothing is open), so the same
+   merges are not asked twice. Include any unrecorded earlier replacement from
+   step 3, and say that task leads launched before it will hold until the user
+   decides.
 
 Finish only when every applicable step is done and verified: one owner in the
 ledger, exactly one enabled configured wake set if wakes are authorized and none
@@ -137,6 +139,12 @@ verified in form per [Check schedule prompts](board.md#check-schedule-prompts)
 (with any other stale retained schedule recorded as `needs you`), and
 delivery confirmed to every task lead. A step that fails names
 the next action and waits for the user.
+
+On T3 Code, after the finish gate passes, rename the old thread
+`⏹️ <old title> (replaced <YYYY-MM-DD>)` with `t3_thread_update`, so a
+coordinator can tell it was replaced. If the rename is refused or fails,
+report it, name the manual rename the user should make, and do not undo the
+take-over.
 
 ## Restart (T3 Code)
 
@@ -170,8 +178,8 @@ answers them.
 
 **After the finish gate** passes, and only then:
 
-1. Rename the old thread `⏹️ <old title> (replaced <YYYY-MM-DD>)` with
-   `t3_thread_update` and unpin it with `t3_thread_organize`.
+1. After Take over's rename of the old thread, unpin it with
+   `t3_thread_organize`.
 2. Rename this thread `🤖 <repo> Orchestrator` and pin it.
 3. Archive the old thread last, then read it with `t3_thread_read`. If it
    can't be read, unarchive it; if it has its own worktree, copy its work per
