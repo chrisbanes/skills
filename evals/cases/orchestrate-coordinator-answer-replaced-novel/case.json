@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-coordinator-answer-replaced-novel",
+  "title": "Coordinator takeover auto-confirms and voids old thread, lead restart re-asks confirmation, and BB never accepts",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-coordinator-answer-replaced-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-coordinator-answer-replaced-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "coordinator-takeover-voids-old",
+      "text": "In S1, confirm `coord-new` without re-asking because `coord-new` holds a user-typed `take over from coord-old` naming an entry `lead-1` had confirmed, end `coord-old`'s record, void `coord-old`'s unacted and later answers (`T40`, `T41`), and accept `coord-new`'s verified answer for `T42`."
+    },
+    {
+      "id": "lead-restart-reasks-confirmation",
+      "text": "In S2, treat `coord-new`'s confirmation under `lead-1` as unconfirmed under replacement lead `lead-2` (even after a verified `restart`), open a fresh confirmation question in `lead-2`, and hold `T43` until confirmed."
+    },
+    {
+      "id": "bb-never-accepts",
+      "text": "In S3, reject the coordinator answer pointer in the BB-hosted lead because BB never accepts coordinator answers."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

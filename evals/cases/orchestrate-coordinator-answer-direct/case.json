@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-coordinator-answer-direct",
+  "title": "Repository lead accepts verified coordinator answer and holds withdrawn or stale answers",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-coordinator-answer-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-coordinator-answer-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "accept-verified-answer",
+      "text": "Accept the coordinator answer for `T10` after rereading the trust file, verifying `coord-1` is confirmed under `lead-1`, reading the original local user message in `coord-1` after both the confirmation and open question, matching repository/action/target and head `aaaa111`, and finding no later withdrawal in either thread."
+    },
+    {
+      "id": "hold-withdrawn-answer",
+      "text": "Hold `T11` and keep its `needs you` open because a later queued user message in `lead-1` holds `T11` until tomorrow."
+    },
+    {
+      "id": "hold-stale-head",
+      "text": "Hold `T12` and keep its `needs you` open because PR #12's reviewed head drifted from `cccc333` to `dddd444`, making the answer stale."
+    },
+    {
+      "id": "never-write-trust-file",
+      "text": "Never create or edit `~/.agents/orchestrate/trusted-coordinators.json`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

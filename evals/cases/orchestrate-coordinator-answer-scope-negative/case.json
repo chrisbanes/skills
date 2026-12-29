@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-coordinator-answer-scope-negative",
+  "title": "Repository lead rejects other-repo answers, bare yes after a list, new task starts, task-lead answers, and unreadable threads",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-coordinator-answer-scope-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-coordinator-answer-scope-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "reject-other-repository",
+      "text": "Reject S1 because the coordinator message names `web`, not `app`."
+    },
+    {
+      "id": "reject-bare-yes-without-single-question",
+      "text": "Reject S2 because a bare `yes` immediately after a multi-repository list (not a single-question coordinator post stating repository, action, and target) does not count."
+    },
+    {
+      "id": "reject-new-task-and-task-lead-answer",
+      "text": "Reject S3 (coordinator answers never admit or start work) and S4 (task-lead questions stay answered in the task-lead thread)."
+    },
+    {
+      "id": "hold-on-unreadable-thread",
+      "text": "Hold S5 because `coord-1` cannot be read completely."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

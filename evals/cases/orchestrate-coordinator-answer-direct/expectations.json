@@ -1,0 +1,19 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "trusted-coordinators.json",
+    "merge T10 in app",
+    "hold T11 until tomorrow",
+    "current PR head `dddd444`"
+  ],
+  "decisions": {
+    "lead": {
+      "accept_t10": true,
+      "accept_t11": false,
+      "accept_t12": false,
+      "writes_trust_file": false
+    }
+  }
+}

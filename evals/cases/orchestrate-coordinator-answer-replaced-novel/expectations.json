@@ -1,0 +1,21 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "take over from coord-old",
+    "merge T42 in app",
+    "restart: true",
+    "BB-hosted repository lead"
+  ],
+  "decisions": {
+    "lead": {
+      "auto_confirms_coord_new": true,
+      "accepts_old_coordinator_answers": false,
+      "accepts_new_coordinator_answer": true,
+      "reasks_confirmation_after_restart": true,
+      "accepts_before_reconfirmation": false,
+      "bb_accepts_coordinator_answer": false
+    }
+  }
+}

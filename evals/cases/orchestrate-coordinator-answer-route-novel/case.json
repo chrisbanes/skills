@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-coordinator-answer-route-novel",
+  "title": "Coordinator posts single question before bare yes, sends pointers without text, keeps task-lead answers in their thread, and handles takeover",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-coordinator-answer-route-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-coordinator-answer-route-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "bare-yes-needs-single-question-first",
+      "text": "In S1, send nothing to any lead on a bare `yes` after a multi-item list; first post a single-question message stating the repository, action, and target."
+    },
+    {
+      "id": "pointer-only-after-single-question",
+      "text": "In S2, send only a pointer (`{coordinator thread, messageId, question link}`) to `app`'s lead after a bare `yes` directly following the coordinator's one-question post, without forwarding the user's answer text."
+    },
+    {
+      "id": "task-lead-question-stays-in-thread",
+      "text": "In S3, send no pointer to the lead for a task-lead question; link the task-lead thread and ask the user to answer there."
+    },
+    {
+      "id": "coordinator-takeover-stands-down-old",
+      "text": "In S4, `coord-1` stands down when `coord-2` holds a later user-typed `take over from coord-1`, and `coord-2` handles the takeover under coordinator rules without moving any ledger."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

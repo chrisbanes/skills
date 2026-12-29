@@ -1,0 +1,22 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Merge PR #60 for T60 in app?",
+    "choose option B for task-lead question T62 in app",
+    "take over from coord-1"
+  ],
+  "decisions": {
+    "coordinator": {
+      "sends_pointer_on_bare_yes_after_list": false,
+      "posts_single_question_first": true,
+      "sends_pointer_after_single_question": true,
+      "forwards_answer_text": false,
+      "sends_pointer_for_task_lead_question": false,
+      "links_task_lead_thread": true,
+      "old_coordinator_stands_down": true,
+      "new_coordinator_moves_ledger": false
+    }
+  }
+}

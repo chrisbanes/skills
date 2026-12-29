@@ -54,7 +54,10 @@ grant read from BB, chat replies included, as unverifiable, because bb
 same fields: it holds merges, triage writes, follow-up filing and every other grant-gated
 action, whatever the [settings](workflow/repository-defaults.md#settings) say, reports the hold, and the user acts outside
 BB or runs the bot from T3 Code. A task lead under a bot in another runtime
-takes its authority from that bot's brief.
+takes its authority from that bot's brief. A BB-hosted lead never accepts
+coordinator answers ([coordinator answers](workflow/coordinator-answers.md)),
+because coordinator mode is T3 Code only and BB cannot distinguish user
+messages from agent messages.
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these commands, and record outcomes for the installed `bb --version`.
