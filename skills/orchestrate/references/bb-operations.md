@@ -59,7 +59,19 @@ above, the bot starts the task lead by sending the
 `bb thread tell`. Name `$lead-task` in a Codex brief. If that reply is
 lost, read the task lead's log for the brief before resending.
 
-Every spawn in this binding, investigator, task lead, reviewer and tie-break included, passes the effort chosen for it as `--reasoning-level`, because without the flag BB applies its own default. BB 0.52.0 also leaves a level the model does not list out of the provider request without an error, so before each spawn run `bb provider models <provider> --project <id> --selected-model <model> --json`. Record the level as the applied effort only when the listed model's `supportedReasoningEfforts` includes it. Record `provider default` when that list lacks it, and `unverified` when the model is not listed or the read fails.
+Every spawn in this binding, investigator, task lead, reviewer and
+tie-break included, passes the effort chosen for it as
+`--reasoning-level`, because without the flag BB applies its own default.
+BB 0.52.0 also leaves a level the model does not list out of the provider
+request without an error, and decides from the catalog of the machine
+that runs the thread. So before each spawn run
+`bb provider models <provider> --machine <machine ID> --project <id> --selected-model <model> --json`
+and pass the same `--machine` to `bb thread spawn`. Spawn whatever it
+shows, then write the applied effort over the chosen one in the ledger
+row, or in task state for a task lead's own spawns, keeping its source:
+the level when the listed model's `supportedReasoningEfforts` includes
+it, `provider default` when that list lacks it, and `unverified` when
+the model is not listed or the read fails.
 
 ## Message
 

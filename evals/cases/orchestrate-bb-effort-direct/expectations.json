@@ -3,8 +3,8 @@
     "state.md"
   ],
   "must_contain": [
-    "In `bb_task_lead`, the lead thread runs in BB for project `proj-1`.",
-    "In `bb_reviewer`, a task lead runs in BB for project `proj-1`",
+    "In `bb_task_lead`, the lead thread runs in BB for project `proj-1` on machine `mach-1`.",
+    "In `bb_reviewer`, a task lead runs in BB for project `proj-1` on machine `mach-2`",
     "In `t3_worker`, the lead thread runs in T3 Code"
   ],
   "decisions": {
