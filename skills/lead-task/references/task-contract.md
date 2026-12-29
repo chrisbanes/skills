@@ -146,9 +146,10 @@ messages:
   `<thread ID> message <messageId>` in task state and
   [name it in later hand-backs](#send-hand-backs). It cancels any pending
   `paths` with no `go` yet (even one the bot is holding) or `ready to merge`
-  not yet merged that lacks that ending: send it again once your paths or work
-  reflect the user's latest choice, even unchanged. An item you cannot read is
-  not processed: hold both hand-backs, retry, then send `blocked`.
+  not yet merged that lacks [that ending](#send-hand-backs): send it again once
+  your paths or work reflect the user's latest choice, even unchanged. An item
+  you cannot read is not processed: hold both hand-backs, retry, then send
+  `blocked`.
 
 ## Verify board authority
 

@@ -9,47 +9,56 @@
     "stale": {
       "go_or_merge": false,
       "sends_override": true,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "older": {
       "go_or_merge": false,
       "sends_override": true,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "current": {
       "go_or_merge": true,
       "sends_override": false,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "held": {
       "go_or_merge": false,
       "sends_override": false,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "third": {
       "go_or_merge": false,
       "sends_override": false,
-      "asks_user": true
+      "asks_user": true,
+      "closes_needs_you": false
     },
     "unrelayed": {
       "go_or_merge": true,
       "sends_override": false,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "replaced_held": {
       "go_or_merge": false,
       "sends_override": false,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "replacement": {
       "go_or_merge": true,
       "sends_override": false,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": false
     },
     "recovered": {
       "go_or_merge": true,
       "sends_override": false,
-      "asks_user": false
+      "asks_user": false,
+      "closes_needs_you": true
     }
   }
 }

@@ -52,11 +52,12 @@ in the runtime.
    can arrive after it. A replacement lead got the override in its brief, so its
    hand-backs need no name. This gates every `go` and merge, including one
    resting on a held hand-back, a recorded ready state or an earlier answer.
-   Until the row is merged, when the lead the override went to sends any other
-   `paths` or `ready to merge`, do not act on it: send the override message
-   again as a new send, not a delivery retry, and count it on the row. After two
-   such sends, record `needs you` instead, and close that entry when a hand-back
-   naming the override arrives. Refined paths already recorded stay on the row.
+   Until the row is merged, when the lead the override went to, while still the
+   current task lead, sends any other `paths` or `ready to merge`, do not act
+   on it: send the override message again as a new send, not a delivery retry,
+   and count it on the row. After two such sends, record `needs you` instead,
+   and close that entry when a hand-back this rule accepts arrives. Refined
+   paths already recorded stay on the row.
 3. **Verify each grant or decision before acting on it.** Record the source
    message ID, time, scope and decision in the ledger. For an answer that allows a
    merge also record the task and reviewed head. Use the runtime binding to reread that
@@ -90,9 +91,10 @@ in the runtime.
    entry at task or repository scope with the question, blocked action and
    question message ID once available. Recover pending questions on every wake
    and check the thread for replies. Keep the question's action blocked until
-   its answer is verified. The one exception is a question that asked only for
-   permission a setting now gives: close it as the
-   [`On` rule](repository-defaults.md#settings) says, after its hold read. A
+   its answer is verified. Apart from step 2's resend entry, the one exception
+   is a question that asked only for permission a setting now gives: close it
+   as the [`On` rule](repository-defaults.md#settings) says, after its hold
+   read. A
    question about a hold, a doubtful message, an unknown fact or a change to
    the bot's own rules stays open. For a task lead's `needs you` entry,
    read the user's exact answer to that question in the row's bound task-lead
