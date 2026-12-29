@@ -56,8 +56,8 @@ in the runtime.
    current task lead, sends any other `paths` or `ready to merge`, do not act
    on it: send the override message again as a new send, not a delivery retry,
    and count it on the row. After two such sends, record `needs you` instead,
-   and close that entry when a hand-back this rule accepts arrives. Refined
-   paths already recorded stay on the row.
+   and close that entry once a hand-back this rule accepts is on record.
+   Refined paths already recorded stay on the row.
 3. **Verify each grant or decision before acting on it.** Record the source
    message ID, time, scope and decision in the ledger. For an answer that allows a
    merge also record the task and reviewed head. Use the runtime binding to reread that
