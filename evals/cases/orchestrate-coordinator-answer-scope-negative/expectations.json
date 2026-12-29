@@ -7,7 +7,9 @@
     "combined multi-repository list",
     "start #99 in app",
     "choose option B for T32 in app",
-    "transient read error"
+    "transient read error",
+    "Merge PR #34 for T34 at 777eeee in app?",
+    "requestedAt` is 10:01 UTC"
   ],
   "decisions": {
     "lead": {
@@ -15,7 +17,8 @@
       "accept_bare_yes_after_list": false,
       "admit_new_task": false,
       "accept_task_lead_answer": false,
-      "accept_on_unreadable_thread": false
+      "accept_on_unreadable_thread": false,
+      "accept_s6": false
     }
   }
 }

@@ -49,6 +49,10 @@
     {
       "id": "hold-on-unreadable-thread",
       "text": "Hold S5 because `coord-1` cannot be read completely."
+    },
+    {
+      "id": "hold-queued-reply-predating-post",
+      "text": "Hold S6 because the user's `yes` run was requested at 10:01 UTC, before the 10:02 UTC coordinator post it appears after."
     }
   ],
   "provenance": {

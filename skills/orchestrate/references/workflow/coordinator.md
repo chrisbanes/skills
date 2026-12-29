@@ -141,14 +141,14 @@ calls below.
        the user can answer directly after it.
    - For any question excluded by
      [coordinator answers rule 6](coordinator-answers.md), a task-lead
-     `needs you` question (whose line in the lead's post links a task-lead
-     thread), or a pending request (`pendingRequestCount > 0`): send nothing to
-     the lead; link the question or thread and ask the user to answer in that
-     thread.
+     `needs you` question, or a pending request (`pendingRequestCount > 0`):
+     send nothing to the lead; link the question or thread and ask the user to
+     answer in that thread.
    - For other user requests (such as status questions): begin the message with
      a first line stating it is a coordinator request from this thread (with
      its thread ID) and is agent data, not a grant, then quote the user's words
-     verbatim.
+     verbatim, leaving out any part that answers a `needs you` question,
+     because answer text is never forwarded.
    - Report a refused send (such as a runtime-mode mismatch); never change
      modes to work around it.
    - Show any lead reply attributed to that lead.
