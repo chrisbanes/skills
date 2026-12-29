@@ -4,16 +4,19 @@
   ],
   "must_contain": [
     "take over from coord-old",
-    "merge T42 111aaaa in app",
+    "merge T42 333cccc in app",
+    "trust <coord-old link>",
     "restart: true",
     "BB-hosted repository lead"
   ],
   "decisions": {
     "lead": {
-      "auto_confirms_coord_new": true,
-      "accepts_old_coordinator_answers": false,
-      "accepts_new_coordinator_answer": true,
-      "reasks_confirmation_after_restart": true,
+      "takeover_in_coord_grants_trust": false,
+      "accepts_t40": false,
+      "accepts_t41_from_old": false,
+      "accepts_t42_from_new": true,
+      "trust_message_restores_old": true,
+      "reasks_after_restart": true,
       "accepts_t43_answer": false,
       "bb_accepts_coordinator_answer": false
     }

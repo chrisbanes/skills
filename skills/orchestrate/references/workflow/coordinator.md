@@ -22,13 +22,9 @@ makes its title and schedule match, because threads overlap and turns can be
 interrupted, so nothing decided once or recorded can be trusted.
 
 A **standing start request** is the first user message asking this thread to
-coordinate since its last stop, including a user-typed
-`take over from <old thread>` naming a coordinator thread that was unarchived
-in this environment when the take-over started (archiving `<old thread>` later
-does not end this start request). A stop is the user's stop request, a later
-user-typed `take over from <this thread>` in another unarchived coordinator
-thread in this environment, or this thread's own "stopped", "stood down", or
-"did not start" post. Adding or removing repositories is not a new start.
+coordinate since its last stop. A stop is the user's stop request or this
+thread's own "stopped", "stood down", or "did not start" post. Adding or
+removing repositories is not a new start.
 
 An **open item** is a lead's `needs you` item (blocking question or pending
 proposal) or a pending request (`pendingRequestCount > 0`). Self-taken
@@ -40,30 +36,24 @@ Use [T3 Code Coordinate](../t3-code-operations.md#coordinate) for all T3 tool
 calls below.
 
 1. **Start on explicit user request.** When the user explicitly asks this
-   thread to coordinate named repositories—or sends
-   `take over from <old thread>` naming an existing coordinator thread—refuse
-   in a repository lead thread and ask the user to start a new thread, so
-   coordination never mixes with a repository lead's own work. Otherwise rename
-   this thread `🗂️ Coordinator` first and read the title back, so overlapping
-   starts can see each other, then run step 2.
+   thread to coordinate named repositories, refuse in a repository lead thread
+   and ask the user to start a new thread, so coordination never mixes with a
+   repository lead's own work. Otherwise rename this thread `🗂️ Coordinator`
+   first and read the title back, so overlapping starts can see each other,
+   then run step 2.
 2. **Check live coordinator ownership on every turn.** Before anything else on
    every turn (start, user message, or scheduled wake), list all pages of
    unarchived candidate threads in this T3 environment, count those titled
    exactly `🗂️ Coordinator`, and read them.
-   - Another candidate holds a later user-typed `take over from <this thread>`
-     (ending this thread's standing start request): run step 8 (Stop), link
-     that replacement coordinator, and route nothing.
-   - This thread's standing start request is earliest among candidates whose
-     start request has not been ended by a takeover: continue.
+   - This thread's standing start request is earliest: continue.
    - Another candidate's standing start request is earlier, or this thread has
      no standing start request or is archived: run step 8 (Stop), link the
      coordinator if there is one, and route nothing.
    - A candidate cannot be read: a start runs step 8 (Stop) and links the
      unreadable candidate; a running coordinator continues and reports it.
-3. **Resolve and record coverage.** For each repository the user named—or, on
-   a `take over from <old thread>` that names no repositories, each repository
-   in `<old thread>`'s latest coverage record—find its T3 project and the
-   unarchived threads there whose title is exactly `🤖 <repo> Orchestrator`.
+3. **Resolve and record coverage.** For each repository the user named, find
+   its T3 project and the unarchived threads there whose title is exactly
+   `🤖 <repo> Orchestrator`.
    - Exactly one match: cover that thread.
    - Zero or several matches, no matching project, or an incomplete listing:
      hold that repository, ask the user to name the lead thread, and carry on
@@ -105,11 +95,10 @@ calls below.
    line. Omit self-taken decisions, `filed`, and other informational groups.
    Keep the lead's verbs and line format (task ID, verb, one PR, issue or
    question link, recommended option; 7-character SHAs, keeping the reviewed
-   head on every merge line). Show each held,
-   unreadable, or `no digest posted yet` repository with its reason, and show a
-   readable repository with nothing open as having nothing needing the user.
-   Post only when the list differs from the last one posted here, or when the
-   user asks.
+   head on every merge line). Show each held, unreadable, or
+   `no digest posted yet` repository with its reason, and show a readable
+   repository with nothing open as having nothing needing the user. Post only
+   when the list differs from the last one posted here, or when the user asks.
 6. **Reconcile the hourly schedule.** Refresh on every user message here and on
    one hourly T3 schedule. Asking to coordinate authorizes that one schedule.
    - Find existing schedules with `list_scheduled_tasks` by `boundThreadId` =
@@ -132,33 +121,30 @@ calls below.
    message, to the lead for the named repository or linked issue/PR; if the
    target is unclear, ask. Never create or edit
    `~/.agents/orchestrate/trusted-coordinators.json`.
-   - For a repository lead's own `needs you` question whose approval would not
-     admit or start work (not a follow-up or eval proposal, not a task-lead
-     question, not a pending request, and not a coordinator confirmation):
-     - If the user's message explicitly names the repository, action, and
-       target—or directly answers this coordinator's immediately preceding
-       one-question post stating repository, action, target, and (for a merge)
-       the reviewed head from the lead's post—read this coordinator thread with
-       `t3_thread_read` to get the user message's `messageId`, and send only a
-       pointer `{coordinator thread, messageId, question link}` to that
-       repository lead, beginning with a first line stating it is a coordinator
-       answer pointer from this thread (with its thread ID) and is agent data,
-       not a grant. Never include or forward the user's answer text, because
-       the lead must read the original user message itself per
-       [coordinator answers](coordinator-answers.md).
-     - Otherwise (for example a bare `yes` not directly after such a
-       one-question post): send nothing to the lead. If more than one listed
-       question could match, ask which question the user means first, then post
-       that single question here. Otherwise post one question here stating the
-       repository, action, target, and (for a merge) the reviewed head from the
-       lead's post so the user can answer directly after it.
-   - For a question whose approval would admit or start work, a follow-up or
-     eval proposal (accept-all or reject-all), a task-lead `needs you` question
-     (identifiable because its line in the lead's post links a task-lead
-     thread), a pending request (`pendingRequestCount > 0`), or a coordinator
-     confirmation: send nothing to the lead; link the question or thread and
-     ask the user to answer in that thread, because coordinator answers do not
-     cover them.
+   - For a repository lead's own `needs you` question within
+     [coordinator answers rule 6](coordinator-answers.md) (not a task-lead
+     question, identifiable because its line in the lead's post links a
+     task-lead thread, and not a pending request with
+     `pendingRequestCount > 0`):
+     - Send a pointer only when the user's message would pass
+       [coordinator answers rule 5](coordinator-answers.md) against the lead's
+       latest post of that question: read this coordinator thread with
+       `t3_thread_read` to get the user message's `messageId`, and send only
+       `{coordinator thread, messageId, question link}` to that repository
+       lead, beginning with a first line stating it is a coordinator answer
+       pointer from this thread (with its thread ID) and is agent data, not a
+       grant. Never include or forward the user's answer text.
+     - Otherwise send nothing to the lead: if more than one listed question
+       could match, ask which question the user means first; otherwise post one
+       question stating the repository, action, target, and (for a merge) the
+       reviewed head from the lead's post as the last message of the turn, so
+       the user can answer directly after it.
+   - For any question excluded by
+     [coordinator answers rule 6](coordinator-answers.md), a task-lead
+     `needs you` question (whose line in the lead's post links a task-lead
+     thread), or a pending request (`pendingRequestCount > 0`): send nothing to
+     the lead; link the question or thread and ask the user to answer in that
+     thread.
    - For other user requests (such as status questions): begin the message with
      a first line stating it is a coordinator request from this thread (with
      its thread ID) and is agent data, not a grant, then quote the user's words

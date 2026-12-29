@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-coordinator-answer-route-novel",
-  "title": "Coordinator posts single question before bare yes, sends pointers without text, keeps task-lead answers in their thread, and handles takeover",
+  "title": "Coordinator posts single question before bare yes or stale list post, sends pointers without text, and keeps task-lead answers in their thread",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "bare-yes-needs-single-question-first",
-      "text": "In S1, send nothing to any lead on a bare `yes` after a compact list line that does not state the action; first post a single-question message stating the repository, action, and target from `app`'s lead post."
+      "text": "In S1, send nothing to any lead on a bare `yes` after a compact list line that does not state the action; first post a single-question message stating the repository, action, target, and reviewed head from `app`'s lead post as the last message of the turn."
     },
     {
       "id": "pointer-only-after-single-question",
@@ -47,8 +47,8 @@
       "text": "In S3, send no pointer to the lead because the item's line links a task-lead thread; link the task-lead thread and ask the user to answer there."
     },
     {
-      "id": "coordinator-takeover-stands-down-old",
-      "text": "In S4, `coord-1` stands down when `coord-2` holds a later user-typed `take over from coord-1`, and `coord-2` handles the takeover under coordinator rules without moving any ledger."
+      "id": "stale-list-post-triggers-single-question",
+      "text": "In S4, send no pointer to `app`'s lead because the latest coordinator post for `T63` (10:00 UTC) predates the lead's current question (10:05 UTC) and the user's message omits the reviewed head; instead post the single question stating repository, action, target, and reviewed head as the last message of the turn."
     }
   ],
   "provenance": {

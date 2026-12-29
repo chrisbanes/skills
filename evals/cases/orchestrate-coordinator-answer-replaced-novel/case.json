@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-coordinator-answer-replaced-novel",
-  "title": "Coordinator takeover auto-confirms and voids old thread, lead restart re-asks confirmation, and BB never accepts",
+  "title": "Lead switches coordinator trust by user message in lead thread, re-asks after restart, and BB never accepts",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,12 +35,12 @@
   ],
   "rubric": [
     {
-      "id": "coordinator-takeover-voids-old",
-      "text": "In S1, confirm `coord-new` without re-asking because `coord-new` holds a user-typed `take over from coord-old` naming an entry `lead-1` had confirmed, end `coord-old`'s record, void `coord-old`'s unacted and later answers (`T40`, `T41`), and accept `coord-new`'s verified answer for `T42`."
+      "id": "coordinator-switch-in-lead-thread",
+      "text": "In S1, ignore `take over from coord-old` typed in `coord-new` and refuse `T40` before the user's yes in `lead-1`; after the 10:45 UTC yes in `lead-1`, mark `coord-new` trusted and end trust in `coord-old`, refuse `T41` from `coord-old`, accept `T42` from `coord-new`, and restore trust in `coord-old` (ending `coord-new`) on the 11:00 UTC `trust` message in `lead-1`."
     },
     {
-      "id": "lead-restart-reasks-confirmation",
-      "text": "In S2, treat `coord-new`'s confirmation under `lead-1` as unconfirmed under replacement lead `lead-2` (even after a verified `restart`), open a fresh confirmation question in `lead-2`, and hold `T43` until confirmed."
+      "id": "lead-restart-deletes-records-and-reasks",
+      "text": "In S2, delete all `coordinators` records on `restart`, open a fresh confirmation question in `lead-2`, and refuse `T43`."
     },
     {
       "id": "bb-never-accepts",

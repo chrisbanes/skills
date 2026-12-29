@@ -14,10 +14,7 @@ only for rows that stay in view; shared inventory listings still run.
 Rebuild with paginated `t3_thread_list` (include settled threads and
 subagents when recovering handles), `t3_thread_read`, `pull_request_list`
 and `pull_request_read` for unfinished rows, pending cleanup or conflicting
-evidence. Read `~/.agents/orchestrate/trusted-coordinators.json` per
-[coordinator answers](workflow/coordinator-answers.md) whenever the file is
-present or the ledger holds `coordinators` records (so a deleted or unreadable
-file ends existing records; never create or edit it). If a list or required read is incomplete, hold the
+evidence. Settle coordinator trust per [coordinator answers](workflow/coordinator-answers.md). If a list or required read is incomplete, hold the
 affected row and report what is missing. A task title alone is ambiguous.
 
 ## Authority
@@ -36,7 +33,7 @@ item from that thread with `createdBy: "user"` and no `senderThreadId`.
 Read the full item if truncated. Check text, scope and later revocation.
 For a [coordinator answer pointer](workflow/coordinator-answers.md) to one of
 this repository lead's own `needs you` questions, read the pointed message in
-the named confirmed coordinator thread and verify every rule in
+the named trusted coordinator thread and verify every rule in
 [coordinator answers](workflow/coordinator-answers.md).
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)

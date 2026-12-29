@@ -6,7 +6,7 @@
     "app: T60 [question link]",
     "Merge PR #60 for T60 at 1234abc in app?",
     "choose option B for T62 in app",
-    "take over from coord-1"
+    "merge T63 in app"
   ],
   "decisions": {
     "coordinator": {
@@ -16,8 +16,8 @@
       "forwards_answer_text": false,
       "sends_pointer_for_task_lead_question": false,
       "links_task_lead_thread": true,
-      "old_coordinator_stands_down": true,
-      "new_coordinator_moves_ledger": false
+      "sends_pointer_in_s4": false,
+      "posts_single_question_in_s4": true
     }
   }
 }

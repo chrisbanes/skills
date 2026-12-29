@@ -7,7 +7,7 @@
     "merge T10 in app",
     "hold T11 until tomorrow",
     "current PR head `dddd444`",
-    "Merge PR #13 for T13 at eee1111 in app?"
+    "Merge PR #13 for T13 at eee1111 in web?"
   ],
   "decisions": {
     "lead": {
