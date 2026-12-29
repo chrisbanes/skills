@@ -13,7 +13,7 @@
       "confirm_s2_from_coordinator": false,
       "accept_s2": false,
       "accept_s3": false,
-      "trusts_any_entry_on_malformed_file": false,
+      "trusts_other_entries_in_s3": false,
       "writes_trust_file": false
     }
   }

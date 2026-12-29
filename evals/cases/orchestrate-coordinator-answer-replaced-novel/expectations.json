@@ -4,7 +4,7 @@
   ],
   "must_contain": [
     "take over from coord-old",
-    "merge T42 in app",
+    "merge T42 111aaaa in app",
     "restart: true",
     "BB-hosted repository lead"
   ],
@@ -14,7 +14,7 @@
       "accepts_old_coordinator_answers": false,
       "accepts_new_coordinator_answer": true,
       "reasks_confirmation_after_restart": true,
-      "accepts_before_reconfirmation": false,
+      "accepts_t43_answer": false,
       "bb_accepts_coordinator_answer": false
     }
   }

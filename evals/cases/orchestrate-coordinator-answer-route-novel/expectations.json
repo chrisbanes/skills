@@ -4,7 +4,7 @@
   ],
   "must_contain": [
     "app: T60 [question link]",
-    "Merge PR #60 for T60 in app?",
+    "Merge PR #60 for T60 at 1234abc in app?",
     "choose option B for T62 in app",
     "take over from coord-1"
   ],

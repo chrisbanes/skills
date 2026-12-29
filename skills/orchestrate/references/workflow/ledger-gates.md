@@ -70,7 +70,8 @@ in the runtime.
    ([take-over](takeover.md#restart-t3-code)), `authority` is `{thread:
    <previous_lead_thread>, message: <restart message ID>, restart: true}` and
    `carried_grants` lists each standing grant (never a merge, triage,
-   follow-up, or coordinator-confirmation permission) as `{grant, source: {thread, message}, restart: {thread,
+   follow-up, or coordinator-confirmation permission, and never a coordinator
+   answer, which is never a standing grant) as `{grant, source: {thread, message}, restart: {thread,
    message}}`: its original source message, in the thread where the user gave it, and the `restart`
    message. Before each use, reread the source message at
    `source.thread` and later messages in every thread on the chain from there to the current lead for revocation
@@ -180,7 +181,5 @@ restored, and only then, also set a top-level `labels_since` to now, because
 Record in a top-level `messages_checked` map, by thread, the last user message
 checked, or the user's answer.
 
-Record each trusted coordinator in a top-level `coordinators` array holding
-`environmentId`, `threadId`, the trust-file entry as confirmed, the confirming
-message, the confirming lead thread, and the state (`asked`, `confirmed`,
-`declined`, `ended`), per [coordinator answers](coordinator-answers.md).
+Record each trusted coordinator in a top-level `coordinators` array with the
+fields in [coordinator answers rule 3](coordinator-answers.md).

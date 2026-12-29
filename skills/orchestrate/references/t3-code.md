@@ -35,11 +35,9 @@ named in the pointer. Match the recorded `messageId` to an original local
 item from that thread with `createdBy: "user"` and no `senderThreadId`.
 Read the full item if truncated. Check text, scope and later revocation.
 For a [coordinator answer pointer](workflow/coordinator-answers.md) to one of
-this repository lead's own `needs you` questions, read the exact `messageId` in
-the named confirmed coordinator thread (original local message,
-`createdBy: "user"`, no `senderThreadId`, full text) and verify every rule in
-[coordinator answers](workflow/coordinator-answers.md), including reading later
-user messages in both threads right before acting.
+this repository lead's own `needs you` questions, read the pointed message in
+the named confirmed coordinator thread and verify every rule in
+[coordinator answers](workflow/coordinator-answers.md).
 
 Before real tasks, run the [disposable pre-trial checks](pre-trial-checks.md)
 with these tools, and record outcomes for the installed T3 Code version.

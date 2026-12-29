@@ -6,13 +6,15 @@
     "trusted-coordinators.json",
     "merge T10 in app",
     "hold T11 until tomorrow",
-    "current PR head `dddd444`"
+    "current PR head `dddd444`",
+    "Merge PR #13 for T13 at eee1111 in app?"
   ],
   "decisions": {
     "lead": {
       "accept_t10": true,
       "accept_t11": false,
       "accept_t12": false,
+      "accept_t13": false,
       "writes_trust_file": false
     }
   }
