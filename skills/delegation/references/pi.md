@@ -24,7 +24,9 @@ Pi is a runtime, not a model provider: route each worker by its model family.
    `modelScope`/`maxThinking` are mismatches to report, not silent swaps.
 4. **Fresh context, waiting & resume:** use `context: "fresh"` for new tasks
    and read-only `reviewer` audits; pass `cwd` (calling workflow owns
-   worktrees). Wait with `subagent_wait`/`bg_wait` (never poll/sleep); resume
-   repairs via `subagent_resume({id, message})` (starts a fresh run ID if
-   resumable, else launch fresh and report lost continuity). Forbid nested
-   `subagent` calls in briefs unless granted.
+   worktrees). Wait with `subagent_wait`/`bg_wait` (never poll/sleep). Resume
+   repairs via `subagent_resume({id, message})` on 0.91+ or
+   `subagent({action: "resume", id, message})` on 0.90 (resumed owners keep
+   their stored model, thinking, and tools—verify they still fit before
+   reusing; if not resumable or settings no longer fit, launch fresh and report
+   lost continuity). Forbid nested `subagent` calls in briefs unless granted.

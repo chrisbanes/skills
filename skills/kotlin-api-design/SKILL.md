@@ -18,7 +18,9 @@ owner; extension syntax changes call shape, not ownership.
      state is not a reason to move it to file scope).
    - Stateless operation spanning peers with no single owner → top-level
      function; construction/parsing → target companion factory or named
-     top-level function (`UserId.parse(raw)`, not `String.toUserId()`).
+     top-level function (`UserId.parse(raw)`, not `String.toUserId()`). When
+     changing ownership of a published public entry point, preserve or
+     deprecate it unless the release is explicitly breaking.
    - Retained policy, state, I/O, clock, locale, or dependencies → injected
      collaborator/service (lack of retained state rules out a collaborator,
      not a member).

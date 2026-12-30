@@ -24,8 +24,8 @@ Write the brief to a file and spawn with `bb thread spawn`:
 - **Idempotency:** BB lacks an idempotency key, so persist `<launch key>` first
   and put it in title and brief line 1. On a lost reply, paginate
   `bb thread list --parent-thread <lead> --include-archived --include-hidden --json`
-  and `bb thread search "<launch key>" --json` (requiring `totalCapped: false`)
-  before spawning again.
+  and `bb thread search "<launch key>" --json` (requiring `totalCapped: false`);
+  adopt any matching existing thread instead of spawning again.
 - **Check-in & task leads:** workers report `$BB_ENVIRONMENT_ID`, path, branch,
   and [exact base SHA](../../implement-with-subagents/references/checkout-lifecycle.md#create)
   via `bb thread tell <lead> --message-file - --mode queue` and wait; lead
@@ -88,8 +88,11 @@ worker and reviewer threads with `bb thread archive <id>` (archive earlier
 reviewer rounds only once replaced; archive the rest at retire), verify
 `thread.archivedAt`, and check `bb environment show <id>` (`destroyed` after
 5-minute teardown; `unarchive` + `restore-environment` recovers if mistaken).
-On abandonment or `<id> cleanup pending: stopped`, run `bb thread stop <id>`
+On abandonment or `<id> cleanup pending: stopped`, back up checkout artifacts
+first via `checkout_backup.py backup` (per
+[T3 Code Retire](t3-code-operations.md#retire)), then run `bb thread stop <id>`
 (never `archive`, which deletes the checkout and children). Before archiving a
 task lead after `<id> retired`, verify every child in
-`bb thread list --parent-thread <task lead>` is archived and `destroyed`.
+`bb thread list --parent-thread <task lead> --include-archived --include-hidden --json`
+is archived and `destroyed`.
 Export (`bb thread export`) before any authorized delete.

@@ -72,9 +72,10 @@ if re-added). Reconcile any unknown launch first without replaying it.
   branch, PR, worktrees, and copied artifacts in the row), release the slot,
   and sync board claim/`Todo`.
 - **Resume:** admit the same row only after a new user label event or verified
-  user message (a bot-added label never resumes a stopped row). Before starting
-  the replacement lead, restore saved files and patches into its planning
-  worktree using:
+  user message (a bot-added label never resumes a stopped row). When a prior
+  thread was launched and backed up, restore saved files and patches into the
+  replacement lead's planning worktree before starting it (skip restoration if
+  the row stopped before launch):
   `python3 <orchestrate dir>/scripts/checkout_backup.py restore --repo <worktree> --src <ledger dir>/artifacts/<task ID>/<old thread ID>`
   (on HEAD mismatch or conflict, leave patches in `artifacts/` and report).
 
@@ -109,7 +110,8 @@ issue number (or configured priority labels → issue number; native sub-issue
 order on parent scope). If an `Intake floor` is set, skip below-floor class 3
 items (unset counts as below floor) and favor higher-priority tasks on overlap
 (never stop running tasks). With no board bound, list unlabelled/`needs-triage`
-open issues with no row in the digest when `Triage` is `off`, or
+open issues (excluding any issue that already has verified `ready-for-agent`
+authority) with no row in the digest when `Triage` is `off`, or
 [triage them](#triage-issues) after fill when `Triage` is `on` and a slot is
 free. Run this same fill automatically after any slot release. Scheduled wakes
 never merge.

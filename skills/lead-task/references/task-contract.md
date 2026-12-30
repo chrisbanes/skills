@@ -95,7 +95,8 @@ active, follow [Hand back a stop](#hand-back-a-stop).
 
 ## Verify chat authority
 
-Read the pointer's `messageId` in the bot thread via Authority in the runtime
+Read the pointer's `messageId` in the thread named by the authority pointer
+(the original bot thread even after takeover) via Authority in the runtime
 index: require an original user message (`createdBy: "user"` and no
 `senderThreadId` on T3 Code; user-event fields in
 [BB Authority](../../orchestrate/references/bb.md#authority) on BB) authorizing

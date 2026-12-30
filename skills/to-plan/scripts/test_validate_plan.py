@@ -91,9 +91,9 @@ VALID_TRACKER = f"""<!-- to-plan:implementation-plan:v2 -->
 """
 
 
-def run_validator(text: str) -> tuple[int, dict]:
+def run_validator(text: str, *extra_args: str) -> tuple[int, dict]:
     proc = subprocess.run(
-        [sys.executable, str(SCRIPT)],
+        [sys.executable, str(SCRIPT), *extra_args],
         input=text,
         capture_output=True,
         text=True,
@@ -171,6 +171,40 @@ class ValidatePlanTest(unittest.TestCase):
         code, data = run_validator(missing_table)
         self.assertEqual(1, code)
         self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+    def test_handles_case_variant_slices_heading_and_rejects_stray_tasks(self):
+        cased = VALID_FULL_CONVERSATION.replace(
+            "## Implementation slices", "## Implementation Slices"
+        ).replace("**Depends on:** `none`", "**Depends on:** `T2`")
+        code, data = run_validator(cased)
+        self.assertEqual(1, code)
+        self.assertEqual("full", data["format"])
+        self.assertTrue(any("cycle" in err for err in data["errors"]))
+
+        renamed = VALID_FULL_CONVERSATION.replace("## Implementation slices", "## Work items")
+        code, data = run_validator(renamed)
+        self.assertEqual(1, code)
+        self.assertTrue(any("Task ID" in err for err in data["errors"]))
+
+    def test_parses_multiline_dependencies_unnumbered_subheadings_and_dash_criteria(self):
+        wrapped_dep = VALID_FULL_CONVERSATION.replace(
+            "**Depends on:** `T1`", "**Depends on:** `T1`,\n  `T9`"
+        )
+        code, data = run_validator(wrapped_dep)
+        self.assertEqual(1, code)
+        self.assertTrue(any("undeclared Task ID `T9`" in err for err in data["errors"]))
+
+        with_sub = VALID_FULL_CONVERSATION.replace(
+            "### 2. Wire CLI command",
+            "### Context for remaining slices\n\nShared notes.\n\n### 2. Wire CLI command",
+        )
+        code, data = run_validator(with_sub)
+        self.assertEqual(0, code, data)
+        self.assertEqual(["T1", "T2"], data["tasks"])
+
+        dash_criterion = VALID_FULL_CONVERSATION.replace("Exports JSON", "--json exports JSON")
+        code, data = run_validator(dash_criterion)
+        self.assertEqual(0, code, data)
 
 
 if __name__ == "__main__":

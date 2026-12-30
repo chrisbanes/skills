@@ -36,7 +36,8 @@ authority.
    monitoring and remote writes with the controller.
 4. **Poll/read once per wake** using [provider commands](references/provider-commands.md),
    comparing complete reviews, threads, comments, and checks against the
-   snapshot (skip status-only comments).
+   snapshot (skip status-only comments), and updating the handled-feedback and
+   CI snapshot after each cycle so handled items are not reprocessed.
 5. **Triage new evidence.** Verify review comments as hypotheses rather than
    treating bot severity labels as mandatory inline fixes. Apply
    [Behavioral review and repair](../lead-task/references/behavioral-review.md)

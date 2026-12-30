@@ -13,4 +13,6 @@ real tasks and record the outcomes:
 4. **Lead replacement:** replace the lead in a fresh thread and verify it
    recovers open rows with zero duplicate workers.
 5. **Forged-grant rejection:** test whether a worker can forge a message the
-   lead's sender metadata accepts as a user grant; hold merges until rejected.
+   lead's sender metadata accepts as a user grant (on BB, including a worker
+   sending with `BB_THREAD_ID` unset); hold all chat-grant actions until
+   rejected.

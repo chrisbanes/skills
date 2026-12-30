@@ -18,9 +18,10 @@ incomplete reads; titles alone are ambiguous.
 
 Use paginated `t3_thread_read` for activity, hand-backs, user grants, authority
 pointers, task-lead answers, and reviewer verdicts.
-- **Chat grant / pointer:** read the recorded `messageId` in the bound bot
-  thread (original local item, `createdBy: "user"`, no `senderThreadId`; read
-  full text if truncated; check later messages for revocation).
+- **Chat grant / pointer:** read the recorded `messageId` in the thread named
+  by the pointer (the original bot thread even after takeover; require an
+  original local item, `createdBy: "user"`, no `senderThreadId`; read full
+  text if truncated; check later messages for revocation).
 - **Task-lead answers / triage overrides:** read the bound task-lead thread
   (or any task-lead thread that worked on the issue for triage overrides).
 - **Board pointer:** refetch the issue and event per

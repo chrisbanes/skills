@@ -5,8 +5,10 @@ when complete; fall back to `gh` CLI/GraphQL.
 
 ## Resolve the Project and items
 
-1. Resolve the Project via `gh project view "$project_number" --owner "$project_owner" --format json`
-   (matching URL, owner, number, and node ID). For parent scope, resolve the
+1. **Project scope:** resolve the Project via
+   `gh project view "$project_number" --owner "$project_owner" --format json`
+   (matching URL, owner, number, and node ID), then paginate its `fields` and
+   `items` below. **Parent scope:** skip Project resolution and resolve the
    issue tree via [GitHub scope](github-delivery.md#direct-issue-scope).
 2. Paginate Project `fields` and `items` (preserving item order). Resolve exact
    `Status` (`Todo`, `In Progress`, `Done` or configured overrides) and optional

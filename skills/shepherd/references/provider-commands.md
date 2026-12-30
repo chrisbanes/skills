@@ -15,7 +15,7 @@ for the one permitted flake retry.
 ## GitLab candidate checks
 
 Verify project via `glab api --hostname <host> projects/<id>`, then run
-[operations 4 and 5](../../orchestrate/references/gitlab-binding.md#code-host-operations)
+[operations 3–5](../../orchestrate/references/gitlab-binding.md#code-host-operations)
 with `--paginate` on all list reads.
 
 ## GitLab merge routing
@@ -25,8 +25,9 @@ before merging and check `merge_trains_enabled` (stop if unknown/conflicting):
 - **Trains disabled:** `PUT projects/<id>/merge_requests/<iid>/merge` with
   `sha=<reviewed-sha>` (requalify on SHA mismatch).
 - **Trains enabled:** `POST projects/<id>/merge_trains/merge_requests/<iid>`
-  omitting `auto_merge` (reconcile unexpected 202; track via `GET` until merged;
-  never bypass the train).
+  with `sha=<reviewed-sha>` and omitting `auto_merge` (requalify on SHA
+  mismatch, reconcile unexpected 202, and track via `GET` verifying the merged
+  head matches `<reviewed-sha>`; never bypass the train).
 
 ## GitLab feedback operations
 

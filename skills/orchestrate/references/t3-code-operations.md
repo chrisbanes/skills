@@ -8,9 +8,9 @@ Use `t3_thread_launch` for visible task threads:
   human summary ≤~40 chars, shared by lead and worker, never renamed; same
   format in `delegate_task.title`).
 - **Workspace & mode:** `workspaceStrategy.type: worktree` with verified remote
-  default branch and `startFromOrigin: true` (or local branch/SHA with
-  `startFromOrigin: false` when no remote or local-only ref such as fetched PR
-  head). Launch every task lead, worker, and reviewer in the **bot thread's
+  default branch and `startFromOrigin: true` for default-branch code work (or
+  the recorded ref/SHA with `startFromOrigin: false` for investigations, local
+  refs, fetched fork PR heads, or repos without a remote). Launch every task lead, worker, and reviewer in the **bot thread's
   runtime mode** (T3 blocks cross-mode `t3_thread_send`; carry that mode in the
   task-lead brief). Pass `modelSelection`, stable `clientRequestId`, and
   `notifyOnCompletion: true` on workers launched by a task lead. Apply
@@ -35,7 +35,8 @@ Use `t3_thread_launch` for visible task threads:
 Apply [message delivery](workflow/message-delivery.md) with `t3_thread_send`
 and explicit `mode`: `"restart"` for stop/safety hold, `"steer"` for steer,
 `"queue"` otherwise (never `"auto"`). Apply [chat output](workflow/chat-output.md).
-Answer every `<id> paths:` once (`go`, hold with reason, or question). Workers
+Answer every `<id> paths:` once (`go`, hold with reason, or question), and
+send `<id> go` once an overlap hold clears. Workers
 and leads send hand-backs with task ID via `t3_thread_send` and ask user
 questions in their own thread; end the owner turn after dispatch.
 

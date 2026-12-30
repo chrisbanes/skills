@@ -81,9 +81,9 @@ without executing the workflow.
    send `<id> needs you: <question link>` or `<id> blocked: <reason>`. On a
    nudge, rebuild and reconcile. On `<id> stop`, stop writers and send
    [`<id> cleanup pending: stopped`](references/task-contract.md#hand-back-a-stop).
-10. **Reconcile and retire.** Verify `<id> merged at <SHA>` at the host; for a
-    named issue, [reconcile closure](references/issue-lifecycle.md#reconcile-closure)
-    first. Use Retire in the binding to unwatch, settle worker and reviewers,
+10. **Reconcile and retire.** When a host merge occurred, verify
+    `<id> merged at <SHA>` at the host; for a named issue,
+    [reconcile closure](references/issue-lifecycle.md#reconcile-closure) first. Use Retire in the binding to unwatch, settle worker and reviewers,
     and [retire checkouts](../implement-with-subagents/references/checkout-lifecycle.md#retire)
     under the [reviewer-checkout rule](references/review.md#retire-reviewer-checkouts).
     Verify each disposition; the bot settles this thread after hand-back.

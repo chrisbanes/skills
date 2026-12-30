@@ -40,8 +40,9 @@ writes; never log or store credential values.
    human-applied agent-work role. Claim via `PUT projects/:id/issues/:issue_iid`
    (`add_labels: <claim>`, `assignee_ids: [<runner ID>]`) and read back. Loss
    of claim or required agent-work label = `stop-preserve` (never recreate/
-   re-add). Release only on authorized disposition (`remove_labels` +
-   `assignee_ids: []`).
+   re-add). Release only on authorized disposition (`remove_labels`, and clear
+   `assignee_ids: []` only after verifying the runner is still the sole
+   assignee so a human reassignment is not cleared).
 
 ### Planning marker operations
 
@@ -105,9 +106,10 @@ forks; no auto-merge).
    `draft: false`, `has_conflicts: false`, and `sha == expected head` (poll
    transient `checking`/`preparing`). If merge trains are disabled, `PUT .../merge`
    with `sha` and `squash`; if enabled, `POST projects/:id/merge_trains/merge_requests/:iid`
-   (no `auto_merge`; 202 = stop/reconcile; pending while on train). Verify
-   `state: merged` and `merge_commit_sha`/`squash_commit_sha` (or head SHA for
-   `ff`) reachable from refreshed base.
+   with `sha=<expected head>` (no `auto_merge`; requalify on SHA mismatch;
+   202 = stop/reconcile; pending while on train). Verify `state: merged`,
+   merged head SHA equals expected head, and `merge_commit_sha`/`squash_commit_sha`
+   (or head SHA for `ff`) reachable from refreshed base.
 
 ## Live Merge-Policy Fingerprint
 

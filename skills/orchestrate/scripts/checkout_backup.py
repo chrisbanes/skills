@@ -8,8 +8,12 @@ stopped task lead (restore). Standard-library only, Python 3.9+.
 from __future__ import annotations
 
 import argparse
+import filecmp
 import json
+import os
+import re
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +21,21 @@ from typing import Dict, List, Optional
 
 
 DEFAULT_SCRATCH_ROOTS = (".scratch",)
+FILES_SUBDIR = "files"
+GIT_ENV_STRIP = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+)
+DIFF_HEADER_RE = re.compile(r"^diff --git a/(.+?) b/(.+)$")
+NEW_MODE_RE = re.compile(r"^new mode ([0-7]{6})$")
+
+
+def _clean_git_env() -> Dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in GIT_ENV_STRIP}
 
 
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -25,6 +44,7 @@ def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
         cwd=str(repo),
         capture_output=True,
         check=check,
+        env=_clean_git_env(),
     )
 
 
@@ -32,12 +52,32 @@ def _head_sha(repo: Path) -> str:
     return _git(repo, "rev-parse", "HEAD").stdout.decode("utf-8").strip()
 
 
-def _copy_relative(src_root: Path, dst_root: Path, rel: Path) -> str:
+def _validate_relative(rel_str: str) -> Path:
+    rel = Path(rel_str)
+    if rel.is_absolute() or ".." in rel.parts or not rel_str:
+        raise ValueError(f"path must be checkout-relative: {rel_str}")
+    return rel
+
+
+def _copy_entry(src_root: Path, dst_root: Path, rel: Path) -> str:
     src = src_root / rel
     dst = dst_root / rel
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, dst)
+    if os.path.lexists(dst):
+        dst.unlink()
+    if src.is_symlink():
+        os.symlink(os.readlink(src), dst)
+    else:
+        shutil.copy2(src, dst)
     return rel.as_posix()
+
+
+def _entries_identical(src: Path, dst: Path) -> bool:
+    if src.is_symlink() or dst.is_symlink():
+        return src.is_symlink() and dst.is_symlink() and os.readlink(src) == os.readlink(dst)
+    if not (src.is_file() and dst.is_file()):
+        return False
+    return filecmp.cmp(str(src), str(dst), shallow=False)
 
 
 def backup(
@@ -52,29 +92,45 @@ def backup(
         raise ValueError("backup destination must be outside the checkout")
 
     head = _head_sha(repo)
+    files_root = dest / FILES_SUBDIR
     copied: List[str] = []
     seen = set()
 
     def copy_target(rel_str: str) -> None:
-        rel = Path(rel_str)
-        if rel.is_absolute() or ".." in rel.parts:
-            raise ValueError(f"path must be checkout-relative: {rel_str}")
+        rel = _validate_relative(rel_str)
         target = repo / rel
-        if not target.exists():
+        if not os.path.lexists(target):
             return
-        if target.is_dir():
-            for child in sorted(target.rglob("*")):
-                if child.is_file():
-                    child_rel = child.relative_to(repo)
-                    key = child_rel.as_posix()
-                    if key not in seen:
-                        seen.add(key)
-                        copied.append(_copy_relative(repo, dest, child_rel))
-        elif target.is_file():
+        if target.is_symlink() or target.is_file():
             key = rel.as_posix()
             if key not in seen:
                 seen.add(key)
-                copied.append(_copy_relative(repo, dest, rel))
+                copied.append(_copy_entry(repo, files_root, rel))
+        elif target.is_dir():
+            for root_dir, dirnames, filenames in os.walk(target, followlinks=False):
+                dirnames.sort()
+                filenames.sort()
+                root_path = Path(root_dir)
+                # Copy directory symlinks as symlinks instead of descending.
+                kept_dirs: List[str] = []
+                for dname in dirnames:
+                    dpath = root_path / dname
+                    if dpath.is_symlink():
+                        drel = dpath.relative_to(repo)
+                        key = drel.as_posix()
+                        if key not in seen:
+                            seen.add(key)
+                            copied.append(_copy_entry(repo, files_root, drel))
+                    else:
+                        kept_dirs.append(dname)
+                dirnames[:] = kept_dirs
+                for fname in filenames:
+                    fpath = root_path / fname
+                    frel = fpath.relative_to(repo)
+                    key = frel.as_posix()
+                    if key not in seen:
+                        seen.add(key)
+                        copied.append(_copy_entry(repo, files_root, frel))
 
     for root_name in DEFAULT_SCRATCH_ROOTS:
         copy_target(root_name)
@@ -89,8 +145,8 @@ def backup(
 
     patches: Dict[str, str] = {}
     for name, diff_args in (
-        ("head", ("diff", "HEAD", "--binary")),
-        ("cached", ("diff", "--cached", "--binary")),
+        ("head", ("-c", "color.ui=never", "diff", "--no-ext-diff", "HEAD", "--binary")),
+        ("cached", ("-c", "color.ui=never", "diff", "--no-ext-diff", "--cached", "--binary")),
     ):
         patch_bytes = _git(repo, *diff_args).stdout
         if patch_bytes:
@@ -104,21 +160,62 @@ def backup(
         "checkout": repo.as_posix(),
         "head": head,
         "dest": dest.as_posix(),
+        "files_dir": FILES_SUBDIR,
         "copied": copied,
         "patches": patches,
     }
-    if copied or patches:
-        dest.mkdir(parents=True, exist_ok=True)
-        (dest / "manifest.json").write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-        )
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
     return manifest
+
+
+def _patch_new_modes(patch_path: Path) -> Dict[str, int]:
+    """Return {path: expected_mode} for any `new mode` stanzas in the patch."""
+    modes: Dict[str, int] = {}
+    current_path: Optional[str] = None
+    for line in patch_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m_hdr = DIFF_HEADER_RE.match(line)
+        if m_hdr:
+            current_path = m_hdr.group(2)
+            continue
+        if current_path is not None:
+            m_mode = NEW_MODE_RE.match(line)
+            if m_mode:
+                modes[current_path] = int(m_mode.group(1), 8)
+    return modes
+
+
+def _modes_match(repo: Path, modes: Dict[str, int], cached: bool) -> bool:
+    for rel_str, expected_mode in modes.items():
+        if cached:
+            proc = _git(repo, "ls-files", "--stage", "--", rel_str, check=False)
+            out = proc.stdout.decode("utf-8", errors="replace").strip()
+            if not out:
+                return False
+            actual_mode = int(out.split()[0], 8)
+            if actual_mode != expected_mode:
+                return False
+        else:
+            target = repo / rel_str
+            if not os.path.lexists(target):
+                return False
+            st = os.lstat(target)
+            if stat.S_ISLNK(st.st_mode):
+                actual_mode = 0o120000
+            else:
+                actual_mode = 0o100755 if (st.st_mode & 0o111) else 0o100644
+            if actual_mode != expected_mode:
+                return False
+    return True
 
 
 def _apply_patch(repo: Path, patch_path: Path, cached: bool) -> str:
     flags = ["--cached"] if cached else []
+    modes = _patch_new_modes(patch_path)
     rev = _git(repo, "apply", "--reverse", "--check", *flags, str(patch_path), check=False)
-    if rev.returncode == 0:
+    if rev.returncode == 0 and (not modes or _modes_match(repo, modes, cached=cached)):
         return "already_applied"
     chk = _git(repo, "apply", "--check", *flags, str(patch_path), check=False)
     if chk.returncode != 0:
@@ -139,42 +236,95 @@ def restore(
         raise ValueError(f"missing manifest.json in {src}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    restored_files: List[str] = []
-    for rel_str in manifest.get("copied", []):
-        rel = Path(rel_str)
-        file_src = src / rel
-        if file_src.is_file():
-            restored_files.append(_copy_relative(src, repo, rel))
+    files_subdir = manifest.get("files_dir")
+    files_root = (src / files_subdir) if files_subdir else src
 
     current_head = _head_sha(repo)
     target_head = expected_head or manifest.get("head")
-    patch_results: Dict[str, str] = {}
-    ok = True
-
     patches = manifest.get("patches", {})
-    if patches:
-        if target_head and current_head != target_head:
+    copied_list = list(manifest.get("copied", []))
+
+    # Validate head before touching any files in the checkout.
+    if (expected_head or patches) and target_head and current_head != target_head:
+        patch_results = {
+            name: f"head_mismatch: expected {target_head}, got {current_head}"
+            for name in patches
+        }
+        return {
+            "ok": False,
+            "checkout": repo.as_posix(),
+            "head": current_head,
+            "error": f"head_mismatch: expected {target_head}, got {current_head}",
+            "restored_files": [],
+            "skipped_files": [],
+            "file_conflicts": [],
+            "missing_files": [],
+            "patches": patch_results,
+        }
+
+    # Validate backup completeness before mutating the checkout.
+    missing_files: List[str] = []
+    for rel_str in copied_list:
+        rel = _validate_relative(rel_str)
+        if not os.path.lexists(files_root / rel):
+            missing_files.append(rel.as_posix())
+    if missing_files:
+        return {
+            "ok": False,
+            "checkout": repo.as_posix(),
+            "head": current_head,
+            "error": f"missing captured files in backup: {', '.join(missing_files)}",
+            "restored_files": [],
+            "skipped_files": [],
+            "file_conflicts": [],
+            "missing_files": missing_files,
+            "patches": {},
+        }
+
+    ok = True
+    patch_results: Dict[str, str] = {}
+    # Apply tracked-file patches first so untracked/removed-from-index files
+    # restored afterwards are not clobbered by patch application.
+    for name, cached in (("cached", True), ("head", False)):
+        patch_str = patches.get(name)
+        if not patch_str:
+            continue
+        patch_path = Path(patch_str)
+        if not patch_path.is_file():
+            patch_path = src / f"{name}.patch"
+        if not patch_path.is_file():
+            patch_results[name] = f"missing: {patch_path.as_posix()}"
             ok = False
-            for name in patches:
-                patch_results[name] = f"head_mismatch: expected {target_head}, got {current_head}"
-        else:
-            for name, cached in (("cached", True), ("head", False)):
-                patch_str = patches.get(name)
-                if not patch_str:
-                    continue
-                patch_path = Path(patch_str)
-                if not patch_path.is_file():
-                    patch_path = src / f"{name}.patch"
-                status = _apply_patch(repo, patch_path, cached=cached)
-                patch_results[name] = status
-                if status.startswith("conflict:"):
-                    ok = False
+            continue
+        status = _apply_patch(repo, patch_path, cached=cached)
+        patch_results[name] = status
+        if status.startswith("conflict:"):
+            ok = False
+
+    restored_files: List[str] = []
+    skipped_files: List[str] = []
+    file_conflicts: List[str] = []
+    for rel_str in copied_list:
+        rel = _validate_relative(rel_str)
+        file_src = files_root / rel
+        file_dst = repo / rel
+        if os.path.lexists(file_dst):
+            if _entries_identical(file_src, file_dst):
+                skipped_files.append(rel.as_posix())
+            else:
+                file_conflicts.append(rel.as_posix())
+                ok = False
+            continue
+        restored_files.append(_copy_entry(files_root, repo, rel))
 
     return {
         "ok": ok,
         "checkout": repo.as_posix(),
         "head": current_head,
         "restored_files": restored_files,
+        "skipped_files": skipped_files,
+        "file_conflicts": file_conflicts,
+        "missing_files": missing_files,
         "patches": patch_results,
     }
 

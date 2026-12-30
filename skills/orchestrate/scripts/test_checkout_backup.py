@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -12,28 +13,43 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).resolve().with_name("checkout_backup.py")
+GIT_ENV_STRIP = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+)
+
+
+def _clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if k not in GIT_ENV_STRIP}
+    env["GIT_CONFIG_GLOBAL"] = "/dev/null"
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    if extra:
+        env.update(extra)
+    return env
 
 
 def _git(repo: Path, *args: str) -> str:
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
     proc = subprocess.run(
         ["git", *args],
         cwd=str(repo),
         capture_output=True,
         text=True,
         check=True,
-        env=env,
+        env=_clean_env(),
     )
     return proc.stdout.strip()
 
 
-def _run_script(*args: str) -> tuple[int, dict]:
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+def _run_script(*args: str, env_extra: dict[str, str] | None = None) -> tuple[int, dict]:
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         capture_output=True,
         text=True,
-        env=env,
+        env=_clean_env(env_extra),
     )
     return proc.returncode, json.loads(proc.stdout)
 
@@ -58,11 +74,12 @@ class CheckoutBackupTest(unittest.TestCase):
             dest = root / "artifacts"
             head = _init_repo(repo)
 
-            # Create ignored scratch draft, untracked report, and tracked edit.
+            # Include root manifest.json and head.patch to ensure no collision with metadata.
             draft = repo / ".scratch/to-plan/42.md"
             draft.parent.mkdir(parents=True)
             draft.write_text("plan draft\n", encoding="utf-8")
-            (repo / "notes.md").write_text("investigation\n", encoding="utf-8")
+            (repo / "manifest.json").write_text('{"app": true}\n', encoding="utf-8")
+            (repo / "head.patch").write_text("user patch file\n", encoding="utf-8")
             (repo / "app.txt").write_text("line1\nline2\n", encoding="utf-8")
 
             code, data = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
@@ -70,38 +87,83 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertTrue(data["ok"])
             self.assertEqual(head, data["head"])
             self.assertIn(".scratch/to-plan/42.md", data["copied"])
-            self.assertIn("notes.md", data["copied"])
+            self.assertIn("manifest.json", data["copied"])
+            self.assertIn("head.patch", data["copied"])
             self.assertIn("head", data["patches"])
 
             # Clean the repo and restore into it.
             _git(repo, "checkout", "--", "app.txt")
             draft.unlink()
-            (repo / "notes.md").unlink()
+            (repo / "manifest.json").unlink()
+            (repo / "head.patch").unlink()
 
             code, r1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
             self.assertEqual(0, code, r1)
             self.assertEqual("applied", r1["patches"]["head"])
             self.assertEqual("plan draft\n", draft.read_text(encoding="utf-8"))
-            self.assertEqual("investigation\n", (repo / "notes.md").read_text(encoding="utf-8"))
+            self.assertEqual('{"app": true}\n', (repo / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual("user patch file\n", (repo / "head.patch").read_text(encoding="utf-8"))
             self.assertEqual("line1\nline2\n", (repo / "app.txt").read_text(encoding="utf-8"))
 
-            # Running restore a second time is idempotent.
+            # Running restore a second time is idempotent and skips identical files.
             code, r2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
             self.assertEqual(0, code, r2)
             self.assertEqual("already_applied", r2["patches"]["head"])
+            self.assertEqual([], r2["restored_files"])
+            self.assertIn("manifest.json", r2["skipped_files"])
 
-    def test_restore_refuses_patch_on_head_mismatch(self):
+    def test_empty_backup_writes_manifest_and_restores_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertTrue((dest / "manifest.json").is_file())
+            self.assertEqual([], bak["copied"])
+            self.assertEqual({}, bak["patches"])
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertTrue(res["ok"])
+
+    def test_restore_does_not_overwrite_newer_edits_and_fails_on_conflict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+
+            draft = repo / ".scratch/to-plan/42.md"
+            draft.parent.mkdir(parents=True)
+            draft.write_text("old draft\n", encoding="utf-8")
+
+            code, _ = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code)
+
+            draft.write_text("newer edited draft\n", encoding="utf-8")
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertIn(".scratch/to-plan/42.md", res["file_conflicts"])
+            self.assertEqual("newer edited draft\n", draft.read_text(encoding="utf-8"))
+
+    def test_restore_refuses_patch_and_files_on_head_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             repo = root / "repo"
             dest = root / "artifacts"
             _init_repo(repo)
             (repo / "app.txt").write_text("line1\nchanged\n", encoding="utf-8")
+            (repo / "notes.md").write_text("saved notes\n", encoding="utf-8")
 
             code, _ = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
             self.assertEqual(0, code)
 
             _git(repo, "checkout", "--", "app.txt")
+            (repo / "notes.md").unlink()
             (repo / "other.txt").write_text("new\n", encoding="utf-8")
             _git(repo, "add", "other.txt")
             _git(repo, "commit", "-q", "-m", "advance head")
@@ -110,6 +172,75 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual(1, code)
             self.assertFalse(res["ok"])
             self.assertTrue(res["patches"]["head"].startswith("head_mismatch:"))
+            self.assertFalse((repo / "notes.md").exists())
+
+    def test_preserves_symlinks_color_independence_and_mode_only_patches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+
+            # Force color.ui=always to verify patch generation stays color-free.
+            _git(repo, "config", "color.ui", "always")
+
+            # Mode-only change on tracked file + live and dangling symlinks.
+            os.chmod(repo / "app.txt", 0o755)
+            os.symlink("app.txt", repo / "live-link")
+            os.symlink("does-not-exist", repo / "dangling-link")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertIn("live-link", bak["copied"])
+            self.assertIn("dangling-link", bak["copied"])
+
+            os.chmod(repo / "app.txt", 0o644)
+            (repo / "live-link").unlink()
+            (repo / "dangling-link").unlink()
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertEqual("applied", res["patches"]["head"])
+            self.assertTrue(bool(os.stat(repo / "app.txt").st_mode & stat.S_IXUSR))
+            self.assertTrue((repo / "live-link").is_symlink())
+            self.assertEqual("app.txt", os.readlink(repo / "live-link"))
+            self.assertTrue((repo / "dangling-link").is_symlink())
+            self.assertEqual("does-not-exist", os.readlink(repo / "dangling-link"))
+
+            # Idempotent second restore recognizes mode is already 0755.
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["head"])
+
+    def test_missing_captured_file_and_inherited_git_env(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            other = root / "other"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            _init_repo(other)
+            (repo / "notes.md").write_text("hi\n", encoding="utf-8")
+
+            # Inherited GIT_DIR pointing to another repo must be ignored.
+            code, bak = _run_script(
+                "backup",
+                "--repo",
+                str(repo),
+                "--dest",
+                str(dest),
+                env_extra={"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)},
+            )
+            self.assertEqual(0, code, bak)
+            self.assertIn("notes.md", bak["copied"])
+
+            # Removing a captured file from backup causes restore to fail.
+            (dest / "files" / "notes.md").unlink()
+            (repo / "notes.md").unlink()
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertIn("notes.md", res["missing_files"])
 
     def test_rejects_destination_inside_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:

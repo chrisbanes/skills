@@ -17,12 +17,12 @@ CONVERSATION_MARKER = re.compile(
 )
 TRACKER_MARKER = "<!-- to-plan:implementation-plan:v2 -->"
 PLANNED_AGAINST = re.compile(r"^\*\*Planned against:\*\*\s+.+\bat\s+`?([0-9a-f]{40})`?\s*$")
-LOCAL_STATE = re.compile(r"^\*\*Local state:\*\*\s+(\S.*)$")
 FIELD = re.compile(r"^\*\*([^*]+):\*\*\s*(.*)$")
-SLICE_HEADING = re.compile(r"^#{3,4}\s+\d+\.\s+(.+)$")
-SLICES_SECTION = re.compile(r"^#{2,3}\s+Implementation slices\s*$")
-ACCEPTANCE_SECTION = re.compile(r"^#{2,3}\s+Acceptance coverage\s*$")
-SECTION_HEADING = re.compile(r"^#{2,3}\s+")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+SLICE_HEADING = re.compile(r"^(#{3,4})\s+\d+\.\s+(.+)$")
+SLICES_SECTION = re.compile(r"^(#{2,3})\s+Implementation slices\s*$", re.IGNORECASE)
+ACCEPTANCE_SECTION = re.compile(r"^(#{2,3})\s+Acceptance coverage\s*$", re.IGNORECASE)
+SEP_CELL = re.compile(r"^\s*:?-{1,}:?\s*$")
 
 
 def _strip_ticks(value: str) -> str:
@@ -34,6 +34,20 @@ def _parse_depends(raw: str) -> List[str]:
     if cleaned.lower() == "none":
         return []
     return [_strip_ticks(part) for part in raw.split(",") if _strip_ticks(part)]
+
+
+def _is_table_separator(row: str) -> bool:
+    stripped = row.strip()
+    if not stripped.startswith("|"):
+        return False
+    inner = stripped.strip("|")
+    cells = inner.split("|")
+    return bool(cells) and all(SEP_CELL.match(cell) for cell in cells)
+
+
+def _heading_depth(line: str) -> Optional[int]:
+    m = HEADING_RE.match(line)
+    return len(m.group(1)) if m else None
 
 
 def _toposort(deps: Dict[str, List[str]]) -> Tuple[List[str], List[str]]:
@@ -59,7 +73,7 @@ def _toposort(deps: Dict[str, List[str]]) -> Tuple[List[str], List[str]]:
     return order, cycle
 
 
-def validate_plan(text: str) -> Dict[str, object]:
+def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str, object]:
     lines = text.replace("\r\n", "\n").split("\n")
     errors: List[str] = []
 
@@ -83,7 +97,10 @@ def validate_plan(text: str) -> Dict[str, object]:
     planned_sha: Optional[str] = None
     in_code_fence = False
     slices_start: Optional[int] = None
+    slices_depth: Optional[int] = None
     acceptance_start: Optional[int] = None
+    acceptance_depth: Optional[int] = None
+    stray_task_ids = False
 
     for idx, raw in enumerate(lines):
         stripped = raw.strip()
@@ -92,17 +109,24 @@ def validate_plan(text: str) -> Dict[str, object]:
             continue
         if in_code_fence:
             continue
-        if slices_start is None and SLICES_SECTION.match(stripped):
+        m_slices = SLICES_SECTION.match(stripped)
+        if slices_start is None and m_slices:
             slices_start = idx
-        if acceptance_start is None and ACCEPTANCE_SECTION.match(stripped):
+            slices_depth = len(m_slices.group(1))
+        m_acc = ACCEPTANCE_SECTION.match(stripped)
+        if acceptance_start is None and m_acc:
             acceptance_start = idx
+            acceptance_depth = len(m_acc.group(1))
         if slices_start is None:
             m_sha = PLANNED_AGAINST.match(stripped)
             if m_sha:
                 planned_sha = m_sha.group(1)
             m_field = FIELD.match(stripped)
             if m_field:
-                header_fields[m_field.group(1).strip()] = m_field.group(2).strip()
+                key = m_field.group(1).strip()
+                header_fields[key] = m_field.group(2).strip()
+                if key == "Task ID":
+                    stray_task_ids = True
 
     if not planned_sha:
         errors.append("missing or invalid `**Planned against:** <branch> at <40-char SHA>`")
@@ -120,6 +144,12 @@ def validate_plan(text: str) -> Dict[str, object]:
     if slices_start is None:
         if mode == "tracker":
             errors.append("tracker plan requires an `Implementation slices` section")
+        if required_format == "full":
+            errors.append("full plan requires an `Implementation slices` section")
+        if stray_task_ids:
+            errors.append(
+                "found `**Task ID:**` declarations without an `Implementation slices` section"
+            )
         return {
             "ok": not errors,
             "mode": mode,
@@ -130,10 +160,15 @@ def validate_plan(text: str) -> Dict[str, object]:
             **({"errors": errors} if errors else {}),
         }
 
-    # Parse slices until the next top-level (## / ###) non-slice section.
+    if required_format == "compact":
+        errors.append("compact plan must not contain an `Implementation slices` section")
+
+    # Parse slices until a heading at or above the enclosing slices section depth.
+    assert slices_depth is not None
     slice_blocks: List[Tuple[str, Dict[str, str]]] = []
     current_title: Optional[str] = None
     current_fields: Dict[str, str] = {}
+    last_field: Optional[str] = None
     in_code_fence = False
     for raw in lines[slices_start + 1 :]:
         stripped = raw.strip()
@@ -143,18 +178,33 @@ def validate_plan(text: str) -> Dict[str, object]:
         if in_code_fence:
             continue
         m_slice = SLICE_HEADING.match(stripped)
-        if m_slice:
+        if m_slice and len(m_slice.group(1)) > slices_depth:
             if current_title is not None:
                 slice_blocks.append((current_title, current_fields))
-            current_title = m_slice.group(1).strip()
+            current_title = m_slice.group(2).strip()
             current_fields = {}
+            last_field = None
             continue
-        if SECTION_HEADING.match(stripped):
-            break
+        depth = _heading_depth(stripped)
+        if depth is not None:
+            if depth <= slices_depth:
+                break
+            # Unnumbered subheading inside slices section: stop field continuation
+            # without terminating slice parsing for later numbered slices.
+            last_field = None
+            continue
         if current_title is not None:
+            if not stripped:
+                last_field = None
+                continue
             m_field = FIELD.match(stripped)
             if m_field:
-                current_fields[m_field.group(1).strip()] = m_field.group(2).strip()
+                field_key = m_field.group(1).strip()
+                last_field = field_key
+                current_fields[field_key] = m_field.group(2).strip()
+            elif last_field == "Depends on":
+                sep = " " if current_fields[last_field] else ""
+                current_fields[last_field] = f"{current_fields[last_field]}{sep}{stripped}"
     if current_title is not None:
         slice_blocks.append((current_title, current_fields))
 
@@ -201,12 +251,14 @@ def validate_plan(text: str) -> Dict[str, object]:
     if acceptance_start is None:
         errors.append("full plan requires an `Acceptance coverage` section")
     else:
+        assert acceptance_depth is not None
         data_rows = 0
         for raw in lines[acceptance_start + 1 :]:
             stripped = raw.strip()
-            if SECTION_HEADING.match(stripped):
+            depth = _heading_depth(stripped)
+            if depth is not None and depth <= acceptance_depth:
                 break
-            if stripped.startswith("|") and not re.match(r"^\|\s*[-:]+", stripped):
+            if stripped.startswith("|") and not _is_table_separator(stripped):
                 data_rows += 1
         if data_rows < 2:  # header row + at least 1 coverage row
             errors.append("`Acceptance coverage` table requires at least one criterion row")
@@ -228,6 +280,12 @@ def validate_plan(text: str) -> Dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", nargs="?", default="-", help="plan Markdown file, or - for stdin")
+    parser.add_argument(
+        "--format",
+        choices=("full", "compact"),
+        default=None,
+        help="require a specific plan format",
+    )
     args = parser.parse_args()
 
     try:
@@ -235,7 +293,7 @@ def main() -> int:
     except OSError as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 
-    result = validate_plan(text)
+    result = validate_plan(text, required_format=args.format)
     print(json.dumps(result))
     return 0 if result["ok"] else 1
 

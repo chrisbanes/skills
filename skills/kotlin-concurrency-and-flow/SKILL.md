@@ -61,7 +61,8 @@ the contract.
        consumer.
      - Pending state with unique ID + explicit `acknowledge(id)` (or queue if
        all items must survive): use when work must survive collector
-       cancellation (pair with idempotent handling or persistence if needed).
+       cancellation, acknowledging only *after* handling succeeds (pair with
+       idempotent handling or persistence if needed).
    - For `stateIn`: `SharingStarted.Eagerly` keeps upstream active with zero
      subscribers until scope cancellation, *and* its coroutine can lag behind
      an upstream write so immediate `.value` reads may see stale state (as can

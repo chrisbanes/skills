@@ -17,16 +17,18 @@ model, and options (never permission modes), and read back to confirm.
 ## Take over
 
 1. **Verify request and old bot.** Read the user's take-over message in this
-   thread (original user item authorizing replacement) and check the old bot is
-   idle, failed, or settled—if running, stop and ask the user (never interrupt).
+   thread (or, for `restart`, the verified original user `restart` message in
+   the old thread) and check the old bot is idle, failed, or settled—if
+   running, stop and ask the user (never interrupt).
 2. **Preflight T3 mode and wakes.** Read this thread's runtime mode and check:
    - Every unfinished task lead and worker-path worker matches this thread's
      runtime mode (T3 blocks cross-mode `t3_thread_send`).
-   - Record the old bot's authorized wake set (configured times + timezone from
-     `list_scheduled_tasks` or the newest statement in this thread; on `restart`
-     also include the retained heartbeat and webhook schedule). Fail before
-     mutating if any old schedule is wider than this thread's mode (T3 refuses
-     deletion) or if wake times/timezone are unknown; list every fix for the
+   - Record the old bot's authorized wake set (configured times + timezone for
+     scheduled wakes from `list_scheduled_tasks` or the newest statement in
+     this thread; on `restart` also include the retained interval heartbeat and
+     webhook schedule, which have no wake time/timezone). Fail before mutating
+     if any old schedule is wider than this thread's mode (T3 refuses deletion)
+     or if scheduled-wake times/timezone are unknown; list every fix for the
      user in one message and never change this thread's mode yourself.
 3. **Transfer the ledger.** Under lock, reread ledger and confirm old bot is
    still idle. Transfer `lead_thread` to this thread, append `lead_history`
