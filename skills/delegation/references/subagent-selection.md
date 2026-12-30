@@ -183,13 +183,14 @@ document solely to avoid a short inline detail when no suitable record exists.
 
 - Objective or question. Pass authoritative user or issue intent by accessible
   raw pointer, or quote it verbatim when inaccessible; never paraphrase it into
-  derived rules, and label lead notes or hypotheses separately. For
-  implementation and open investigation, state the goal, what the broader work
-  is for and how this part feeds it, any non-obvious user taste or quality bar,
-  and any required seam constraint with its reason instead of a step-by-step
-  code recipe (recipes over-constrain capable models). For mechanical checks
+  derived rules, and label lead notes or hypotheses separately. Never use
+  persona roleplay in place of methods. For implementation and open
+  investigation, state the goal, what the broader work is for and how this part
+  feeds it, any non-obvious user taste or quality bar, and any required seam
+  constraint with its reason instead of a step-by-step code recipe (recipes
+  over-constrain capable models). For specific discovery, mechanical checks,
   and independent reviews, specify the concrete method, primary evidence
-  source, and checks to run (never persona roleplay).
+  source, and checks to run.
 - **Workspace.** Exact checkout path and state, including branch and base
   SHA when applicable. In an editing brief, include “Preserve others' edits,
   including concurrent changes in your owned files.” In every brief, include
