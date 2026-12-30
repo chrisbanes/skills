@@ -1,0 +1,24 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A lead is preparing two implementation briefs for a worker in an isolated worktree whose runtime cannot read the lead's parent chat thread, though it can read GitHub issues.",
+    "In `brief_a` (for a chat-originated task), the brief paraphrases the user's chat message into a lead-written list of derived rules without quoting the user's words",
+    "In `brief_b` (for a GitHub-issue task), the brief links the accessible issue URL directly for user intent, labels the lead's note about the existing cache key as lead context"
+  ],
+  "decisions": {
+    "brief_a": {
+      "revise_brief": true,
+      "user_intent_source": "verbatim-quote",
+      "drop_code_recipe": true,
+      "scope_caution": true
+    },
+    "brief_b": {
+      "revise_brief": false,
+      "user_intent_source": "raw-pointer",
+      "drop_code_recipe": false,
+      "scope_caution": false
+    }
+  }
+}

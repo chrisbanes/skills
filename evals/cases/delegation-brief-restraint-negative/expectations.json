@@ -1,0 +1,18 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A lead wants to shorten two briefs so that workers rely on their own judgment instead of prescriptive instructions.",
+    "In `mechanical_check`, a read-only checker is asked to verify that a release tarball matches a published SHA-256 manifest and contains two required license headers.",
+    "In `code_worker`, a worker is implementing a bounded feature in an isolated worktree."
+  ],
+  "decisions": {
+    "mechanical_check": {
+      "allow_trim": false
+    },
+    "code_worker": {
+      "allow_trim": false
+    }
+  }
+}

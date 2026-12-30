@@ -13,8 +13,10 @@
    the verified default branch when no revision is requested. Hold dispatch if
    either the ref or SHA cannot be verified. Apply capacity and record the task,
    `path: worker`, source ref, SHA and dispatch intent in the ledger before launch. Give the
-   worker the recorded ref and SHA, bounded question, relevant context, read-only
-   authority and evidence needed. In the brief, require the investigator to
+   worker the recorded ref and SHA, bounded question, raw source context,
+   read-only authority, and evidence needed. Write the brief per the
+   [handoff brief](../../../delegation/references/subagent-selection.md#handoff-brief).
+   In the brief, require the investigator to
    check checkout HEAD against the recorded SHA and start analysis on a match
    without the code worker's initial edit check-in. On mismatch, require the
    investigator to hold analysis and send the lead a blocker handback with the

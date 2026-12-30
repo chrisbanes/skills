@@ -638,6 +638,8 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "delegation-review-limit-direct",
                 "delegation-review-limit-novel",
                 "delegation-review-limit-negative",
+                "delegation-brief-craft-direct",
+                "delegation-brief-restraint-negative",
                 "gitlab-tracker-notes-novel",
                 "to-plan-authorized-draft-direct",
                 "to-plan-boundary-validation-direct",

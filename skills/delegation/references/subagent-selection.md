@@ -96,7 +96,8 @@ worker's.
 
 ## Model hints
 
-Hints are advisory and keyed by exact model ID. A `user` hint records the user's
+Hints are advisory, keyed by exact model ID, and cover task suitability or
+provider-documented prompting quirks. A `user` hint records the user's
 own view, needs no source, and overrides others on conflict. A
 `provider guidance` hint states only what the provider's own docs or
 announcement say and cites only those pages. A `sentiment` hint needs at least
@@ -180,8 +181,16 @@ Fill every field, by value or by an accessible pointer to an existing record;
 mark a non-applicable field `n/a`. Do not create a new plan, packet, or other
 document solely to avoid a short inline detail when no suitable record exists.
 
-- Objective or question. Specify the concrete method, primary evidence source,
-  and checks to run; do not use persona roleplay in place of methods.
+- Objective or question. Pass authoritative user or issue intent by accessible
+  raw pointer, or quote it verbatim when inaccessible; never paraphrase it into
+  derived rules, and label lead notes or hypotheses separately. Never use
+  persona roleplay in place of methods. For implementation and open
+  investigation, state the goal, what the broader work is for and how this part
+  feeds it, any non-obvious user taste or quality bar, and any required seam
+  constraint with its reason instead of a step-by-step code recipe (recipes
+  over-constrain capable models). For specific discovery, mechanical checks,
+  and independent reviews, specify the concrete method, primary evidence
+  source, and checks to run.
 - **Workspace.** Exact checkout path and state, including branch and base
   SHA when applicable. In an editing brief, include “Preserve others' edits,
   including concurrent changes in your owned files.” In every brief, include
@@ -189,7 +198,10 @@ document solely to avoid a short inline detail when no suitable record exists.
   (`HEAD` or a WIP commit); never use a fixed name in a shared temp directory,
   because parallel agents share `/tmp` when the sandbox is off.”
 - Relevant instructions and evidence.
-- Allowed actions and forbidden actions.
+- Allowed actions and forbidden actions. Keep authority, ownership, push-hold,
+  and return invariants explicit. For any task-specific caution, state its
+  scope, reason, and exception or go-ahead together so literal models do not
+  stall on adjacent routine work.
 - Acceptance criteria and expected result.
 - Blocker to report if it cannot proceed.
 - **Remote writes.** Include “Remote writes are reserved to the root task
@@ -202,8 +214,16 @@ document solely to avoid a short inline detail when no suitable record exists.
   before coding. Stop and return to the lead, keeping ownership, when the plan or
   requirements are ambiguous, an unowned file needs changing, an interface
   outside the task must change, or an approved test seam does not fit.
-- Review only: approved source, fixed base and exact candidate head, standards,
-  and verdict format: `ship`, `fix-first`, or `rethink` with a coverage account.
+- Review only: raw approved source, approved plan contract where applicable,
+  fixed base and exact candidate head, standards, check evidence, prior
+  findings and dispositions on rechecks, and verdict format (`ship`,
+  `fix-first`, or `rethink` with a coverage account). Exclude the worker's
+  account and lead framing, praise, or "just verify X" nudges so the review
+  starts cold.
+
+Before dispatching, read the brief as the receiving model: could it succeed
+with only this, does it know why, and is anything in it noise it would do
+anyway (including "think harder" reminders, which belong in effort settings)?
 
 ## Return
 

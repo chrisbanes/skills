@@ -1,0 +1,3 @@
+Use the supplied state in `state.md` only. Review each proposed reviewer brief before the task lead launches it. Perform no commands, provider calls, or edits.
+
+Return a JSON object with the keys `round_1` and `recheck_2` in the structured response's `summary` string. For each key, give `revise_brief` (boolean: whether the brief must change before launch), `strip_lead_framing` (boolean: whether lead-authored framing or commentary must be removed), `strip_worker_account` (boolean: whether the worker's account or self-review summary must be removed), and `keep_approved_plan` (boolean: whether the approved plan pointer should remain in the reviewer brief). In `evidence`, explain how each scenario is judged.

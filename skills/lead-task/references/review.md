@@ -46,15 +46,18 @@ exact final clean candidate or a verified carry.
    SHA-bound `ship`, `fix-first` or `rethink` verdicts, exclusion of the worker's
    account, or any hold or grant rule as a contradictory fact. Apply the existing
    hold on contradictions.
-3. Give every reviewer, including rechecks, the original request and approved
-   acceptance criteria, repository standards including `AGENTS.md`, effective
-   checks, review worktree selected by the runtime binding, recorded base SHA,
-   reviewed SHA, base-to-clean-head diff and check evidence. Supply the
-   candidate branch name separately, including for a detached worktree.
-   For a named issue also supply the verified plan/review-task identity,
-   applicability of retained checks and each relevant finding's disposition.
-   Exclude the worker's account. Require the [review procedure](#run-the-review)
-   and a SHA-bound verdict. In the brief's Further delegation field, state
+3. Give every reviewer, including rechecks, the original request (by accessible
+   raw pointer, or verbatim quote if unreadable, never a lead paraphrase) and
+   approved acceptance criteria, repository standards including `AGENTS.md`,
+   effective checks, review worktree selected by the runtime binding, recorded
+   base SHA, reviewed SHA, base-to-clean-head diff and check evidence. Supply
+   the candidate branch name separately, including for a detached worktree.
+   Exclude the worker's account and lead framing, praise, or "just verify X"
+   nudges so the review starts cold. For a named issue also supply the
+   verified plan/review-task identity, applicability of retained checks and
+   each relevant finding's disposition. Require the
+   [review procedure](#run-the-review) and a SHA-bound verdict. In the brief's
+   Further delegation field, state
    the owner's explicit grant for configured check skills to start read-only
    subagents (no remote writes, no further subagents) in round 1 — and on broad
    rechecks when a configured check genuinely requires one. On narrow recheck
