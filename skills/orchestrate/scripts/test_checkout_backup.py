@@ -181,10 +181,21 @@ class CheckoutBackupTest(unittest.TestCase):
             dest = root / "artifacts"
             _init_repo(repo)
 
-            # Force color.ui=always to verify patch generation stays color-free.
+            # Force hostile diff settings (color, noprefix, mnemonicPrefix, textconv)
+            # to verify patch generation preserves raw bytes and standard a/ b/ paths.
             _git(repo, "config", "color.ui", "always")
+            _git(repo, "config", "diff.noprefix", "true")
+            _git(repo, "config", "diff.mnemonicPrefix", "true")
+            _git(repo, "config", "diff.upper.textconv", "tr a-z A-Z")
+            (repo / ".gitattributes").write_text("*.txt diff=upper\n", encoding="utf-8")
+            (repo / "dir").mkdir()
+            (repo / "dir/app.txt").write_text("base\n", encoding="utf-8")
+            _git(repo, "add", ".gitattributes", "dir/app.txt")
+            _git(repo, "commit", "-q", "-m", "add attrs and nested file")
 
-            # Mode-only change on tracked file + live and dangling symlinks.
+            # Case-only edit (would vanish under uppercase textconv) + nested edit
+            # (would apply to root app.txt under diff.noprefix) + mode-only edit + symlinks.
+            (repo / "dir/app.txt").write_text("BASE\n", encoding="utf-8")
             os.chmod(repo / "app.txt", 0o755)
             os.symlink("app.txt", repo / "live-link")
             os.symlink("does-not-exist", repo / "dangling-link")
@@ -194,6 +205,7 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertIn("live-link", bak["copied"])
             self.assertIn("dangling-link", bak["copied"])
 
+            _git(repo, "checkout", "--", "dir/app.txt")
             os.chmod(repo / "app.txt", 0o644)
             (repo / "live-link").unlink()
             (repo / "dangling-link").unlink()
@@ -201,6 +213,8 @@ class CheckoutBackupTest(unittest.TestCase):
             code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
             self.assertEqual(0, code, res)
             self.assertEqual("applied", res["patches"]["head"])
+            self.assertEqual("BASE\n", (repo / "dir/app.txt").read_text(encoding="utf-8"))
+            self.assertEqual("line1\n", (repo / "app.txt").read_text(encoding="utf-8"))
             self.assertTrue(bool(os.stat(repo / "app.txt").st_mode & stat.S_IXUSR))
             self.assertTrue((repo / "live-link").is_symlink())
             self.assertEqual("app.txt", os.readlink(repo / "live-link"))

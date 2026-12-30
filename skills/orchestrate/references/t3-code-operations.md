@@ -103,8 +103,10 @@ enforces head SHA and policy; hold otherwise). Read back merged state.
 1. Unwatch PRs (`unwatch_pull_request`, verify `watching: false`) on verified
    merge. Wait for a finishing lead's turn to end (`t3_thread_wait` /
    `t3_thread_read`—never interrupt to settle).
-2. **Back up before every settle** (settling may delete the worktree): run
-   `python3 <orchestrate dir>/scripts/checkout_backup.py backup --repo <checkout> --dest <ledger dir>/artifacts/<task ID>/<thread ID>`
+2. **Back up before every settle** (settling may delete the worktree): check
+   for any needed ignored reports, plans, or prototypes outside `.scratch/` and
+   pass each via `--path <rel>` to
+   `python3 <orchestrate dir>/scripts/checkout_backup.py backup --repo <checkout> --dest <ledger dir>/artifacts/<task ID>/<thread ID> [--path <rel> ...]`
    (omit `<task ID>/` for an orchestrator lead) and record checkout, HEAD,
    copied paths, and patch paths in the row/task state.
 3. Settle reviewer rounds once their verdict is recorded (unless `shared` with

@@ -144,9 +144,19 @@ def backup(
                 copy_target(raw.decode("utf-8"))
 
     patches: Dict[str, str] = {}
+    diff_common = (
+        "-c",
+        "color.ui=never",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        "--binary",
+    )
     for name, diff_args in (
-        ("head", ("-c", "color.ui=never", "diff", "--no-ext-diff", "HEAD", "--binary")),
-        ("cached", ("-c", "color.ui=never", "diff", "--no-ext-diff", "--cached", "--binary")),
+        ("head", (*diff_common, "HEAD")),
+        ("cached", (*diff_common, "--cached")),
     ):
         patch_bytes = _git(repo, *diff_args).stdout
         if patch_bytes:

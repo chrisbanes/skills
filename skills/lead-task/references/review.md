@@ -142,7 +142,8 @@ audit first: route its findings with the round's findings (on `fix-first`/`ship`
 or trigger tie-break immediately on `rethink` / unsettled rule (or ask the user
 if tie-break is spent).
 
-After 3 counted rounds without `ship` (and no open dispute/repeat), run **one
+After 3 counted rounds when the current head still lacks `ship` (including
+after later PR-feedback repairs, with no open dispute/repeat), run **one
 tie-break per task** instead of a 4th round:
 
 1. Launch a fresh, read-only independent tie-break agent (neither worker nor

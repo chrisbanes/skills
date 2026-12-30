@@ -1,7 +1,8 @@
 # Provider Commands
 
 Use the host's native timer tool (e.g., Antigravity's `schedule`) instead of
-shell `sleep` for standalone polling waits.
+shell `sleep` for standalone polling waits; fall back to shell `sleep` only
+when no PR-event monitor or native timer is available.
 
 | Platform | Target and feedback | Checks and logs |
 | --- | --- | --- |
@@ -65,7 +66,7 @@ and never schedule polling timers (`schedule` or `sleep`).
    auto-merge on actionable feedback, conflicts, or unqualified head drift, and
    re-enable after a qualified push only if step 1's conditions hold. On
    escalation, disable via `set_auto_merge` (`enabled: false`) and keep it off
-   until user resolution.
+   until the user explicitly re-enables or reauthorizes auto-merge.
 3. End each wake with the finish report plus: `Not monitored here: green CI, approvals, merge or close; conflict wakes are unreliable.`
 
 ### Other hosts with native PR watches

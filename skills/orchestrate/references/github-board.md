@@ -10,11 +10,12 @@ when complete; fall back to `gh` CLI/GraphQL.
    (matching URL, owner, number, and node ID), then paginate its `fields` and
    `items` below. **Parent scope:** skip Project resolution and resolve the
    issue tree via [GitHub scope](github-delivery.md#direct-issue-scope).
-2. Paginate Project `fields` and `items` (preserving item order). Resolve exact
-   `Status` (`Todo`, `In Progress`, `Done` or configured overrides) and optional
-   `Priority` option order. Hold on legacy 5-column Status (`Backlog`, `Todo`,
-   `Ready to implement`, `In progress`, `Done`) or committed
-   `docs/agents/run-github-project.md`.
+2. **Project scope only:** paginate Project `fields` and `items` (preserving
+   item order), resolving exact `Status` (`Todo`, `In Progress`, `Done` or
+   configured overrides) and optional `Priority` option order. Hold on legacy
+   5-column Status (`Backlog`, `Todo`, `Ready to implement`, `In progress`,
+   `Done`) or committed `docs/agents/run-github-project.md`. (Parent scope
+   skips this step and uses native sub-issue order.)
 3. Paginate repo labels (exact name/ID pairs), resolve bot login via
    `gh api user --jq .login`, and read the user's configured GitHub login from
    committed repo facts.

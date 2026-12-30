@@ -23,10 +23,11 @@ model, and options (never permission modes), and read back to confirm.
 2. **Preflight T3 mode and wakes.** Read this thread's runtime mode and check:
    - Every unfinished task lead and worker-path worker matches this thread's
      runtime mode (T3 blocks cross-mode `t3_thread_send`).
-   - Record the old bot's authorized wake set (configured times + timezone for
-     scheduled wakes from `list_scheduled_tasks` or the newest statement in
-     this thread; on `restart` also include the retained interval heartbeat and
-     webhook schedule, which have no wake time/timezone). Fail before mutating
+   - Build the old bot's authorized wake set from both `list_scheduled_tasks`
+     and the newest prior wake statement in this thread (so wakes deleted by
+     the user to unblock preflight are still recreated in step 4; on `restart`
+     also include the retained interval heartbeat and webhook schedule, which
+     have no wake time/timezone). Fail before mutating
      if any old schedule is wider than this thread's mode (T3 refuses deletion)
      or if scheduled-wake times/timezone are unknown; list every fix for the
      user in one message and never change this thread's mode yourself.
