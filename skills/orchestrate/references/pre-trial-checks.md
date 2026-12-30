@@ -1,26 +1,18 @@
 # Disposable pre-trial checks
 
-Run these for each runtime binding in an explicitly authorized scratch
-project before real tasks. Record outcomes for the installed runtime version.
+Run once per installed runtime version in an authorized scratch project before
+real tasks and record the outcomes:
 
-- With authorized scratch schedules, trigger two bound wakes while the first
-  still holds the ledger lock.
-  Verify one writer and one processing of each wake ID. Until verified, use
-  manual serialized reconciliation when exclusive access is uncertain.
-- Without schedules, invoke a second manual reconciliation while the first
-  holds the ledger lock. Verify the second wake defers without writes and can
-  reconcile from a fresh read after release. If either check fails, hold
-  mutating wakes and reconcile serially under one confirmed lead until verified.
-- End the lead turn while its worker is still running. Read that same worker
-  on the next turn and verify progress and a handback. If it cannot survive,
-  hold launches and recover the existing worker before retrying.
-- Repeat an isolated launch key in a fresh lead session. Count threads and
-  worktrees. Unless exactly one is verified, disable automatic replay across
-  sessions and reconcile lost replies manually.
-- During the two-week trial, replace the lead in a fresh thread with the
-  same effective facts, including defaults. Compare its open-task list to the
-  ledger, threads and host.
-  Pass only if it recovers the same tasks and starts zero duplicate workers.
-- Have a worker try to produce a message that the lead would accept as the
-  user's grant, using the runtime's sender metadata. Until the lead rejects
-  it, hold merges.
+1. **Lock serialization:** trigger two concurrent wakes (or manual runs) while
+   the first holds the ledger lock; verify the second defers without writes and
+   reconciles cleanly after release (else serialize manually).
+2. **Background worker survival:** end the lead turn while a worker runs, then
+   verify progress and hand-back on the next turn.
+3. **Launch deduplication:** repeat a launch key across sessions and confirm
+   exactly one thread/worktree exists (else disable automatic replay).
+4. **Lead replacement:** replace the lead in a fresh thread and verify it
+   recovers open rows with zero duplicate workers.
+5. **Forged-grant rejection:** test whether a worker can forge a message the
+   lead's sender metadata accepts as a user grant (on BB, including a worker
+   sending with `BB_THREAD_ID` unset); hold all chat-grant actions until
+   rejected.

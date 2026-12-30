@@ -1,45 +1,31 @@
-# Worker path: BB and T3 rows admitted before task leads or recorded `path: worker`. Removed in #266.
+# Worker path
+
+Applies to rows recorded `path: worker` (tasks running on the worker path or legacy pre-task-lead rows).
 
 ## Gate each push
 
-The worker implements, checks and commits locally,
-then returns `branch <name>, head <SHA>, local checks <state>`. On the
-worker-started route, it sends that handback after `ship` with
-`, reviewer <verbatim handle>` appended. Put one
-independent read-only review task in the plan or bounded brief. Follow
-[review checks and relay](../../../lead-task/references/review.md) for the brief,
-behavioral review, routing and any lead relay required by the worker runtime.
-Require a SHA-bound `ship`, `fix-first` or `rethink`.
-Only the reviewer may withdraw its finding.
-Send repairs to the original worker and follow the planned review route for
-rechecks. Apply the
-[review-round rule](../../../lead-task/references/review.md#escalate-review-rounds)
-with the bot as owner. The bot records the tie-break decision in the task's
-ledger row. It files follow-ups from its review record per
-[follow-ups](follow-ups.md). Require ship on the exact clean head before every
-push.
+Worker commits locally, runs local checks, and returns
+`branch <name>, head <SHA>, local checks <state>` (plus `, reviewer <handle>`
+on worker-started review). Follow
+[review checks](../../../lead-task/references/review.md) and
+[round escalation](../../../lead-task/references/review.md#escalate-review-rounds)
+with the bot as owner (record tie-breaks in the ledger; file follow-ups per
+[follow-ups](follow-ups.md)). Require `ship` at the exact clean head before
+every push.
 
 ## Verify delivery
 
-Handbacks wake the recorded lead for the existing
-task. Verify sender and row, then take the pending local review or PR
-verification step. A handback grants no authority.
-The worker pushes the reviewed commit, opens the PR, returns
+Verify sender and row on each hand-back (a hand-back grants no authority).
+Worker pushes, opens/updates the PR per the inline
+[PR-body rule](../../../lead-task/references/task-contract.md#pr-body), returns
 `PR <full URL>, head <SHA>, checks and reviews <state>`, and
-[shepherds](../../../shepherd/SKILL.md) CI and feedback. Apply the
-[PR-body rule](../../../lead-task/references/task-contract.md#pr-body) when
-releasing publication or routing feedback, stating the rule itself if the
-worker's brief lacks it. Check local
-handbacks against the checkout and PR handbacks against the host's repository,
-base, head, checks and reviews. Read the reviewer's thread for the matching
-verdict. Return stale evidence or an actionable finding to its owner.
+[shepherds](../../../shepherd/SKILL.md) CI and feedback. Verify repo, base,
+head, checks, and reviewer verdict in the reviewer's thread before merging.
 
 ## Finish code work against the effective done rule
 
-Verify merge at the host,
-persist the outcome, settle worker and reviewer and apply
-[checkout retirement](../../../implement-with-subagents/references/checkout-lifecycle.md#retire).
-Verify disposition in the runtime inventory. Keep cleanup pending on failure.
-On abandonment keep the branch and settle both threads; settling may remove the
-worktree, so copy its work first through Retire in the runtime binding, where
-the binding copies.
+Verify merge at the host, persist outcome, settle worker and reviewer, and
+retire checkouts per
+[checkout lifecycle](../../../implement-with-subagents/references/checkout-lifecycle.md#retire).
+On abandonment keep the branch, back up scratch/patches before settling via
+Retire, and keep cleanup pending on any failure.

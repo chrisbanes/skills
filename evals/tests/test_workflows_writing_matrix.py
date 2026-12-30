@@ -135,8 +135,7 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 ("SKILL.md", behavioral),
             ),
             "to-plan-fixture-calibration-novel": (
-                ("SKILL.md", "skills/to-plan/references/conversation-mode.md"),
-                ("references/conversation-mode.md", "skills/to-plan/references/workflow.md"),
+                ("SKILL.md", "skills/to-plan/references/workflow.md"),
             ),
             "gitlab-tracker-claim-direct": (
                 ("references/provider-bindings.md", "skills/orchestrate/references/gitlab-binding.md#tracker-operations"),
@@ -646,9 +645,6 @@ class WorkflowsWritingMatrixTest(unittest.TestCase):
                 "to-plan-direct",
                 "to-plan-discussion-only-negative",
                 "to-plan-external-review-negative",
-                "to-plan-integration-amendment-direct",
-                "to-plan-integration-amendment-negative",
-                "to-plan-integration-amendment-novel",
                 "to-plan-material-assumption-proof-calibration",
                 "to-plan-material-assumption-proof-novel",
                 "to-plan-negative",

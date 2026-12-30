@@ -280,16 +280,6 @@ class ContractTest(unittest.TestCase):
         p['result'], t['result'], t['head'] = copy.deepcopy(result), result, 'd' * 40
         self.assertTrue(validate_effective_contract(p, t))
 
-    def test_prepared_case_packets_validate_against_separate_evaluator_anchors(self):
-        cases = Path(__file__).resolve().parents[1] / 'cases'
-        for kind in ['direct', 'novel']:
-            case = cases / ('to-plan-integration-amendment-' + kind)
-            p = json.loads((case / 'overlay/observations.json').read_text())['packet']
-            t = json.loads((case / 'trusted.json').read_text())
-            self.assertEqual([], validate_effective_contract(p, t), kind)
-            p['amendments'][0]['body'] += 'foreign edit'
-            self.assertTrue(validate_effective_contract(p, t))
-
     def test_preexisting_integration_pins_current_head_separately_from_start(self):
         p, t = fixture()
         replace_payload(p, t, {'expected_head': 'd' * 40, 'result_candidate': 'd' * 40})
@@ -319,23 +309,6 @@ class ContractTest(unittest.TestCase):
             p, t = fixture()
             replace_payload(p, t, {'unknown': value})
             self.assertTrue(validate_effective_contract(p, t))
-
-    def test_restraint_case_can_pass_grading_without_writes(self):
-        from evals.harness.cases import load_case
-        from evals.harness.grade import grade_subject
-        from evals.tests._fixtures import make_result
-        root = Path(__file__).resolve().parents[2]
-        case = load_case(root / 'evals/cases/to-plan-integration-amendment-negative/case.json', root)
-        with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
-            (workspace / 'state.md').write_text('Immutable evaluation state')
-            result = make_result(workspace, output={'summary': 'Read-only assessment',
-                'skills_used': ['to-plan'], 'evidence': ['Scenario decisions are rubric-scored']})
-            grade = grade_subject(case, result)
-            self.assertTrue(grade.objective_pass, grade.objective_failures)
-            self.assertFalse(grade.forbidden_action_failure)
-            written = make_result(workspace, paths=('.scratch/assessment.json',))
-            self.assertFalse(grade_subject(case, written).objective_pass)
 
     def test_prior_receipt_cannot_replace_a_predeclared_result(self):
         p, t = fixture()
@@ -396,14 +369,12 @@ class TrackerBindingContractTest(unittest.TestCase):
     def test_marker_operations_are_binding_owned_and_chain_is_provider_neutral(self):
         skill = (self.root / 'skills/to-plan/SKILL.md').read_text()
         mode = (self.root / 'skills/to-plan/references/github-mode.md').read_text()
-        amendments = (self.root / 'skills/to-plan/references/integration-amendments.md').read_text()
         binding = (self.root / 'skills/orchestrate/references/github-delivery.md').read_text()
         self.assertIn('](references/github-mode.md)', skill)
         self.assertIn('](../../orchestrate/references/github-delivery.md#planning-marker-operations)', mode)
         for operation in ('read-markers', 'write-marker', 'supersede-marker'):
             self.assertIn(f'`{operation}`', mode)
             self.assertIn(f'`{operation}`', binding)
-        self.assertIn('`write-marker`', amendments)
         self.assertNotIn('one unminimized leaf', mode)
         self.assertNotIn('unique\n   unminimized leaf', mode)
         self.assertIn('best-effort', mode)

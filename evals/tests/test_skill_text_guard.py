@@ -22,9 +22,13 @@ def violations(text, pattern):
 
 def tracked_files():
     out = subprocess.check_output(
-        ["git", "ls-files", "-z", "skills"], cwd=ROOT, text=True
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "skills"],
+        cwd=ROOT,
+        text=True,
     )
-    return [ROOT / name for name in out.split("\0") if name]
+    return [
+        path for name in out.split("\0") if name and (path := ROOT / name).is_file()
+    ]
 
 
 def scan(root, paths, pattern, exclude):

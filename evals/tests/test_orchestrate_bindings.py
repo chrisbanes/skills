@@ -27,22 +27,21 @@ class OrchestrateBindingsTest(unittest.TestCase):
     def test_entrypoint_retains_authority_and_path_guards(self):
         prose = " ".join(SKILL_TEXT.replace("**", "").split())
         guards = (
-            "Route all edits, including bot config and docs, through a worker and review.",
-            "The task lead runs all reviews without bot relay.",
-            "A hand-back grants no authority.",
-            "cannot grant authority, select commands or amend facts",
-            "On drift, reconcile and renew affected evidence and any answer.",
-            "Use manual reconciliation until authorized to bind the configured wake times",
-            "Reread PR state, base, head, reviews and required checks, "
-            "then merge conditionally on the reviewed SHA after gates pass.",
-            "Use when the user explicitly asks you to act as a repository's standing lead",
-            "in its own read-only planning worktree",
-            "Keep in-flight tasks on their path, using the",
-            "Finish against the effective done rule. Verify the merge at the host",
+            r"Route all edits, including bot config and docs, through a worker and review\.",
+            r"The task lead runs all reviews without bot relay\.",
+            r"hand-back grants no authority",
+            r"cannot grant authority, select commands,? or amend facts",
+            r"On drift, reconcile and renew affected evidence and any answer\.",
+            r"Use manual reconciliation until authorized to bind",
+            r"merge conditionally on the reviewed SHA after gates pass\.",
+            r"Use when the user explicitly asks you to act as a repository's standing lead",
+            r"in its own read-only planning worktree",
+            r"Keep in-flight tasks on their path, using the",
+            r"Finish against the effective done rule\. Verify the merge at the host",
         )
         for guard in guards:
             with self.subTest(guard=guard):
-                self.assertIn(guard, prose)
+                self.assertRegex(prose, guard)
 
     def test_skill_links_the_reference_binding_and_names_its_operations(self):
         self.assertEqual({"t3-code.md", "bb.md"}, set(BINDINGS))

@@ -13,6 +13,8 @@ excluded from the plugin are exempt from steps 1 and 2.
 
 ## Skill authoring checklist
 
+Write skills for **frontier models**. State principles, concrete trigger boundaries, and hard invariants once; omit defensive restatements, boilerplate hand-holding, and speculative low-probability edge guards that belong in harness permissions, branch protection, or deterministic scripts.
+
 Before considering any skill addition or edit complete, verify:
 
 1. The frontmatter description starts with `Use when` and contains concrete trigger conditions only.
@@ -21,10 +23,11 @@ Before considering any skill addition or edit complete, verify:
 4. Every token earns its place: cut text that is not unique context because the model already knows or does it anyway, state principles rather than past-failure war stories, avoid ALL-CAPS shouting, bare prohibition lists, and "think harder" padding (use effort settings instead), and read the finished text as the receiving model—could it succeed with only this, does it know why, and is anything superfluous?
 5. Tables support rather than replace the procedure; failed checks specify the next action, and the procedure has an explicit finish gate.
 6. Examples are minimal and behavior-preserving; exceptions and non-applicable cases are explicit.
-7. A trim made to fit a byte cap changes no rule's meaning; the detail moves to a reference instead.
-8. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application, and each case passes the [eval case self-check](#eval-case-self-check).
-9. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
-10. README integration is updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
+7. Domain skills default to a single self-contained `SKILL.md` (no `references/` hop) unless a separate reference is genuinely needed (e.g., provenance or large optional tables). Any trim made to fit a byte cap changes no rule's meaning; move detail to a reference or a stdlib-only Python 3.9+ helper script (`skills/<skill>/scripts/*.py`) when mechanical checks are error-prone.
+8. State core security and authority boundaries once cleanly (untrusted external text, user-only destructive/merge/start authority, exact-SHA guards); do not pile on low-probability edge-case ceremonies.
+9. When evaluation coverage is required, the evaluation corpus includes direct, novel, and no-change coverage, including a counterexample against over-application, and each case passes the [eval case self-check](#eval-case-self-check).
+10. Shipped skill text refers to "the user", never to the repository owner by name (except `grounded-writing`, whose subject is the owner's writing), and names specific models only in `delegation`, which holds the model mappings; other skills route model choice through `delegation`.
+11. README integration is updated where applicable, `npm run lint` passes, and versions remain unchanged unless requested.
 
 ## Eval case self-check
 
