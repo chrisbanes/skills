@@ -1,15 +1,14 @@
 # Boundary validation
 
-Validate consequential boundaries before dependent work relies on them.
+Validate consequential persistence, privacy, or asynchronous boundaries in the
+slice that establishes them before dependent slices rely on them.
 
-1. For consequential persistence, privacy or asynchronous boundaries in the
-   planned behavior, put meaningful validation in the observable slice that
-   establishes the boundary. Identify the relevant production path, observable
-   success/failure and recovery or disclosure outcome from the accepted contract;
-   make dependent slices require that evidence before they start.
-2. Reuse existing trusted evidence when its inputs and scope apply. Use a separate
-   proof only for an unsettled material assumption under to-plan's planning
-   procedure, not for every boundary or ordinary edit.
-3. Hold dependent work when required boundary evidence is missing or fails.
-   Return the defect to its owner under existing repair gates. Release dependent
-   work only when prerequisite integration and applicable boundary checks pass.
+1. Identify the production path, observable success/failure, and recovery or
+   disclosure outcome from the accepted contract, and make dependent slices
+   require that slice's passing evidence before starting.
+2. Reuse existing trusted evidence when inputs and scope still apply; add a
+   separate proof slice only for an unsettled material assumption, not every
+   boundary.
+3. Hold dependent work when boundary evidence is missing or fails, return the
+   defect to its owner, and release dependents only after prerequisite
+   integration and boundary checks pass.

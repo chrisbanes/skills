@@ -7,88 +7,50 @@ description: Use when writing or reviewing Jetpack Compose UI tests, screenshot 
 
 ## Core principle
 
-Test the smallest UI contract that proves the behavior. Prefer plain state-driven UI tests with callbacks. Add integration only when lifecycle, navigation, DI, or platform behavior is the thing under test.
+Test the smallest UI contract that proves the behavior. Prefer plain
+state-driven UI tests with callbacks; add integration or device tests only when
+lifecycle, navigation, DI, or installed-build/OS boundaries are what is under
+test.
 
 ## Procedure
 
-1. State the behavior and test concern the task asks you to prove.
-2. Inspect the existing test against that concern and choose the smallest
-   sufficient seam from the table below.
-3. Keep focused edits within the requested test concern. Do not move test-only
-   helpers into production or broaden production APIs unless that production
-   boundary is itself under test.
-4. Drive controlled state or input, synchronize through Compose when needed,
-   and assert an observable semantic, visual, or callback result.
-5. Finish with no edit when the existing test already uses the narrowest valid
-   seam and proves the requested behavior.
+1. **Choose the narrowest seam and respect scope.** Keep edits within the
+   requested test concern (do not move test helpers into production or broaden
+   production APIs unless that boundary is under test; finish with no edit when
+   the existing test already uses the narrowest valid seam).
+   - Text, buttons, conditional content, callbacks → plain state-driven UI test
+     (state holder unit test + one wiring smoke test for holder logic).
+   - Keyboard / D-pad / focus → Compose test with key input + focused semantics
+     (identify any missing input host/parent before proposing a test; see
+     [focus navigation](../compose-focus-navigation/SKILL.md)).
+   - Hover / press / focus / drag **interaction state** → inject
+     `MutableInteractionSource` (never rely on internal defaults or flaky
+     pointer simulation), emit directly from the test thread
+     (`runBlocking { source.emit(HoverInteraction.Enter()) }`, or `Press`/
+     `Focus`/`Drag` interactions), call `waitForIdle()`, and assert the
+     observable visual/semantic/enabled result (not the interaction source;
+     never use a production `LaunchedEffect` to drive test state; emit before
+     screenshot capture for deterministic visuals).
+   - Visual layout, clipping, elevation, typography, focus highlights →
+     screenshot test.
+   - Navigation, lifecycle, DI → integration test; installed-build / OS
+     permission dialog / optimized artifact / process death → focused device
+     smoke test (keeping cheaper existing regression tests intact).
+2. **Drive state and synchronize cleanly.** Find nodes by visible text or
+   semantics (tags only when absent/ambiguous), use `assertDoesNotExist` for
+   absence, and assert captured callback arguments immediately after actions.
+   Use `runOnIdle` when results depend on snapshot state/recomposition,
+   `waitForIdle` or bounded `waitUntil` for async conditions, and
+   `mainClock.autoAdvance = false` only to inspect a specific frame. Never use
+   `Thread.sleep`.
+3. **Keep screenshots and baselines honest.** Fix data, time, and animation
+   progress; use a local painter/bitmap for visual appearance or a fake image
+   loader when asserting which image model was requested. Preserve fixed
+   contract geometry and tolerances; update baselines when a named preset
+   intentionally changes. A baseline-recording claim requires evidence of the
+   written output path and a baseline diff—a passing comparison proves neither.
 
-## Test target choice
+## Finish gate
 
-| What you need to prove | Test shape |
-|---|---|
-| Text, buttons, conditional content, loading/error states, click/input callbacks | Plain UI Compose test |
-| Focus navigation or keyboard behavior | Compose test with key input |
-| Visual layout, clipping, elevation, typography, image composition | Screenshot test |
-| State holder updates UI correctly | State holder/unit test plus one wiring smoke test |
-| Hover, pressed, focused, dragged interaction state | Plain UI test with MutableInteractionSource |
-| Navigation, lifecycle, DI integration | Integration test |
-| Critical flow that depends on the installed build or crosses an app, process, or OS boundary | Focused device smoke test or end-to-end test, outside this skill |
-
-Keep an existing cheaper regression for the contract it already proves, and
-add an installed-build check only for the boundary it cannot reach, such as the
-OS permission dialog, the optimized artifact, or process death.
-
-## Plain UI and callback tests
-
-Render the plain composable with controlled state and callbacks. Find nodes by
-visible text or semantics. Use a tag when text is absent or ambiguous. Assert
-enabled, selected, focused or toggled semantics directly, and use
-`assertDoesNotExist` for absence. Capture callback arguments to prove wiring:
-
-```kotlin
-var selectedId: String? = null
-
-composeTestRule.setContent {
-    ItemList(
-        items = listOf(ItemUi("movie-1", "Movie")),
-        onItemClick = { selectedId = it },
-    )
-}
-
-composeTestRule.onNodeWithText("Movie").performClick()
-
-assertThat(selectedId).isEqualTo("movie-1")
-```
-
-Assert a plain captured value immediately after the action. Use `runOnIdle`
-when the result depends on snapshot state, recomposition or queued work.
-Use `waitForIdle` or a bounded `waitUntil` for a real asynchronous condition.
-Leave clock auto-advance on unless testing a particular frame. With
-`mainClock.autoAdvance = false`, advance to that frame once before its
-assertions. Avoid `Thread.sleep`.
-
-## Interaction, keyboard and focus
-
-For hover, press, focus or drag **interaction state**, read the
-[interaction-state procedure](references/interaction-state.md) before writing
-or reviewing the test. It uses direct, injected interactions.
-
-For **keyboard or D-pad navigation**, send keys and assert focused semantics.
-If the composable has no input surface that can change the state, identify the
-missing host or parent before proposing a test. For focus graphs, restoration
-and key handlers, see [focus navigation](../compose-focus-navigation/SKILL.md).
-
-## Screenshots and images
-
-Use screenshots for visual contracts such as spacing, clipping, typography,
-image composition or focus highlights. Fix data, time and animation progress.
-Use a local painter or bitmap when appearance matters. When testing which
-image was requested, use a fake loader and assert the requested model.
-
-When a named preset or default intentionally changes, keep it in the test and
-update its baseline. Keep an explicit fixed value when that geometry is the
-contract. Preserve assertions and tolerances unless a separate change justifies
-altering them.
-
-A baseline-recording claim needs its own evidence: the declared output path
-written and a baseline diff. A passing comparison proves neither.
+Finish when the narrowest test seam proves the requested observable behavior
+deterministically without broadening production APIs unnecessarily.

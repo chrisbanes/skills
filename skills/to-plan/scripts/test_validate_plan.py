@@ -1,0 +1,177 @@
+"""Unit tests for skills/to-plan/scripts/validate_plan.py."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).resolve().with_name("validate_plan.py")
+SHA = "a" * 40
+UUID4 = "12345678-1234-4123-8123-123456789abc"
+
+
+VALID_FULL_CONVERSATION = f"""<!-- to-plan:conversation-plan:v1 id={UUID4} -->
+
+# Add widget export
+
+**Planned against:** `main` at `{SHA}`
+**Local state:** Clean
+
+## Approved source contract
+
+Export widget data as JSON.
+
+## Implementation slices
+
+### 1. Add serializer
+
+**Task ID:** `T1`
+**Depends on:** `none`
+**Files and symbols:** `src/widget.py` — `serialize_widget`
+**Validate:** From repo root, run `pytest tests/test_widget.py`; expect pass.
+
+### 2. Wire CLI command
+
+**Task ID:** `T2`
+**Depends on:** `T1`
+**Files and symbols:** `src/cli.py` — `export_cmd`
+**Validate:** From repo root, run `pytest tests/test_cli.py`; expect pass.
+
+## Acceptance coverage
+
+| Acceptance criterion | Slice | Verification |
+| --- | ---: | --- |
+| Exports JSON | 2 | `pytest tests/test_cli.py` |
+"""
+
+
+VALID_COMPACT_CONVERSATION = f"""<!-- to-plan:conversation-plan:v1 id={UUID4} -->
+
+# Fix typo in help text
+
+**Planned against:** `main` at `{SHA}`
+**Local state:** Clean
+
+Edit `src/cli.py` line 12 and run `pytest tests/test_cli.py`.
+"""
+
+
+VALID_TRACKER = f"""<!-- to-plan:implementation-plan:v2 -->
+
+**Revision:** 1
+**Supersedes:** none
+**Replan report:** none
+
+## Implementation plan
+
+**Issue:** https://github.com/org/repo/issues/42
+**Planned against:** `main` at `{SHA}`
+**Publication mode:** Reviewed
+**Local state:** Clean
+
+### Implementation slices
+
+#### 1. Add parser
+
+**Task ID:** `T1`
+**Depends on:** `none`
+**Files and symbols:** `src/parser.py` — `parse`
+**Validate:** From repo root, run `pytest tests/test_parser.py`; expect pass.
+
+### Acceptance coverage
+
+| Acceptance criterion | Slice | Verification |
+| --- | ---: | --- |
+| Parses payload | 1 | `pytest tests/test_parser.py` |
+"""
+
+
+def run_validator(text: str) -> tuple[int, dict]:
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT)],
+        input=text,
+        capture_output=True,
+        text=True,
+    )
+    return proc.returncode, json.loads(proc.stdout)
+
+
+class ValidatePlanTest(unittest.TestCase):
+    def test_valid_full_conversation_plan_passes_and_computes_order(self):
+        code, data = run_validator(VALID_FULL_CONVERSATION)
+        self.assertEqual(0, code)
+        self.assertTrue(data["ok"])
+        self.assertEqual("conversation", data["mode"])
+        self.assertEqual("full", data["format"])
+        self.assertEqual(["T1", "T2"], data["tasks"])
+        self.assertEqual(["T1"], data["ready"])
+        self.assertEqual(["T1", "T2"], data["order"])
+
+    def test_valid_compact_conversation_plan_passes(self):
+        code, data = run_validator(VALID_COMPACT_CONVERSATION)
+        self.assertEqual(0, code)
+        self.assertTrue(data["ok"])
+        self.assertEqual("compact", data["format"])
+
+    def test_valid_tracker_plan_passes_from_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "plan.md"
+            path.write_text(VALID_TRACKER, encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), str(path)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(0, proc.returncode)
+            data = json.loads(proc.stdout)
+            self.assertEqual("tracker", data["mode"])
+            self.assertEqual(["T1"], data["order"])
+
+    def test_rejects_bad_marker_and_short_sha(self):
+        bad = VALID_COMPACT_CONVERSATION.replace(UUID4, "not-a-uuid").replace(SHA, "deadbeef")
+        code, data = run_validator(bad)
+        self.assertEqual(1, code)
+        self.assertFalse(data["ok"])
+        self.assertTrue(any("marker" in err for err in data["errors"]))
+        self.assertTrue(any("Planned against" in err for err in data["errors"]))
+
+    def test_rejects_reserved_none_id_duplicate_id_and_dangling_dep(self):
+        bad = VALID_FULL_CONVERSATION.replace("**Task ID:** `T1`", "**Task ID:** `none`")
+        code, data = run_validator(bad)
+        self.assertEqual(1, code)
+        self.assertTrue(any("reserved Task ID `none`" in err for err in data["errors"]))
+        self.assertTrue(any("undeclared Task ID `T1`" in err for err in data["errors"]))
+
+        dup = VALID_FULL_CONVERSATION.replace("**Task ID:** `T2`", "**Task ID:** `T1`")
+        code, data = run_validator(dup)
+        self.assertEqual(1, code)
+        self.assertTrue(any("duplicate Task ID `T1`" in err for err in data["errors"]))
+
+    def test_rejects_dependency_cycle(self):
+        cyclic = VALID_FULL_CONVERSATION.replace("**Depends on:** `none`", "**Depends on:** `T2`")
+        code, data = run_validator(cyclic)
+        self.assertEqual(1, code)
+        self.assertTrue(any("cycle" in err for err in data["errors"]))
+
+    def test_rejects_missing_acceptance_coverage_and_slice_fields(self):
+        missing_validate = VALID_FULL_CONVERSATION.replace(
+            "**Validate:** From repo root, run `pytest tests/test_widget.py`; expect pass.\n",
+            "",
+        )
+        code, data = run_validator(missing_validate)
+        self.assertEqual(1, code)
+        self.assertTrue(any("missing `**Validate:**`" in err for err in data["errors"]))
+
+        missing_table = VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+        code, data = run_validator(missing_table)
+        self.assertEqual(1, code)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

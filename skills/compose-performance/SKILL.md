@@ -7,41 +7,66 @@ description: Use when investigating Jetpack Compose recomposition cost, compiler
 
 ## Core principle
 
-Measure one user-visible transition, identify the runtime axis that causes the
-work, then apply the smallest correction at the phase or boundary where that
-axis begins.
+Measure one user-visible transition, identify which runtime axis causes the
+work, and apply the smallest truthful fix at the phase or boundary where it
+starts.
 
 ## Procedure
 
-1. Reproduce one concrete transition and capture the observable evidence:
-   recomposition counts, compiler reports, profiler data, or a clear trace.
-   Build only through [Gradle run](../gradle-run/SKILL.md). If no build can
-   run, reason from the declared types; do not unpack toolchain jars or work
-   around the sandbox.
-2. Classify the primary axis: parameter stability and skipping, State read
-   phase, or snapshot state written back into an earlier phase.
-3. Check for a false lead: a real data change, a correctness defect, or an
-   unchanged lazy item that is expected to recompose.
-4. Read the corresponding focused reference before proposing a change.
-5. For review work, pair every finding with the smallest evidence-supported
-   repair. For a false stability promise, explicitly say to replace mutable
-   non-snapshot properties with immutable data or snapshot-observable state,
-   verify that contract, and only then decide whether an annotation remains
-   needed. For a phase problem, name the layout or draw consumer where the
-   changing read or calculation should move. Claim only what the evidence
-   shows: a cross-phase write proves invalidation or an extra pass, not a loop,
-   and from source alone its runtime cost stays unmeasured, so make the repair
-   direction conditional on measurement.
-6. Change one axis at a time and re-measure the same transition.
-7. Finish when the evidence improves at the observed boundary without hiding
-   state changes, caching stale values, or moving work to a less correct owner.
-
-## Topic router
-
-| Signal | Read |
-|---|---|
-| Cause is unknown, or several axes may interact | [Diagnosis](references/diagnosis.md) |
-| `classes.txt`, `composables.txt`, strong skipping, unstable parameters, or collection stability | [Stability](references/stability.md) |
-| Scroll, animation, gesture, layout, or draw State read at frame rate; measured state fed back into composition | [Deferred reads](references/deferred-reads.md) |
-| A composable only reads composition locals or accessor-style values | [Composition contracts](references/composition-contracts.md) |
-| State ownership or effect lifecycle is the root cause | [Compose state and effects](../compose-state-and-effects/SKILL.md) |
+1. **Reproduce and classify the axis.** Capture recomposition counts, compiler
+   reports (`classes.txt`, `composables.txt`, `composables.csv`), or profiler
+   traces—building only via [Gradle run](../gradle-run/SKILL.md) (if no build
+   can run, reason from declared types without unpacking toolchain jars).
+   Classify the cause before changing code:
+   - **Back-writing across phases:** snapshot state written in composition or
+     layout (e.g., `onSizeChanged` / map mutation) that invalidates an earlier
+     phase. Check this first when unchanged lazy items spike. Note: from source
+     alone, a cross-phase write proves invalidation or an extra pass, not a
+     loop, and its runtime cost is unmeasured—make repair direction conditional
+     on measurement.
+   - **Deferred reads:** frame-rate `State` (scroll, animation, drag, gesture)
+     read in composition instead of layout/draw.
+   - **Parameter stability / skipping:** unstable or churning arguments
+     defeating skipping.
+   - **False leads (do not "optimize"):** real displayed data changes,
+     correctness bugs, `remember(index) { isFirstRow(index) }`, identity-caching
+     mutable snapshot maps (causes stale overlays—read snapshot contents during
+     composition per [Compose state and effects](../compose-state-and-effects/SKILL.md#procedure)),
+     or forcing non-zero recomposition counts on unaffected rows.
+2. **Fix stability truthfully.**
+   - Kotlin 2.0.20+ enables strong skipping by default: restartable
+     composables skip even with unstable params, comparing stable values with
+     `equals` and unstable values by identity. Check lambda/object churn at
+     call sites (`remember(item.id, onClick)`) before changing types.
+   - Convert immutable UI collections at the boundary (`ImmutableList`/
+     `ImmutableSet`); add genuinely immutable external types to
+     `stabilityConfigurationFiles`.
+   - **Never annotate mutable non-snapshot state with `@Immutable`/`@Stable`:**
+     first replace mutable non-snapshot properties with immutable data or
+     snapshot-observable state (or withdraw the false annotation until the
+     contract is truthful), then decide if an annotation is still needed. If
+     evidence cannot distinguish immutable vs. observable mutable intent, state
+     both valid directions.
+3. **Defer frame-rate reads to layout or draw.**
+   - Pass `State<T>` or a `fooProvider: () -> T` lambda through composition and
+     read it inside `Modifier.offset {}`, `Modifier.graphicsLayer {}`,
+     `Modifier.drawBehind {}`, `drawWithContent`, or `layout {}` (keep reads in
+     composition only when selecting which composables exist; qualify
+     `this.alpha` if a parameter shadows a receiver property).
+   - For cross-row measurement, capture during layout and apply in measure
+     (e.g., `decorateMeasureConstraints` in
+     [Compose component design](../compose-component-design/SKILL.md)) with a
+     fixed fallback while unknown and an equality check before writing—never
+     read measured size in a sibling composable body.
+4. **Enforce `@ReadOnlyComposable` accurately.**
+   - `@ReadOnlyComposable` forbids **composer mutations** (layout emission,
+     `remember`, effects, calling non-read-only composables). Reading snapshot
+     `State.value` after `CompositionLocal.current` is *still a read*, not a
+     contract violation.
+   - In a correctness review, an unused mutable default or unneeded provider is
+     at most a noted risk (do not recommend refactors for it); a required
+     provider whose default throws is a real defect. Respect overridden base
+     declarations' contracts.
+5. **Re-measure one axis at a time.** Finish when evidence improves at the
+   observed boundary without hiding state changes, caching stale values, or
+   moving work to a worse owner.

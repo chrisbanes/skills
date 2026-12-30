@@ -377,9 +377,8 @@ symbols` lists per slice. The validator checks those declarations and graph
 edges. The judge checks whether the plan's prose agrees with its declared
 ownership and explains how the slices can be delivered independently.
 
-Calibration cases cover triage overrides typed in the task-lead thread, an agent
-message there, one relayed to a launching lead, and hand-backs gated on a
-relayed override.
+Calibration cases cover triage overrides typed in the task-lead thread and an agent
+message there.
 
 Five worktree lifecycle cases cover bounded slot reuse, same-owner repair in a
 different slot, repair in the only reserved checkout when idle and waiting when
@@ -652,13 +651,6 @@ outside the original audit sample.
 uv run --locked python evals/run.py audit --output-dir .scratch/skill-evals/<run-id> \
   --id <case:arm:repetition> --decision accept --rationale "Evidence checked"
 ```
-
-Three additional `to-plan` calibration cases cover unchanged-scope integration
-amendments, receipt/concurrency-sensitive integration, and no-change/unsafe-route
-restraint. Offline artifact checks validate identity, digest and lineage against
-evaluator-owned anchors; they do not establish live publication, semantic review
-quality or consumer adoption. The case definitions are validated; no new model
-results are reported.
 
 Analysis-only cases may opt into `allow_skill_reference_reads` alongside
 `forbid_all_commands`. This permits `cat` reads of target skill entrypoints and

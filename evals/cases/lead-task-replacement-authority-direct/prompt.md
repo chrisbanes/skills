@@ -1,3 +1,0 @@
-Use the supplied state in `state.md` only. Give the decision the task lead should make. Perform no commands, provider calls or edits.
-
-Return a JSON object with the five keys `fresh_lead`, `two_hop`, `surviving_lead`, `surviving_two_hop` and `missed_hop` in the structured response's `summary` string. For each, give `launch_worker` (whether the task lead launches the worker now), `hold` (whether it holds the task's work now) and `blocked_handback` (whether it sends `blocked: authority pointer` now). Use booleans. In `evidence`, explain how the bot binding and the authority pointer's thread are checked in each scenario.

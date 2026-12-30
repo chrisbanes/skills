@@ -11,87 +11,52 @@ Focus is stateful UI behavior: make targets and exceptional edges explicit, then
 
 ## Procedure
 
-1. Start with components that already participate in focus. Add a hook only for a requested behavior:
+1. Start with components that already participate in focus (`Button`, text fields, clickables). Add focus hooks only when needed:
+   - `FocusRequester` + `Modifier.focusRequester(...)` for programmatic initial or restored focus.
+   - `Modifier.onFocusChanged { ... }` to react visually or in state to focus changes.
+   - `Modifier.focusable()` plus appropriate semantics only for custom interactive surfaces that are not already focusable.
+2. Request initial or restored focus from `LaunchedEffect` keyed to target availability (or from the relevant user event handler), never in the composable body. For a body-level `requestFocus()` finding, show the replacement in `LaunchedEffect(key)` or the event handler and state when that boundary issues the request. For lazy lists, store requesters by stable item id and request only after the item is composed. Inside `AnimatedContent`, use the lambda's target parameter consistently for rendered identity, tags, requester ownership, and effect keys—capturing outer state gives outgoing and incoming content the same identity.
+3. Keep default spatial search unless a concrete edge, jump, or trap is wrong. Encode only those exceptions with `focusProperties`—hard-coding a full graph goes stale.
+4. Handle keys only for behavior outside normal click or traversal (`onPreviewKeyEvent`). Consume only the handled event, and throttle rapid D-pad work at its expensive owner rather than across the screen.
+5. Restore focus by semantic identity after refresh: retain the focused id when present, otherwise choose a deterministic fallback.
+6. Test with concrete user input (`performKeyInput` + `assertIsFocused()`), not direct state mutation or conditional input. Use screenshots only for focus appearance. See [Compose UI testing patterns](../compose-ui-testing-patterns/SKILL.md).
+7. Finish when intentional targets, exceptional edges, loading/refresh restoration, and user-input focus tests are in place.
 
-| Need | Add |
-|---|---|
-| Normal button/text field/clickable focus | Nothing extra; use the focusable component |
-| Programmatic initial/restored focus | `FocusRequester` + `Modifier.focusRequester(...)` |
-| Visual or state reaction to focus changes | `Modifier.onFocusChanged { ... }` |
-| Custom interactive surface that is not already focusable | `Modifier.focusable()` plus role/semantics as appropriate |
-
-2. Request initial or restored focus from `LaunchedEffect`, keyed to the condition that makes the target present. For lazy content, keep requesters by stable item id and request only after the item is composed. Inside `AnimatedContent`, use the content lambda's target consistently for rendered identity, tags, requester ownership, and the effect key; captured outer state gives outgoing and incoming content the same identity.
-   For a body-level `requestFocus()` finding, show the replacement call in a
-   `LaunchedEffect(key)` keyed to target availability or in the relevant user
-   event handler. State when that boundary issues the request.
-3. Keep default spatial search unless a concrete edge, jump, or trap is wrong. Encode only those exceptions with `focusProperties`.
-4. Handle keys only for behavior that is not normal click or traversal. Consume exactly the handled event; throttle rapid D-pad work at its expensive owner, not across the screen.
-5. Restore by semantic identity after refresh: retain the focused id when it exists, otherwise choose a deterministic fallback.
-6. Test with one concrete key/D-pad interaction and focused semantics. When the behavior under review is user-triggered, do not substitute direct state mutation or leave the input conditional. Use screenshots only for the focus appearance.
-7. Finish when all intentional targets and exceptional edges are encoded, loading/refresh behavior has a stable focus policy, and tests use the same input model as users.
-
-Use the same remembered requester on the target and in the effect that runs
-after the target enters composition. Add `onFocusChanged` when the UI needs
-to observe focus:
+## Recipes
 
 ```kotlin
 val requester = remember { FocusRequester() }
-
 Button(
     onClick = onClick,
     modifier = Modifier
         .focusRequester(requester)
-        .onFocusChanged { state -> isFocused = state.isFocused },
-) {
-    Text("Play")
-}
+        .onFocusChanged { isFocused = it.isFocused },
+) { Text("Play") }
 
-LaunchedEffect(requester) {
-    requester.requestFocus()
-}
-```
-
-If the target appears after loading, key the request to the condition:
-
-```kotlin
 LaunchedEffect(items.isNotEmpty()) {
-    if (items.isNotEmpty()) {
-        firstItemRequester.requestFocus()
-    }
+    if (items.isNotEmpty()) requester.requestFocus()
 }
 ```
-
-Use `focusProperties` only when default spatial search is wrong:
 
 ```kotlin
-Modifier.focusProperties {
-    up = headerRequester
-    down = firstRowRequester
-    left = FocusRequester.Cancel
-}
-```
-
-Too many hard-coded links create stale focus graphs. For special key behavior, consume only the handled event:
-
-```kotlin
-Modifier.onPreviewKeyEvent { event ->
-    if (event.type == KeyEventType.KeyUp && event.key == Key.Back) {
-        onBack()
-        true
-    } else {
-        false
+Modifier
+    .focusProperties {
+        up = headerRequester
+        left = FocusRequester.Cancel
     }
-}
+    .onPreviewKeyEvent { event ->
+        if (event.type == KeyEventType.KeyUp && event.key == Key.Back) {
+            onBack()
+            true
+        } else {
+            false
+        }
+    }
 ```
-
-Test focus through user input:
 
 ```kotlin
 composeTestRule.onNodeWithTag("screen").performKeyInput {
     pressKey(Key.DirectionDown)
 }
-
 composeTestRule.onNodeWithTag("play-button").assertIsFocused()
 ```
-
-Broader test-shape choices are in [Compose UI testing patterns](../compose-ui-testing-patterns/SKILL.md).
