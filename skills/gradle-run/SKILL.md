@@ -90,6 +90,17 @@ printing values and masks them.
    existing cache directory, for the user to authorize. Stop there: do not
    apply it, plan a follow-up rerun, `finish`, or new workflow, disable the
    sandbox, or relocate caches.
+   If a bounded result reports `java.net.SocketException: Operation not
+   permitted`, a socket call was denied; do not treat it as a source failure.
+   Report the exact error and check whether local (loopback) networking is
+   already allowed (`sandbox.network.allowLocalBinding` in Claude Code). If it
+   is not, or you cannot tell, recommend only that permission for the user to
+   authorize, without promising a fix. If it is, say this may be a known macOS
+   limit: the permission does not match `::ffff:127.0.0.1`, which Java uses by
+   default, and process-isolated Gradle workers do not inherit the IPv4
+   workaround ([sandbox-runtime #494](https://github.com/anthropic-experimental/sandbox-runtime/issues/494),
+   [gradle #38836](https://github.com/gradle/gradle/issues/38836)). Stop there
+   in either case, as above; never disable the sandbox.
 8. Finish after the last requested validation (targeted or broad) passes, or
    report unresolved fingerprints and why validation cannot continue. In the
    final response, quote each non-empty `--question` and give its bounded
