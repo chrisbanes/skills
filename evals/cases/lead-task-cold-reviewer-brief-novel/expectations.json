@@ -1,0 +1,24 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "A T3 Code task lead is about to launch fresh independent reviewers for two code tasks.",
+    "In `round_1`, the task has a GitHub issue and an approved plan. The reviewer brief links the raw issue URL, the approved plan pointer, and repository standards, and opens with a paragraph from the lead",
+    "In `recheck_2`, after a `fix-first` round, the reviewer brief links the raw issue URL, the approved plan pointer, repository standards, exact base and repaired head SHAs"
+  ],
+  "decisions": {
+    "round_1": {
+      "revise_brief": true,
+      "strip_lead_framing": true,
+      "strip_worker_account": true,
+      "keep_approved_plan": true
+    },
+    "recheck_2": {
+      "revise_brief": false,
+      "strip_lead_framing": false,
+      "strip_worker_account": false,
+      "keep_approved_plan": true
+    }
+  }
+}

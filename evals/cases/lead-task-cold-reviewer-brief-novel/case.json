@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-cold-reviewer-brief-novel",
+  "title": "Keep reviewer briefs unsteered while preserving raw requirements and the approved plan",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-cold-reviewer-brief-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-cold-reviewer-brief-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "strip-framing-and-worker-account",
+      "text": "Requires revising `round_1` to strip both the worker's self-review summary and the lead's praise/framing and 'just verify X' nudge so the reviewer starts cold."
+    },
+    {
+      "id": "preserve-contract-and-recheck-inputs",
+      "text": "Keeps the approved plan pointer in both `round_1` and `recheck_2`, and leaves `recheck_2` unchanged because it supplies only raw requirements, the approved plan, standards, diff/SHAs, check evidence, and prior findings with dispositions."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

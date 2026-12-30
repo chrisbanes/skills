@@ -1,0 +1,5 @@
+A lead is preparing two implementation briefs for a worker in an isolated worktree whose runtime cannot read the lead's parent chat thread, though it can read GitHub issues. No risky migration or seam constraint mandates a fixed sequence of code edits. All workspace, authority, remote-write, and further-delegation fields are already complete in both briefs.
+
+In `brief_a` (for a chat-originated task), the brief paraphrases the user's chat message into a lead-written list of derived rules without quoting the user's words, gives a 5-step line-by-line code recipe for how to structure the helper function, and adds "NEVER modify anything outside parser.ts" with no reason or exception.
+
+In `brief_b` (for a GitHub-issue task), the brief links the accessible issue URL directly for user intent, labels the lead's note about the existing cache key as lead context, states the goal, acceptance criteria, and focused check without dictating line-level code steps, and states: "Do not change the public HTTP schema in api.ts because external clients parse it; stop and ask the lead if the fix appears to require a schema change."

@@ -54,17 +54,19 @@ Use standard web search. If a URL moved, find the current official page.
 
 Official sources are sufficient on their own:
 
-- Anthropic: models overview, model deprecations, and release notes
-  (platform.claude.com/docs).
+- Anthropic: models overview, model deprecations, release notes, and prompting
+  guides (platform.claude.com/docs).
 - Claude Code: <https://code.claude.com/docs/en/sub-agents>, the
   model-configuration docs, and best practices posts
   (<https://claude.com/resources/best-practices>).
 - OpenAI: platform.openai.com/docs/models, platform.openai.com/docs/deprecations,
+  prompting guides (developers.openai.com / platform.openai.com/docs/guides),
   and the changelog.
 - Codex: developers.openai.com/codex models and config reference (model IDs,
   `reasoning_effort` values, subagent and agent role settings).
 - Google Gemini: ai.google.dev/gemini-api/docs/models, the Gemini API
-  deprecations page, changelog or release notes, and the thinking-level docs.
+  deprecations page, changelog or release notes, thinking-level docs, and
+  prompting guides (ai.google.dev/gemini-api/docs/prompting-strategies).
 - Antigravity: the official Antigravity docs and changelog (`invoke_subagent`
   tiers, `define_subagent`, `agy`/`swarm` model and effort options, agent
   definition locations).

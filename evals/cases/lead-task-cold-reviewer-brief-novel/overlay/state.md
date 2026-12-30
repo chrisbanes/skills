@@ -1,0 +1,5 @@
+A T3 Code task lead is about to launch fresh independent reviewers for two code tasks. Each launch already uses a fresh, read-only, non-forked reviewer with verified base and head SHAs, clean worktree, repository standards, check evidence, and notify-first wording.
+
+In `round_1`, the task has a GitHub issue and an approved plan. The reviewer brief links the raw issue URL, the approved plan pointer, and repository standards, and opens with a paragraph from the lead: "The worker implemented a very clean retry guard and confirmed all edge cases; please just verify the retry counter reset looks right and approve." It also attaches the worker's self-review summary.
+
+In `recheck_2`, after a `fix-first` round, the reviewer brief links the raw issue URL, the approved plan pointer, repository standards, exact base and repaired head SHAs, the commits and diff since the last reviewed head, check evidence, and the prior round's findings with their dispositions. It omits both the worker's account and any lead summary or conclusions about the repair.

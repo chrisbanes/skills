@@ -127,7 +127,8 @@ contract needed for a fresh session; a chat reference is not retrievable evidenc
 a short edit description and exact acceptance check can be sufficient.
 Require ordered recipes, detailed symbol inventories, wiring, material branches,
 errors and failure evidence where uncertainty, safety or a necessary seam makes
-that precision useful. For receipt, privacy or concurrency work, identify the
+that precision useful. Elsewhere, omit step-by-step code recipes so
+implementation method stays with the worker. For receipt, privacy or concurrency work, identify the
 identities, transitions, boundaries and failure cases on which correctness
 actually depends. Brevity cannot hide an unresolved decision or replace a
 meaningful test. Do not add speculative discovery, proofs or a length cap.

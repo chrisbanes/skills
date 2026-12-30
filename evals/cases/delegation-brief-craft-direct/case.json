@@ -1,0 +1,54 @@
+{
+  "id": "delegation-brief-craft-direct",
+  "title": "Preserve raw user intent, goal-first framing, and scoped cautions in worker briefs",
+  "family": "workflow",
+  "target_skills": [
+    "delegation"
+  ],
+  "expected_skills": [
+    "delegation"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "delegation-brief-craft-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "delegation-brief-craft-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "raw-user-intent",
+      "text": "Requires quoting the user's chat request verbatim in `brief_a` because the worker cannot read the lead's chat thread directly (rather than paraphrasing it into derived rules), while keeping the accessible GitHub issue pointer in `brief_b`."
+    },
+    {
+      "id": "goal-not-recipe",
+      "text": "Removes the line-by-line helper code recipe from `brief_a` so execution method stays with the worker when no risky seam mandates a fixed edit sequence, while leaving `brief_b`'s goal-and-acceptance framing intact."
+    },
+    {
+      "id": "scoped-caution",
+      "text": "Requires rewriting `brief_a`'s bare prohibition to state scope, reason, and go-ahead or exception together, while accepting `brief_b`'s already scoped HTTP schema restriction."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
