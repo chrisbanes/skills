@@ -2072,6 +2072,9 @@ class GradleRunOneCallTest(GradleRunTestCase):
             ('export TOKEN="hidden-marker" # prod token\n', "TOKEN has unexpected text after quoted value"),
             ('export TOKEN="hid"den-marker"\n', "TOKEN has unexpected text after quoted value"),
             ("export TOKEN=hidden-marker # prod token\n", "TOKEN has an inline comment"),
+            ('export TOKEN=abc"hidden-marker"\n', "TOKEN has unexpected quotes in unquoted value"),
+            ('export TOKEN= "hidden-marker"\n', "TOKEN has unexpected quotes in unquoted value"),
+            ("export TOKEN=abc'hidden-marker'\n", "TOKEN has unexpected quotes in unquoted value"),
         ):
             with self.subTest(message=message):
                 env_file.write_text(content)
@@ -2089,14 +2092,17 @@ class GradleRunOneCallTest(GradleRunTestCase):
         env_file.write_text(
             "export\tTAB_KEY=tab-secret-value\n"
             "SPACED_KEY=alpha beta secret\n"
+            "HASH_KEY=#hash-secret-value\n"
         )
         command = (
-            "import os; print('warning: ' + os.environ['TAB_KEY'] + ' | ' + os.environ['SPACED_KEY'])"
+            "import os; print('warning: ' + os.environ['TAB_KEY'] + ' | ' "
+            "+ os.environ['SPACED_KEY'] + ' | ' + os.environ['HASH_KEY'])"
         )
         result = self.one_call(command, "--env-file", str(env_file))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("tab-secret-value", result.stdout)
         self.assertNotIn("alpha beta secret", result.stdout)
+        self.assertNotIn("#hash-secret-value", result.stdout)
         self.assertIn("[REDACTED]", result.stdout)
 
     def test_secret_named_process_variables_are_masked(self) -> None:

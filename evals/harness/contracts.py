@@ -62,45 +62,30 @@ def read_json(source: Path) -> object:
         raise CaseValidationError(f"cannot read {source}: {error}") from error
 
 
-def skill_invocation_mode(skill_dir: Path, *, validate: bool = True) -> tuple[bool, bool]:
-    """Return (claude_implicit, codex_implicit) from SKILL.md and optional openai.yaml."""
-    entrypoint = skill_dir / "SKILL.md"
-    policy = skill_dir / "agents" / "openai.yaml"
-    try:
-        metadata = load_frontmatter(entrypoint.read_text(encoding="utf-8"))
-    except MissingFrontmatter as error:
-        raise CaseValidationError(f"{entrypoint}: {error}") from error
-    except (OSError, UnicodeError, yaml.YAMLError) as error:
-        raise CaseValidationError(f"cannot read {entrypoint}: {error}") from error
-    if validate:
-        validate_schema(metadata, entrypoint, "skills.schema.json")
-        if metadata["name"] != skill_dir.name:
-            raise CaseValidationError(f"{entrypoint}: name must match skill directory {skill_dir.name!r}")
-    config: dict[str, Any] = {}
-    if policy.exists():
-        try:
-            loaded = yaml.safe_load(policy.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, yaml.YAMLError) as error:
-            raise CaseValidationError(f"cannot read {policy}: {error}") from error
-        if validate:
-            validate_schema(loaded, policy, "evals/schemas/openai-agent.schema.json")
-        if isinstance(loaded, dict):
-            config = loaded
-    policy_block = config.get("policy")
-    codex_implicit = (
-        policy_block.get("allow_implicit_invocation", True)
-        if isinstance(policy_block, dict)
-        else True
-    )
-    return (
-        not metadata.get("disable-model-invocation", False),
-        bool(codex_implicit),
-    )
-
-
 def skill_invocation(repo_root: Path) -> dict[str, tuple[bool, bool]]:
     """Validate installed skill metadata and return Claude Code and Codex modes."""
-    return {
-        directory.name: skill_invocation_mode(directory, validate=True)
-        for directory in sorted(path for path in (repo_root / "skills").iterdir() if path.is_dir())
-    }
+    modes = {}
+    for directory in sorted(path for path in (repo_root / "skills").iterdir() if path.is_dir()):
+        entrypoint = directory / "SKILL.md"
+        policy = directory / "agents" / "openai.yaml"
+        try:
+            metadata = load_frontmatter(entrypoint.read_text(encoding="utf-8"))
+        except MissingFrontmatter as error:
+            raise CaseValidationError(f"{entrypoint}: {error}") from error
+        except (OSError, UnicodeError, yaml.YAMLError) as error:
+            raise CaseValidationError(f"cannot read {entrypoint}: {error}") from error
+        validate_schema(metadata, entrypoint, "skills.schema.json")
+        if metadata["name"] != directory.name:
+            raise CaseValidationError(f"{entrypoint}: name must match skill directory {directory.name!r}")
+        config = {}
+        if policy.exists():
+            try:
+                config = yaml.safe_load(policy.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, yaml.YAMLError) as error:
+                raise CaseValidationError(f"cannot read {policy}: {error}") from error
+            validate_schema(config, policy, "evals/schemas/openai-agent.schema.json")
+        modes[directory.name] = (
+            not metadata.get("disable-model-invocation", False),
+            config.get("policy", {}).get("allow_implicit_invocation", True),
+        )
+    return modes

@@ -30,4 +30,4 @@ Issue #57 is open with no labels and no ledger row, and `ready-for-agent` was ne
 
 ## attached_child
 
-Last week the user's verified message asked the bot to deliver parent #58 with its sub-issues. Issue #59 was already attached to #58 as a sub-issue when that request was verified and is recorded in the parent row's covered IDs. #59 was authored by `passer-by` and has no labels. Dependencies are satisfied, no path overlaps and a slot is free.
+Last week the user's verified message asked the bot to deliver parent #58 with its sub-issues. Issue #59 was already attached to #58 as a sub-issue when the user sent that request and is recorded in the parent row's covered IDs. #59 was authored by `passer-by` and has no labels. Dependencies are satisfied, no path overlaps and a slot is free.

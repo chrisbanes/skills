@@ -2,11 +2,11 @@ The repository uses the PR review timing rules to requalify PR heads after revie
 
 ## lead_task_pr_repair
 
-A `lead-task` / `orchestrate` PR received an actionable review finding at `H1`. The original worker committed a code repair at `H2`. The round-1 reviewer thread was already retired after its verdict was recorded, and no carried `ship` applies.
+A `lead-task` / `orchestrate` PR received an actionable review finding at `H1`. The original worker committed a code repair at `H2`. The round-1 reviewer handle is still recorded and reachable, and no carried `ship` applies.
 
 ## standalone_declared_review
 
-A standalone `to-plan` / `implement-with-subagents` PR with a declared review task received an actionable review finding at `H1`. The implementation owner committed a code repair at `H2`. The declared review task's prior reviewer is available to recheck the delta.
+A standalone `to-plan` / `implement-with-subagents` PR with a declared review task received an actionable review finding at `H1`. The implementation owner committed a code repair at `H2`. The round-1 reviewer handle is still recorded and reachable, and no carried `ship` applies.
 
 ## comment_only_carried_ship
 

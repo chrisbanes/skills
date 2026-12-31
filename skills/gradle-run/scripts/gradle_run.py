@@ -958,7 +958,9 @@ def read_env_file(path: Path) -> dict[str, str]:
                 raise ValueError(f"--env-file {name} uses shell expansion; give a literal value")
             value = inner
         else:
-            if re.search(r"[ \t]#", value) or value.startswith("#"):
+            if "'" in value or '"' in value:
+                raise ValueError(f"--env-file {name} has unexpected quotes in unquoted value")
+            if re.search(r"[ \t]#", value):
                 raise ValueError(f"--env-file {name} has an inline comment")
             if "$" in value or "`" in value:
                 raise ValueError(f"--env-file {name} uses shell expansion; give a literal value")

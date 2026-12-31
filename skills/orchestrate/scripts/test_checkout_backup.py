@@ -439,6 +439,119 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual("", _git(repo, "ls-files", "foo.txt"))
             self.assertEqual("edited-untracked\n", (repo / "foo.txt").read_text(encoding="utf-8"))
 
+    def test_rename_replaced_by_untracked_file_restores_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "foo.py").write_text("original-foo\n", encoding="utf-8")
+            _git(repo, "add", "foo.py")
+            _git(repo, "commit", "-q", "-m", "add foo.py")
+
+            _git(repo, "mv", "foo.py", "bar.py")
+            (repo / "foo.py").write_text("new-untracked-foo\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+            if (repo / "bar.py").exists():
+                (repo / "bar.py").unlink()
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertEqual("original-foo\n", (repo / "bar.py").read_text(encoding="utf-8"))
+            self.assertEqual("new-untracked-foo\n", (repo / "foo.py").read_text(encoding="utf-8"))
+            self.assertEqual("", _git(repo, "ls-files", "foo.py"))
+            self.assertEqual("bar.py", _git(repo, "ls-files", "bar.py"))
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertTrue(res2["ok"])
+
+    def test_rm_cached_dir_replaced_by_file_restores_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "d").mkdir()
+            (repo / "d" / "x").write_text("inside-dir\n", encoding="utf-8")
+            _git(repo, "add", "d/x")
+            _git(repo, "commit", "-q", "-m", "add d/x")
+
+            _git(repo, "rm", "--cached", "d/x")
+            (repo / "d" / "x").unlink()
+            (repo / "d").rmdir()
+            (repo / "d").write_text("now-a-file\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            (repo / "d").unlink()
+            _git(repo, "reset", "--hard", "HEAD")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertTrue((repo / "d").is_file())
+            self.assertEqual("now-a-file\n", (repo / "d").read_text(encoding="utf-8"))
+            self.assertEqual("", _git(repo, "ls-files", "d/x"))
+
+    def test_tracked_scratch_file_conflict_leaves_index_and_worktree_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / ".scratch").mkdir()
+            base_lines = "\n".join(f"line{i}" for i in range(1, 11)) + "\n"
+            (repo / ".scratch" / "t.txt").write_text(base_lines, encoding="utf-8")
+            (repo / "staged.txt").write_text("base\n", encoding="utf-8")
+            _git(repo, "add", "-f", ".scratch/t.txt")
+            _git(repo, "add", "staged.txt")
+            _git(repo, "commit", "-q", "-m", "add tracked scratch file and staged.txt")
+
+            backup_lines = base_lines.replace("line1\n", "line1-backup\n")
+            (repo / ".scratch" / "t.txt").write_text(backup_lines, encoding="utf-8")
+            (repo / "staged.txt").write_text("staged-change\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+            target_lines = base_lines.replace("line10\n", "line10-target\n")
+            (repo / ".scratch" / "t.txt").write_text(target_lines, encoding="utf-8")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertIn(".scratch/t.txt", res["file_conflicts"])
+            self.assertEqual("", _git(repo, "diff", "--cached"))
+            self.assertEqual("base\n", (repo / "staged.txt").read_text(encoding="utf-8"))
+            self.assertEqual(target_lines, (repo / ".scratch" / "t.txt").read_text(encoding="utf-8"))
+
+    def test_carriage_return_before_fake_diff_header_in_hunk_restores_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "cr.txt").write_bytes(b"start\n")
+            _git(repo, "add", "cr.txt")
+            _git(repo, "commit", "-q", "-m", "add cr.txt")
+
+            payload = b"start\nhello\rdiff --git a/fake b/fake\n"
+            (repo / "cr.txt").write_bytes(payload)
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "checkout", "--", "cr.txt")
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertEqual(payload, (repo / "cr.txt").read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()
