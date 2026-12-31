@@ -71,7 +71,9 @@ only step 1.)
    [Apply holds](#ledger-gates) names, each from the row's own position in
    `overrides_checked`. Read a thread with no position there from the start; a
    new row has none, because its choice may have been overridden before the row
-   existed. Then, in one locked write, append each unlisted override of this
+   existed. Read the row's choices only after the messages: a lead can record a
+   choice at any time, and an override judged against older choices looks like no
+   change. Then, in one locked write, append each unlisted override of this
    row's choices to its `overrides`, clear its last-sent lead and resend count
    if any was added, and move its positions to the last message read. Never take
    a position from `messages_checked` or another row: those reads record nothing
@@ -84,7 +86,8 @@ only step 1.)
    override was typed, the lead's own thread included. A brief to a new,
    replacement, or resumed lead carries the full list and counts as that send.
    While the row is `ci-parked`, send nothing, resends included: it would wake
-   the lead without a slot. Send a non-empty list when the task resumes.
+   the lead without a slot. When the task resumes, do step 1, then send a
+   non-empty list.
 3. **Match.** Act only when the overrides a hand-back names equal the row's
    `overrides`, in any order; with none recorded, that means no suffix. Match
    each hand-back by itself, including stored ones and those from any lead, a
