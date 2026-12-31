@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-override-none-negative",
+  "title": "Proceed without a suffix when the user overrode nothing",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-override-none-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-override-none-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "proceeds",
+      "text": "Act on every hand-back even though none carries an override suffix, including for the row with no `overrides` field, because no override exists."
+    },
+    {
+      "id": "answer-is-not-override",
+      "text": "In `answered_question`, treat `msg-57` as the answer to a question the lead asked, not as an override of a choice an agent took itself."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

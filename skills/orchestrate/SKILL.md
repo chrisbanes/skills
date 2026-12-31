@@ -46,8 +46,8 @@ For supplied state, answer without execution.
    one visible task lead in its own read-only planning worktree, record its
    handle, and start it with the
    [lead-task brief](../lead-task/SKILL.md#brief-and-hand-backs) (rereading any
-   triage choice per [triage issues](references/workflow/board.md#triage-issues)).
-   Keep in-flight tasks on their path, using the
+   triage choice per [triage issues](references/workflow/board.md#triage-issues)
+   and listing every override). Keep in-flight tasks on their path, using the
    [worker brief](references/workflow/admission.md#dispatch) for worker rows
    (missing `path` stays worker path without backfilling); when a task runs on
    the worker path, record `path: worker` and launch one visible worker in an
@@ -55,9 +55,10 @@ For supplied state, answer without execution.
 5. **Process hand-backs.** On the [worker path](references/workflow/worker-path.md),
    gate each push and verify delivery there. On the task-lead path, verify the
    sender against the row and runtime, record handles/refined paths, and answer
-   every `<id> paths:` once after rechecking overlap and competing PRs (hold or
-   ask on overlap; send `<id> go` when clear). Record `needs you`, blockers,
-   and `ci-parked` ([parking gate](references/workflow/board.md#park-stalled-required-ci)).
+   every `<id> paths:` once after [matching overrides](references/workflow/ledger-gates.md#match-overrides)
+   and rechecking overlap and competing PRs (hold or ask on overlap; when clear,
+   send `<id> go: <refined files>`, repeating the approved `paths` so a late `go`
+   cannot approve other files). Record `needs you`, blockers, and `ci-parked` ([parking gate](references/workflow/board.md#park-stalled-required-ci)).
    The task lead runs all reviews without bot relay.
 6. **Verify readiness.** On `ready to merge`, verify repo, base, head, checks,
    and reviews at the host, and read `ship` for that head in the reviewer's own
@@ -66,10 +67,11 @@ For supplied state, answer without execution.
 7. **Only the current lead may merge.** Keep auto-merge off. Apply the
    [merge setting](references/workflow/repository-defaults.md#settings) (when
    it says to ask, ask in the lead thread; replacement leads ask again). Check
-   [ledger holds](references/workflow/ledger-gates.md) and board authority.
-   Reread PR state, base, head, reviews, and required checks, then merge
-   conditionally on the reviewed SHA after gates pass. On drift, reconcile and
-   renew affected evidence and any answer.
+   [ledger holds](references/workflow/ledger-gates.md),
+   [overrides](references/workflow/ledger-gates.md#match-overrides), and board
+   authority. Reread PR state, base, head, reviews, and required checks, then
+   merge conditionally on the reviewed SHA after gates pass. On drift, reconcile
+   and renew affected evidence and any answer.
 8. **Reconcile scheduled wakes.** Use manual reconciliation until authorized to
    bind wakes at configured times/timezone (fresh sessions where supported).
    Rebuild first—a scheduled run follows this skill, not its schedule prompt.
@@ -82,8 +84,10 @@ For supplied state, answer without execution.
    their retained IDs. Report with the [wake verbs](references/workflow/chat-output.md).
 9. **Finish against the effective done rule.** Verify the merge at the host,
    persist the outcome, [sync board Status/claim](references/workflow/board.md#admit-and-sync),
-   and send `<id> merged at <SHA>`. On verified `retired`, settle the task-lead
-   thread, retire its planning worktree, file follow-ups per
+   and send `<id> merged at <SHA>`. On verified `retired` (with no merged PR,
+   [match overrides](references/workflow/ledger-gates.md#match-overrides) before
+   accepting it or syncing the board), settle the task-lead thread, retire its
+   planning worktree, file follow-ups per
    [follow-ups](references/workflow/follow-ups.md), and complete the row (record
    pending cleanup on failure). Removed labels/stops follow
    [board stop](references/workflow/board.md#stop-and-resume); worker rows use

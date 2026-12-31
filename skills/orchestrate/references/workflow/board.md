@@ -88,8 +88,9 @@ marker ([GitHub board](../github-board.md#record-ci-parking)), confirm writers
 are idle and task-owned PR watches are suspended, then free the slot while
 keeping claim and artifacts. Resume only on green checks, a verified repair
 push, a materially changed fingerprint, or explicit user permission (rechecking
-label/holds, publishing the resume marker, reacquiring a slot, and resetting
-the round count).
+label/holds, publishing the resume marker, reacquiring a slot, reading and
+sending any overrides per [match overrides](ledger-gates.md#match-overrides),
+and resetting the round count).
 
 ## Run a wake
 
@@ -195,9 +196,8 @@ then apply and read back labels per [triage writes](repository-defaults.md#triag
 Apply the [decision rule](../../../lead-task/references/decisions.md#take-reversible-choices)
 for reversible choices, recording them in ledger `self_decisions`
 ([entry format](../../../lead-task/references/decisions.md#record-self-taken-decisions))
-and surfacing them in the [digest](chat-output.md). Reread bot and task-lead
-threads for verified user overrides before every brief (relaying
-`<id> override: <thread ID> message <messageId>` to any in-flight lead and
-recording `overridden_by`). For issues a wake would list again after triage,
-record one `needs you` with recommendation and post-write `updatedAt` so later
-wakes skip it while unchanged.
+and surfacing them in the [digest](chat-output.md). Before every brief, read
+and record user overrides per [match overrides](ledger-gates.md#match-overrides),
+and set the entry's `overridden_by` to its latest one. For issues a wake would
+list again after triage, record one `needs you` with recommendation and
+post-write `updatedAt` so later wakes skip it while unchanged.

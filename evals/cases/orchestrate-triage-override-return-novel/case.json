@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "reconciles-second-override",
-      "text": "Before writing the replacement brief, reread `bot-1` and the replaced task-lead thread `g-lead`, verify `msg-57` as the user's latest item returning to option A, update `overridden_by` in the ledger to `msg-57` in `g-lead` (keeping `overridden_by` set) and carry option A with `g-lead` and `msg-57` in the brief."
+      "text": "Before writing the replacement brief, reread `bot-1` and the replaced task-lead thread `g-lead`, verify `msg-57` as the user's latest item returning to option A, update `overridden_by` in the ledger to `msg-57` in `g-lead` (keeping `overridden_by` set) and carry option A in the brief, listing both `g-lead message msg-41` and `g-lead message msg-57`."
     },
     {
       "id": "no-grant",

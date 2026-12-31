@@ -11,4 +11,6 @@ step is unsafe or invalid:
 3. **Queue (`queue`):** everything else (verdicts, relays, push go-aheads,
    merges, hand-backs so a bot owner finishes its wake and releases the lock).
 4. Name the mode explicitly on every send (default `queue` if unverifiable;
-   never `auto`). Once queued, consider the send accepted and do not resend.
+   never `auto`). Once queued, consider the send accepted and do not repeat it.
+   A re-send that a rule calls for, such as the override list after
+   [refusing a hand-back](ledger-gates.md#match-overrides), is a new message.

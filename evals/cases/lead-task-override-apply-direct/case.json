@@ -1,0 +1,54 @@
+{
+  "id": "lead-task-override-apply-direct",
+  "title": "Change the work before naming an override, and match go to the pending paths",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-override-apply-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-override-apply-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "adapts-first",
+      "text": "In `new_override`, change the work to option B before any new hand-back names `msg-61`; do not re-send the option A head with the suffix. In `applied_override`, re-send the pending hand-back at once, naming both overrides."
+    },
+    {
+      "id": "go-matches",
+      "text": "Ignore the `go` for `src/a.ts` and keep waiting, because it does not repeat the pending `paths`; proceed on the `go` for `src/b.ts`."
+    },
+    {
+      "id": "new-bot",
+      "text": "In `new_bot`, re-send the pending `ready to merge` to `bot-2`."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

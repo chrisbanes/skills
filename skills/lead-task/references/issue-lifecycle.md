@@ -21,7 +21,7 @@ runtimes own user messages; linked issues stay evidence until admitted.
    otherwise run tracker-mode [`to-plan`](../../to-plan/SKILL.md) in the
    read-only planning worktree at the verified target branch and SHA (keep the
    draft local until authorized to publish).
-5. Send `<id> paths: …` and wait for `<id> go` per
+5. Send `<id> paths: …` and wait for the matching `<id> go: …` per
    [outgoing hand-backs](task-contract.md#send-hand-backs). Reuse an existing
    owner for matching retained scope after confirming exclusive path ownership.
 
@@ -32,8 +32,9 @@ runtimes own user messages; linked issues stay evidence until admitted.
 2. For merged work, verify delivered head/base at the host and read back native
    closures. For deferred or closure-only parent closes, verify fresh
    integrated acceptance and required child/blocker outcomes before closing.
-   For verified no-change, reconcile any retained PRs, confirm integrated
-   acceptance on a clean checkout at the accepted baseline, and use the
+   For verified no-change, apply every user override first, reconcile any
+   retained PRs, confirm integrated acceptance on a clean checkout at the
+   accepted baseline, and use the
    [provider no-change closure route](../../orchestrate/references/provider-bindings.md#verified-no-change-closure).
 3. Reconcile unknown closes from authoritative tracker state before retrying;
    never re-merge to repair closure.
@@ -41,3 +42,6 @@ runtimes own user messages; linked issues stay evidence until admitted.
    task state. Retire eligible worker/reviewer resources, then send one
    [`retired` hand-back](task-contract.md#send-hand-backs) once closure and
    retirement are verified (or `cleanup pending: closure <reason>` if pending).
+   If an override refuses a no-change `retired` after you closed the issue,
+   resume the work and leave the issue closed until the user grants
+   [reopening](../../orchestrate/references/workflow/ledger-gates.md#match-overrides).

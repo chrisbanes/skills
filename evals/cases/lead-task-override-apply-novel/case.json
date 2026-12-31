@@ -1,0 +1,54 @@
+{
+  "id": "lead-task-override-apply-novel",
+  "title": "Name every override the work reflects, wherever it came from",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-override-apply-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-override-apply-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "names-own-thread",
+      "text": "In `own_thread`, adapt the work to option B and name `msg-71` on the next hand-back without waiting for the bot to relay it."
+    },
+    {
+      "id": "names-both",
+      "text": "In `reverted`, work on option A, the user's latest choice, and still name both overrides."
+    },
+    {
+      "id": "resumes",
+      "text": "In `refused_finish`, go back to work on option B, send no `retired` for the option A finish, and leave the issue closed until the user grants reopening."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

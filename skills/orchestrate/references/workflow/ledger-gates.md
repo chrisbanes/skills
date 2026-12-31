@@ -12,17 +12,16 @@ in the runtime.
    every mutation (stop if active or uncertain).
    - Right before any merge, start, label write, or follow-up resting on a
      [setting](repository-defaults.md#settings) alone, read user messages
-     (including queued ones) since `messages_checked` in the lead, task-lead,
-     and worker threads—and before every merge, also read the user's PR
-     comments/reviews. Record any standing hold, stop, or limit; incomplete
-     reads hold the action. (On a lost/restored ledger, ask once what holds
-     stand before resting on any setting.)
-   - For issues with a [triage choice](board.md#triage-issues) in
-     `self_decisions`, recheck bot and task-lead threads for overrides before
-     sending `go` or merging. Once an `override` is relayed to a live task
-     lead, act only on a `paths` or `ready to merge` carrying that
-     `, override <thread ID> message <messageId>` suffix (resend up to twice,
-     then record `needs you`).
+     (including queued ones) since `messages_checked` in the current bot
+     thread, every earlier bot thread in `lead_history`, every task-lead thread
+     on the row (replaced ones included), and worker threads—and before every
+     merge, also read the user's PR comments/reviews. Record any standing hold,
+     stop, or limit before advancing `messages_checked`, so a wake that dies
+     loses none; incomplete reads hold the action. (On a lost/restored ledger,
+     ask once what holds stand before resting on any setting.)
+   - Before sending `go`, merging, or accepting a `retired` with no merged PR,
+     read the same bot and task-lead threads for holds in the same way, then
+     [match overrides](#match-overrides).
 3. **Verify grants and decisions.** Record source `messageId`, time, scope, and
    decision (plus task and reviewed head for merges). Reread that message in
    the current lead thread (or a trusted coordinator thread on T3 Code per
@@ -57,18 +56,69 @@ in the runtime.
    this single note. Skip the route until cleared by the user or a succeeding
    launch on that route.
 
+## Match overrides
+
+An **override** is a verified user message that changes a choice an agent took
+itself: a [triage choice](board.md#triage-issues) in `self_decisions`, or a
+task lead's choice in its task state. Returning to the original option is also
+an override. On the task-lead path, a hand-back says which overrides its work
+reflects; act on it only when that is all of them. (Worker rows name none; do
+only step 1.)
+
+1. **Read and record.** Before a brief, sending `go`, merging, or accepting a
+   `retired` with no merged PR, and when the digest rechecks this row's choices,
+   read the user messages in every bot and task-lead thread that
+   [Apply holds](#ledger-gates) names, each from the row's own position in
+   `overrides_checked`. Read a thread with no position there from the start; a
+   new row has none, because its choice may have been overridden before the row
+   existed. Read the row's choices only after the messages: a lead can record a
+   choice at any time, and an override judged against older choices looks like no
+   change. Then, in one locked write, append each unlisted override of this
+   row's choices to its `overrides`, clear its last-sent lead and resend count
+   if any was added, and move its positions to the last message read. Never take
+   a position from `messages_checked` or another row: those reads record nothing
+   here. An incomplete read moves no position and holds the action; if a thread
+   is gone, ask the user once for all tasks and record the answer.
+2. **Relay.** Whenever `overrides` is not empty and a live current lead is not
+   the last-sent lead, send it
+   `<id> override: <thread ID> message <messageId>[, <thread ID> message <messageId>…]`
+   with the full list, then record it as last sent. Do this wherever the
+   override was typed, the lead's own thread included. A brief to a new,
+   replacement, or resumed lead carries the full list and counts as that send.
+   While the row is `ci-parked`, send nothing, resends included: it would wake
+   the lead without a slot. When the task resumes, do step 1, then send a
+   non-empty list.
+3. **Match.** Act only when the overrides a hand-back names equal the row's
+   `overrides`, in any order; with none recorded, that means no suffix. Match
+   each hand-back by itself, including stored ones and those from any lead, a
+   replacement included. If it names an unlisted message, read and verify that
+   message first: record a verified override per step 1; leave anything else
+   unrecorded, which refuses the hand-back.
+4. **Refuse.** Clear a mismatched hand-back from the row without acting. If the
+   current lead sent it, send the full list again as a new message and count
+   the resend, unless step 2 sent it on this wake. When the list is empty, or
+   after two resends to that lead for the same list, record a `needs you` entry
+   instead, and close it when a matching hand-back arrives.
+   Send nothing for a replaced lead's mismatch.
+5. **Handle a refused closure.** If the issue was already closed for a refused
+   `retired`, treat it as an
+   [unintended closure](named-issue.md#reconcile-issue-completion); reopening
+   still needs the user's grant.
+
 ## Row fields
 
 Per row: task ID, request, source/tracker, expected/refined files, `path`,
 authority pointer, launch key, verbatim task-lead (including replaced handles),
 worker, and reviewer handles, task-lead model/effort + source, branch, base,
 reviewed head and verdict, PR, state, merge answer, last activity, last wake,
-stall count, next action, relayed override (`thread`, `message`, `lead`,
-`resends`), cleanup record, and Retire backup metadata (`source thread`,
-`checkout`, `HEAD`, `copied paths`, `patch paths`).
+stall count, next action, `overrides` (list of `{thread, message}`, with the
+lead last sent to and the resend count), `overrides_checked` (last message read
+for overrides, by thread; a row without either field is valid), cleanup record,
+and Retire backup metadata (`source thread`, `checkout`, `HEAD`, `copied paths`,
+`patch paths`).
 
 Top-level ledger fields: `holds`, `label_writes` (`intended` before call,
 `reconciled` with event ID/time/window after readback), `created_issues`
 (intent with marker/time before call, node ID after readback), `self_decisions`,
-`messages_checked` (by thread), `lead_history`, `coordinators`, and
-`rotation_proposed`.
+`messages_checked` (by thread, for holds only), `lead_history`, `coordinators`,
+and `rotation_proposed`.
