@@ -892,6 +892,91 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertFalse(second_bak["ok"])
             self.assertEqual("outside-x\n", outside_x.read_text(encoding="utf-8"))
 
+    def test_untracked_or_ignored_obstruction_for_head_patch_leaves_target_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            # Case 1: staged new d/new, target has untracked file d.
+            src1 = root / "src1"
+            dst1 = root / "dst1"
+            bak1 = root / "bak1"
+            _init_repo(src1)
+            _git(src1, "clone", "-q", str(src1), str(dst1))
+            (src1 / "app.txt").write_text("line1\nstaged-edit\n", encoding="utf-8")
+            (src1 / "d").mkdir()
+            (src1 / "d" / "new").write_text("created\n", encoding="utf-8")
+            _git(src1, "add", "app.txt", "d/new")
+            code, b1 = _run_script("backup", "--repo", str(src1), "--dest", str(bak1))
+            self.assertEqual(0, code, b1)
+
+            (dst1 / "d").write_text("obstructing-file\n", encoding="utf-8")
+            code, r1 = _run_script("restore", "--repo", str(dst1), "--src", str(bak1))
+            self.assertEqual(1, code, r1)
+            self.assertFalse(r1["ok"])
+            self.assertIn("d/new", r1["file_conflicts"])
+            self.assertEqual("", _git(dst1, "diff", "--cached"))
+            self.assertEqual("line1\n", (dst1 / "app.txt").read_text(encoding="utf-8"))
+            self.assertEqual("obstructing-file\n", (dst1 / "d").read_text(encoding="utf-8"))
+
+            # Case 2: staged new f, target has untracked non-empty directory f/ (and empty directory f/).
+            for label, populate in (("nonempty", True), ("empty", False)):
+                with self.subTest(dir_kind=label):
+                    src2 = root / f"src2-{label}"
+                    dst2 = root / f"dst2-{label}"
+                    bak2 = root / f"bak2-{label}"
+                    _init_repo(src2)
+                    _git(src2, "clone", "-q", str(src2), str(dst2))
+                    (src2 / "app.txt").write_text("line1\nstaged-edit\n", encoding="utf-8")
+                    (src2 / "f").write_text("new-file\n", encoding="utf-8")
+                    _git(src2, "add", "app.txt", "f")
+                    code, b2 = _run_script("backup", "--repo", str(src2), "--dest", str(bak2))
+                    self.assertEqual(0, code, b2)
+
+                    (dst2 / "f").mkdir()
+                    if populate:
+                        (dst2 / "f" / "keep.txt").write_text("keep\n", encoding="utf-8")
+                    code, r2 = _run_script("restore", "--repo", str(dst2), "--src", str(bak2))
+                    self.assertEqual(1, code, r2)
+                    self.assertFalse(r2["ok"])
+                    self.assertIn("f", r2["file_conflicts"])
+                    self.assertEqual("", _git(dst2, "diff", "--cached"))
+                    self.assertEqual("line1\n", (dst2 / "app.txt").read_text(encoding="utf-8"))
+                    self.assertTrue((dst2 / "f").is_dir())
+                    if populate:
+                        self.assertEqual("keep\n", (dst2 / "f" / "keep.txt").read_text(encoding="utf-8"))
+
+            # Case 3: directory pkg/ replaced by file pkg, target has ignored pkg/__pycache__/x.pyc.
+            src3 = root / "src3"
+            dst3 = root / "dst3"
+            bak3 = root / "bak3"
+            _init_repo(src3)
+            (src3 / ".gitignore").write_text(".scratch/\n__pycache__/\n", encoding="utf-8")
+            (src3 / "pkg").mkdir()
+            (src3 / "pkg" / "x.py").write_text("x = 1\n", encoding="utf-8")
+            _git(src3, "add", ".gitignore", "pkg/x.py")
+            _git(src3, "commit", "-q", "-m", "add pkg/x.py")
+            _git(src3, "clone", "-q", str(src3), str(dst3))
+
+            (src3 / "app.txt").write_text("line1\nstaged-edit\n", encoding="utf-8")
+            _git(src3, "rm", "-q", "pkg/x.py")
+            if (src3 / "pkg").exists():
+                (src3 / "pkg").rmdir()
+            (src3 / "pkg").write_text("pkg-file\n", encoding="utf-8")
+            _git(src3, "add", "app.txt", "pkg")
+            code, b3 = _run_script("backup", "--repo", str(src3), "--dest", str(bak3))
+            self.assertEqual(0, code, b3)
+
+            (dst3 / "pkg" / "__pycache__").mkdir()
+            (dst3 / "pkg" / "__pycache__" / "x.pyc").write_bytes(b"bytecode")
+            code, r3 = _run_script("restore", "--repo", str(dst3), "--src", str(bak3))
+            self.assertEqual(1, code, r3)
+            self.assertFalse(r3["ok"])
+            self.assertIn("pkg", r3["file_conflicts"])
+            self.assertEqual("", _git(dst3, "diff", "--cached"))
+            self.assertEqual("line1\n", (dst3 / "app.txt").read_text(encoding="utf-8"))
+            self.assertEqual("x = 1\n", (dst3 / "pkg" / "x.py").read_text(encoding="utf-8"))
+            self.assertEqual(b"bytecode", (dst3 / "pkg" / "__pycache__" / "x.pyc").read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

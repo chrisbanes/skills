@@ -251,6 +251,19 @@ def _plan_patches(repo: Path, saved: Dict[str, Path]) -> str:
     return "apply"
 
 
+def _patch_paths(repo: Path, patch_path: Path) -> List[Path]:
+    """Return paths touched by a patch via `git apply --numstat -z`."""
+    out = _git(repo, "apply", "--numstat", "-z", str(patch_path)).stdout
+    paths: List[Path] = []
+    for raw in out.split(b"\0"):
+        if not raw:
+            continue
+        fields = raw.decode("utf-8", errors="surrogateescape").split("\t", 2)
+        if len(fields) == 3 and fields[2]:
+            paths.append(_validate_relative(fields[2]))
+    return paths
+
+
 def _held_by_head(repo: Path, rel: Path, tracked: Set[str]) -> bool:
     """Whether everything occupying rel in a clean checkout is tracked in HEAD."""
     for parent in reversed(list(rel.parents)[:-1]):
@@ -352,6 +365,16 @@ def restore(
     tracked = set(_nul_paths(repo, "ls-tree", "-r", "--name-only", "HEAD")) if applying else set()
 
     file_conflicts: List[str] = []
+    head_patch_rels = _patch_paths(repo, saved["head"]) if applying and "head" in saved else []
+    for rel in head_patch_rels:
+        dst = repo / rel
+        blocked_parent = any(
+            (repo / parent).is_symlink() or (repo / parent).is_file()
+            for parent in reversed(list(rel.parents)[:-1])
+        )
+        free = not blocked_parent and not os.path.lexists(dst)
+        if not free and not _held_by_head(repo, rel, tracked):
+            file_conflicts.append(rel.as_posix())
     for rel in copied_rels:
         dst = repo / rel
         blocked_parent = any(
@@ -362,7 +385,8 @@ def restore(
             not os.path.lexists(dst) or _entries_identical(files_root / rel, dst)
         )
         if not free and not (applying and _held_by_head(repo, rel, tracked)):
-            file_conflicts.append(rel.as_posix())
+            if rel.as_posix() not in file_conflicts:
+                file_conflicts.append(rel.as_posix())
 
     patches_ok = plan in ("apply", "already_applied")
     ok = patches_ok and not file_conflicts
