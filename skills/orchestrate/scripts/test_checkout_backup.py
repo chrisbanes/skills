@@ -977,6 +977,137 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual("x = 1\n", (dst3 / "pkg" / "x.py").read_text(encoding="utf-8"))
             self.assertEqual(b"bytecode", (dst3 / "pkg" / "__pycache__" / "x.pyc").read_bytes())
 
+    def test_fresh_worktree_submodule_removed_and_pointer_bumped_restore_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sub_origin = root / "sub-origin"
+            sub_origin.mkdir()
+            _git(sub_origin, "init", "-q", "-b", "main")
+            _git(sub_origin, "config", "user.name", "Test")
+            _git(sub_origin, "config", "user.email", "test@example.com")
+            (sub_origin / "mod.txt").write_text("v1\n", encoding="utf-8")
+            _git(sub_origin, "add", "mod.txt")
+            _git(sub_origin, "commit", "-q", "-m", "sub v1")
+            sub_v1 = _git(sub_origin, "rev-parse", "HEAD")
+
+            (sub_origin / "mod.txt").write_text("v2\n", encoding="utf-8")
+            _git(sub_origin, "add", "mod.txt")
+            _git(sub_origin, "commit", "-q", "-m", "sub v2")
+            sub_v2 = _git(sub_origin, "rev-parse", "HEAD")
+
+            # Subtest 1: submodule removed in backup, restored into a fresh worktree (empty sub/ dir).
+            src1 = root / "src1"
+            wt1 = root / "wt1"
+            bak1 = root / "bak1"
+            _init_repo(src1)
+            _git(src1, "update-index", "--add", "--cacheinfo", f"160000,{sub_v1},sub")
+            _git(src1, "commit", "-q", "-m", "add submodule gitlink")
+            _git(src1, "worktree", "add", "-q", "--detach", str(wt1), "HEAD")
+            self.assertTrue((wt1 / "sub").is_dir())
+            self.assertEqual([], list((wt1 / "sub").iterdir()))
+
+            _git(src1, "rm", "-q", "sub")
+            (src1 / "app.txt").write_text("line1\nremoved-sub\n", encoding="utf-8")
+            _git(src1, "add", "app.txt")
+            code, b1 = _run_script("backup", "--repo", str(src1), "--dest", str(bak1))
+            self.assertEqual(0, code, b1)
+
+            code, r1 = _run_script("restore", "--repo", str(wt1), "--src", str(bak1))
+            self.assertEqual(0, code, r1)
+            self.assertEqual("", _git(wt1, "ls-files", "sub"))
+            self.assertFalse((wt1 / "sub").exists())
+            self.assertEqual("line1\nremoved-sub\n", (wt1 / "app.txt").read_text(encoding="utf-8"))
+            code, r1_again = _run_script("restore", "--repo", str(wt1), "--src", str(bak1))
+            self.assertEqual(0, code, r1_again)
+            self.assertEqual("already_applied", r1_again["patches"]["cached"])
+            self.assertEqual("already_applied", r1_again["patches"]["head"])
+
+            # Subtest 2: submodule pointer bumped in backup, restored into a fresh worktree (empty sub/ dir).
+            src2 = root / "src2"
+            wt2 = root / "wt2"
+            bak2 = root / "bak2"
+            _init_repo(src2)
+            _git(src2, "update-index", "--add", "--cacheinfo", f"160000,{sub_v1},sub")
+            _git(src2, "commit", "-q", "-m", "add submodule gitlink")
+            _git(src2, "worktree", "add", "-q", "--detach", str(wt2), "HEAD")
+
+            _git(src2, "update-index", "--cacheinfo", f"160000,{sub_v2},sub")
+            (src2 / "app.txt").write_text("line1\nbumped-sub\n", encoding="utf-8")
+            _git(src2, "add", "app.txt")
+            code, b2 = _run_script("backup", "--repo", str(src2), "--dest", str(bak2))
+            self.assertEqual(0, code, b2)
+
+            code, r2 = _run_script("restore", "--repo", str(wt2), "--src", str(bak2))
+            self.assertEqual(0, code, r2)
+            self.assertTrue(_git(wt2, "ls-files", "--stage", "sub").startswith(f"160000 {sub_v2}"))
+            self.assertEqual("line1\nbumped-sub\n", (wt2 / "app.txt").read_text(encoding="utf-8"))
+            code, r2_again = _run_script("restore", "--repo", str(wt2), "--src", str(bak2))
+            self.assertEqual(0, code, r2_again)
+            self.assertEqual("already_applied", r2_again["patches"]["cached"])
+            self.assertEqual("already_applied", r2_again["patches"]["head"])
+
+            # Subtest 3: populated submodule replaced by a file must still be refused with nothing changed.
+            src3 = root / "src3"
+            wt3 = root / "wt3"
+            bak3 = root / "bak3"
+            _init_repo(src3)
+            _git(src3, "update-index", "--add", "--cacheinfo", f"160000,{sub_v1},sub")
+            _git(src3, "commit", "-q", "-m", "add submodule gitlink")
+            _git(src3, "worktree", "add", "-q", "--detach", str(wt3), "HEAD")
+            (wt3 / "sub" / "mod.txt").write_text("v1\n", encoding="utf-8")
+
+            _git(src3, "rm", "-q", "sub")
+            if (src3 / "sub").exists():
+                (src3 / "sub").rmdir()
+            (src3 / "sub").write_text("now-a-file\n", encoding="utf-8")
+            (src3 / "app.txt").write_text("line1\nreplaced-sub\n", encoding="utf-8")
+            _git(src3, "add", "sub", "app.txt")
+            code, b3 = _run_script("backup", "--repo", str(src3), "--dest", str(bak3))
+            self.assertEqual(0, code, b3)
+
+            code, r3 = _run_script("restore", "--repo", str(wt3), "--src", str(bak3))
+            self.assertEqual(1, code, r3)
+            self.assertFalse(r3["ok"])
+            self.assertIn("sub", r3["file_conflicts"])
+            self.assertEqual("", _git(wt3, "diff", "--cached"))
+            self.assertEqual("line1\n", (wt3 / "app.txt").read_text(encoding="utf-8"))
+            self.assertEqual("v1\n", (wt3 / "sub" / "mod.txt").read_text(encoding="utf-8"))
+
+    def test_trailing_whitespace_restores_with_apply_whitespace_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            _git(repo, "config", "apply.whitespace", "error")
+
+            (repo / "app.txt").write_text("line1   \nline2\t \n", encoding="utf-8")
+            _git(repo, "add", "app.txt")
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+
+            code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res1)
+            self.assertEqual("applied", res1["patches"]["cached"])
+            self.assertEqual("applied", res1["patches"]["head"])
+            self.assertEqual("line1   \nline2\t \n", (repo / "app.txt").read_text(encoding="utf-8"))
+            staged = subprocess.run(
+                ["git", "show", ":app.txt"],
+                cwd=str(repo),
+                capture_output=True,
+                text=True,
+                check=True,
+                env=_clean_env(),
+            ).stdout
+            self.assertEqual("line1   \nline2\t \n", staged)
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["cached"])
+            self.assertEqual("already_applied", res2["patches"]["head"])
+
 
 if __name__ == "__main__":
     unittest.main()

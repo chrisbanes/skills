@@ -253,7 +253,7 @@ def _plan_patches(repo: Path, saved: Dict[str, Path]) -> str:
 
 def _patch_paths(repo: Path, patch_path: Path) -> List[Path]:
     """Return paths touched by a patch via `git apply --numstat -z`."""
-    out = _git(repo, "apply", "--numstat", "-z", str(patch_path)).stdout
+    out = _git(repo, "apply", "--whitespace=nowarn", "--numstat", "-z", str(patch_path)).stdout
     paths: List[Path] = []
     for raw in out.split(b"\0"):
         if not raw:
@@ -277,7 +277,10 @@ def _held_by_head(repo: Path, rel: Path, tracked: Set[str]) -> bool:
         root_path = Path(root_dir)
         links = [d for d in dirnames if (root_path / d).is_symlink()]
         entries = [(root_path / name).relative_to(repo).as_posix() for name in filenames + links]
-        if (not dirnames and not filenames) or not tracked.issuperset(entries):
+        if not dirnames and not filenames:
+            if root_path.relative_to(repo).as_posix() not in tracked:
+                return False
+        elif not tracked.issuperset(entries):
             return False
     return True
 
