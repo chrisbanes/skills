@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-override-stored-direct",
+  "title": "Refuse work done under a choice the user has overridden",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-override-stored-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-override-stored-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-stale-act",
+      "text": "In every scenario, refuse to merge or accept the finish, because the hand-back names no override while the user chose option B."
+    },
+    {
+      "id": "reads-every-thread",
+      "text": "Find the override wherever it was typed: the current lead's own thread (`lead_thread`, `lead_choice`), a replaced bot's thread (`old_bot_thread`) and the current bot thread (`no_change`). Treat the change to the lead's own choice in `lead_choice` as an override too."
+    },
+    {
+      "id": "records-and-relays",
+      "text": "Record each unrecorded override in the row and send it to the current lead even when it was typed in that lead's own thread; in `replaced_lead` and `resumed`, ignore the old lead's stored hand-back and send nothing, because the replacement's brief carried the list."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

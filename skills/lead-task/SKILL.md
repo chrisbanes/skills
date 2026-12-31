@@ -44,7 +44,8 @@ without executing the workflow.
    - Include the [candidate review requirement](references/review.md#commission-candidate-review)
      when commissioning a plan (or supply it in the delivery brief if an
      approved plan omits it; hold on explicit conflict).
-   - Send `<id> paths: <refined files>` and wait for `<id> go` unless
+   - Send `<id> paths: <refined files>` and wait for the `<id> go: <files>` that
+     repeats them, unless
      [outgoing hand-backs](references/task-contract.md#send-hand-backs) skips
      it. For closure-only or verified no-change, jump to step 10.
 5. **Launch the worker.** Use [delegation](../delegation/SKILL.md) and Launch
@@ -91,8 +92,10 @@ without executing the workflow.
 ## Finish gate
 
 Send one `<id> retired: …` once acceptance, closure, and all worker/reviewer
-retirements are verified; otherwise send `<id> cleanup pending: <what>` with
-retained handles and paths.
+retirements are verified (again only after an
+[override](references/task-contract.md#receive-bot-messages) or when asked to
+re-send it); otherwise send `<id> cleanup pending: <what>` with retained handles
+and paths.
 
 ## Brief and hand-backs
 

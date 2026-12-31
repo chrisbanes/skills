@@ -12,17 +12,16 @@ in the runtime.
    every mutation (stop if active or uncertain).
    - Right before any merge, start, label write, or follow-up resting on a
      [setting](repository-defaults.md#settings) alone, read user messages
-     (including queued ones) since `messages_checked` in the lead, task-lead,
-     and worker threads—and before every merge, also read the user's PR
-     comments/reviews. Record any standing hold, stop, or limit; incomplete
-     reads hold the action. (On a lost/restored ledger, ask once what holds
-     stand before resting on any setting.)
-   - For issues with a [triage choice](board.md#triage-issues) in
-     `self_decisions`, recheck bot and task-lead threads for overrides before
-     sending `go` or merging. Once an `override` is relayed to a live task
-     lead, act only on a `paths` or `ready to merge` carrying that
-     `, override <thread ID> message <messageId>` suffix (resend up to twice,
-     then record `needs you`).
+     (including queued ones) since `messages_checked` in the current bot
+     thread, every earlier bot thread in `lead_history`, every task-lead thread
+     on the row (replaced ones included), and worker threads—and before every
+     merge, also read the user's PR comments/reviews. Record any standing hold,
+     stop, limit, or [override](#match-overrides) before advancing
+     `messages_checked`, so a wake that dies loses none; incomplete reads hold
+     the action. (On a lost/restored ledger, ask once what holds stand before
+     resting on any setting.)
+   - Before sending `go`, merging, or accepting a `retired` with no merged PR,
+     [match overrides](#match-overrides).
 3. **Verify grants and decisions.** Record source `messageId`, time, scope, and
    decision (plus task and reviewed head for merges). Reread that message in
    the current lead thread (or a trusted coordinator thread on T3 Code per
@@ -57,15 +56,53 @@ in the runtime.
    this single note. Skip the route until cleared by the user or a succeeding
    launch on that route.
 
+## Match overrides
+
+An **override** is a verified user message that changes a choice an agent took
+itself: a [triage choice](board.md#triage-issues) in `self_decisions`, or a
+task lead's choice in its task state. Returning to the original option is also
+an override. On the task-lead path, a hand-back says which overrides its work
+reflects; act on it only when that is all of them. (Worker rows name none; do
+only the read.)
+
+1. **Read.** Before sending `go`, merging, or accepting a `retired` with no
+   merged PR, read new user messages in every bot and task-lead thread that
+   [Apply holds](#ledger-gates) names, recording any hold there too. For a row
+   without `overrides`, read them from the start and build the list (empty if
+   none). An incomplete read holds the action; if a thread is gone, ask the user
+   once and record the answer.
+2. **Record, then relay.** Under lock, append each override of this task's
+   choices to the row's `overrides`, clearing its last-sent lead and resend
+   count. Whenever a live current lead is not the last-sent lead, send it
+   `<id> override: <thread ID> message <messageId>[, <thread ID> message <messageId>…]`
+   with the full list, then record it as last sent. Do this wherever the
+   override was typed, the lead's own thread included. A brief to a new,
+   replacement, or resumed lead carries the full list and counts as that send.
+3. **Match.** Act only when the overrides a hand-back names equal the row's
+   `overrides`, in any order; with none recorded, that means no suffix. Match
+   each hand-back by itself, including stored ones and those from any lead, a
+   replacement included. If it names an unlisted message, read and verify that
+   message first.
+4. **Refuse.** Clear a mismatched hand-back from the row without acting. If the
+   current lead sent it, send the full list again as a new message and count
+   the resend; after two resends to that lead for the same list, record a
+   `needs you` entry instead, and close it when a matching hand-back arrives.
+   Send nothing for a replaced lead's mismatch.
+5. **Handle a refused closure.** If the issue was already closed for a refused
+   `retired`, treat it as an
+   [unintended closure](named-issue.md#reconcile-issue-completion); reopening
+   still needs the user's grant.
+
 ## Row fields
 
 Per row: task ID, request, source/tracker, expected/refined files, `path`,
 authority pointer, launch key, verbatim task-lead (including replaced handles),
 worker, and reviewer handles, task-lead model/effort + source, branch, base,
 reviewed head and verdict, PR, state, merge answer, last activity, last wake,
-stall count, next action, relayed override (`thread`, `message`, `lead`,
-`resends`), cleanup record, and Retire backup metadata (`source thread`,
-`checkout`, `HEAD`, `copied paths`, `patch paths`).
+stall count, next action, `overrides` (list of `{thread, message}`, with the
+lead last sent to and the resend count; a row without it is valid), cleanup
+record, and Retire backup metadata (`source thread`, `checkout`, `HEAD`,
+`copied paths`, `patch paths`).
 
 Top-level ledger fields: `holds`, `label_writes` (`intended` before call,
 `reconciled` with event ID/time/window after readback), `created_issues`

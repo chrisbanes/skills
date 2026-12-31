@@ -46,7 +46,9 @@ admitted outcome and authorized tracker closure.
 
 1. Send verified host merge evidence (`<id> merged at <SHA>`) to the task lead
    once. On `<id> retired` or `<id> cleanup pending: closure`, reread task
-   state and terminal tracker state afresh.
+   state and terminal tracker state afresh, and
+   [match overrides](ledger-gates.md#match-overrides) before accepting a
+   `retired` with no merged PR.
 2. Keep merge, no-change evidence, closure, and cleanup tracked separately;
    unlock a parent only after required children verify acceptance and closure.
    Reconcile unintended closures via the tracker binding before retrying.

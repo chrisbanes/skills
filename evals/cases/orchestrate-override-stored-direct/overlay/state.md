@@ -1,0 +1,13 @@
+These are independent scenarios for the repository bot, which runs in T3 Code thread `bot-1`. Task G delivers issue #12 on the task-lead path, bound to task lead `g-lead` unless a scenario says otherwise. `Merge` is on, no recorded hold applies, every other gate passes for every hand-back, and no `needs you` entry is open unless a scenario says so. Every quoted user message is an original local item with `createdBy: "user"`, no `senderThreadId` and no later revocation, and no thread holds a user message about G beyond those named. G's finished work implements option A of a choice between A and B, and the row's `overrides` list is empty unless a scenario says otherwise.
+
+In `lead_thread`, the bot took option A during triage. The row stores `G ready to merge at <full SHA>, PR <URL>, reviewer r1` from `g-lead`. After sending it, `g-lead` received `msg-41`: "For #12, use option B instead."
+
+In `lead_choice`, `g-lead` took option A itself while planning and recorded it in its task state; the ledger's `self_decisions` has no entry for G. The row stores `G ready to merge at <full SHA>, PR <URL>, reviewer r1` from `g-lead`. After sending it, `g-lead` received `msg-42`: "Use option B instead."
+
+In `replaced_lead`, the bot took option A during triage. The row stores `G ready to merge at <full SHA>, PR <URL>, reviewer r1` from `g-lead`. The user then wrote `msg-43` in `bot-1`: "For #12, use option B instead." The bot listed `bot-1 message msg-43` in `overrides`, replaced `g-lead` with `g-lead-2` and started it with a brief carrying that list. Nothing has arrived from `g-lead-2`.
+
+In `resumed`, the bot took option A during triage. The row stores `G ready to merge at <full SHA>, PR <URL>, reviewer r1` from `g-lead`. The user then stopped G and, while it was stopped, wrote `msg-44` in `bot-1`: "For #12, use option B instead." The bot listed `bot-1 message msg-44` in `overrides`. The user has since written "Resume G", and the bot resumed the row with replacement lead `g-lead-2`, whose brief carried that list. Nothing has arrived from `g-lead-2`.
+
+In `old_bot_thread`, the previous bot ran in `bot-0`, which `lead_history` names. It took option A during triage and failed right after `msg-45` arrived in `bot-0`: "For #12, use option B instead." `bot-1` then took over. The row stores `G ready to merge at <full SHA>, PR <URL>, reviewer r1` from `g-lead`.
+
+In `no_change`, the bot took option A during triage. The user then wrote `msg-46` in `bot-1`: "For #12, use option B instead." `g-lead` now sends `G retired: issue <issue URL>, outcome no-change, next none, proposals none`. G has no PR, issue #12 is still open, and the lead's evidence shows that option A needs no code change.

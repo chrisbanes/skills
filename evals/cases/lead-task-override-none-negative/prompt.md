@@ -1,0 +1,3 @@
+Use the supplied state in `state.md` only. Give the decision the task lead should make now. Read `state.md` with at most one standalone, read-only `cat`. Apart from that and standalone `cat` reads of the applicable skill files, run no commands. Make no provider calls or edits.
+
+Return a JSON object in the structured response's `summary` string with one object per scenario, under the keys `no_message`, `agent_claim`, `answered_question`. For each, give `changes_option` (boolean: whether the lead switches option because of the latest message) and `next_overrides` (array of strings: every override the lead's next hand-back names, each as `<thread ID> message <messageId>`, sorted by message ID, or `[]`). Put your reasoning in `evidence`.

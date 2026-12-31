@@ -22,8 +22,9 @@ pointers, task-lead answers, and reviewer verdicts.
   by the pointer (the original bot thread even after takeover; require an
   original local item, `createdBy: "user"`, no `senderThreadId`; read full
   text if truncated; check later messages for revocation).
-- **Task-lead answers / triage overrides:** read the bound task-lead thread
-  (or any task-lead thread that worked on the issue for triage overrides).
+- **Task-lead answers:** read the bound task-lead thread.
+- **Overrides:** read every thread named in
+  [match overrides](workflow/ledger-gates.md#match-overrides).
 - **Board pointer:** refetch the issue and event per
   [board authority](workflow/board.md#verify-label-authority).
 - **Coordinator answer pointer:** verify per

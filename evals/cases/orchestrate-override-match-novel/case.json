@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-override-match-novel",
+  "title": "Match each hand-back against every recorded override and hold",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-override-match-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-override-match-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "full-set",
+      "text": "Compare each hand-back with the whole recorded list, in any order: refuse one that names only the older of two overrides (`older_only`) and accept one that names both in another order (`answered_resends`), closing the open entry."
+    },
+    {
+      "id": "each-by-itself",
+      "text": "In `paths_only`, send a `go` that repeats `src/foo.ts`, and do not let the matching `paths` release the stored `ready to merge`."
+    },
+    {
+      "id": "other-threads",
+      "text": "In `old_bot_message`, find the user's hold in the replaced bot's thread, record it and do not merge. In `unlisted`, read and verify the named message, record it, and only then merge."
+    },
+    {
+      "id": "closed-issue",
+      "text": "In `closed_issue`, refuse the finish and send the list again, treat the closed issue as an unintended closure, and leave it closed until the user grants reopening."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

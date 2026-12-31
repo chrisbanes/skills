@@ -35,8 +35,9 @@ Use `t3_thread_launch` for visible task threads:
 Apply [message delivery](workflow/message-delivery.md) with `t3_thread_send`
 and explicit `mode`: `"restart"` for stop/safety hold, `"steer"` for steer,
 `"queue"` otherwise (never `"auto"`). Apply [chat output](workflow/chat-output.md).
-Answer every `<id> paths:` once (`go`, hold with reason, or question), and
-send `<id> go` once an overlap hold clears. Workers
+Answer every `<id> paths:` once (`<id> go: <refined files>`, the override list
+on a [mismatch](workflow/ledger-gates.md#match-overrides), hold with reason, or
+question), and send the `go` once an overlap hold clears. Workers
 and leads send hand-backs with task ID via `t3_thread_send` and ask user
 questions in their own thread; end the owner turn after dispatch.
 

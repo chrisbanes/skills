@@ -11,8 +11,9 @@ Require these fields before starting:
   (chat/named-issue), or `Authority: <issue URL> LabeledEvent <event ID> at <time>`
   + issue/label IDs and admitted scope (board intake).
 - Bounded outcome, acceptance/checks, coarse expected files, plan path or
-  `plan when material`, any triage choice/override from ledger `self_decisions`,
-  and rejected approaches on redispatch.
+  `plan when material`, any triage choice from ledger `self_decisions`, every
+  user override recorded on the row (`<thread ID> message <messageId>`), and
+  rejected approaches on redispatch.
 - For named issues: tracker/host identities, dependencies/holds, target branch
   and exact base SHA, and any approved plan pointer. For closure-only work:
   exact issue and integrated checks with empty implementation scope (no worker
@@ -38,7 +39,7 @@ Include any newly launched worker/reviewer handle verbatim on the next `paths`,
 `ready to merge`, `needs you`, or `blocked` line (never a standalone handles
 message):
 
-- `<id> paths: <refined files>` after planning, then wait for `<id> go`. Skip
+- `<id> paths: <refined files>` after planning, then wait for `<id> go: <files>`. Skip
   `paths`/`go` when every refined path falls inside the brief's concrete
   admitted paths/globs, and append `, paths: <files>` to your next gate line
   (before `, added test paths:`). An unnamed scope description or any path
@@ -49,10 +50,14 @@ message):
 - `<id> env: <route>; evidence <path:line at SHA, thread or finding id>`
   immediately on any route outage, even when relaunching elsewhere.
 - `<id> ready to merge at <SHA>, PR <URL>, reviewer <handle>`.
-- Suffixes when applicable: `, added test paths: <paths>` for
-  [lead-approved test-only paths](decisions.md#approve-test-only-paths); and
-  after processing a bot `override`, end `paths` and `ready to merge` with
-  `, override <thread ID> message <messageId>` last.
+- Suffix when applicable: `, added test paths: <paths>` for
+  [lead-approved test-only paths](decisions.md#approve-test-only-paths).
+- Last on every `paths`, `ready to merge`, and `retired` with no merged PR: one
+  `, override <thread ID> message <messageId>` for each user override the work
+  reflects, whether it came from the brief, a bot `override`, or the user in
+  this thread. Name earlier overrides that a later one replaced too, because the
+  bot [acts only on the full set](../../orchestrate/references/workflow/ledger-gates.md#match-overrides).
+  With no overrides, add nothing.
 - `<id> retired: issue <issue URL>, outcome <state>, next <action>, proposals <list or none>`
   once at the end (omit `issue` for chat-only work) after acceptance, closure,
   and all worker/reviewer retirements are verified. Otherwise send
@@ -76,13 +81,23 @@ auth/bad model) keep normal handling.
 Confirm the sender is the bound bot (the ledger's current `lead_thread`; adopt
 a user-directed replacement bot recorded in the ledger) before acting on:
 
-- `<id> go`, `<id> merged at <SHA>`, `<id> stop` ([stop hand-back](#hand-back-a-stop)),
-  `<id> nudge <occurrence key>` (rebuild and reconcile), `<id> lead replaced: <new bot thread>`
-  (reread ledger `lead_thread`).
-- `<id> override: <thread ID> message <messageId>`: read the user's message in
-  the named thread (verified user item, not revoked, newer than prior choices
-  on that triage item), update task state, and re-send any pending `paths` or
-  unmerged `ready to merge` with the `, override …` suffix.
+- `<id> go: <files>`: proceed only when `<files>` equal your pending `paths`;
+  otherwise ignore it and keep waiting, since it approves other work.
+- `<id> merged at <SHA>`, `<id> stop` ([stop hand-back](#hand-back-a-stop)).
+- `<id> nudge <occurrence key>` (rebuild and reconcile) and
+  `<id> lead replaced: <new bot thread>` (reread ledger `lead_thread`): then
+  re-send any pending hand-back to the current bot, which may never have seen it.
+- `<id> override: <thread ID> message <messageId>[, …]`: read each listed user
+  message in its thread (verified user item, not revoked; the newest one on a
+  choice wins).
+  - **Any not yet applied:** update task state and change the work first, because
+    a named override tells the bot the work already reflects it. Drop the pending
+    hand-back, replan if the files change, and send a fresh one.
+  - **All applied:** re-send the pending hand-back with the full suffix.
+
+A pending hand-back is a `paths` without its `go`, an unmerged `ready to merge`,
+or a `retired` the bot has not accepted. An override that refuses a `retired`
+returns you to planning.
 
 ## Verify board authority
 
@@ -121,8 +136,8 @@ report any unverified writer). Leave retirement to the bot's later disposition.
 
 ## Task state
 
-Record plan path, design decisions (with message IDs), worker/reviewer model
-routing (provider, model, effort, `delegation` row/exception), worker check-in,
+Record plan path, design decisions (with message IDs), applied user overrides
+(thread and message ID), worker/reviewer model routing (provider, model, effort, `delegation` row/exception), worker check-in,
 review rounds/handles/checkouts (`shared` if reusing worker checkout), SHAs,
 verdicts/dispositions, [self-taken decisions](decisions.md#record-self-taken-decisions),
 local checks, PR feedback/repairs, holds, and retirement steps.

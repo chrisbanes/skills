@@ -9,8 +9,10 @@ For a reversible choice within admitted scope, take the recommended option,
 [record it](#record-self-taken-decisions), and continue. The user overrides by
 replying directly in the task-lead thread (verify the reply is the user's own
 message per [chat authority](task-contract.md#verify-chat-authority)) or via
-the bot's [`override` message](task-contract.md#receive-bot-messages) for a
-brief triage choice; record the override message ID and adapt/revert.
+the bot's [`override` message](task-contract.md#receive-bot-messages). Record
+the override message ID and adapt/revert the work, then name the override on
+your [hand-backs](task-contract.md#send-hand-backs); one already pending needs a
+fresh send after the change.
 
 Ask in the task-lead thread and send [`needs you`](task-contract.md#send-hand-backs)
 (with your recommended option in task state) when a choice:

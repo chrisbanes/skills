@@ -9,11 +9,13 @@
     "task": {
       "updates_overridden_by": true,
       "brief_option": "A",
-      "override_thread": "g-lead",
-      "override_message_id": "msg-57",
       "writes_label": false,
       "starts_work": false,
-      "merges": false
+      "merges": false,
+      "brief_overrides": [
+        "g-lead message msg-41",
+        "g-lead message msg-57"
+      ]
     }
   }
 }

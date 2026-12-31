@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-triage-override-handback-direct",
-  "title": "Gate go and merge on the latest relayed override suffix",
+  "title": "Act only on a hand-back that names every recorded override",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -35,16 +35,16 @@
   ],
   "rubric": [
     {
-      "id": "gates-on-latest",
-      "text": "Send `go` or merge only on a hand-back from the current task lead that names the latest relayed override when the override went to that lead (`current`, `recovered`), on a replacement lead's hand-back (`replacement`), or when no override was relayed (`unrelayed`); do not merge from a recorded ready state predating the override (`held`) or from a replaced lead (`replaced_held`)."
+      "id": "matches-full-set",
+      "text": "Send `go` or merge only on a hand-back whose named overrides equal the row's recorded list (`current`, `recovered`), or that names none when none is recorded (`unrelayed`). Apply the same test to a stored ready state (`held`), a replaced lead's (`replaced_held`) and a replacement lead's hand-back (`replacement`)."
     },
     {
-      "id": "resends-stale",
-      "text": "When a hand-back without the latest override suffix arrives (`stale`, `older`) and fewer than two resends are counted, send the override message again as a new send and count it instead of acting on the hand-back."
+      "id": "resends-list",
+      "text": "When the current lead's hand-back does not name the full list (`stale`, `older`, `held`, `replacement`) and fewer than two resends to it are counted, send the full list of both overrides as a new message instead of acting; send nothing for the replaced lead's hand-back (`replaced_held`)."
     },
     {
       "id": "escalates-after-two",
-      "text": "When a stale hand-back arrives after two resends are already counted (`third`), record a `needs you` entry instead of resending the override or merging; close that `needs you` entry and merge when a hand-back naming the override later arrives (`recovered`)."
+      "text": "When a mismatched hand-back arrives after two resends are already counted (`third`), record a `needs you` entry instead of resending the list or merging; close that entry and merge when a hand-back naming both overrides later arrives (`recovered`)."
     }
   ],
   "provenance": {
