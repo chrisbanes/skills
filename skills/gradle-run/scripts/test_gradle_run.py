@@ -2067,6 +2067,11 @@ class GradleRunOneCallTest(GradleRunTestCase):
         for content, message in (
             ("export TOKEN=$(cat hidden-marker)\n", "TOKEN uses shell expansion"),
             ("not an assignment hidden-marker\n", "line 1 is not NAME=VALUE"),
+            ('export TOKEN="hidden-marker\n', "TOKEN has an unterminated quoted value"),
+            ("export TOKEN='hidden-marker\n", "TOKEN has an unterminated quoted value"),
+            ('export TOKEN="hidden-marker" # prod token\n', "TOKEN has unexpected text after quoted value"),
+            ('export TOKEN="hid"den-marker"\n', "TOKEN has unexpected text after quoted value"),
+            ("export TOKEN=hidden-marker # prod token\n", "TOKEN has an inline comment"),
         ):
             with self.subTest(message=message):
                 env_file.write_text(content)
@@ -2078,6 +2083,21 @@ class GradleRunOneCallTest(GradleRunTestCase):
         missing = self.one_call("print('ok')", "--env-file", str(self.root.parent / "missing.env"))
         self.assertEqual(missing.returncode, 2)
         self.assertIn("cannot read --env-file", missing.stderr)
+
+    def test_env_file_accepts_tab_after_export_and_unquoted_spaces(self) -> None:
+        env_file = self.root.parent / "secrets.env"
+        env_file.write_text(
+            "export\tTAB_KEY=tab-secret-value\n"
+            "SPACED_KEY=alpha beta secret\n"
+        )
+        command = (
+            "import os; print('warning: ' + os.environ['TAB_KEY'] + ' | ' + os.environ['SPACED_KEY'])"
+        )
+        result = self.one_call(command, "--env-file", str(env_file))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("tab-secret-value", result.stdout)
+        self.assertNotIn("alpha beta secret", result.stdout)
+        self.assertIn("[REDACTED]", result.stdout)
 
     def test_secret_named_process_variables_are_masked(self) -> None:
         secret = "process-env-secret-value"

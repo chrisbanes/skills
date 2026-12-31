@@ -93,15 +93,6 @@
       },
       "additionalProperties": false
     },
-    "effective_contract": {
-      "type": "object",
-      "properties": {
-        "artifact": { "type": "string", "format": "relative-path" },
-        "trusted": { "type": "string", "format": "relative-path" }
-      },
-      "required": ["artifact", "trusted"],
-      "additionalProperties": false
-    },
     "must_contain_by_file": {
       "type": "object",
       "propertyNames": { "format": "relative-path" },

@@ -10,6 +10,8 @@ from evals.harness.cases import (
     validate_corpus,
     validate_skill_entrypoint_sizes,
 )
+from evals.harness.skills import automatically_invokable_public_skills
+from evals.harness.suites import PUBLIC_SKILLS
 
 
 def valid_manifest(**overrides):
@@ -221,10 +223,6 @@ class CaseContractTest(unittest.TestCase):
             ('{"file_globs": [{"pattern": "src/*.kt", "count": 1, "must_match": ["["]}]}', "not a 'regex'"),
             ('{"exact_content_by_file": {"../outside.txt": "value"}}', "not a 'relative-path'"),
             ('{"file_globs": [{"pattern": "src/**.kt", "count": 1}]}', "not a 'relative-glob'"),
-            (
-                '{"effective_contract": {"artifact": "contract.json", "trusted": "absent.json"}}',
-                "missing trusted expectation file",
-            ),
         ):
             with self.subTest(payload=payload):
                 source.write_text(payload, encoding="utf-8")
@@ -248,6 +246,33 @@ class CaseContractTest(unittest.TestCase):
         policy.write_text("policy:\n  allow_implicit_invocations: false\n", encoding="utf-8")
         with self.assertRaisesRegex(CaseValidationError, r"openai\.yaml \$\.policy.*allow_implicit_invocations"):
             validate_corpus(self.root, allow_incomplete=True)
+
+    def test_automatically_invokable_public_skills_parses_yaml_policy(self):
+        for skill in PUBLIC_SKILLS:
+            skill_dir = self.root / "skills" / skill
+            skill_dir.mkdir(parents=True, exist_ok=True)
+            (skill_dir / "SKILL.md").write_text(
+                f"---\nname: {skill}\ndescription: Use when testing {skill}.\n---\n",
+                encoding="utf-8",
+            )
+
+        commented = self.root / "skills" / "compose-animations" / "agents" / "openai.yaml"
+        commented.parent.mkdir(parents=True, exist_ok=True)
+        commented.write_text(
+            "policy:\n  # allow_implicit_invocation: false\n  allow_implicit_invocation: true\n",
+            encoding="utf-8",
+        )
+
+        double_spaced = self.root / "skills" / "shepherd" / "agents" / "openai.yaml"
+        double_spaced.parent.mkdir(parents=True, exist_ok=True)
+        double_spaced.write_text(
+            "policy:\n  allow_implicit_invocation:  false\n",
+            encoding="utf-8",
+        )
+
+        enabled = automatically_invokable_public_skills(self.root)
+        self.assertIn("compose-animations", enabled)
+        self.assertNotIn("shepherd", enabled)
 
     def test_reports_incomplete_corpus_without_weakening_strict_validation(self):
         self.write_case(valid_manifest())

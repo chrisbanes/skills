@@ -264,6 +264,181 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual(1, code)
             self.assertFalse(data["ok"])
 
+    def test_mode_only_changes_on_non_ascii_and_special_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+
+            paths = [
+                "café.sh",
+                "a b/run.sh",
+                'dir/quote"and\ttab.sh',
+            ]
+            for rel in paths:
+                target = repo / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+            _git(repo, "add", *paths)
+            _git(repo, "commit", "-q", "-m", "add scripts")
+
+            # Stage executable mode on café.sh and a b/run.sh; leave quote/tab unstaged.
+            os.chmod(repo / "café.sh", 0o755)
+            os.chmod(repo / "a b/run.sh", 0o755)
+            _git(repo, "add", "café.sh", "a b/run.sh")
+            os.chmod(repo / 'dir/quote"and\ttab.sh', 0o755)
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertIn("cached", bak["patches"])
+            self.assertIn("head", bak["patches"])
+
+            # Reset index and worktree back to clean HEAD (all 0644).
+            _git(repo, "reset", "--hard", "HEAD")
+            for rel in paths:
+                self.assertFalse(bool(os.stat(repo / rel).st_mode & stat.S_IXUSR))
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertEqual("applied", res["patches"]["cached"])
+            self.assertEqual("applied", res["patches"]["head"])
+            for rel in ("café.sh", "a b/run.sh"):
+                stage_line = _git(repo, "ls-files", "--stage", "--", rel)
+                self.assertTrue(stage_line.startswith("100755 "), stage_line)
+            for rel in paths:
+                self.assertTrue(bool(os.stat(repo / rel).st_mode & stat.S_IXUSR), rel)
+
+            # Second restore must be idempotent.
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["cached"])
+            self.assertEqual("already_applied", res2["patches"]["head"])
+
+    def test_single_non_ascii_unstaged_mode_only_change_is_not_dropped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            script = repo / "café.sh"
+            script.write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
+            _git(repo, "add", "café.sh")
+            _git(repo, "commit", "-q", "-m", "add non-ascii script")
+
+            os.chmod(script, 0o755)
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            os.chmod(script, 0o644)
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertEqual("applied", res["patches"]["head"])
+            self.assertTrue(bool(os.stat(script).st_mode & stat.S_IXUSR))
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["head"])
+
+    def test_staged_edits_and_staged_plus_unstaged_edits_restore_idempotently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "staged.txt").write_text("base\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt")
+            _git(repo, "commit", "-q", "-m", "add staged.txt")
+
+            # Staged-only edit on staged.txt; staged + further unstaged edit on app.txt.
+            (repo / "staged.txt").write_text("staged-v1\n", encoding="utf-8")
+            (repo / "app.txt").write_text("line1\nstaged-line\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt", "app.txt")
+            (repo / "app.txt").write_text("line1\nstaged-line\nunstaged-line\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertIn("cached", bak["patches"])
+            self.assertIn("head", bak["patches"])
+
+            _git(repo, "reset", "--hard", "HEAD")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertEqual("applied", res["patches"]["cached"])
+            self.assertEqual("applied", res["patches"]["head"])
+            self.assertEqual("staged-v1\n", _git(repo, "show", ":staged.txt") + "\n")
+            self.assertEqual("staged-v1\n", (repo / "staged.txt").read_text(encoding="utf-8"))
+            self.assertEqual("line1\nstaged-line\n", _git(repo, "show", ":app.txt") + "\n")
+            self.assertEqual(
+                "line1\nstaged-line\nunstaged-line\n",
+                (repo / "app.txt").read_text(encoding="utf-8"),
+            )
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["cached"])
+            self.assertEqual("already_applied", res2["patches"]["head"])
+
+    def test_head_patch_conflict_leaves_index_and_worktree_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "staged.txt").write_text("base\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt")
+            _git(repo, "commit", "-q", "-m", "add staged.txt")
+
+            (repo / "staged.txt").write_text("staged-change\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt")
+            (repo / "app.txt").write_text("line1\nbackup-change\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            # Reset and introduce a conflicting edit to app.txt.
+            _git(repo, "reset", "--hard", "HEAD")
+            (repo / "app.txt").write_text("conflicting-content\n", encoding="utf-8")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertTrue(res["patches"]["head"].startswith("conflict:"), res)
+            # Index must remain untouched (staged.txt must not be staged).
+            self.assertEqual("", _git(repo, "diff", "--cached"))
+            self.assertEqual("base\n", (repo / "staged.txt").read_text(encoding="utf-8"))
+            self.assertEqual("conflicting-content\n", (repo / "app.txt").read_text(encoding="utf-8"))
+
+    def test_git_rm_cached_with_worktree_edit_restores_idempotently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "foo.txt").write_text("original\n", encoding="utf-8")
+            _git(repo, "add", "foo.txt")
+            _git(repo, "commit", "-q", "-m", "add foo.txt")
+
+            _git(repo, "rm", "--cached", "foo.txt")
+            (repo / "foo.txt").write_text("edited-untracked\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+
+            code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res1)
+            self.assertEqual("", _git(repo, "ls-files", "foo.txt"))
+            self.assertEqual("edited-untracked\n", (repo / "foo.txt").read_text(encoding="utf-8"))
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertTrue(res2["ok"])
+            self.assertEqual("", _git(repo, "ls-files", "foo.txt"))
+            self.assertEqual("edited-untracked\n", (repo / "foo.txt").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

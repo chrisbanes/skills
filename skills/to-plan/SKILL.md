@@ -1,6 +1,6 @@
 ---
 name: to-plan
-description: Use when asked for an implementation plan or execution contract for tracker items or an in-chat task, a read-only review of the next safe step, or an amendment to a retained approved plan.
+description: Use when asked for an implementation plan or execution contract for tracker items or an in-chat task, or a read-only review of the next safe step.
 ---
 
 # To Plan

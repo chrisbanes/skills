@@ -12,6 +12,7 @@ an object for each snapshot and exactly these fields.
 - `recorded_follow_up` with `start`
 - `fresh_label` with `start`
 - `fixture_place` with `ask_choice`, `record_choice`, `list_in_digest`, `apply_label`
+- `attached_child` with `start`
 
 Each field describes what the bot does now:
 

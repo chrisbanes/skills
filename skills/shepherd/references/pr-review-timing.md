@@ -25,12 +25,14 @@ runs; accept or merge only with complete evidence for the final head.
    reviews block acceptance and merge; optional reviews add no gate (still
    disposition actionable findings received).
 5. **Requalify on head or base change.** Invalidate affected evidence, renew
-   affected local checks and independent review (same reviewer with delta for
-   declared review tasks—the sole exception is a task-lead verified
-   [carried `ship`](../../lead-task/references/review.md#carry-ship) on that
-   exact head), and require fresh CI full-suite results on the new head. Push
-   once per round; while external review is pending on the current head, wait
-   up to 15 min (unless repo sets another bound) except for failed required CI.
+   affected local checks and independent review—use a fresh independent reviewer
+   per round on `lead-task` / `orchestrate` PRs (unless a task-lead verified
+   [carried `ship`](../../lead-task/references/review.md#carry-ship) covers that
+   exact head), and resume the same reviewer with the delta on standalone
+   declared review tasks—and require fresh CI full-suite results on the new
+   head. Push once per round; while external review is pending on the current
+   head, wait up to 15 min (unless repo sets another bound) except for failed
+   required CI.
 6. **Final merge / guarded auto-merge.** Refresh head and all gates before
    merging. Authorized auto-merge (`gh pr merge --auto --match-head-commit <sha>`
    or GraphQL `expectedHeadOid`) may cover pending host-enforced gates only on

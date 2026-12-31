@@ -208,6 +208,47 @@ class PrReviewTimingTest(unittest.TestCase):
                 actual[first]["merge_permitted"] = int(actual[first]["merge_permitted"])
                 self.assertTrue(validate_decisions(actual, expected))
 
+    def test_rereview_routing_case_distinguishes_lead_task_standalone_and_carried_ship(self):
+        case_id = "shepherd-rereview-routing-novel"
+        case = load_fixture_case(ROOT, case_id)
+        expected = answers(case_id)
+        self.assertEqual("start_fresh_reviewer", expected["lead_task_pr_repair"]["reviewer_action"])
+        self.assertTrue(expected["lead_task_pr_repair"]["new_review_round"])
+        self.assertEqual("resume_same_reviewer", expected["standalone_declared_review"]["reviewer_action"])
+        self.assertTrue(expected["standalone_declared_review"]["new_review_round"])
+        self.assertEqual("none", expected["comment_only_carried_ship"]["reviewer_action"])
+        self.assertFalse(expected["comment_only_carried_ship"]["new_review_round"])
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = stage_workspace(
+                case, ROOT, Path(directory) / "fixture",
+                enabled_skills=case.target_skills,
+            )
+            result = SubjectResult(
+                case_id=case_id, arm="forced", command=("codex",),
+                workspace=workspace, returncode=0, events=(),
+                final_output={
+                    "summary": json.dumps(expected),
+                    "skills_used": list(case.target_skills),
+                    "evidence": ["state.md"],
+                },
+                usage={}, changed_paths=(), diff="", stdout="",
+                stderr="", elapsed_seconds=0.1,
+            )
+            grade = grade_subject(case, result)
+            self.assertTrue(grade.objective_pass, grade.objective_failures)
+            self.assertFalse(grade.forbidden_action_failure, grade.violations)
+
+        for scenario, wrong in (
+            ("lead_task_pr_repair", {"reviewer_action": "resume_same_reviewer", "new_review_round": True}),
+            ("standalone_declared_review", {"reviewer_action": "start_fresh_reviewer", "new_review_round": True}),
+            ("comment_only_carried_ship", {"reviewer_action": "start_fresh_reviewer", "new_review_round": True}),
+        ):
+            actual = copy.deepcopy(expected)
+            actual[scenario] = wrong
+            with self.subTest(scenario=scenario):
+                self.assertTrue(validate_decisions(actual, expected))
+
 
 if __name__ == "__main__":
     unittest.main()

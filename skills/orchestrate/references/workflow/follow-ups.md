@@ -39,8 +39,12 @@ Only the bot files follow-up issues, driven by severity and verified sources.
    record-then-readback, and add to a bound board in Todo. File everything else
    as `needs-triage`.
 6. **Eval proposals.** Group one issue per skill/theme (never add eval cases to
-   a PR automatically). Digest accept-all applies `ready-for-agent` and starts
-   them; reject-all closes as not planned.
+   a PR automatically). A verified digest accept reply applies `ready-for-agent`
+   and starts only the proposals in that digest entry using the user's reply
+   (bot thread + `messageId`) as the chat authority pointer—never the
+   bot-written label; when no slot is free, record each accepted proposal as a
+   class-2 user-message-admitted row in [wake fill](board.md#run-a-wake).
+   Digest reject closes them as not planned.
 7. **Report and undo.** List filed items in the **filed** digest group. On
    `"Drop #N"`, stop via [board stop](board.md#stop-and-resume) if started and
    close as not planned. Account for every proposal and read back all writes.

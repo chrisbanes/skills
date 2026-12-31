@@ -4,8 +4,8 @@ import hashlib
 from pathlib import Path
 
 from evals.harness.cases import EvalCase
+from evals.harness.contracts import skill_invocation_mode
 from evals.harness.suites import PUBLIC_SKILLS
-from evals.validators._common import load_frontmatter
 
 
 ARMS = ("none", "forced", "automatic")
@@ -20,19 +20,11 @@ def canonical_skill_name(value: object) -> str | None:
 
 def automatically_invokable_public_skills(repo_root: Path) -> tuple[str, ...]:
     """Return public skills whose frontmatter and metadata permit invocation."""
-    implicitly_invokable = []
-    for skill in PUBLIC_SKILLS:
-        skill_dir = repo_root / "skills" / skill
-        metadata = skill_dir / "agents" / "openai.yaml"
-        frontmatter = load_frontmatter((skill_dir / "SKILL.md").read_text(encoding="utf-8"))
-        is_explicit_only = frontmatter.get("disable-model-invocation") is True or (
-            metadata.is_file()
-            and "allow_implicit_invocation: false"
-            in metadata.read_text(encoding="utf-8")
-        )
-        if not is_explicit_only:
-            implicitly_invokable.append(skill)
-    return tuple(implicitly_invokable)
+    return tuple(
+        skill
+        for skill in PUBLIC_SKILLS
+        if all(skill_invocation_mode(repo_root / "skills" / skill, validate=False))
+    )
 
 
 def enabled_skills(

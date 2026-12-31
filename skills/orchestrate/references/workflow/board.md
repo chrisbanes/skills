@@ -19,8 +19,11 @@ Check the current `ready-for-agent` label and its latest `LabeledEvent` via
 
 1. Actor login matches the user's configured GitHub login.
 2. REST timeline confirms `performed_via_github_app == null`.
-3. Ledger `label_writes` has no matching bot write window (skip check 3 only
-   when `Triage` is `on` and either the issue is
+3. The event is after any ledger [`labels_since`](ledger-gates.md#row-fields)
+   time (at or before `labels_since` fails with no exception; the user can
+   still start work by message or a fresh label), and ledger `label_writes` has
+   no matching bot write window (skip the `label_writes` match only when
+   `Triage` is `on` and either the issue is
    [user-filed](repository-defaults.md#who-filed-an-issue) or the write is a
    recorded [safe follow-up](follow-ups.md)).
 

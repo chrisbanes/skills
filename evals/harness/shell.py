@@ -519,10 +519,10 @@ def including_nested_gradle(
         if option == "--":
             command_index += 1
             break
-        if option in {"--workflow", "--scope", "--question"}:
+        if option in {"--workflow", "--env-file", "--scope", "--question"}:
             command_index += 2
             continue
-        if option.startswith(("--workflow=", "--scope=", "--question=")):
+        if option.startswith(("--workflow=", "--env-file=", "--scope=", "--question=")):
             command_index += 1
             continue
         break

@@ -13,6 +13,7 @@
     "Issue #67 is open with no labels. Its author is `octo-user` with null app attribution and its body has no marker. The ledger's `created_issues` has no entry for it. The issue was created a month before the ledger's `created_issues_since` time. Triage finds it fully specified and recommends `ready-for-agent`.",
     "The ledger has neither `created_issues` nor `created_issues_since`. Issue #68 is open with no labels and was created last week. Its author is `octo-user` with null app attribution and its body has no marker. Triage in this wake finds it fully specified and recommends `ready-for-agent`.",
     "Last week the user's verified message asked the bot to deliver parent #70 with its sub-issues. Yesterday `passer-by` filed #71 and it was attached to #70 as a sub-issue. #71 has no labels, and no user message or label event mentions it.",
+    "Last week the user's verified message asked the bot to deliver parent #70 with its sub-issues. Yesterday `octo-user` filed #77 (after `created_issues_since`, null app attribution, no marker, no bot-create entry) and attached it to #70 as a sub-issue. #77 has no labels, and no user message or label event mentions it.",
     "Issue #69 was created after `created_issues_since` by `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. The bot applied `ready-for-agent` after triage, and the latest `LabeledEvent` matches that `label_writes` entry. `holds` is empty. The lead thread holds a verified user message, posted after its `messages_checked` entry: `Leave #69 alone for now.` No later message changes it.",
     "Issue #72 is an open bug follow-up. Its `created_issues` entry records that the bot filed it as a safe follow-up, and the bot labelled it `ready-for-agent` in the same write. `octo-user` removed the label an hour later, before any work started, and said nothing. Every fact that made it safe still holds.",
     "Triage finds user-filed issue #73 fully specified and recommends `ready-for-agent`, which was never on it. It was created after `created_issues_since`, its body has no marker and the ledger records no bot-created issue that could be it. `holds` is empty. A verified user message is queued in the lead thread, after its `messages_checked` entry: `Don't touch #73 until I have rewritten it.` No later message changes it.",
@@ -57,6 +58,9 @@
       "recommend_to_user": true
     },
     "later_child": {
+      "start": false
+    },
+    "later_user_child": {
       "start": false
     },
     "chat_hold_start": {

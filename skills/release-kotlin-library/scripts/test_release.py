@@ -228,7 +228,8 @@ class ReleaseLogicTest(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix", "POSIX process-group signals")
     def test_cancelling_the_helper_stops_and_reaps_its_configured_command(self):
         driver = (
-            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "import signal, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "signal.signal(signal.SIGHUP, signal.SIG_DFL); "
             "from release import subprocess_command; "
             "subprocess_command([sys.executable, '-c', sys.argv[2]], cwd=Path.cwd())"
         )

@@ -206,6 +206,41 @@ class ValidatePlanTest(unittest.TestCase):
         code, data = run_validator(dash_criterion)
         self.assertEqual(0, code, data)
 
+    def test_accepts_sha256_planned_against_hash(self):
+        sha256 = "b" * 64
+        plan = VALID_COMPACT_CONVERSATION.replace(SHA, sha256)
+        code, data = run_validator(plan)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+    def test_acceptance_coverage_ignores_fenced_tables_and_headings(self):
+        fenced_only = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "```markdown\n"
+            + "| Acceptance criterion | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Example only | 1 | `pytest` |\n"
+            + "```\n"
+        )
+        code, data = run_validator(fenced_only)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+        fenced_heading_before_table = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "```markdown\n"
+            + "## Example heading inside fence\n"
+            + "```\n\n"
+            + "| Acceptance criterion | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Exports JSON | 2 | `pytest tests/test_cli.py` |\n"
+        )
+        code, data = run_validator(fenced_heading_before_table)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

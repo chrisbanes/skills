@@ -16,7 +16,6 @@ if __package__:
         run_case_validator,
         unique_object,
     )
-    from .plan_contract import validate_effective_contract
 else:
     from _common import (
         InvalidExpectations,
@@ -24,7 +23,6 @@ else:
         run_case_validator,
         unique_object,
     )
-    from plan_contract import validate_effective_contract
 
 
 def _mask_fenced_code(subject: str) -> str:
@@ -725,15 +723,6 @@ def _validate(expectations: dict[str, Any], expectation_path: Path) -> list[str]
                 if not isinstance(graph_rules, dict):
                     raise InvalidExpectations("task_graph expectation must be an object")
                 failures.extend(validate_task_graph(subject, graph_rules, label))
-    contract_rule = expectations.get("effective_contract")
-    if contract_rule is not None:
-        # Trust stays with the evaluator; never read it from subject workspace.
-        try:
-            artifact = json.loads((workspace / contract_rule["artifact"]).read_text(encoding="utf-8"))
-            trusted = json.loads((expectation_path.parent / contract_rule["trusted"]).read_text(encoding="utf-8"))
-            failures.extend(validate_effective_contract(artifact, trusted))
-        except (OSError, KeyError, TypeError, ValueError) as error:
-            failures.append(f"cannot read effective contract: {error}")
     return failures
 
 

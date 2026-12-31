@@ -17,7 +17,7 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
 
 DEFAULT_SCRATCH_ROOTS = (".scratch",)
@@ -30,8 +30,8 @@ GIT_ENV_STRIP = (
     "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
 )
-DIFF_HEADER_RE = re.compile(r"^diff --git a/(.+?) b/(.+)$")
-NEW_MODE_RE = re.compile(r"^new mode ([0-7]{6})$")
+NEW_MODE_RE = re.compile(rb"^(?:new mode|new file mode) ([0-7]{6})$")
+DELETED_MODE_RE = re.compile(rb"^deleted file mode ([0-7]{6})$")
 
 
 def _clean_git_env() -> Dict[str, str]:
@@ -147,6 +147,8 @@ def backup(
     diff_common = (
         "-c",
         "color.ui=never",
+        "-c",
+        "core.quotepath=false",
         "diff",
         "--no-ext-diff",
         "--no-textconv",
@@ -154,8 +156,22 @@ def backup(
         "--dst-prefix=b/",
         "--binary",
     )
+    cached_deleted_out = _git(
+        repo, "diff", "--cached", "--diff-filter=D", "--name-only", "-z"
+    ).stdout
+    cached_deleted = {
+        raw.decode("utf-8", errors="surrogateescape")
+        for raw in cached_deleted_out.split(b"\0")
+        if raw
+    }
+    excluded_from_head = sorted(cached_deleted & seen)
+    head_args = (
+        (*diff_common, "HEAD", "--", ".", *(f":(exclude,literal){p}" for p in excluded_from_head))
+        if excluded_from_head
+        else (*diff_common, "HEAD")
+    )
     for name, diff_args in (
-        ("head", (*diff_common, "HEAD")),
+        ("head", head_args),
         ("cached", (*diff_common, "--cached")),
     ):
         patch_bytes = _git(repo, *diff_args).stdout
@@ -181,20 +197,64 @@ def backup(
     return manifest
 
 
-def _patch_new_modes(patch_path: Path) -> Dict[str, int]:
-    """Return {path: expected_mode} for any `new mode` stanzas in the patch."""
+def _numstat_paths(numstat_bytes: bytes) -> List[str]:
+    parts = numstat_bytes.split(b"\0")
+    if parts and parts[-1] == b"":
+        parts.pop()
+    paths: List[str] = []
+    idx = 0
+    while idx < len(parts):
+        entry = parts[idx].decode("utf-8", errors="surrogateescape")
+        fields = entry.split("\t", 2)
+        if len(fields) != 3:
+            raise ValueError(f"unexpected numstat entry: {entry!r}")
+        path_field = fields[2]
+        if path_field == "":
+            if idx + 2 >= len(parts):
+                raise ValueError("truncated rename entry in git apply --numstat -z")
+            paths.append(parts[idx + 2].decode("utf-8", errors="surrogateescape"))
+            idx += 3
+        else:
+            paths.append(path_field)
+            idx += 1
+    return paths
+
+
+class _PatchMetadata(NamedTuple):
+    paths: Set[str]
+    modes: Dict[str, int]
+    deleted: Set[str]
+
+
+def _patch_metadata(repo: Path, patch_path: Path) -> _PatchMetadata:
+    """Return paths, new_modes, and deleted paths for a git patch via numstat -z."""
+    numstat = _git(repo, "apply", "--numstat", "-z", str(patch_path)).stdout
+    paths = _numstat_paths(numstat)
+
+    sections: List[List[bytes]] = []
+    for raw_line in patch_path.read_bytes().splitlines():
+        if raw_line.startswith(b"diff --git "):
+            sections.append([raw_line])
+        elif sections:
+            sections[-1].append(raw_line)
+
+    if len(sections) != len(paths):
+        raise ValueError(
+            f"patch section count ({len(sections)}) does not match numstat entries ({len(paths)})"
+        )
+
     modes: Dict[str, int] = {}
-    current_path: Optional[str] = None
-    for line in patch_path.read_text(encoding="utf-8", errors="replace").splitlines():
-        m_hdr = DIFF_HEADER_RE.match(line)
-        if m_hdr:
-            current_path = m_hdr.group(2)
-            continue
-        if current_path is not None:
+    deleted: Set[str] = set()
+    for path, section_lines in zip(paths, sections):
+        for line in section_lines[1:]:
+            if line.startswith((b"@@ ", b"GIT binary patch")):
+                break
             m_mode = NEW_MODE_RE.match(line)
             if m_mode:
-                modes[current_path] = int(m_mode.group(1), 8)
-    return modes
+                modes[path] = int(m_mode.group(1), 8)
+            elif DELETED_MODE_RE.match(line):
+                deleted.add(path)
+    return _PatchMetadata(paths=set(paths), modes=modes, deleted=deleted)
 
 
 def _modes_match(repo: Path, modes: Dict[str, int], cached: bool) -> bool:
@@ -221,17 +281,44 @@ def _modes_match(repo: Path, modes: Dict[str, int], cached: bool) -> bool:
     return True
 
 
-def _apply_patch(repo: Path, patch_path: Path, cached: bool) -> str:
+def _matches_head_blob(repo: Path, rel_str: str) -> bool:
+    proc = _git(repo, "ls-tree", "-z", "HEAD", "--", rel_str, check=False)
+    if proc.returncode != 0 or not proc.stdout:
+        return False
+    entry = proc.stdout.split(b"\0")[0]
+    header, _, _ = entry.partition(b"\t")
+    parts = header.decode("ascii", errors="replace").split()
+    if len(parts) < 3 or parts[1] != "blob":
+        return False
+    expected_mode = int(parts[0], 8)
+    blob_oid = parts[2]
+    target = repo / rel_str
+    if not os.path.lexists(target):
+        return False
+    blob = _git(repo, "cat-file", "blob", blob_oid).stdout
+    st = os.lstat(target)
+    if expected_mode == 0o120000:
+        return (
+            stat.S_ISLNK(st.st_mode)
+            and os.readlink(target).encode("utf-8", errors="surrogateescape") == blob
+        )
+    if stat.S_ISLNK(st.st_mode) or not target.is_file():
+        return False
+    actual_mode = 0o100755 if (st.st_mode & 0o111) else 0o100644
+    return actual_mode == expected_mode and target.read_bytes() == blob
+
+
+def _check_patch(
+    repo: Path, patch_path: Path, cached: bool, modes: Dict[str, int]
+) -> str:
     flags = ["--cached"] if cached else []
-    modes = _patch_new_modes(patch_path)
     rev = _git(repo, "apply", "--reverse", "--check", *flags, str(patch_path), check=False)
     if rev.returncode == 0 and (not modes or _modes_match(repo, modes, cached=cached)):
         return "already_applied"
     chk = _git(repo, "apply", "--check", *flags, str(patch_path), check=False)
     if chk.returncode != 0:
         return f"conflict: {chk.stderr.decode('utf-8', errors='replace').strip()}"
-    _git(repo, "apply", *flags, str(patch_path), check=True)
-    return "applied"
+    return "apply"
 
 
 def restore(
@@ -291,10 +378,13 @@ def restore(
             "patches": {},
         }
 
-    ok = True
+    # Pre-check every patch and copied file before mutating the index or worktree.
+    planned_patches: List[Tuple[str, bool, Path, str]] = []
     patch_results: Dict[str, str] = {}
-    # Apply tracked-file patches first so untracked/removed-from-index files
-    # restored afterwards are not clobbered by patch application.
+    cached_deleted: Set[str] = set()
+    head_touched: Set[str] = set()
+    precheck_ok = True
+
     for name, cached in (("cached", True), ("head", False)):
         patch_str = patches.get(name)
         if not patch_str:
@@ -304,16 +394,59 @@ def restore(
             patch_path = src / f"{name}.patch"
         if not patch_path.is_file():
             patch_results[name] = f"missing: {patch_path.as_posix()}"
-            ok = False
+            precheck_ok = False
             continue
-        status = _apply_patch(repo, patch_path, cached=cached)
+        meta = _patch_metadata(repo, patch_path)
+        if cached:
+            cached_deleted = meta.deleted
+        else:
+            head_touched = meta.paths
+        status = _check_patch(repo, patch_path, cached=cached, modes=meta.modes)
         patch_results[name] = status
         if status.startswith("conflict:"):
-            ok = False
+            precheck_ok = False
+        planned_patches.append((name, cached, patch_path, status))
+
+    file_conflicts: List[str] = []
+    for rel_str in copied_list:
+        rel = _validate_relative(rel_str)
+        file_src = files_root / rel
+        file_dst = repo / rel
+        if not os.path.lexists(file_dst):
+            continue
+        if _entries_identical(file_src, file_dst):
+            continue
+        if rel.as_posix() in cached_deleted and _matches_head_blob(repo, rel.as_posix()):
+            continue
+        if rel.as_posix() in head_touched:
+            continue
+        file_conflicts.append(rel.as_posix())
+        precheck_ok = False
+
+    if not precheck_ok:
+        for name, _, _, status in planned_patches:
+            if status == "apply":
+                patch_results[name] = "skipped"
+        return {
+            "ok": False,
+            "checkout": repo.as_posix(),
+            "head": current_head,
+            "restored_files": [],
+            "skipped_files": [],
+            "file_conflicts": file_conflicts,
+            "missing_files": missing_files,
+            "patches": patch_results,
+        }
+
+    ok = True
+    for name, cached, patch_path, status in planned_patches:
+        if status == "apply":
+            flags = ["--cached"] if cached else []
+            _git(repo, "apply", *flags, str(patch_path), check=True)
+            patch_results[name] = "applied"
 
     restored_files: List[str] = []
     skipped_files: List[str] = []
-    file_conflicts: List[str] = []
     for rel_str in copied_list:
         rel = _validate_relative(rel_str)
         file_src = files_root / rel
@@ -321,9 +454,12 @@ def restore(
         if os.path.lexists(file_dst):
             if _entries_identical(file_src, file_dst):
                 skipped_files.append(rel.as_posix())
-            else:
-                file_conflicts.append(rel.as_posix())
-                ok = False
+                continue
+            if rel.as_posix() in cached_deleted and _matches_head_blob(repo, rel.as_posix()):
+                restored_files.append(_copy_entry(files_root, repo, rel))
+                continue
+            file_conflicts.append(rel.as_posix())
+            ok = False
             continue
         restored_files.append(_copy_entry(files_root, repo, rel))
 

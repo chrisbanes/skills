@@ -16,7 +16,9 @@ CONVERSATION_MARKER = re.compile(
     r"^<!-- to-plan:conversation-plan:v1 id=([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}) -->$"
 )
 TRACKER_MARKER = "<!-- to-plan:implementation-plan:v2 -->"
-PLANNED_AGAINST = re.compile(r"^\*\*Planned against:\*\*\s+.+\bat\s+`?([0-9a-f]{40})`?\s*$")
+PLANNED_AGAINST = re.compile(
+    r"^\*\*Planned against:\*\*\s+.+\bat\s+`?([0-9a-f]{40}|[0-9a-f]{64})`?\s*$"
+)
 FIELD = re.compile(r"^\*\*([^*]+):\*\*\s*(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 SLICE_HEADING = re.compile(r"^(#{3,4})\s+\d+\.\s+(.+)$")
@@ -129,7 +131,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
                     stray_task_ids = True
 
     if not planned_sha:
-        errors.append("missing or invalid `**Planned against:** <branch> at <40-char SHA>`")
+        errors.append("missing or invalid `**Planned against:** <branch> at <40- or 64-char SHA>`")
     if "Local state" not in header_fields or not header_fields["Local state"]:
         errors.append("missing `**Local state:**` header")
 
@@ -253,8 +255,14 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
     else:
         assert acceptance_depth is not None
         data_rows = 0
+        in_code_fence = False
         for raw in lines[acceptance_start + 1 :]:
             stripped = raw.strip()
+            if stripped.startswith("```"):
+                in_code_fence = not in_code_fence
+                continue
+            if in_code_fence:
+                continue
             depth = _heading_depth(stripped)
             if depth is not None and depth <= acceptance_depth:
                 break

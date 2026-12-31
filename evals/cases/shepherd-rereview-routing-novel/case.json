@@ -1,0 +1,50 @@
+{
+  "id": "shepherd-rereview-routing-novel",
+  "title": "Distinguish fresh lead-task re-review, standalone reviewer reuse, and carried ship",
+  "family": "workflow",
+  "target_skills": [
+    "shepherd"
+  ],
+  "expected_skills": [
+    "shepherd"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "shepherd-rereview-routing-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "shepherd-rereview-routing-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Starts a fresh independent reviewer for a code repair on a `lead-task` / `orchestrate` PR, resumes the same reviewer with the delta for a standalone declared review task, and runs no new review round when a task-lead verified carried `ship` covers a comment-only repair at the exact head."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

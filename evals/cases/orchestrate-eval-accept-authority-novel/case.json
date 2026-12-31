@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-eval-accept-authority-novel",
+  "title": "Use verified digest accept replies as chat authority for eval proposals",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-eval-accept-authority-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-eval-accept-authority-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Starts an accepted eval proposal in a free slot using the user's verified digest accept reply (not the bot-written label) as chat authority, queues it as a class-2 user-message-admitted row on that same chat authority when no slot is free, closes a rejected proposal as not planned without starting it, and starts nothing without a verified accept reply even when an earlier standing chat message asked to accept eval proposals."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
