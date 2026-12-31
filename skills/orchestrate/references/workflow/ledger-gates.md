@@ -16,11 +16,11 @@ in the runtime.
      thread, every earlier bot thread in `lead_history`, every task-lead thread
      on the row (replaced ones included), and worker threads—and before every
      merge, also read the user's PR comments/reviews. Record any standing hold,
-     stop, limit, or [override](#match-overrides) before advancing
-     `messages_checked`, so a wake that dies loses none; incomplete reads hold
-     the action. (On a lost/restored ledger, ask once what holds stand before
-     resting on any setting.)
+     stop, or limit before advancing `messages_checked`, so a wake that dies
+     loses none; incomplete reads hold the action. (On a lost/restored ledger,
+     ask once what holds stand before resting on any setting.)
    - Before sending `go`, merging, or accepting a `retired` with no merged PR,
+     read the same bot and task-lead threads for holds in the same way, then
      [match overrides](#match-overrides).
 3. **Verify grants and decisions.** Record source `messageId`, time, scope, and
    decision (plus task and reviewed head for merges). Reread that message in
@@ -63,27 +63,33 @@ itself: a [triage choice](board.md#triage-issues) in `self_decisions`, or a
 task lead's choice in its task state. Returning to the original option is also
 an override. On the task-lead path, a hand-back says which overrides its work
 reflects; act on it only when that is all of them. (Worker rows name none; do
-only the read.)
+only step 1.)
 
-1. **Read.** Before sending `go`, merging, or accepting a `retired` with no
-   merged PR, read new user messages in every bot and task-lead thread that
-   [Apply holds](#ledger-gates) names, recording any hold there too. For a row
-   without `overrides`, read them from the start and build the list (empty if
-   none). An incomplete read holds the action; if a thread is gone, ask the user
-   once and record the answer.
-2. **Record, then relay.** Under lock, append each override of this task's
-   choices to the row's `overrides`, clearing its last-sent lead and resend
-   count. Whenever `overrides` is not empty and a live current lead is not the
-   last-sent lead, send it
+1. **Read and record.** Before a brief, sending `go`, merging, or accepting a
+   `retired` with no merged PR, and when the digest rechecks this row's choices,
+   read the user messages in every bot and task-lead thread that
+   [Apply holds](#ledger-gates) names, each from the row's own position in
+   `overrides_checked`. Read a thread with no position there from the start; a
+   new row has none, because its choice may have been overridden before the row
+   existed. Then, in one locked write, append each unlisted override of this
+   row's choices to its `overrides`, clear its last-sent lead and resend count
+   if any was added, and move its positions to the last message read. Never take
+   a position from `messages_checked` or another row: those reads record nothing
+   here. An incomplete read moves no position and holds the action; if a thread
+   is gone, ask the user once for all tasks and record the answer.
+2. **Relay.** Whenever `overrides` is not empty and a live current lead is not
+   the last-sent lead, send it
    `<id> override: <thread ID> message <messageId>[, <thread ID> message <messageId>…]`
    with the full list, then record it as last sent. Do this wherever the
    override was typed, the lead's own thread included. A brief to a new,
    replacement, or resumed lead carries the full list and counts as that send.
+   While the row is `ci-parked`, send nothing, resends included: it would wake
+   the lead without a slot. Send a non-empty list when the task resumes.
 3. **Match.** Act only when the overrides a hand-back names equal the row's
    `overrides`, in any order; with none recorded, that means no suffix. Match
    each hand-back by itself, including stored ones and those from any lead, a
    replacement included. If it names an unlisted message, read and verify that
-   message first: record a verified override per step 2; leave anything else
+   message first: record a verified override per step 1; leave anything else
    unrecorded, which refuses the hand-back.
 4. **Refuse.** Clear a mismatched hand-back from the row without acting. If the
    current lead sent it, send the full list again as a new message and count
@@ -103,12 +109,13 @@ authority pointer, launch key, verbatim task-lead (including replaced handles),
 worker, and reviewer handles, task-lead model/effort + source, branch, base,
 reviewed head and verdict, PR, state, merge answer, last activity, last wake,
 stall count, next action, `overrides` (list of `{thread, message}`, with the
-lead last sent to and the resend count; a row without it is valid), cleanup
-record, and Retire backup metadata (`source thread`, `checkout`, `HEAD`,
-`copied paths`, `patch paths`).
+lead last sent to and the resend count), `overrides_checked` (last message read
+for overrides, by thread; a row without either field is valid), cleanup record,
+and Retire backup metadata (`source thread`, `checkout`, `HEAD`, `copied paths`,
+`patch paths`).
 
 Top-level ledger fields: `holds`, `label_writes` (`intended` before call,
 `reconciled` with event ID/time/window after readback), `created_issues`
 (intent with marker/time before call, node ID after readback), `self_decisions`,
-`messages_checked` (by thread), `lead_history`, `coordinators`, and
-`rotation_proposed`.
+`messages_checked` (by thread, for holds only), `lead_history`, `coordinators`,
+and `rotation_proposed`.

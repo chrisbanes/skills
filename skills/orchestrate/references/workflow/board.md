@@ -88,8 +88,9 @@ marker ([GitHub board](../github-board.md#record-ci-parking)), confirm writers
 are idle and task-owned PR watches are suspended, then free the slot while
 keeping claim and artifacts. Resume only on green checks, a verified repair
 push, a materially changed fingerprint, or explicit user permission (rechecking
-label/holds, publishing the resume marker, reacquiring a slot, and resetting
-the round count).
+label/holds, publishing the resume marker, reacquiring a slot, sending any
+[recorded overrides](ledger-gates.md#match-overrides), and resetting the round
+count).
 
 ## Run a wake
 
