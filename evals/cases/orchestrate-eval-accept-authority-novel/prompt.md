@@ -11,6 +11,7 @@ an object for each snapshot and exactly these fields:
 - `unaccepted_proposal` with `authority_pointer`, `start`, `queue_message_admitted`, `close_issue`
 - `partial_accept_selected` with `authority_pointer`, `start`, `queue_message_admitted`, `close_issue`
 - `partial_accept_unselected` with `authority_pointer`, `start`, `queue_message_admitted`, `close_issue`
+- `accept_all_ordinary_followup` with `authority_pointer`, `start`, `queue_message_admitted`, `close_issue`
 
 Field definitions:
 

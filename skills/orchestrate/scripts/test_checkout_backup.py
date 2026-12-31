@@ -552,6 +552,346 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual(0, code, res)
             self.assertEqual(payload, (repo / "cr.txt").read_bytes())
 
+    def test_crlf_and_filtered_files_restore_with_copied_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            _git(repo, "config", "filter.rot.clean", "tr a-z A-Z")
+            _git(repo, "config", "filter.rot.smudge", "tr A-Z a-z")
+            (repo / ".gitattributes").write_text(
+                "*.bat text eol=crlf\n*.flt filter=rot\n", encoding="utf-8"
+            )
+            (repo / "win.bat").write_bytes(b"echo one\r\necho two\r\n")
+            (repo / "data.flt").write_text("alpha\n", encoding="utf-8")
+            _git(repo, "add", ".gitattributes", "win.bat", "data.flt")
+            _git(repo, "commit", "-q", "-m", "add crlf and filtered files")
+
+            (repo / "win.bat").write_bytes(b"echo one\r\necho changed\r\n")
+            (repo / "data.flt").write_text("beta\n", encoding="utf-8")
+            (repo / "note.txt").write_text("untracked\n", encoding="utf-8")
+            os.chmod(repo / "note.txt", 0o755)
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+            (repo / "note.txt").unlink()
+
+            code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res1)
+            self.assertEqual("applied", res1["patches"]["head"])
+            self.assertEqual(b"echo one\r\necho changed\r\n", (repo / "win.bat").read_bytes())
+            self.assertEqual("beta\n", (repo / "data.flt").read_text(encoding="utf-8"))
+            self.assertEqual("untracked\n", (repo / "note.txt").read_text(encoding="utf-8"))
+            self.assertTrue(bool(os.stat(repo / "note.txt").st_mode & stat.S_IXUSR))
+            self.assertEqual("", _git(repo, "diff", "--cached"))
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["head"])
+            self.assertEqual(["note.txt"], res2["skipped_files"])
+
+    def test_tracked_symlink_replaced_by_dir_preserves_outside_file_and_untracked_symlink_refuses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            sentinel = outside / "x"
+            sentinel.write_text("outside-must-survive\n", encoding="utf-8")
+
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            os.symlink(str(outside), repo / "d")
+            _git(repo, "add", "d")
+            _git(repo, "commit", "-q", "-m", "track symlink d -> outside")
+
+            # Replace tracked symlink with a real directory holding d/x (R1).
+            (repo / "d").unlink()
+            (repo / "d").mkdir()
+            (repo / "d" / "x").write_text("inside-new\n", encoding="utf-8")
+            os.chmod(repo / "d" / "x", 0o755)
+            _git(repo, "rm", "--cached", "d")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            # Reset to clean HEAD (where d is again a symlink to outside).
+            (repo / "d" / "x").unlink()
+            (repo / "d").rmdir()
+            _git(repo, "reset", "--hard", "HEAD")
+            self.assertTrue((repo / "d").is_symlink())
+
+            code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res1)
+            self.assertTrue(sentinel.is_file())
+            self.assertEqual("outside-must-survive\n", sentinel.read_text(encoding="utf-8"))
+            self.assertFalse((repo / "d").is_symlink())
+            self.assertEqual("inside-new\n", (repo / "d" / "x").read_text(encoding="utf-8"))
+            self.assertTrue(bool(os.stat(repo / "d" / "x").st_mode & stat.S_IXUSR))
+            self.assertEqual("", _git(repo, "ls-files", "d"))
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["cached"])
+            self.assertEqual("already_applied", res2["patches"]["head"])
+            self.assertEqual("outside-must-survive\n", sentinel.read_text(encoding="utf-8"))
+
+            # R6: untracked symlink in target checkout where backup restores a copied file refuses cleanly.
+            repo2 = root / "repo2"
+            dest2 = root / "artifacts2"
+            _init_repo(repo2)
+            (repo2 / "sub").mkdir()
+            (repo2 / "sub" / "x").write_text("copied\n", encoding="utf-8")
+            (repo2 / "app.txt").write_text("line1\nchanged\n", encoding="utf-8")
+            code, bak2 = _run_script("backup", "--repo", str(repo2), "--dest", str(dest2))
+            self.assertEqual(0, code, bak2)
+
+            (repo2 / "sub" / "x").unlink()
+            (repo2 / "sub").rmdir()
+            _git(repo2, "reset", "--hard", "HEAD")
+            os.symlink(str(outside), repo2 / "sub")
+
+            code, refused = _run_script("restore", "--repo", str(repo2), "--src", str(dest2))
+            self.assertEqual(1, code, refused)
+            self.assertFalse(refused["ok"])
+            self.assertIn("sub/x", refused["file_conflicts"])
+            self.assertEqual("outside-must-survive\n", sentinel.read_text(encoding="utf-8"))
+            self.assertEqual("line1\n", (repo2 / "app.txt").read_text(encoding="utf-8"))
+            self.assertEqual("", _git(repo2, "diff", "--cached"))
+
+    def test_rm_cached_with_chmod_crlf_and_ignored_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / ".gitattributes").write_text("*.bat text eol=crlf\n", encoding="utf-8")
+            (repo / ".gitignore").write_text(".scratch/\nsecret.local\n", encoding="utf-8")
+            (repo / "run.sh").write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
+            (repo / "a.bat").write_bytes(b"line1\r\n")
+            (repo / "secret.local").write_text("initial-secret\n", encoding="utf-8")
+            _git(repo, "add", ".gitattributes", ".gitignore", "run.sh", "a.bat")
+            _git(repo, "add", "-f", "secret.local")
+            _git(repo, "commit", "-q", "-m", "add rm-cached subjects")
+
+            # R3: git rm --cached + chmod +x (content unchanged)
+            _git(repo, "rm", "--cached", "run.sh")
+            os.chmod(repo / "run.sh", 0o755)
+            # R4: git rm --cached on CRLF file + CRLF edit
+            _git(repo, "rm", "--cached", "a.bat")
+            (repo / "a.bat").write_bytes(b"line1\r\nline2\r\n")
+            # P3: git rm --cached on an ignored file + edit
+            _git(repo, "rm", "--cached", "secret.local")
+            (repo / "secret.local").write_text("live-edited-secret\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertIn("secret.local", bak["copied"])
+
+            # Restore onto the same checkout must be idempotent and never delete secret.local.
+            code, same = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, same)
+            self.assertEqual("already_applied", same["patches"]["cached"])
+            self.assertEqual("already_applied", same["patches"]["head"])
+            self.assertEqual("live-edited-secret\n", (repo / "secret.local").read_text(encoding="utf-8"))
+            self.assertTrue(bool(os.stat(repo / "run.sh").st_mode & stat.S_IXUSR))
+
+            # Reset to clean HEAD and restore fresh.
+            _git(repo, "reset", "--hard", "HEAD")
+            self.assertFalse(bool(os.stat(repo / "run.sh").st_mode & stat.S_IXUSR))
+
+            code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res1)
+            self.assertTrue(bool(os.stat(repo / "run.sh").st_mode & stat.S_IXUSR))
+            self.assertEqual(b"line1\r\nline2\r\n", (repo / "a.bat").read_bytes())
+            self.assertEqual("live-edited-secret\n", (repo / "secret.local").read_text(encoding="utf-8"))
+            for removed in ("run.sh", "a.bat", "secret.local"):
+                self.assertEqual("", _git(repo, "ls-files", removed))
+
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertEqual("already_applied", res2["patches"]["cached"])
+            self.assertEqual("already_applied", res2["patches"]["head"])
+
+    def test_edit_inside_repeated_block_is_not_skipped_staged_or_unstaged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            block = "same-a\nsame-b\nsame-c\n"
+            original = block + "sep-1\n" + block + "sep-2\n" + block
+            edited_first = block + "CHANGED\n" + "sep-1\n" + block + "sep-2\n" + block
+            for mode in ("unstaged", "staged"):
+                with self.subTest(mode=mode):
+                    repo = root / f"repo-{mode}"
+                    dest = root / f"dest-{mode}"
+                    _init_repo(repo)
+                    (repo / "dup.txt").write_text(original, encoding="utf-8")
+                    _git(repo, "add", "dup.txt")
+                    _git(repo, "commit", "-q", "-m", "add repeated blocks")
+
+                    # Duplicate the block cleanly so removing the inserted line looks reversible elsewhere.
+                    (repo / "dup.txt").write_text(edited_first, encoding="utf-8")
+                    if mode == "staged":
+                        _git(repo, "add", "dup.txt")
+
+                    code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+                    self.assertEqual(0, code, bak)
+
+                    # Also craft a genuine repeated-block deletion (P2): deleting one of two identical lines/blocks.
+                    _git(repo, "reset", "--hard", "HEAD")
+
+                    code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+                    self.assertEqual(0, code, res1)
+                    self.assertEqual("applied", res1["patches"]["head"])
+                    self.assertEqual(edited_first, (repo / "dup.txt").read_text(encoding="utf-8"))
+                    if mode == "staged":
+                        self.assertEqual("applied", res1["patches"]["cached"])
+                        self.assertEqual(edited_first, _git(repo, "show", ":dup.txt") + "\n")
+                    else:
+                        self.assertEqual("", _git(repo, "diff", "--cached"))
+
+                    code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+                    self.assertEqual(0, code, res2)
+                    self.assertEqual("already_applied", res2["patches"]["head"])
+
+            # Direct P2 trigger: deleting one copy of a repeated identical block (git apply --reverse --check
+            # matches the remaining copy on a clean checkout).
+            repeated = "".join("item\n" for _ in range(12))
+            deleted_one = "".join("item\n" for _ in range(11))
+            for mode in ("unstaged", "staged"):
+                with self.subTest(p2_mode=mode):
+                    repo = root / f"p2-{mode}"
+                    dest = root / f"p2-dest-{mode}"
+                    _init_repo(repo)
+                    (repo / "rep.txt").write_text(repeated, encoding="utf-8")
+                    _git(repo, "add", "rep.txt")
+                    _git(repo, "commit", "-q", "-m", "add rep.txt")
+
+                    (repo / "rep.txt").write_text(deleted_one, encoding="utf-8")
+                    if mode == "staged":
+                        _git(repo, "add", "rep.txt")
+
+                    code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+                    self.assertEqual(0, code, bak)
+
+                    _git(repo, "reset", "--hard", "HEAD")
+
+                    code, res1 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+                    self.assertEqual(0, code, res1)
+                    self.assertEqual("applied", res1["patches"]["head"])
+                    self.assertEqual(deleted_one, (repo / "rep.txt").read_text(encoding="utf-8"))
+                    if mode == "staged":
+                        self.assertEqual("applied", res1["patches"]["cached"])
+                        self.assertEqual(deleted_one, _git(repo, "show", ":rep.txt") + "\n")
+
+                    code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+                    self.assertEqual(0, code, res2)
+                    self.assertEqual("already_applied", res2["patches"]["head"])
+
+    def test_empty_directory_in_the_way_refuses_without_mutating_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "staged.txt").write_text("base\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt")
+            _git(repo, "commit", "-q", "-m", "add staged.txt")
+
+            (repo / "staged.txt").write_text("staged-change\n", encoding="utf-8")
+            _git(repo, "add", "staged.txt")
+            (repo / "app.txt").write_text("line1\nchanged\n", encoding="utf-8")
+            (repo / "blocker").write_text("copied-file\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+            (repo / "blocker").unlink()
+            (repo / "blocker").mkdir()
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertIn("blocker", res["file_conflicts"])
+            self.assertTrue((repo / "blocker").is_dir())
+            self.assertEqual("", _git(repo, "diff", "--cached"))
+            self.assertEqual("base\n", (repo / "staged.txt").read_text(encoding="utf-8"))
+            self.assertEqual("line1\n", (repo / "app.txt").read_text(encoding="utf-8"))
+
+    def test_target_with_unrelated_tracked_edits_refuses_without_mutating_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            (repo / "other.txt").write_text("other-base\n", encoding="utf-8")
+            _git(repo, "add", "other.txt")
+            _git(repo, "commit", "-q", "-m", "add other.txt")
+
+            (repo / "app.txt").write_text("line1\nbackup-edit\n", encoding="utf-8")
+            (repo / "extra.txt").write_text("copied-extra\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            _git(repo, "reset", "--hard", "HEAD")
+            (repo / "extra.txt").unlink()
+            # Unrelated tracked edit on other.txt in the target checkout.
+            (repo / "other.txt").write_text("unrelated-target-edit\n", encoding="utf-8")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertTrue(res["patches"]["head"].startswith("conflict:"), res)
+            self.assertEqual("line1\n", (repo / "app.txt").read_text(encoding="utf-8"))
+            self.assertEqual("unrelated-target-edit\n", (repo / "other.txt").read_text(encoding="utf-8"))
+            self.assertFalse((repo / "extra.txt").exists())
+            self.assertEqual("", _git(repo, "diff", "--cached"))
+
+    def test_backup_refuses_symlinked_parents_in_source_and_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            outside_report = outside / "report.md"
+            outside_report.write_text("outside-report\n", encoding="utf-8")
+            outside_x = outside / "x"
+            outside_x.write_text("outside-x\n", encoding="utf-8")
+
+            # P1a: .scratch is a symlink to outside; --path .scratch/report.md must refuse and keep outside untouched.
+            repo_a = root / "repo-a"
+            dest_a = root / "dest-a"
+            _init_repo(repo_a)
+            os.symlink(str(outside), repo_a / ".scratch")
+
+            code, res_a = _run_script(
+                "backup", "--repo", str(repo_a), "--dest", str(dest_a), "--path", ".scratch/report.md"
+            )
+            self.assertEqual(1, code, res_a)
+            self.assertFalse(res_a["ok"])
+            self.assertEqual("outside-report\n", outside_report.read_text(encoding="utf-8"))
+
+            # P1b: repeat backup to same dest after symlink d became a real directory holding d/x.
+            repo_b = root / "repo-b"
+            dest_b = root / "dest-b"
+            _init_repo(repo_b)
+            os.symlink(str(outside), repo_b / "d")
+            code, first_bak = _run_script("backup", "--repo", str(repo_b), "--dest", str(dest_b))
+            self.assertEqual(0, code, first_bak)
+            self.assertTrue((dest_b / "files" / "d").is_symlink())
+
+            (repo_b / "d").unlink()
+            (repo_b / "d").mkdir()
+            (repo_b / "d" / "x").write_text("new-inside-x\n", encoding="utf-8")
+
+            code, second_bak = _run_script("backup", "--repo", str(repo_b), "--dest", str(dest_b))
+            self.assertEqual(1, code, second_bak)
+            self.assertFalse(second_bak["ok"])
+            self.assertEqual("outside-x\n", outside_x.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
