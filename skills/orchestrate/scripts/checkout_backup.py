@@ -3,12 +3,6 @@
 
 Used by orchestrate before settling a thread (backup) and when resuming a
 stopped task lead (restore). Standard-library only, Python 3.9+.
-
-Restore accepts only two tracked states: a clean checkout at the captured HEAD
-whose diffs are empty and where the saved patches pass `git apply --check`, or
-a checkout whose current `--cached` and `HEAD` diffs equal the saved patches
-byte for byte (`already_applied`). Targets with unrelated tracked edits are
-refused without modification.
 """
 
 from __future__ import annotations
@@ -17,19 +11,17 @@ import argparse
 import filecmp
 import json
 import os
+import re
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional
 
 
 DEFAULT_SCRATCH_ROOTS = (".scratch",)
 FILES_SUBDIR = "files"
-APPLY_FLAGS = {
-    "cached": ("--whitespace=nowarn", "--cached"),
-    "head": ("--whitespace=nowarn",),
-}
 GIT_ENV_STRIP = (
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -38,6 +30,8 @@ GIT_ENV_STRIP = (
     "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
 )
+DIFF_HEADER_RE = re.compile(r"^diff --git a/(.+?) b/(.+)$")
+NEW_MODE_RE = re.compile(r"^new mode ([0-7]{6})$")
 
 
 def _clean_git_env() -> Dict[str, str]:
@@ -65,19 +59,7 @@ def _validate_relative(rel_str: str) -> Path:
     return rel
 
 
-def _has_symlink_parent(root: Path, rel: Path) -> Optional[Path]:
-    for parent in reversed(list(rel.parents)[:-1]):
-        candidate = root / parent
-        if candidate.is_symlink():
-            return candidate
-    return None
-
-
 def _copy_entry(src_root: Path, dst_root: Path, rel: Path) -> str:
-    for root in (src_root, dst_root):
-        link = _has_symlink_parent(root, rel)
-        if link is not None:
-            raise ValueError(f"refusing to follow symlinked parent: {link}")
     src = src_root / rel
     dst = dst_root / rel
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -95,42 +77,7 @@ def _entries_identical(src: Path, dst: Path) -> bool:
         return src.is_symlink() and dst.is_symlink() and os.readlink(src) == os.readlink(dst)
     if not (src.is_file() and dst.is_file()):
         return False
-    if (os.lstat(src).st_mode ^ os.lstat(dst).st_mode) & 0o100:
-        return False
     return filecmp.cmp(str(src), str(dst), shallow=False)
-
-
-def _nul_paths(repo: Path, *args: str) -> List[str]:
-    out = _git(repo, *args, "-z").stdout
-    return [raw.decode("utf-8", errors="surrogateescape") for raw in out.split(b"\0") if raw]
-
-
-def _intent_to_add(repo: Path) -> List[str]:
-    return _nul_paths(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A")
-
-
-def _state_patches(repo: Path) -> Dict[str, bytes]:
-    """Return pinned `--cached` and `HEAD` diffs; equal bytes mean equal tracked state."""
-    excludes = [f":(exclude,literal){path}" for path in _intent_to_add(repo)]
-    diff = (
-        "-c",
-        "color.ui=never",
-        "-c",
-        "core.quotepath=false",
-        "diff",
-        "--no-ext-diff",
-        "--no-textconv",
-        "--no-renames",
-        "--full-index",
-        "--unified=3",
-        "--src-prefix=a/",
-        "--dst-prefix=b/",
-        "--binary",
-    )
-    return {
-        "cached": _git(repo, *diff, "--cached").stdout,
-        "head": _git(repo, *diff, "HEAD", "--", ".", *excludes).stdout,
-    }
 
 
 def backup(
@@ -147,13 +94,10 @@ def backup(
     head = _head_sha(repo)
     files_root = dest / FILES_SUBDIR
     copied: List[str] = []
-    seen: Set[str] = set()
+    seen = set()
 
     def copy_target(rel_str: str) -> None:
         rel = _validate_relative(rel_str)
-        link = _has_symlink_parent(repo, rel)
-        if link is not None:
-            raise ValueError(f"refusing to follow symlinked parent: {link}")
         target = repo / rel
         if not os.path.lexists(target):
             return
@@ -181,7 +125,8 @@ def backup(
                         kept_dirs.append(dname)
                 dirnames[:] = kept_dirs
                 for fname in filenames:
-                    frel = (root_path / fname).relative_to(repo)
+                    fpath = root_path / fname
+                    frel = fpath.relative_to(repo)
                     key = frel.as_posix()
                     if key not in seen:
                         seen.add(key)
@@ -192,24 +137,28 @@ def backup(
     for extra in extra_paths:
         copy_target(extra)
 
-    # Files removed from the index (even if ignored) and intent-to-add files still on disk.
-    removed_or_ita = _nul_paths(
-        repo, "diff", "--cached", "--name-only", "--no-renames", "--diff-filter=D"
-    ) + _intent_to_add(repo)
-    for rel_str in removed_or_ita:
-        rel = _validate_relative(rel_str)
-        if _has_symlink_parent(repo, rel) is not None:
-            continue
-        target = repo / rel
-        if target.is_symlink() or target.is_file():
-            copy_target(rel_str)
-
     if include_untracked:
-        for rel_str in _nul_paths(repo, "ls-files", "--others", "--exclude-standard"):
-            copy_target(rel_str)
+        out = _git(repo, "ls-files", "--others", "--exclude-standard", "-z").stdout
+        for raw in out.split(b"\0"):
+            if raw:
+                copy_target(raw.decode("utf-8"))
 
     patches: Dict[str, str] = {}
-    for name, patch_bytes in _state_patches(repo).items():
+    diff_common = (
+        "-c",
+        "color.ui=never",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        "--binary",
+    )
+    for name, diff_args in (
+        ("head", (*diff_common, "HEAD")),
+        ("cached", (*diff_common, "--cached")),
+    ):
+        patch_bytes = _git(repo, *diff_args).stdout
         if patch_bytes:
             dest.mkdir(parents=True, exist_ok=True)
             patch_path = dest / f"{name}.patch"
@@ -232,57 +181,57 @@ def backup(
     return manifest
 
 
-def _plan_patches(repo: Path, saved: Dict[str, Path]) -> str:
-    """Accept only an exact captured tracked state or a clean checkout passing --check."""
-    current = _state_patches(repo)
-    expected = {
-        name: saved[name].read_bytes() if name in saved else b""
-        for name in current
-    }
-    if current == expected:
-        return "already_applied"
-    if any(current.values()):
-        return "conflict: checkout has tracked changes that are not the captured ones"
-    for name, path in saved.items():
-        proc = _git(repo, "apply", "--check", *APPLY_FLAGS[name], str(path), check=False)
-        if proc.returncode != 0:
-            err = proc.stderr.decode("utf-8", errors="replace").strip()
-            return f"conflict: {name}: {err}"
-    return "apply"
-
-
-def _patch_paths(repo: Path, patch_path: Path) -> List[Path]:
-    """Return paths touched by a patch via `git apply --numstat -z`."""
-    out = _git(repo, "apply", "--whitespace=nowarn", "--numstat", "-z", str(patch_path)).stdout
-    paths: List[Path] = []
-    for raw in out.split(b"\0"):
-        if not raw:
+def _patch_new_modes(patch_path: Path) -> Dict[str, int]:
+    """Return {path: expected_mode} for any `new mode` stanzas in the patch."""
+    modes: Dict[str, int] = {}
+    current_path: Optional[str] = None
+    for line in patch_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m_hdr = DIFF_HEADER_RE.match(line)
+        if m_hdr:
+            current_path = m_hdr.group(2)
             continue
-        fields = raw.decode("utf-8", errors="surrogateescape").split("\t", 2)
-        if len(fields) == 3 and fields[2]:
-            paths.append(_validate_relative(fields[2]))
-    return paths
+        if current_path is not None:
+            m_mode = NEW_MODE_RE.match(line)
+            if m_mode:
+                modes[current_path] = int(m_mode.group(1), 8)
+    return modes
 
 
-def _held_by_head(repo: Path, rel: Path, tracked: Set[str]) -> bool:
-    """Whether everything occupying rel in a clean checkout is tracked in HEAD."""
-    for parent in reversed(list(rel.parents)[:-1]):
-        candidate = repo / parent
-        if candidate.is_symlink() or candidate.is_file():
-            return parent.as_posix() in tracked
-    dst = repo / rel
-    if dst.is_symlink() or not dst.is_dir():
-        return rel.as_posix() in tracked
-    for root_dir, dirnames, filenames in os.walk(dst, followlinks=False):
-        root_path = Path(root_dir)
-        links = [d for d in dirnames if (root_path / d).is_symlink()]
-        entries = [(root_path / name).relative_to(repo).as_posix() for name in filenames + links]
-        if not dirnames and not filenames:
-            if root_path.relative_to(repo).as_posix() not in tracked:
+def _modes_match(repo: Path, modes: Dict[str, int], cached: bool) -> bool:
+    for rel_str, expected_mode in modes.items():
+        if cached:
+            proc = _git(repo, "ls-files", "--stage", "--", rel_str, check=False)
+            out = proc.stdout.decode("utf-8", errors="replace").strip()
+            if not out:
                 return False
-        elif not tracked.issuperset(entries):
-            return False
+            actual_mode = int(out.split()[0], 8)
+            if actual_mode != expected_mode:
+                return False
+        else:
+            target = repo / rel_str
+            if not os.path.lexists(target):
+                return False
+            st = os.lstat(target)
+            if stat.S_ISLNK(st.st_mode):
+                actual_mode = 0o120000
+            else:
+                actual_mode = 0o100755 if (st.st_mode & 0o111) else 0o100644
+            if actual_mode != expected_mode:
+                return False
     return True
+
+
+def _apply_patch(repo: Path, patch_path: Path, cached: bool) -> str:
+    flags = ["--cached"] if cached else []
+    modes = _patch_new_modes(patch_path)
+    rev = _git(repo, "apply", "--reverse", "--check", *flags, str(patch_path), check=False)
+    if rev.returncode == 0 and (not modes or _modes_match(repo, modes, cached=cached)):
+        return "already_applied"
+    chk = _git(repo, "apply", "--check", *flags, str(patch_path), check=False)
+    if chk.returncode != 0:
+        return f"conflict: {chk.stderr.decode('utf-8', errors='replace').strip()}"
+    _git(repo, "apply", *flags, str(patch_path), check=True)
+    return "applied"
 
 
 def restore(
@@ -324,11 +273,9 @@ def restore(
         }
 
     # Validate backup completeness before mutating the checkout.
-    copied_rels: List[Path] = []
     missing_files: List[str] = []
     for rel_str in copied_list:
         rel = _validate_relative(rel_str)
-        copied_rels.append(rel)
         if not os.path.lexists(files_root / rel):
             missing_files.append(rel.as_posix())
     if missing_files:
@@ -344,70 +291,43 @@ def restore(
             "patches": {},
         }
 
-    # Decide everything before changing anything so a refusal leaves the checkout untouched.
+    ok = True
     patch_results: Dict[str, str] = {}
-    saved: Dict[str, Path] = {}
-    for name in ("cached", "head"):
+    # Apply tracked-file patches first so untracked/removed-from-index files
+    # restored afterwards are not clobbered by patch application.
+    for name, cached in (("cached", True), ("head", False)):
         patch_str = patches.get(name)
         if not patch_str:
             continue
-        path = Path(patch_str)
-        resolved = path if path.is_file() else src / f"{name}.patch"
-        if not resolved.is_file():
-            patch_results[name] = f"missing: {resolved.as_posix()}"
-        else:
-            saved[name] = resolved
+        patch_path = Path(patch_str)
+        if not patch_path.is_file():
+            patch_path = src / f"{name}.patch"
+        if not patch_path.is_file():
+            patch_results[name] = f"missing: {patch_path.as_posix()}"
+            ok = False
+            continue
+        status = _apply_patch(repo, patch_path, cached=cached)
+        patch_results[name] = status
+        if status.startswith("conflict:"):
+            ok = False
 
-    plan: Optional[str] = None
-    if not patch_results:
-        plan = _plan_patches(repo, saved)
-        if saved:
-            patch_results = dict.fromkeys(saved, plan)
-
-    applying = bool(saved) and plan == "apply"
-    tracked = set(_nul_paths(repo, "ls-tree", "-r", "--name-only", "HEAD")) if applying else set()
-
-    file_conflicts: List[str] = []
-    head_patch_rels = _patch_paths(repo, saved["head"]) if applying and "head" in saved else []
-    for rel in head_patch_rels:
-        dst = repo / rel
-        blocked_parent = any(
-            (repo / parent).is_symlink() or (repo / parent).is_file()
-            for parent in reversed(list(rel.parents)[:-1])
-        )
-        free = not blocked_parent and not os.path.lexists(dst)
-        if not free and not _held_by_head(repo, rel, tracked):
-            file_conflicts.append(rel.as_posix())
-    for rel in copied_rels:
-        dst = repo / rel
-        blocked_parent = any(
-            (repo / parent).is_symlink() or (repo / parent).is_file()
-            for parent in reversed(list(rel.parents)[:-1])
-        )
-        free = not blocked_parent and (
-            not os.path.lexists(dst) or _entries_identical(files_root / rel, dst)
-        )
-        if not free and not (applying and _held_by_head(repo, rel, tracked)):
-            if rel.as_posix() not in file_conflicts:
-                file_conflicts.append(rel.as_posix())
-
-    patches_ok = plan in ("apply", "already_applied")
-    ok = patches_ok and not file_conflicts
     restored_files: List[str] = []
     skipped_files: List[str] = []
-    if ok:
-        if applying:
-            for name in ("cached", "head"):
-                if name in saved:
-                    _git(repo, "apply", *APPLY_FLAGS[name], str(saved[name]), check=True)
-                    patch_results[name] = "applied"
-        for rel in copied_rels:
-            if _entries_identical(files_root / rel, repo / rel):
+    file_conflicts: List[str] = []
+    for rel_str in copied_list:
+        rel = _validate_relative(rel_str)
+        file_src = files_root / rel
+        file_dst = repo / rel
+        if os.path.lexists(file_dst):
+            if _entries_identical(file_src, file_dst):
                 skipped_files.append(rel.as_posix())
             else:
-                restored_files.append(_copy_entry(files_root, repo, rel))
+                file_conflicts.append(rel.as_posix())
+                ok = False
+            continue
+        restored_files.append(_copy_entry(files_root, repo, rel))
 
-    result: Dict[str, object] = {
+    return {
         "ok": ok,
         "checkout": repo.as_posix(),
         "head": current_head,
@@ -417,9 +337,6 @@ def restore(
         "missing_files": missing_files,
         "patches": patch_results,
     }
-    if not ok and not saved and plan and plan.startswith("conflict:"):
-        result["error"] = plan
-    return result
 
 
 def main() -> int:
