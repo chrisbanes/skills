@@ -380,9 +380,9 @@ ownership and explains how the slices can be delivered independently.
 Calibration cases cover triage overrides typed in the task-lead thread and an agent
 message there. Six more cover matching a hand-back to every recorded override:
 overrides typed in a current or replaced lead or bot thread, overrides of a
-lead's own choice, stored hand-backs, no-change finishes, holds in a replaced
-bot's thread, and `go` for other files. Two of them are no-change controls for
-work the user never overrode.
+lead's own choice, stored hand-backs, named messages that fail verification,
+no-change finishes, holds in a replaced bot's thread, and `go` for other files.
+Two of them are no-change controls for work the user never overrode.
 
 Five worktree lifecycle cases cover bounded slot reuse, same-owner repair in a
 different slot, repair in the only reserved checkout when idle and waiting when

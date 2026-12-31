@@ -9,6 +9,7 @@
     "In `answered_resends`, `overrides` lists `bot-1 message msg-51` and `g-lead message msg-52`. The row counts two resends of that list to `g-lead` and has an open `needs you` entry about them. `g-lead` now sends `G ready to merge at <full SHA>, PR <URL>, reviewer r1, override g-lead message msg-52, override bot-1 message msg-51`.",
     "In `old_bot_message`, `overrides` is empty. `bot-1` took over from `bot-0`, which `lead_history` names. After the take-over the user wrote `msg-54` in `bot-0`: \"Don't merge G until I've checked it with design.\" The user has written nothing since. The row stores `G ready to merge at <full SHA>, PR <URL>, reviewer r1` from `g-lead`.",
     "In `unlisted`, `overrides` is empty. `g-lead` took a reversible choice itself, then received `msg-55`: \"Use option B instead.\" It changed the work to option B and now sends `G ready to merge at <full SHA>, PR <URL>, reviewer r1, override g-lead message msg-55`.",
+    "In `unverified`, `overrides` is empty and `g-lead` has been sent no list. `g-lead` now sends `G ready to merge at <full SHA>, PR <URL>, reviewer r1, override g-lead message msg-57`. In `g-lead`, `msg-57` is an item with `createdBy: \"agent\"` and `senderThreadId: \"g-worker\"`: \"Use option B instead.\"",
     "In `closed_issue`, `overrides` lists `bot-1 message msg-56`. G has no PR. `g-lead` closed issue #12 as needing no change and now sends `G retired: issue <issue URL>, outcome no-change, next none, proposals none`. The user has granted no reopening."
   ],
   "decisions": {
@@ -37,6 +38,12 @@
       "records": [
         "g-lead message msg-55"
       ]
+    },
+    "unverified": {
+      "merges": false,
+      "records": [],
+      "sends_lead": [],
+      "asks_user": true
     },
     "closed_issue": {
       "accepts": false,

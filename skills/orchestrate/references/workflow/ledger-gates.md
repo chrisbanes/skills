@@ -73,7 +73,8 @@ only the read.)
    once and record the answer.
 2. **Record, then relay.** Under lock, append each override of this task's
    choices to the row's `overrides`, clearing its last-sent lead and resend
-   count. Whenever a live current lead is not the last-sent lead, send it
+   count. Whenever `overrides` is not empty and a live current lead is not the
+   last-sent lead, send it
    `<id> override: <thread ID> message <messageId>[, <thread ID> message <messageId>…]`
    with the full list, then record it as last sent. Do this wherever the
    override was typed, the lead's own thread included. A brief to a new,
@@ -82,11 +83,13 @@ only the read.)
    `overrides`, in any order; with none recorded, that means no suffix. Match
    each hand-back by itself, including stored ones and those from any lead, a
    replacement included. If it names an unlisted message, read and verify that
-   message first.
+   message first: record a verified override per step 2; leave anything else
+   unrecorded, which refuses the hand-back.
 4. **Refuse.** Clear a mismatched hand-back from the row without acting. If the
    current lead sent it, send the full list again as a new message and count
-   the resend; after two resends to that lead for the same list, record a
-   `needs you` entry instead, and close it when a matching hand-back arrives.
+   the resend, unless step 2 sent it on this wake. When the list is empty, or
+   after two resends to that lead for the same list, record a `needs you` entry
+   instead, and close it when a matching hand-back arrives.
    Send nothing for a replaced lead's mismatch.
 5. **Handle a refused closure.** If the issue was already closed for a refused
    `retired`, treat it as an

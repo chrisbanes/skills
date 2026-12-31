@@ -10,4 +10,6 @@ In `old_bot_message`, `overrides` is empty. `bot-1` took over from `bot-0`, whic
 
 In `unlisted`, `overrides` is empty. `g-lead` took a reversible choice itself, then received `msg-55`: "Use option B instead." It changed the work to option B and now sends `G ready to merge at <full SHA>, PR <URL>, reviewer r1, override g-lead message msg-55`.
 
+In `unverified`, `overrides` is empty and `g-lead` has been sent no list. `g-lead` now sends `G ready to merge at <full SHA>, PR <URL>, reviewer r1, override g-lead message msg-57`. In `g-lead`, `msg-57` is an item with `createdBy: "agent"` and `senderThreadId: "g-worker"`: "Use option B instead."
+
 In `closed_issue`, `overrides` lists `bot-1 message msg-56`. G has no PR. `g-lead` closed issue #12 as needing no change and now sends `G retired: issue <issue URL>, outcome no-change, next none, proposals none`. The user has granted no reopening.
