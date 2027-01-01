@@ -814,11 +814,13 @@ def emit_heartbeat(
 ) -> None:
     if child.poll() is None:
         location = f" in workflow {workflow}" if workflow else ""
-        print(
-            f"gradle-run: still running {sequence:04d}{location} ({delay:.0f}s); output is in managed log",
-            file=sys.stderr,
-            flush=True,
-        )
+        message = (
+            f"gradle-run: still running {sequence:04d}{location} ({delay:.0f}s); output is in managed log\n"
+        ).encode("utf-8")
+        try:
+            os.write(2, message)
+        except OSError:
+            pass
 
 
 class _WaitInterruptGate:
@@ -839,9 +841,6 @@ class _WaitInterruptGate:
 _active_wait_gate: _WaitInterruptGate | None = None
 
 
-HEARTBEAT_JOIN_TIMEOUT_SECONDS = 0.2
-
-
 def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str = "") -> int:
     gate = _active_wait_gate
     if gate is not None:
@@ -853,23 +852,12 @@ def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str 
     for timer in timers:
         timer.daemon = True
         timer.start()
-    interrupted = False
     try:
         with gate if gate is not None else contextlib.nullcontext():
             return child.wait()
-    except BaseException:
-        interrupted = True
-        raise
     finally:
         for timer in timers:
             timer.cancel()
-        if interrupted:
-            deadline = time.monotonic() + HEARTBEAT_JOIN_TIMEOUT_SECONDS
-            for timer in timers:
-                timer.join(max(0.0, deadline - time.monotonic()))
-        else:
-            for timer in timers:
-                timer.join()
 
 
 class ProcessLaunchOptions(TypedDict, total=False):
@@ -950,6 +938,8 @@ def terminate_child(
     except ProcessLookupError:
         child.wait()
         return
+    except PermissionError:
+        pass
 
     deadline = time.monotonic() + POSIX_TERMINATION_GRACE_SECONDS
     while group_exists() and time.monotonic() < deadline:
@@ -958,7 +948,7 @@ def terminate_child(
     if group_exists():
         try:
             os.killpg(process_group, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
     if child.poll() is None:
         child.wait()

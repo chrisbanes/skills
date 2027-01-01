@@ -143,14 +143,14 @@ class GradleRunTestCase(unittest.TestCase):
 
 
 class GradleRunProcessTest(GradleRunTestCase):
-    def test_signal_during_heartbeat_join_preserves_the_child_exit_status(self) -> None:
+    def test_signal_during_heartbeat_cancel_preserves_the_child_exit_status(self) -> None:
         workflow = self.create_workflow()
         arguments = GRADLE_RUN.parser().parse_args([
             "run", "--workflow", workflow, "--scope", "targeted", "--question", "Did it pass?",
             "--", str(self.gradle), "--", sys.executable, "-c", "pass",
         ])
         timer = mock.Mock()
-        timer.join.side_effect = lambda: signal.raise_signal(signal.SIGTERM)
+        timer.cancel.side_effect = lambda: signal.raise_signal(signal.SIGTERM)
         with mock.patch.object(GRADLE_RUN.threading, "Timer", return_value=timer), mock.patch("sys.stdout", new=io.StringIO()):
             self.assertEqual(GRADLE_RUN.run_command(self.root, arguments), 0)
         run = GRADLE_RUN.require_settled_ledger(self.root / workflow)["runs"][-1]
@@ -681,15 +681,15 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertEqual(ledger["runs"][0]["state"], "interrupted")
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
 
-    def test_second_sigint_during_timer_join_still_records_interrupted_run(self) -> None:
+    def test_second_sigint_during_timer_cancel_still_records_interrupted_run(self) -> None:
         workflow = self.create_workflow()
-        pid_file = self.root.parent / "timer-join-child.pid"
+        pid_file = self.root.parent / "timer-cancel-child.pid"
         child_code = (
             "from pathlib import Path; import os, time; "
             f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
             "time.sleep(60)"
         )
-        joined_count = self.root.parent / "joined-count"
+        cancelled_count = self.root.parent / "cancelled-count"
         driver = (
             "import signal, sys\n"
             "from pathlib import Path\n"
@@ -697,18 +697,18 @@ class GradleRunProcessTest(GradleRunTestCase):
             "import gradle_run as wrapper\n"
             "real_timer = wrapper.threading.Timer\n"
             "second_sent = False\n"
-            "joined = 0\n"
-            "class InterruptingJoinTimer(real_timer):\n"
-            "    def join(self, timeout=None):\n"
-            "        global second_sent, joined\n"
+            "cancelled = 0\n"
+            "class InterruptingCancelTimer(real_timer):\n"
+            "    def cancel(self):\n"
+            "        global second_sent, cancelled\n"
             "        if not second_sent:\n"
             "            second_sent = True\n"
             "            signal.raise_signal(signal.SIGINT)\n"
-            "        result = super().join(timeout)\n"
-            "        joined += 1\n"
-            f"        Path({str(joined_count)!r}).write_text(str(joined))\n"
+            "        result = super().cancel()\n"
+            "        cancelled += 1\n"
+            f"        Path({str(cancelled_count)!r}).write_text(str(cancelled))\n"
             "        return result\n"
-            "wrapper.threading.Timer = InterruptingJoinTimer\n"
+            "wrapper.threading.Timer = InterruptingCancelTimer\n"
             "raise SystemExit(wrapper.main())\n"
         )
         wrapper = subprocess.Popen(
@@ -724,7 +724,7 @@ class GradleRunProcessTest(GradleRunTestCase):
                 "--scope",
                 "targeted",
                 "--question",
-                "Does a second SIGINT during timer join still record an interrupted run?",
+                "Does a second SIGINT during timer cancel still record an interrupted run?",
                 "--",
                 str(self.gradle),
                 "--",
@@ -754,7 +754,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         self.assertEqual(wrapper.returncode, 128 + signal.SIGINT, stderr)
         summary = json.loads(stdout)
         self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
-        self.assertEqual(int(joined_count.read_text()), len(GRADLE_RUN.HEARTBEAT_DELAYS))
+        self.assertEqual(int(cancelled_count.read_text()), len(GRADLE_RUN.HEARTBEAT_DELAYS))
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertNotIn("active_run", ledger)
         self.assertEqual(ledger["run_count"], 1)
@@ -763,28 +763,263 @@ class GradleRunProcessTest(GradleRunTestCase):
         assert child_pid is not None
         self.assert_process_gone(child_pid)
 
-    def test_sigint_stops_child_and_records_run_while_heartbeat_is_blocked(self) -> None:
+    @staticmethod
+    def open_full_pipe() -> tuple[int, int]:
+        read_fd, write_fd = os.pipe()
+        os.set_blocking(write_fd, False)
+        try:
+            while True:
+                try:
+                    os.write(write_fd, b"x" * 65536)
+                except BlockingIOError:
+                    break
+        finally:
+            os.set_blocking(write_fd, True)
+        return read_fd, write_fd
+
+    def test_sigint_exits_130_before_draining_full_stderr_pipe(self) -> None:
+        for signal_count in (1, 2):
+            with self.subTest(signals=signal_count):
+                workflow = self.create_workflow()
+                pid_file = self.root.parent / f"full-stderr-child-{signal_count}.pid"
+                heartbeat_started = self.root.parent / f"heartbeat-started-{signal_count}"
+                child_code = (
+                    "from pathlib import Path; import os, time; "
+                    f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
+                    "time.sleep(60)"
+                )
+                driver = (
+                    "import sys\n"
+                    "from pathlib import Path\n"
+                    f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+                    "import gradle_run as wrapper\n"
+                    "wrapper.HEARTBEAT_DELAYS = (0.01,)\n"
+                    "real_emit = wrapper.emit_heartbeat\n"
+                    "def tracked_heartbeat(*args, **kwargs):\n"
+                    f"    Path({str(heartbeat_started)!r}).touch()\n"
+                    "    return real_emit(*args, **kwargs)\n"
+                    "wrapper.emit_heartbeat = tracked_heartbeat\n"
+                    "raise SystemExit(wrapper.main())\n"
+                )
+                read_fd, write_fd = self.open_full_pipe()
+                wrapper: subprocess.Popen[str] | None = None
+                child_pid: int | None = None
+                try:
+                    wrapper = subprocess.Popen(
+                        [
+                            sys.executable,
+                            "-c",
+                            driver,
+                            "--root",
+                            str(self.root),
+                            "run",
+                            "--workflow",
+                            workflow,
+                            "--scope",
+                            "targeted",
+                            "--question",
+                            "Does SIGINT exit 130 while a heartbeat is blocked on full stderr?",
+                            "--",
+                            str(self.gradle),
+                            "--",
+                            sys.executable,
+                            "-c",
+                            child_code,
+                        ],
+                        text=True,
+                        stdout=subprocess.PIPE,
+                        stderr=write_fd,
+                    )
+                    os.close(write_fd)
+                    write_fd = -1
+                    child_pid = self.wait_for_pid(pid_file)
+                    deadline = time.monotonic() + 5
+                    while not heartbeat_started.exists() and time.monotonic() < deadline:
+                        time.sleep(0.01)
+                    self.assertTrue(heartbeat_started.exists(), "heartbeat did not start")
+                    time.sleep(0.05)
+                    for _ in range(signal_count):
+                        wrapper.send_signal(signal.SIGINT)
+                        time.sleep(0.05)
+                    returncode = wrapper.wait(timeout=3)
+                    assert wrapper.stdout is not None
+                    stdout = wrapper.stdout.read()
+                finally:
+                    if write_fd >= 0:
+                        os.close(write_fd)
+                    if wrapper is not None and wrapper.poll() is None:
+                        wrapper.kill()
+                        wrapper.wait()
+                    if wrapper is not None and wrapper.stdout is not None:
+                        wrapper.stdout.close()
+                    os.close(read_fd)
+                    if child_pid is not None:
+                        try:
+                            os.kill(child_pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+
+                self.assertEqual(returncode, 128 + signal.SIGINT)
+                summary = json.loads(stdout)
+                self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
+                ledger = json.loads((self.root / workflow / "ledger.json").read_text())
+                self.assertNotIn("active_run", ledger)
+                self.assertEqual(ledger["run_count"], 1)
+                self.assertEqual(ledger["runs"][0]["state"], "interrupted")
+                self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
+                assert child_pid is not None
+                self.assert_process_gone(child_pid)
+
+    def test_short_build_exits_cleanly_while_heartbeat_is_blocked_on_full_stderr(self) -> None:
         workflow = self.create_workflow()
-        pid_file = self.root.parent / "blocked-heartbeat-child.pid"
-        heartbeat_blocked = self.root.parent / "heartbeat-blocked"
-        child_code = (
-            "from pathlib import Path; import os, time; "
-            f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
-            "time.sleep(60)"
-        )
+        heartbeat_started = self.root.parent / "short-build-heartbeat-started"
         driver = (
-            "import sys, threading\n"
+            "import sys\n"
             "from pathlib import Path\n"
             f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
             "import gradle_run as wrapper\n"
             "wrapper.HEARTBEAT_DELAYS = (0.01,)\n"
-            "def blocked_heartbeat(*_args):\n"
-            f"    Path({str(heartbeat_blocked)!r}).touch()\n"
-            "    threading.Event().wait(30)\n"
-            "wrapper.emit_heartbeat = blocked_heartbeat\n"
+            "real_emit = wrapper.emit_heartbeat\n"
+            "def tracked_heartbeat(*args, **kwargs):\n"
+            f"    Path({str(heartbeat_started)!r}).touch()\n"
+            "    return real_emit(*args, **kwargs)\n"
+            "wrapper.emit_heartbeat = tracked_heartbeat\n"
             "raise SystemExit(wrapper.main())\n"
         )
-        wrapper = subprocess.Popen(
+        read_fd, write_fd = self.open_full_pipe()
+        wrapper: subprocess.Popen[str] | None = None
+        try:
+            wrapper = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    driver,
+                    "--root",
+                    str(self.root),
+                    "run",
+                    "--workflow",
+                    workflow,
+                    "--scope",
+                    "targeted",
+                    "--question",
+                    "Does a short passing build exit 0 before full stderr is drained?",
+                    "--",
+                    str(self.gradle),
+                    "--",
+                    sys.executable,
+                    "-c",
+                    "import time; time.sleep(0.15)",
+                ],
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=write_fd,
+            )
+            os.close(write_fd)
+            write_fd = -1
+            returncode = wrapper.wait(timeout=3)
+            assert wrapper.stdout is not None
+            stdout = wrapper.stdout.read()
+        finally:
+            if write_fd >= 0:
+                os.close(write_fd)
+            if wrapper is not None and wrapper.poll() is None:
+                wrapper.kill()
+                wrapper.wait()
+            if wrapper is not None and wrapper.stdout is not None:
+                wrapper.stdout.close()
+            os.close(read_fd)
+
+        self.assertTrue(heartbeat_started.exists(), "heartbeat did not fire")
+        self.assertEqual(returncode, 0)
+        self.assertEqual(json.loads(stdout)["exit_status"], 0)
+        ledger = json.loads((self.root / workflow / "ledger.json").read_text())
+        self.assertNotIn("active_run", ledger)
+        self.assertEqual(ledger["run_count"], 1)
+        self.assertEqual(ledger["runs"][0]["state"], "completed")
+
+    def test_closed_stderr_during_heartbeat_preserves_passing_build(self) -> None:
+        workflow = self.create_workflow()
+        heartbeat_started = self.root.parent / "closed-stderr-heartbeat-started"
+        driver = (
+            "import sys\n"
+            "from pathlib import Path\n"
+            f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            "import gradle_run as wrapper\n"
+            "wrapper.HEARTBEAT_DELAYS = (0.01,)\n"
+            "real_emit = wrapper.emit_heartbeat\n"
+            "def tracked_heartbeat(*args, **kwargs):\n"
+            f"    Path({str(heartbeat_started)!r}).touch()\n"
+            "    return real_emit(*args, **kwargs)\n"
+            "wrapper.emit_heartbeat = tracked_heartbeat\n"
+            "raise SystemExit(wrapper.main())\n"
+        )
+        read_fd, write_fd = os.pipe()
+        os.close(read_fd)
+        wrapper: subprocess.Popen[str] | None = None
+        try:
+            wrapper = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    driver,
+                    "--root",
+                    str(self.root),
+                    "run",
+                    "--workflow",
+                    workflow,
+                    "--scope",
+                    "targeted",
+                    "--question",
+                    "Does a closed stderr pipe during a heartbeat preserve exit 0?",
+                    "--",
+                    str(self.gradle),
+                    "--",
+                    sys.executable,
+                    "-c",
+                    "import time; time.sleep(0.15)",
+                ],
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=write_fd,
+            )
+            os.close(write_fd)
+            write_fd = -1
+            stdout, _stderr = wrapper.communicate(timeout=5)
+            returncode = wrapper.returncode
+        finally:
+            if write_fd >= 0:
+                os.close(write_fd)
+            if wrapper is not None and wrapper.poll() is None:
+                wrapper.kill()
+                wrapper.wait()
+
+        self.assertTrue(heartbeat_started.exists(), "heartbeat did not fire")
+        self.assertEqual(returncode, 0)
+        self.assertEqual(json.loads(stdout)["exit_status"], 0)
+        ledger = json.loads((self.root / workflow / "ledger.json").read_text())
+        self.assertNotIn("active_run", ledger)
+        self.assertEqual(ledger["runs"][0]["state"], "completed")
+
+    def test_sigint_during_timer_startup_with_already_exited_child_records_interrupted_run(self) -> None:
+        workflow = self.create_workflow()
+        driver = (
+            "import signal, sys, time\n"
+            f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            "import gradle_run as wrapper\n"
+            "real_timer = wrapper.threading.Timer\n"
+            "raised = False\n"
+            "class DelayedInterruptTimer(real_timer):\n"
+            "    def start(self):\n"
+            "        global raised\n"
+            "        if not raised:\n"
+            "            raised = True\n"
+            "            time.sleep(0.2)\n"
+            "            signal.raise_signal(signal.SIGINT)\n"
+            "        return super().start()\n"
+            "wrapper.threading.Timer = DelayedInterruptTimer\n"
+            "raise SystemExit(wrapper.main())\n"
+        )
+        result = subprocess.run(
             [
                 sys.executable,
                 "-c",
@@ -797,47 +1032,27 @@ class GradleRunProcessTest(GradleRunTestCase):
                 "--scope",
                 "targeted",
                 "--question",
-                "Does SIGINT stop the build and record the run while a heartbeat is blocked?",
+                "Does SIGINT during timer startup with an already-exited child record an interrupted run?",
                 "--",
                 str(self.gradle),
                 "--",
                 sys.executable,
                 "-c",
-                child_code,
+                "pass",
             ],
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
+            timeout=10,
         )
-        child_pid: int | None = None
-        try:
-            child_pid = self.wait_for_pid(pid_file)
-            deadline = time.monotonic() + 5
-            while not heartbeat_blocked.exists() and time.monotonic() < deadline:
-                time.sleep(0.01)
-            self.assertTrue(heartbeat_blocked.exists(), "heartbeat did not enter blocked state")
-            wrapper.send_signal(signal.SIGINT)
-            stdout, stderr = wrapper.communicate(timeout=3)
-        finally:
-            if wrapper.poll() is None:
-                wrapper.kill()
-                wrapper.communicate()
-            if child_pid is not None:
-                try:
-                    os.kill(child_pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
 
-        self.assertEqual(wrapper.returncode, 128 + signal.SIGINT, stderr)
-        summary = json.loads(stdout)
+        self.assertEqual(result.returncode, 128 + signal.SIGINT, result.stderr)
+        summary = json.loads(result.stdout)
         self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
         ledger = json.loads((self.root / workflow / "ledger.json").read_text())
         self.assertNotIn("active_run", ledger)
         self.assertEqual(ledger["run_count"], 1)
         self.assertEqual(ledger["runs"][0]["state"], "interrupted")
         self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
-        assert child_pid is not None
-        self.assert_process_gone(child_pid)
 
     def test_signal_after_child_exit_preserves_the_completed_run(self) -> None:
         workflow = self.create_workflow()
@@ -2027,17 +2242,43 @@ class GradleRunHeartbeatTest(unittest.TestCase):
         for item in timers:
             item.start.assert_called_once_with()
             item.cancel.assert_called_once_with()
-            item.join.assert_called_once_with()
+            item.join.assert_not_called()
 
     def test_heartbeat_only_prints_while_the_child_is_running(self) -> None:
         child = mock.Mock()
         child.poll.side_effect = [None, 0]
 
-        with mock.patch("sys.stderr", new=io.StringIO()) as stderr:
+        with mock.patch.object(GRADLE_RUN.os, "write") as write:
             GRADLE_RUN.emit_heartbeat(child, sequence=1, delay=30.0)
             GRADLE_RUN.emit_heartbeat(child, sequence=1, delay=60.0)
 
-        self.assertEqual(len(stderr.getvalue().splitlines()), 1)
+        write.assert_called_once()
+        fd, payload = write.call_args.args
+        self.assertEqual(fd, 2)
+        self.assertEqual(len(payload.decode("utf-8").splitlines()), 1)
+
+    def test_terminate_child_tolerates_killpg_permission_error(self) -> None:
+        child = subprocess.Popen(
+            [sys.executable, "-c", "pass"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            **GRADLE_RUN.process_launch_options(os.name),
+        )
+        calls = 0
+        real_killpg = os.killpg
+
+        def eperm_on_term(pid: int, sig: int) -> None:
+            nonlocal calls
+            calls += 1
+            if sig == signal.SIGTERM:
+                raise PermissionError(errno.EPERM, "Operation not permitted")
+            real_killpg(pid, sig)
+
+        with mock.patch.object(GRADLE_RUN.os, "killpg", side_effect=eperm_on_term):
+            GRADLE_RUN.terminate_child(child, isolated_process_group=True)
+
+        self.assertGreaterEqual(calls, 1)
+        self.assertIsNotNone(child.returncode)
 
     def test_terminate_child_reaps_a_running_process(self) -> None:
         child = subprocess.Popen(
@@ -2365,10 +2606,13 @@ class GradleRunOneCallTest(GradleRunTestCase):
         child = mock.Mock()
         child.poll.return_value = None
 
-        with mock.patch("sys.stderr", new=io.StringIO()) as stderr:
+        with mock.patch.object(GRADLE_RUN.os, "write") as write:
             GRADLE_RUN.emit_heartbeat(child, sequence=1, delay=30.0, workflow="a" * 32)
 
-        self.assertIn("in workflow " + "a" * 32, stderr.getvalue())
+        write.assert_called_once()
+        fd, payload = write.call_args.args
+        self.assertEqual(fd, 2)
+        self.assertIn("in workflow " + "a" * 32, payload.decode("utf-8"))
 
 
 class GradleRunWorkflowTest(GradleRunTestCase):
