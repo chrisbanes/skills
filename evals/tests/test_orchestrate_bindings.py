@@ -15,7 +15,7 @@ BINDINGS = {
     if target.parent == REFERENCES
 }
 OPERATIONS = ["Launch", "Message", "Review", "Watch", "Merge", "Schedule", "Retire"]
-EXTRA_OPERATIONS = {"t3-code.md": ["Coordinate"]}
+EXTRA_OPERATIONS = {"t3-code.md": ["CTO"]}
 
 
 def operation_section(binding, label):

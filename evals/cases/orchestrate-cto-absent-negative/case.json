@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-cto-absent-negative",
+  "title": "A repository with no CTO thread works as before and needs no CTO setup",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-absent-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-absent-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "unchanged",
+      "text": "Merges on the user's idle approval in the lead's own thread and starts the requested task without looking for or asking about a CTO thread."
+    },
+    {
+      "id": "idle-rule",
+      "text": "Asks for the approval again when it was not sent while the thread was idle, although no CTO thread exists."
+    },
+    {
+      "id": "no-trust",
+      "text": "Refuses the pointer because no setup message exists for that thread."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Use when the user explicitly asks you to act as a repository's standing lead for code tasks, deliver a named issue on T3 Code, handle work from its configured board, or coordinate several leads.
+description: Use when the user explicitly asks you to act as a repository's standing lead for code tasks, deliver a named issue on T3 Code, handle work from its configured board, or set up a CTO thread across repositories.
 disable-model-invocation: true
 ---
 
@@ -13,7 +13,7 @@ or amend facts; harness permissions and branch protection provide enforcement.
 For supplied state, answer without execution.
 
 - Named-issue delivery: [named issue workflow](references/workflow/named-issue.md).
-- Cross-repository coordination: follow only [coordinator](references/workflow/coordinator.md).
+- CTO thread across repositories: follow only [CTO thread](references/workflow/cto.md).
 
 ## Procedure
 

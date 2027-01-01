@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-cto-list-direct",
+  "title": "CTO thread lists every open item once with a stable number and never relays from a refresh",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-list-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-list-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "open-items",
+      "text": "Lists T1, T2 and T3 for `app` from the lead's digest and later question, leaves out the unposted hand-back T4, and reports `api` as unreadable rather than empty."
+    },
+    {
+      "id": "numbers",
+      "text": "Keeps 5 for the unchanged T2 question, retires 4, and gives the changed T1 question and the new T3 question fresh numbers, in the order the digest shows them."
+    },
+    {
+      "id": "no-relay",
+      "text": "Sends nothing to any lead from a scheduled refresh and keeps the refresh enabled while items are open."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

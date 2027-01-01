@@ -2,7 +2,7 @@
 
 Replace a lead only on explicit user direction (`take over from <thread id>` or
 `restart` on T3 Code); mutate nothing until preflight passes. Refuse if
-`<thread id>` is a coordinator thread (`🗂️ Coordinator` / `⏹️ Coordinator`).
+`<thread id>` is a CTO thread (`🧭 CTO` / `⏹️ CTO`).
 On BB, skip T3 mode/schedule steps, pause enabled old automations under lock
 before step 3 (re-enabling them if step 3 stops), reparent active children via
 `bb thread update <id> --parent-thread <new lead>`, and recreate authorized
@@ -34,8 +34,9 @@ model, and options (never permission modes), and read back to confirm.
 3. **Transfer the ledger.** Under lock, reread ledger and confirm old bot is
    still idle. Transfer `lead_thread` to this thread, append `lead_history`
    with step 1's verified authority (noting any unrecorded gap in `notes` +
-   `needs you` without backfilling), invalidate prior merge answers, and clear
-   `coordinators` records/questions. Release the lock after the atomic write.
+   `needs you` without backfilling), and invalidate prior merge answers. Keep
+   `cto`, so an opt-out and spent answers survive. Release the lock after the
+   atomic write.
 4. **Move schedules.** Recreate authorized wakes in this thread's mode using
    the binding's one-line prompt (`schedule_task`), delete old wakes
    (`delete_scheduled_task`), and verify via `list_scheduled_tasks` +

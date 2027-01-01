@@ -28,7 +28,7 @@ activity, hand-backs, grants, and reviewer verdicts.
   whenever sender verification fails or is unverified).
 - **Board pointer:** refetch the issue and event per
   [board authority](workflow/board.md#verify-label-authority).
-- BB does not support coordinator mode or coordinator answers.
+- BB does not support the CTO thread or answers from one.
 
 Run [disposable pre-trial checks](pre-trial-checks.md) once per installed BB
 version before real tasks.

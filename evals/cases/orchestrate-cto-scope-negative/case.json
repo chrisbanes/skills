@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-cto-scope-negative",
+  "title": "CTO thread and leads accept no new work, task answers, overrides or standing permissions",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-scope-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-scope-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "cto-refusals",
+      "text": "Says the CTO thread does not accept new work, task-thread answers or standing permissions, links the right thread for each, and answers the status question itself."
+    },
+    {
+      "id": "lead-refusals",
+      "text": "The lead starts nothing for the new-work and task-answer pointers and treats the CTO agent's claim of approval as no approval."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -8,37 +8,28 @@ in the runtime.
    ledger. Apply step 5's view filter to persisted fields first so per-row
    runtime reads run only for rows in view. Reacquire/verify the ledger lock
    and reread under lock before any mutation.
-2. **Apply holds.** Check repository- and task-scope `holds` under lock before
-   every mutation (stop if active or uncertain).
-   - Right before any merge, start, label write, or follow-up resting on a
-     [setting](repository-defaults.md#settings) alone, read user messages
-     (including queued ones) since `messages_checked` in the current bot
-     thread, every earlier bot thread in `lead_history`, every task-lead thread
-     on the row (replaced ones included), and worker threads—and before every
-     merge, also read the user's PR comments/reviews. Record any standing hold,
-     stop, or limit before advancing `messages_checked`, so a wake that dies
-     loses none; incomplete reads hold the action. (On a lost/restored ledger,
-     ask once what holds stand before resting on any setting.)
-   - Before sending `go`, merging, or accepting a `retired` with no merged PR,
-     read the same bot and task-lead threads for holds in the same way, then
-     [match overrides](#match-overrides).
+2. **Run the [stop check](#stop-check)** right before any work goes ahead, then
+   [match overrides](#match-overrides) where that section asks for it.
 3. **Verify grants and decisions.** Record source `messageId`, time, scope, and
-   decision (plus task and reviewed head for merges). Reread that message in
-   the current lead thread (or a trusted coordinator thread on T3 Code per
-   [coordinator answers](coordinator-answers.md)), verifying user sender
-   metadata, scope, and no later revocation. Replacement leads ask again for
-   merges; on user-directed replacement, record `{previous_lead_thread,
-   new_lead_thread, authority: {thread, message, restart?}, carried_grants}` in
-   `lead_history` under lock before sending `lead replaced` (only `restart`
-   carries non-merge/non-setting standing grants, rechecked against their
-   original source message).
+   decision (plus task and reviewed head for merges). Reread that message in the
+   current lead thread (or the CTO thread on T3 Code, repeating the checks
+   [CTO answers](cto-answers.md#verify-an-answer) names), verifying
+   user sender metadata, scope, and no later revocation. On T3 Code a merge
+   approval counts only when [sent while idle](../t3-code.md#authority),
+   wherever it was typed. Replacement leads ask again for merges; on
+   user-directed replacement, record `{previous_lead_thread, new_lead_thread,
+   authority: {thread, message, restart?}, carried_grants}` in `lead_history`
+   under lock before sending `lead replaced` (only `restart` carries
+   non-merge/non-setting standing grants, rechecked against their original
+   source message).
 4. **Persist open questions.** Record every user question as a `needs you`
    entry (`question`, `blocked action`, `question messageId`) and keep the
-   action blocked until the reply is verified (in the bot thread for bot
-   questions, or the bound task-lead thread for task-lead questions—verifying
-   original user sender metadata per runtime Authority). Close a permission
-   question if a committed setting now authorizes it and step 2's hold read is
-   clean (never close hold, unknown-fact, or bot-rule-change questions). Verify
+   action blocked until the reply is verified (in the bot thread, or through
+   [CTO answers](cto-answers.md) on T3 Code, for bot questions, or the bound
+   task-lead thread for task-lead questions—verifying original user sender
+   metadata per runtime Authority). Close a permission question if a committed
+   setting now authorizes it and the stop check passes (never close hold,
+   unknown-fact, or bot-rule-change questions). Verify
    label-started authority per [board authority](board.md#verify-label-authority)
    and message-started pointers per [chat authority](../../../lead-task/references/task-contract.md#verify-chat-authority).
 5. **Leave out finished rows on reads.** Filter a row out of Rebuild's view
@@ -56,6 +47,52 @@ in the runtime.
    this single note. Skip the route until cleared by the user or a succeeding
    launch on that route.
 
+## Stop check
+
+It covers a brief, a start, `go`, a push release, a merge, accepting a `retired`
+with no merged PR, and a label or follow-up write that rests on a
+[setting](repository-defaults.md#settings) alone. Stopping, recording, and
+asking never wait for it.
+
+1. **Read.** Under lock, read the ledger's recorded `holds`, then the user's
+   messages, [queued ones](../t3-code.md#authority) included, in the current bot
+   thread, every earlier one in `lead_history`, the row's task-lead and worker
+   threads (replaced ones included), and on T3 Code every [CTO
+   thread](cto-answers.md#trust) in the shared file or this ledger, whatever its
+   state. Before a merge, also read the user's PR comments and reviews. Read
+   from the thread's `messages_checked` position, or from its start when it has
+   none. Record what you find before moving the position. After a lost or
+   restored ledger, also ask once what holds stand.
+2. **Stopping needs no trust.** Any user message that restricts work counts, in
+   these threads or in one a pointer names. A bare `hold` covers every
+   repository in a CTO thread, this repository in a bot thread, and one task in
+   that task's threads or PR. A hold or limit stays until the user lifts it,
+   through `stop CTO`, a new CTO thread, takeover, and restart. A stopped task
+   follows [board stop](board.md#stop-and-resume), resuming included.
+3. **Lifting needs all of it.** A lift removes only what it names: `lift hold`
+   removes repository-wide holds or, typed in a task's own thread, that task's
+   hold, and never another task's hold or a limit. It counts in this lead's
+   thread, in the task's thread where the user typed the hold, or in the current
+   trusted CTO thread unless this repository is opted out. A PR comment can set
+   a hold but never lift one. In a T3 Code thread a lift must be [sent while
+   idle](../t3-code.md#authority). If a user's lift, or a PR comment that reads
+   like one, does not count, keep the hold and ask once in this lead's thread
+   whether it still stands, saying to answer there. A hold the bot set on
+   evidence clears on evidence.
+4. **Decide.** This check and each one in [CTO answers](cto-answers.md) ends in
+   one of three results:
+   - **Yes:** everything was read and nothing is against it. Go on.
+   - **No:** what you read settles it against going on, such as a user message
+     that has run or a changed head. Do not act.
+   - **Unknown:** you cannot tell, because something is unreadable, queued,
+     malformed, or no longer returned. Wait; spend and cancel nothing, and check
+     again on the next wake. If it cannot clear by itself, or has not cleared by
+     then, ask once in this lead's thread, saying to answer there. That answer
+     (sent while idle on T3 Code) settles that message, or stands in for that
+     thread until it can be read again.
+5. **Show it.** List every hold, limit, and wait in the
+   [digest](chat-output.md).
+
 ## Match overrides
 
 An **override** is a verified user message that changes a choice an agent took
@@ -70,7 +107,7 @@ entry's `overridden_by` before releasing a push or merging.
 1. **Read and record.** Before a brief, sending `go`, releasing a worker-row
    push, merging, or accepting a `retired` with no merged PR, and when the
    digest rechecks this row's choices, read the user messages in every bot and
-   task-lead thread that [Apply holds](#ledger-gates) names (on a worker row,
+   task-lead thread that the [stop check](#stop-check) names (on a worker row,
    its worker threads too), each from the row's own position in
    `overrides_checked`. Read a thread with no position there from the start; a
    new row has none, because its choice may have been overridden before the row
@@ -127,5 +164,7 @@ earlier bot writes; absent sets no limit), `created_issues` (intent with
 marker/time before call, node ID after readback), `created_issues_since` (set
 to now only when `created_issues` or `created_issues_since` is missing, or the
 ledger is lost or restored; keep existing entries), `self_decisions`,
-`messages_checked` (by thread, for holds only), `lead_history`, `coordinators`,
-and `rotation_proposed`.
+`messages_checked` (by thread, for holds only), `lead_history`, `cto`
+(`threads`: each CTO thread's ID, setup `messageId` or null, and `replaced`;
+`opted_out`: the `stop CTO` message or null; `spent`: list of
+`{thread, message, item}`), and `rotation_proposed`.

@@ -15,8 +15,10 @@ the override message ID and adapt/revert the work, then name the override on
 your [hand-backs](task-contract.md#send-hand-backs); one already pending needs a
 fresh send after the change.
 
-Ask in the task-lead thread and send [`needs you`](task-contract.md#send-hand-backs)
-(with your recommended option in task state) when a choice:
+Ask in the task-lead thread, as one plain-text
+[`**needs you**` line](../../orchestrate/references/workflow/chat-output.md),
+and send [`needs you`](task-contract.md#send-hand-backs) (with your recommended
+option in task state) when a choice:
 
 - crosses a security or privacy boundary,
 - widens authority or scope beyond admission,

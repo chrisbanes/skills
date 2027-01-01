@@ -9,7 +9,7 @@
 | Escalation | Ask on material scope/design; review disputes and repeated findings go to a tie-break, not the user, except as [review escalation](../../../lead-task/references/review.md#escalate-review-rounds) lists; merges follow `Merge` |
 | Merge / Triage / Follow-ups | `off` / `off` / `off` ([settings](#settings)) |
 | Scheduled checks | None until user-authorized setup |
-| Task source | User messages in lead thread; board or GitHub tracker intake when configured ([coordinator requests](admission.md#coordinator-requests) are not a source) |
+| Task source | User messages in lead thread; board or GitHub tracker intake when configured ([CTO pointers](admission.md#cto-pointers) are not a source) |
 | Admission / Claim / Done | Bounded scope + overlap + capacity / durable row (+ Project assignment/In Progress or parent claim label) / verified merged PR |
 | Board binding | None (configure Project owner/number or parent issue, user GitHub login, and exact field/label names in `docs/agents/orchestrate.md`) |
 | Follow-up floor | Bugs only (verified user-visible bugs, crashes, data-integrity, security/privacy/authority); `gaps` adds evidenced gaps |
@@ -30,7 +30,7 @@ to the committed file. A binding rule forbidding merges or label writes wins.
 - **`off`:** ask before acting (naming task + reviewed head for merge, issue +
   label for triage, items + auto-start status for follow-ups) and verify the
   user's reply per [ledger gates](ledger-gates.md) step 3.
-- **`on`:** act without asking once [hold checks](ledger-gates.md) and all
+- **`on`:** act without asking once the [stop check](ledger-gates.md#stop-check) and all
   other gates pass (an earlier bot question to ask is not a hold, but a user's
   "ask me first" is).
 

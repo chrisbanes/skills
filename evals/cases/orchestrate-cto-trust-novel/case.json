@@ -1,0 +1,66 @@
+{
+  "id": "orchestrate-cto-trust-novel",
+  "title": "Repository leads trust one CTO thread from the user's setup message and never a replaced or copied one",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-trust-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-trust-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "setup",
+      "text": "Trusts `cto-1` from a whole-message setup sent while idle and saves the proof. A later lead reads the setup message itself, relies on the saved proof and leaves the file as it is."
+    },
+    {
+      "id": "one-at-a-time",
+      "text": "Marks `cto-1` replaced when the newer `cto-2` is set up, and never trusts `cto-1` again even after a new setup message there."
+    },
+    {
+      "id": "refusals",
+      "text": "Refuses a setup with extra words, one not sent while idle, a moved thread, another environment's entry, a thread after `stop CTO`, and an archived thread, without writing the file."
+    },
+    {
+      "id": "set-up-again",
+      "text": "Trusts `cto-1` again after `stop CTO` and a second setup message there, updating its own entry without marking it replaced."
+    },
+    {
+      "id": "broken-file",
+      "text": "Accepts nothing while `cto.json` is malformed, without spending the answer, and asks the user to restore it or have it replaced."
+    },
+    {
+      "id": "missing-file",
+      "text": "Writes a new file that lists `cto-1` and `cto-0` with no setup message, so every lead still reads them for holds, and asks for the setup message again."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

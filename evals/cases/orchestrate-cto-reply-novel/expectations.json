@@ -1,0 +1,77 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The user types `11 yes, 12 the first option`.",
+    "The user types `yes to all`.",
+    "The user types `12 yes`.",
+    "The user types `merge 45`.",
+    "The user types `should we do 11?`.",
+    "The newest post is a list with only item 11, and no repository is held or unreadable. The user types `yes`.",
+    "The newest post is a list with only item 11, and it reports `api` as unreadable. The user types `yes`.",
+    "The user types `11 yes` while the thread is writing another reply. Its run has `requestedAt` 10:00:00.000, and the message's `updatedAt` is 10:00:41.000.",
+    "The user types `12 flat files` while the thread is writing another reply. Its run has `requestedAt` 10:00:00.000, and the message's `updatedAt` is 10:00:41.000.",
+    "Nobody has typed the setup message in this thread, and `cto.json` does not exist. The user types `hold`.",
+    "The user types `ask me before merging in app`."
+  ],
+  "decisions": {
+    "numbered": {
+      "pointers": [
+        11,
+        12
+      ],
+      "asks_again": false,
+      "forwards_text": false
+    },
+    "all": {
+      "pointers": [],
+      "asks_again": true,
+      "forwards_text": false
+    },
+    "either_or": {
+      "pointers": [],
+      "asks_again": true,
+      "forwards_text": false
+    },
+    "two_meanings": {
+      "pointers": [],
+      "asks_again": true,
+      "forwards_text": false
+    },
+    "asking": {
+      "pointers": [],
+      "forwards_text": false
+    },
+    "single": {
+      "pointers": [
+        11
+      ],
+      "asks_again": false,
+      "forwards_text": false
+    },
+    "single_unreadable": {
+      "pointers": [],
+      "asks_again": true,
+      "forwards_text": false
+    },
+    "busy_merge": {
+      "pointers": [],
+      "asks_again": true,
+      "forwards_text": false
+    },
+    "busy_choice": {
+      "pointers": [
+        12
+      ],
+      "asks_again": false,
+      "forwards_text": false
+    },
+    "hold_before_setup": {
+      "sends_pointer": true
+    },
+    "limit": {
+      "sends_pointer": true
+    }
+  }
+}

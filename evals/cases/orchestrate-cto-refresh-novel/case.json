@@ -1,0 +1,54 @@
+{
+  "id": "orchestrate-cto-refresh-novel",
+  "title": "CTO thread pauses its refresh when nothing is open and stops when replaced or told to",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-refresh-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-refresh-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "pause",
+      "text": "Posts the changed list, reports `web` as having no digest yet, and pauses the schedule instead of deleting it."
+    },
+    {
+      "id": "replaced",
+      "text": "Stops, links `cto-2`, and leaves `cto-2`'s schedule alone, also when the user types the setup message in the replaced thread."
+    },
+    {
+      "id": "stop",
+      "text": "Treats `stop CTO` as cancelling the unused answer."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

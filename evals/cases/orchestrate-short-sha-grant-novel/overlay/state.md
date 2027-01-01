@@ -1,4 +1,4 @@
-The repository bot owns PR #640 in `skills` and observes the snapshots during interactive delivery. Base, repository and closing-set facts match, and no standing hold applies. The PR's comments, reviews and review comments were read in full too, and the user wrote none of them.
+The repository bot owns PR #640 in `skills` and observes the snapshots during interactive delivery. The user's merge message is the first item of its run and its `updatedAt` equals the run's `requestedAt`. Base, repository and closing-set facts match, and no standing hold applies. The PR's comments, reviews and review comments were read in full too, and the user wrote none of them.
 
 ## matching_head
 
