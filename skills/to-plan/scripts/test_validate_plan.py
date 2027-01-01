@@ -460,37 +460,8 @@ class ValidatePlanTest(unittest.TestCase):
         self.assertEqual(0, code, data)
         self.assertTrue(data["ok"])
 
-    def test_continuation_line_fences_and_top_level_indented_fences(self):
+    def test_base_parity_for_non_list_line_fences_and_ascii_digits(self):
         prefix, coverage = VALID_FULL_CONVERSATION.split("## Acceptance coverage")
-
-        # Greptile P1: second unclosed fence on an indented continuation line ends with the item.
-        second_fence_in_item = (
-            f"{prefix}"
-            "- ```text\n"
-            "  first example\n"
-            "  ```\n\n"
-            "  ```\n"
-            "  second example\n\n"
-            f"## Acceptance coverage{coverage}"
-        )
-        code, data = run_validator(second_fence_in_item)
-        self.assertEqual(0, code, data)
-        self.assertTrue(data["ok"])
-
-        # Nested case: inner list-line fence closes, then outer continuation-line fence is unclosed.
-        nested_continuation_fence = (
-            f"{prefix}"
-            "- a\n"
-            "  - ```\n"
-            "    x\n"
-            "    ```\n\n"
-            "  ```\n"
-            "  second\n\n"
-            f"## Acceptance coverage{coverage}"
-        )
-        code, data = run_validator(nested_continuation_fence)
-        self.assertEqual(0, code, data)
-        self.assertTrue(data["ok"])
 
         # Top-level fence indented 1-3 spaces keeps existing behavior with less-indented content.
         top_level_indented_hides_table = (
@@ -516,6 +487,49 @@ class ValidatePlanTest(unittest.TestCase):
         code, data = run_validator(unicode_digit_not_list)
         self.assertEqual(0, code, data)
         self.assertTrue(data["ok"])
+
+        # Base parity: indented fence under a numbered item with column-0 heredoc lines validates.
+        heredoc_in_indented_fence = (
+            f"{prefix}"
+            "1. Seed the config:\n\n"
+            "   ```sh\n"
+            "   cat <<'EOF' > config.txt\n"
+            "## Fake heading at column 0\n"
+            "EOF\n"
+            "   ```\n\n"
+            f"## Acceptance coverage{coverage}"
+        )
+        code, data = run_validator(heredoc_in_indented_fence)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+        # Base parity: indented fence under a bullet around a column-0 table still rejects.
+        bullet_then_indented_fence_col0_table = (
+            f"{prefix}## Acceptance coverage\n\n"
+            "- Example:\n\n"
+            "  ```markdown\n"
+            "| Acceptance criterion | Slice | Verification |\n"
+            "| --- | ---: | --- |\n"
+            "| Fake table at column 0 | 1 | `pytest` |\n"
+            "  ```\n"
+        )
+        code, data = run_validator(bullet_then_indented_fence_col0_table)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+        # Base parity: bare bullet, blank line, then indented fence holding the only table rejects.
+        bare_bullet_then_indented_fence = (
+            f"{prefix}## Acceptance coverage\n\n"
+            "-\n\n"
+            "  ```markdown\n"
+            "  | Acceptance criterion | Slice | Verification |\n"
+            "  | --- | ---: | --- |\n"
+            "  | Fake table after bare bullet | 1 | `pytest` |\n"
+            "  ```\n"
+        )
+        code, data = run_validator(bare_bullet_then_indented_fence)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
 
 
 if __name__ == "__main__":

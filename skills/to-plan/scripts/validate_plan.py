@@ -25,10 +25,8 @@ SLICE_HEADING = re.compile(r"^(#{3,4})\s+\d+\.\s+(.+)$")
 SLICES_SECTION = re.compile(r"^(#{2,3})\s+Implementation slices\s*$", re.IGNORECASE)
 ACCEPTANCE_SECTION = re.compile(r"^(#{2,3})\s+Acceptance coverage\s*$", re.IGNORECASE)
 SEP_CELL = re.compile(r"^\s*:?-{1,}:?\s*$")
-LIST_MARKER = re.compile(r"([-+*]|[0-9]{1,9}[.)])( +|$)")
-THEMATIC_BREAK = re.compile(r"^([-*_])(?:\s*\1){2,}\s*$")
-FenceState = Tuple[Optional[Tuple[str, int, Optional[int]]], Tuple[int, ...]]
-EMPTY_FENCE: FenceState = (None, ())
+LIST_MARKER = re.compile(r"(?:[-+*]|[0-9]{1,9}[.)]) {1,4}")
+FenceState = Tuple[str, int, Optional[int]]
 
 
 def _strip_ticks(value: str) -> str:
@@ -65,9 +63,10 @@ def _parse_fence_opener(text: str) -> Optional[Tuple[str, int]]:
     return None
 
 
-def _update_fence(raw: str, state: FenceState) -> Tuple[FenceState, bool]:
-    """Update CommonMark fence and list state; return (next_state, is_fence_delimiter)."""
-    fence, list_cols = state
+def _update_fence(
+    raw: str, fence: Optional[FenceState]
+) -> Tuple[Optional[FenceState], bool]:
+    """Update CommonMark fence state; return (next_fence, is_fence_delimiter)."""
     expanded = raw.expandtabs(4)
     stripped = expanded.strip()
     indent = len(expanded) - len(expanded.lstrip(" "))
@@ -82,42 +81,27 @@ def _update_fence(raw: str, state: FenceState) -> Tuple[FenceState, bool]:
                 and set(stripped) == {ch}
                 and (list_content_col is None or indent <= list_content_col + 3)
             ):
-                return (None, list_cols), True
-            return (fence, list_cols), False
-
-    if not stripped:
-        return (None, list_cols), False
-
-    active_cols = list(list_cols)
-    while active_cols and indent < active_cols[-1]:
-        active_cols.pop()
+                return None, True
+            return fence, False
 
     opener = _parse_fence_opener(stripped)
     if opener is not None:
-        list_content_col = active_cols[-1] if active_cols else None
-        return ((opener[0], opener[1], list_content_col), tuple(active_cols)), True
+        return (opener[0], opener[1], None), True
 
     col = indent
-    can_open_fence = False
-    while not THEMATIC_BREAK.match(expanded[col:]):
+    matched_list = False
+    while True:
         m = LIST_MARKER.match(expanded, col)
         if not m:
             break
-        marker, spaces = m.group(1), m.group(2)
-        if m.end() == len(expanded) or len(spaces) >= 5:
-            active_cols.append(col + len(marker) + 1)
-            can_open_fence = False
-            break
+        matched_list = True
         col = m.end()
-        active_cols.append(col)
-        can_open_fence = True
-
-    if can_open_fence:
+    if matched_list:
         opener = _parse_fence_opener(expanded[col:].rstrip())
         if opener is not None:
-            return ((opener[0], opener[1], active_cols[-1]), tuple(active_cols)), True
+            return (opener[0], opener[1], col), True
 
-    return (None, tuple(active_cols)), False
+    return None, False
 
 
 def _toposort(deps: Dict[str, List[str]]) -> Tuple[List[str], List[str]]:
@@ -165,7 +149,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
 
     header_fields: Dict[str, str] = {}
     planned_sha: Optional[str] = None
-    fence_state: FenceState = EMPTY_FENCE
+    fence: Optional[FenceState] = None
     slices_start: Optional[int] = None
     slices_depth: Optional[int] = None
     acceptance_start: Optional[int] = None
@@ -174,8 +158,8 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
 
     for idx, raw in enumerate(lines):
         stripped = raw.strip()
-        fence_state, is_fence = _update_fence(raw, fence_state)
-        if is_fence or fence_state[0] is not None:
+        fence, is_fence = _update_fence(raw, fence)
+        if is_fence or fence is not None:
             continue
         m_slices = SLICES_SECTION.match(stripped)
         if slices_start is None and m_slices:
@@ -237,11 +221,11 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
     current_title: Optional[str] = None
     current_fields: Dict[str, str] = {}
     last_field: Optional[str] = None
-    fence_state = EMPTY_FENCE
+    fence = None
     for raw in lines[slices_start + 1 :]:
         stripped = raw.strip()
-        fence_state, is_fence = _update_fence(raw, fence_state)
-        if is_fence or fence_state[0] is not None:
+        fence, is_fence = _update_fence(raw, fence)
+        if is_fence or fence is not None:
             continue
         m_slice = SLICE_HEADING.match(stripped)
         if m_slice and len(m_slice.group(1)) > slices_depth:
@@ -319,11 +303,11 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
     else:
         assert acceptance_depth is not None
         data_rows = 0
-        fence_state = EMPTY_FENCE
+        fence = None
         for raw in lines[acceptance_start + 1 :]:
             stripped = raw.strip()
-            fence_state, is_fence = _update_fence(raw, fence_state)
-            if is_fence or fence_state[0] is not None:
+            fence, is_fence = _update_fence(raw, fence)
+            if is_fence or fence is not None:
                 continue
             depth = _heading_depth(stripped)
             if depth is not None and depth <= acceptance_depth:
