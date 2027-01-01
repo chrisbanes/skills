@@ -54,9 +54,18 @@ def _head_sha(repo: Path) -> str:
 
 def _validate_relative(rel_str: str) -> Path:
     rel = Path(rel_str)
-    if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+    if rel.is_absolute() or ".." in rel.parts or not rel_str:
         raise ValueError(f"path must be checkout-relative: {rel_str}")
     return rel
+
+
+def _symlink_parent(root: Path, rel: Path) -> Optional[Path]:
+    current = root
+    for part in rel.parts[:-1]:
+        current = current / part
+        if current.is_symlink():
+            return current
+    return None
 
 
 def _ensure_contained_path(
@@ -65,21 +74,22 @@ def _ensure_contained_path(
     *,
     allow_leaf_symlink: bool = False,
 ) -> Path:
-    if rel.is_absolute() or ".." in rel.parts or not rel.parts:
-        raise ValueError(f"path must be relative to root: {rel}")
-    resolved_root = root.resolve()
-    current = resolved_root
-    for part in rel.parts[:-1]:
-        current = current / part
-        if current.is_symlink():
-            raise ValueError(f"refusing to traverse symlinked parent: {current}")
-    target = current / rel.parts[-1]
+    symlink_parent = _symlink_parent(root, rel)
+    if symlink_parent is not None:
+        raise ValueError(f"refusing to traverse symlinked parent: {symlink_parent}")
+    target = root / rel
     if not allow_leaf_symlink and target.is_symlink():
         raise ValueError(f"refusing to write through symlink: {target}")
-    resolved_parent = target.parent.resolve()
-    if resolved_parent != resolved_root and resolved_root not in resolved_parent.parents:
-        raise ValueError(f"path escapes root {resolved_root}: {target}")
     return target
+
+
+def _normalize_repo_rel(repo: Path, rel: Path) -> Path:
+    if not rel.parts:
+        return rel
+    resolved_parent = (repo / rel.parent).resolve()
+    if resolved_parent == repo or repo in resolved_parent.parents:
+        return resolved_parent.relative_to(repo) / rel.name
+    return rel
 
 
 def _write_bytes_contained(root: Path, rel: Path, data: bytes) -> Path:
@@ -141,7 +151,7 @@ def backup(
     seen = set()
 
     def copy_target(rel_str: str) -> None:
-        rel = _validate_relative(rel_str)
+        rel = _normalize_repo_rel(repo, _validate_relative(rel_str))
         target = repo / rel
         if not os.path.lexists(target):
             return
@@ -294,10 +304,7 @@ def restore(
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     files_subdir = manifest.get("files_dir")
-    if files_subdir:
-        files_root = _ensure_contained_path(src, _validate_relative(files_subdir))
-    else:
-        files_root = src
+    files_root = (src / files_subdir) if files_subdir else src
 
     current_head = _head_sha(repo)
     target_head = expected_head or manifest.get("head")
@@ -367,13 +374,18 @@ def restore(
     for rel_str in copied_list:
         rel = _validate_relative(rel_str)
         file_src = files_root / rel
-        file_dst = _ensure_contained_path(repo, rel, allow_leaf_symlink=True)
+        file_dst = repo / rel
+        has_symlink_parent = _symlink_parent(repo, rel) is not None
         if os.path.lexists(file_dst):
             if _entries_identical(file_src, file_dst):
                 skipped_files.append(rel.as_posix())
             else:
                 file_conflicts.append(rel.as_posix())
                 ok = False
+            continue
+        if has_symlink_parent:
+            file_conflicts.append(rel.as_posix())
+            ok = False
             continue
         restored_files.append(_copy_entry(files_root, repo, rel))
 
