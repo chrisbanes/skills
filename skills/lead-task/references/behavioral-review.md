@@ -57,10 +57,10 @@ already records base-SHA evidence.
      permitted only when all four hold: not a regression against base, not a
      crash/security/privacy/data-integrity defect or false report of success,
      does not violate an explicit acceptance criterion, and an inline fix would
-     add disproportionate complexity. On orchestrate, hand non-nit deferrals at or above the
-     follow-up floor back as `retired` proposals (only the bot files issues).
-     A [tie-break](review.md#escalate-review-rounds) may accept more as known
-     limits.
+     add disproportionate complexity. On orchestrate, hand non-nit deferrals at
+     or above the follow-up floor back as `retired` proposals (only the bot
+     files issues). A [tie-break](review.md#escalate-review-rounds) may accept
+     more as known limits.
    - **Step back (`rethink`)** per steps 5–7 when findings expose a broken
      local model.
    Fix automated nits only alongside another repair (never push or start a

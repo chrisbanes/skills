@@ -9,9 +9,10 @@ Worker commits locally, runs local checks, and returns
 on worker-started review). Follow
 [review checks](../../../lead-task/references/review.md) and
 [round escalation](../../../lead-task/references/review.md#escalate-review-rounds)
-with the bot as owner (record tie-breaks in the ledger's `self_decisions`;
-file follow-ups per [follow-ups](follow-ups.md)). Require `ship` at the exact
-clean head before every push.
+with the bot as owner (record tie-breaks, with the task ID, in the ledger's
+`self_decisions`; file follow-ups per [follow-ups](follow-ups.md)). Require
+`ship` at the exact clean head before every push, and apply
+[overrides](ledger-gates.md#match-overrides) of a tie-break first.
 
 ## Verify delivery
 

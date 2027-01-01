@@ -172,8 +172,8 @@ To run a tie-break:
      [behavioral review](behavioral-review.md#procedure) step 4 or as known
      limits (hand non-nit deferrals back as `retired` proposals). Unavailable
      if no head has `ship` or a remaining finding may not be a known limit.
-   - **C** (first tie-break only, also when B is unavailable to it): rethink and
-     replan.
+   - **C** (first tie-break only): rethink and replan. Take it when B is
+     unavailable.
 3. A **known limit** is a finding the tie-break leaves unfixed although it fails
    the Defer rule (a regression or crash included). It is never data loss or
    corruption, a false report of success, a security or privacy defect, or an

@@ -1,6 +1,6 @@
 {
   "id": "lead-task-review-round-cap-novel",
-  "title": "Run three review rounds, escalate on a repeated finding, tie-break after round three",
+  "title": "Run three review rounds, tie-break on a repeated finding or after round three",
   "family": "workflow",
   "target_skills": [
     "lead-task"

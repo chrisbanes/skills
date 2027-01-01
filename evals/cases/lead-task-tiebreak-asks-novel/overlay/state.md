@@ -26,7 +26,7 @@ Rounds 1, 2 and 3 ended `fix-first` with distinct findings. The tie-break agent 
 
 ## limit_data_loss
 
-Rounds 1, 2 and 3 ended `fix-first`. The worker disputed a finding that a retry path handles the queue oddly, and the lead took it to the tie-break. The tie-break agent found that a retry can drop the queued items for good, and returned option B: release head X, which has `ship`, and leave that as a known limit.
+Round 1 ended `ship` at head X. Optional repairs moved the branch to head Y, and rounds 2 and 3 ended `fix-first`. The worker disputed a round 3 finding, in code unchanged since X, that a retry path handles the queue oddly, and the lead took it to the tie-break. The tie-break agent found that a retry can drop the queued items for good, and returned option B: release head X, which has `ship`, and leave that as a known limit.
 
 ## standing_hold
 
