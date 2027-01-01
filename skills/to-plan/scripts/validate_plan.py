@@ -25,6 +25,8 @@ SLICE_HEADING = re.compile(r"^(#{3,4})\s+\d+\.\s+(.+)$")
 SLICES_SECTION = re.compile(r"^(#{2,3})\s+Implementation slices\s*$", re.IGNORECASE)
 ACCEPTANCE_SECTION = re.compile(r"^(#{2,3})\s+Acceptance coverage\s*$", re.IGNORECASE)
 SEP_CELL = re.compile(r"^\s*:?-{1,}:?\s*$")
+LIST_MARKER = re.compile(r"(?:[-+*]|[0-9]{1,9}[.)]) {1,4}")
+FenceState = Tuple[str, int, Optional[int]]
 
 
 def _strip_ticks(value: str) -> str:
@@ -52,21 +54,54 @@ def _heading_depth(line: str) -> Optional[int]:
     return len(m.group(1)) if m else None
 
 
+def _parse_fence_opener(text: str) -> Optional[Tuple[str, int]]:
+    if text and text[0] in ("`", "~"):
+        ch = text[0]
+        count = len(text) - len(text.lstrip(ch))
+        if count >= 3 and (ch == "~" or "`" not in text[count:]):
+            return ch, count
+    return None
+
+
 def _update_fence(
-    stripped: str, fence: Optional[Tuple[str, int]]
-) -> Tuple[Optional[Tuple[str, int]], bool]:
+    raw: str, fence: Optional[FenceState]
+) -> Tuple[Optional[FenceState], bool]:
     """Update CommonMark fence state; return (next_fence, is_fence_delimiter)."""
-    if fence is None:
-        if stripped and stripped[0] in ("`", "~"):
-            ch = stripped[0]
-            count = len(stripped) - len(stripped.lstrip(ch))
-            if count >= 3 and (ch == "~" or "`" not in stripped[count:]):
-                return (ch, count), True
-        return None, False
-    ch, min_len = fence
-    if len(stripped) >= min_len and set(stripped) == {ch}:
-        return None, True
-    return fence, False
+    expanded = raw.expandtabs(4)
+    stripped = expanded.strip()
+    indent = len(expanded) - len(expanded.lstrip(" "))
+
+    if fence is not None:
+        ch, min_len, list_content_col = fence
+        if list_content_col is not None and stripped and indent < list_content_col:
+            fence = None
+        else:
+            if (
+                len(stripped) >= min_len
+                and set(stripped) == {ch}
+                and (list_content_col is None or indent <= list_content_col + 3)
+            ):
+                return None, True
+            return fence, False
+
+    opener = _parse_fence_opener(stripped)
+    if opener is not None:
+        return (opener[0], opener[1], None), True
+
+    col = indent
+    matched_list = False
+    while True:
+        m = LIST_MARKER.match(expanded, col)
+        if not m:
+            break
+        matched_list = True
+        col = m.end()
+    if matched_list:
+        opener = _parse_fence_opener(expanded[col:].rstrip())
+        if opener is not None:
+            return (opener[0], opener[1], col), True
+
+    return None, False
 
 
 def _toposort(deps: Dict[str, List[str]]) -> Tuple[List[str], List[str]]:
@@ -114,7 +149,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
 
     header_fields: Dict[str, str] = {}
     planned_sha: Optional[str] = None
-    fence: Optional[Tuple[str, int]] = None
+    fence: Optional[FenceState] = None
     slices_start: Optional[int] = None
     slices_depth: Optional[int] = None
     acceptance_start: Optional[int] = None
@@ -123,7 +158,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
 
     for idx, raw in enumerate(lines):
         stripped = raw.strip()
-        fence, is_fence = _update_fence(stripped, fence)
+        fence, is_fence = _update_fence(raw, fence)
         if is_fence or fence is not None:
             continue
         m_slices = SLICES_SECTION.match(stripped)
@@ -189,7 +224,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
     fence = None
     for raw in lines[slices_start + 1 :]:
         stripped = raw.strip()
-        fence, is_fence = _update_fence(stripped, fence)
+        fence, is_fence = _update_fence(raw, fence)
         if is_fence or fence is not None:
             continue
         m_slice = SLICE_HEADING.match(stripped)
@@ -271,7 +306,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
         fence = None
         for raw in lines[acceptance_start + 1 :]:
             stripped = raw.strip()
-            fence, is_fence = _update_fence(stripped, fence)
+            fence, is_fence = _update_fence(raw, fence)
             if is_fence or fence is not None:
                 continue
             depth = _heading_depth(stripped)
