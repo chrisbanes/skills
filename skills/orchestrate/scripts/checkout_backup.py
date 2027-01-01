@@ -62,6 +62,7 @@ STATUS_ARGS = (
     "--no-renames",
     "--untracked-files=normal",
     "--ignore-submodules=none",
+    "--no-show-stash",
 )
 APPLY_CACHED = ("apply", "--cached", "--whitespace=nowarn", "--no-ignore-whitespace")
 
@@ -230,8 +231,16 @@ def _same_entry(repo: Path, a: str, b: str) -> bool:
     """True when two spellings name one entry on a case-insensitive filesystem."""
     if _path_key(a) != _path_key(b):
         return False
+    first, second = repo / a, repo / b
     try:
-        return os.path.samestat(os.lstat(repo / a), os.lstat(repo / b))
+        same = os.path.samestat(os.lstat(first), os.lstat(second)) and os.path.samestat(
+            os.lstat(first.parent), os.lstat(second.parent)
+        )
+        # Hard links share an inode too, but the directory lists both names.
+        return same and (
+            first.name == second.name
+            or not {first.name, second.name} <= set(os.listdir(first.parent))
+        )
     except OSError:
         return False
 
@@ -523,6 +532,9 @@ def _matches_change(repo: Path, src: Path, rel: str, change: Change) -> bool:
         proc = _git(repo, "hash-object", "--stdin", stdin=os.fsencode(os.readlink(src)))
     elif src.is_file():
         mode = "100755" if src.stat().st_mode & stat.S_IXUSR else "100644"
+        filemode = _git(repo, "config", "--type=bool", "core.filemode", check=False).stdout
+        if filemode.strip() == b"false" and change.new_mode.startswith("100"):
+            mode = change.new_mode  # Git ignores the executable bit here.
         proc = _git(repo, "hash-object", "--path", rel, "--", str(src))
     else:
         return False
@@ -549,6 +561,7 @@ def _plan_files(
     }
     leaving_by_key = {_path_key(path): path for path in leaving}
     written = {path for path, c in changes.items() if c.new_mode not in (ABSENT, GITLINK)}
+    written_by_key = {_path_key(path): path for path in written}
     written_parents = {parent for path in written for parent in _parents(path)}
     copied_set = set(copied)
 
@@ -610,9 +623,13 @@ def _plan_files(
     skipped: List[str] = []
     for rel in copied:
         src = files_root / rel
-        if rel in written:
-            matches = _matches_change(repo, src, rel, changes[rel])
-            (skipped if matches else conflicts).append(rel)
+        # An unstaged case-only rename is copied under its new name only.
+        alias = written_by_key.get(_path_key(rel), "")
+        if rel in written or _same_entry(repo, rel, alias):
+            tracked = rel if rel in written else alias
+            matches = _matches_change(repo, src, tracked, changes[tracked])
+            # Git's stored form can drop line endings, so the saved bytes still go on top.
+            (to_restore if matches else conflicts).append(rel)
         elif rel in written_parents or any(parent in written for parent in _parents(rel)):
             conflicts.append(rel)
         elif remains(rel):

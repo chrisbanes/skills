@@ -837,6 +837,11 @@ class ExactStateTest(unittest.TestCase):
             self.write("sub/inner/app.txt", "edited\n")
             self.assert_backup_refused("submodule changes: sub")
             _git(sub / "inner", "checkout", "-q", "--", ".")
+        with self.subTest("a stash in a clean submodule is fine"):
+            _git(sub, "config", "status.showStash", "true")
+            self.write("sub/app.txt", "stashed\n")
+            _git(sub, "-c", "user.name=T", "-c", "user.email=t@example.com", "stash", "-q")
+            self.backup()
         with self.subTest("clean and uninitialized nested submodules are fine"):
             self.backup()
             _git(sub, "submodule", "deinit", "-q", "-f", "inner")
@@ -1026,6 +1031,59 @@ class ExactStateTest(unittest.TestCase):
         self.write("app.txt", "edited\n")
         data = self.round_trip("--path", "app.txt")
         self.assertIn("app.txt", data["copied"])
+
+    def test_copied_tracked_files_keep_their_exact_bytes(self):
+        self.commit(**{".gitattributes": "*.txt text eol=lf\n", "tool.sh": "1\n", "link": "x\n"})
+        self.write("app.txt", "").write_bytes(b"one\r\ntwo\r\n")
+        os.chmod(self.repo / "tool.sh", 0o755)
+        (self.repo / "link").unlink()
+        os.symlink("app.txt", self.repo / "link")
+        names = ("app.txt", "tool.sh", "link")
+        state = _git_state(self.repo)
+        self.backup(*(arg for name in names for arg in ("--path", name)))
+
+        refused = self.fresh()
+        self.write("tool.sh", "local\n", refused)
+        self.assert_refused(refused)
+
+        fresh = self.fresh()
+        self.assert_restores(fresh, state)
+        self.assertEqual(b"one\r\ntwo\r\n", (fresh / "app.txt").read_bytes())
+        self.assertTrue(os.access(fresh / "tool.sh", os.X_OK))
+        self.assertEqual("app.txt", os.readlink(fresh / "link"))
+
+        # A copy that differs from the patch only in its executable bit changes nothing.
+        os.chmod(self.dest / "files/tool.sh", 0o644)
+        self.assertEqual(["tool.sh"], self.assert_refused(self.fresh())["file_conflicts"])
+
+    def test_copied_file_with_ignored_executable_bit_restores(self):
+        _git(self.repo, "config", "core.filemode", "false")
+        os.chmod(self.write("app.txt", "edited\n"), 0o755)
+        state = _git_state(self.repo)
+        self.backup("--path", "app.txt")
+        fresh = self.fresh()
+        self.assert_restores(fresh, state)
+        self.assertTrue(os.access(fresh / "app.txt", os.X_OK))
+
+    def test_copied_file_with_unstaged_case_only_rename_and_edit_restores(self):
+        self.commit(**{"Dir/Name.txt": "1\n"})
+        if not (self.repo / "Dir/NAME.TXT").exists():
+            self.skipTest("needs a case-insensitive filesystem")
+        (self.repo / "Dir/Name.txt").rename(self.repo / "Dir/name.txt")
+        self.write("Dir/name.txt", "2\n")
+        self.round_trip("--path", "Dir")
+        self.assertEqual(["name.txt"], os.listdir(self.repo / "Dir"))
+
+    def test_hard_link_with_another_case_is_not_overwritten(self):
+        self.commit(**{"Name.txt": "base\n"})
+        if (self.repo / "NAME.TXT").exists():
+            self.skipTest("needs a case-sensitive filesystem")
+        _git(self.repo, "mv", "Name.txt", "name.txt")
+        self.write("name.txt", "changed\n")
+        self.backup()
+        fresh = self.fresh()
+        os.link(fresh / "Name.txt", fresh / "name.txt")
+        self.assertEqual(["name.txt"], self.assert_refused(fresh)["file_conflicts"])
 
     def test_backup_from_before_this_change_restores(self):
         self.write("app.txt", "edited\n")
