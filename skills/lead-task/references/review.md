@@ -166,7 +166,8 @@ To run a tie-break:
    [`self_decisions`](decisions.md#record-self-taken-decisions):
    - **A:** one uncounted final round on the findings it says to repair. Give
      that reviewer the findings it dismissed (with evidence) or accepted as
-     known limits; it still has to return `ship`. If it does not, take **B**.
+     known limits, which do not block its verdict; it still has to return
+     `ship`. If it does not, take **B**.
    - **B:** ship the best reviewed head that already has `ship` (reset branch
      if needed) and defer remaining findings per
      [behavioral review](behavioral-review.md#procedure) step 4 or as known
