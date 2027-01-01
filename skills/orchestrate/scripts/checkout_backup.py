@@ -245,6 +245,19 @@ def _same_entry(repo: Path, a: str, b: str) -> bool:
         return False
 
 
+def _disk_spelling(repo: Path, rel: Path) -> Path:
+    """Replace a typed path's names with the ones the directories list."""
+    if not os.path.lexists(repo / rel):
+        return rel
+    found = Path()
+    for part in rel.parts:
+        names = os.listdir(repo / found)
+        if part not in names:
+            part = next((name for name in names if _path_key(name) == _path_key(part)), part)
+        found /= part
+    return found
+
+
 def _is_real_dir(path: Path) -> bool:
     return path.is_dir() and not path.is_symlink()
 
@@ -389,10 +402,9 @@ def backup(
                             _copy_entry(repo, files_root, frel, containment_root=dest)
                         )
 
-    for root_name in DEFAULT_SCRATCH_ROOTS:
-        copy_target(root_name)
-    for extra in extra_paths:
-        copy_target(extra)
+    for typed in (*DEFAULT_SCRATCH_ROOTS, *extra_paths):
+        rel_typed = _normalize_repo_rel(repo, _validate_relative(typed))
+        copy_target(_disk_spelling(repo, rel_typed).as_posix())
 
     if include_untracked:
         out = _git(repo, "ls-files", "--others", "--exclude-standard", "-z").stdout

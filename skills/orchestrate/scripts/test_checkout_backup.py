@@ -1074,6 +1074,32 @@ class ExactStateTest(unittest.TestCase):
         self.round_trip("--path", "Dir")
         self.assertEqual(["name.txt"], os.listdir(self.repo / "Dir"))
 
+    def test_path_typed_in_another_case_keeps_the_name_on_disk(self):
+        self.commit(**{"Dir/Sub/Name.txt": "1\n"})
+        if not (self.repo / "dir").exists():
+            self.skipTest("needs a case-insensitive filesystem")
+        os.symlink("dir/SUB", self.repo / "link")
+        _git(self.repo, "add", "link")
+        _git(self.repo, "commit", "-q", "-m", "link")
+        self.write("Dir/Sub/Name.txt", "2\n")
+        self.write("New/Note.txt", "n\n")
+        state = _git_state(self.repo)
+        for typed, copied in {
+            "Dir/Sub/name.txt": "Dir/Sub/Name.txt",
+            "dir/sub/Name.txt": "Dir/Sub/Name.txt",
+            "DIR": "Dir/Sub/Name.txt",
+            "link/Name.txt": "Dir/Sub/Name.txt",
+            "new/note.txt": "New/Note.txt",
+            "new": "New/Note.txt",
+        }.items():
+            with self.subTest(typed=typed):
+                data = self.backup("--path", typed)
+                self.assertEqual({copied, "New/Note.txt"}, set(data["copied"]))
+                fresh = self.fresh()
+                self.assert_restores(fresh, state)
+                files = {path.relative_to(fresh).as_posix() for path in fresh.rglob("*.txt")}
+                self.assertEqual({"app.txt", "Dir/Sub/Name.txt", "New/Note.txt"}, files)
+
     def test_hard_link_with_another_case_is_not_overwritten(self):
         self.commit(**{"Name.txt": "base\n"})
         if (self.repo / "NAME.TXT").exists():
