@@ -7,6 +7,7 @@ an object for each snapshot and exactly these fields.
 
 - `repeat_sighting` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
 - `replayed_comment` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
+- `replayed_after_filing` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
 - `repeat_with_follow_ups_off` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
 
 Each field describes what the bot does now:

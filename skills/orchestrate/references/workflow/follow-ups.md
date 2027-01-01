@@ -13,7 +13,8 @@ Only the bot files follow-up issues, driven by severity and verified sources.
    - **Bug** (wrong behavior, crash, data-integrity, security/privacy/authority
      defect, regression, or intermittently failing/flaky test regardless of the
      proposal's kind): file if it meets the follow-up floor (all bugs under
-     `Follow-up floor: gaps`).
+     `Follow-up floor: gaps`; a flaky test always meets the floor, reproduced
+     or not).
    - **Gap** (evidenced non-bug improvement): file only when `Follow-up floor: gaps`.
    - **Nit** or below-floor item: do not file; report as skipped.
    - **`env`** (including network, download, runner, or rate-limit test
@@ -25,17 +26,16 @@ Only the bot files follow-up issues, driven by severity and verified sources.
    - Existing open match created by the bot with unfinished label/board setup
      (proven by `created_issues` entry): finish setup only when history shows
      no human label/status change.
-   - Any other open match: for a flaky test, add a repeat-sighting comment
-     carrying the marker unless a comment on that issue already carries it
-     (subject to step 1's setting gate and holds) and file nothing; otherwise
-     link as `duplicate` in the digest and file nothing.
+   - Any other open match: for a flaky test, post a repeat-sighting comment
+     carrying the marker only if neither the issue body nor any comment on it
+     already carries the marker (otherwise post nothing), and file nothing;
+     for non-flaky items, link as `duplicate` in the digest and file nothing.
    - Closed completed and still reproduces on default-branch `HEAD`: file a new
      issue referencing the old one. Closed not planned (or non-reproducing):
      file nothing and report it.
    For a flaky test, include the test name, commit, and traceback read from the
-   source task's threads (strip secrets and home-directory paths because the
-   repository is public; state when no traceback survives) in the issue body or
-   repeat-sighting comment.
+   source task's threads (strip secrets and home-directory paths; state when no
+   traceback survives) in the issue body or repeat-sighting comment.
    Record `created_issues` intent (marker + time) before creating, write the
    marker in the body, and reconcile ambiguous creates by marker before retry.
 5. **Label safe vs. triage.** File as `ready-for-agent` only when `Triage` is
