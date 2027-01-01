@@ -17,6 +17,6 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Priority labels | `P1`, `P2`, `P3` (descending); order tracker intake |
 | Admission | A bounded code task or an approved plan with clear acceptance, no overlap and a free slot |
 | Claim | External ledger row |
-| Follow-ups | off |
+| Follow-ups | on |
 | Done | PR verified merged on GitHub |
 | Reconciliation authority | GitHub for PR facts, runtime for thread state, reviewer for findings, the user in the current lead thread for authority |

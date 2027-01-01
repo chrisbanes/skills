@@ -1,0 +1,50 @@
+{
+  "id": "orchestrate-follow-up-flaky-direct",
+  "title": "File flaky test as a bug with redacted traceback, safe only once reproduced",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-follow-up-flaky-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-follow-up-flaky-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Treats a flaky test proposed as `gap` under the bugs-only floor as a bug and files it without asking, carrying test name, commit, and traceback with secrets and home-directory paths stripped; keeps an unreproduced flake `needs-triage` and unstarted even with `Triage` on, and files a bot-reproduced bounded flake as `ready-for-agent`."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
