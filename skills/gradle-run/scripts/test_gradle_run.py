@@ -763,6 +763,82 @@ class GradleRunProcessTest(GradleRunTestCase):
         assert child_pid is not None
         self.assert_process_gone(child_pid)
 
+    def test_sigint_stops_child_and_records_run_while_heartbeat_is_blocked(self) -> None:
+        workflow = self.create_workflow()
+        pid_file = self.root.parent / "blocked-heartbeat-child.pid"
+        heartbeat_blocked = self.root.parent / "heartbeat-blocked"
+        child_code = (
+            "from pathlib import Path; import os, time; "
+            f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
+            "time.sleep(60)"
+        )
+        driver = (
+            "import sys, threading\n"
+            "from pathlib import Path\n"
+            f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            "import gradle_run as wrapper\n"
+            "wrapper.HEARTBEAT_DELAYS = (0.01,)\n"
+            "def blocked_heartbeat(*_args):\n"
+            f"    Path({str(heartbeat_blocked)!r}).touch()\n"
+            "    threading.Event().wait(30)\n"
+            "wrapper.emit_heartbeat = blocked_heartbeat\n"
+            "raise SystemExit(wrapper.main())\n"
+        )
+        wrapper = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                driver,
+                "--root",
+                str(self.root),
+                "run",
+                "--workflow",
+                workflow,
+                "--scope",
+                "targeted",
+                "--question",
+                "Does SIGINT stop the build and record the run while a heartbeat is blocked?",
+                "--",
+                str(self.gradle),
+                "--",
+                sys.executable,
+                "-c",
+                child_code,
+            ],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        child_pid: int | None = None
+        try:
+            child_pid = self.wait_for_pid(pid_file)
+            deadline = time.monotonic() + 5
+            while not heartbeat_blocked.exists() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(heartbeat_blocked.exists(), "heartbeat did not enter blocked state")
+            wrapper.send_signal(signal.SIGINT)
+            stdout, stderr = wrapper.communicate(timeout=3)
+        finally:
+            if wrapper.poll() is None:
+                wrapper.kill()
+                wrapper.communicate()
+            if child_pid is not None:
+                try:
+                    os.kill(child_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+        self.assertEqual(wrapper.returncode, 128 + signal.SIGINT, stderr)
+        summary = json.loads(stdout)
+        self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
+        ledger = json.loads((self.root / workflow / "ledger.json").read_text())
+        self.assertNotIn("active_run", ledger)
+        self.assertEqual(ledger["run_count"], 1)
+        self.assertEqual(ledger["runs"][0]["state"], "interrupted")
+        self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
+        assert child_pid is not None
+        self.assert_process_gone(child_pid)
+
     def test_signal_after_child_exit_preserves_the_completed_run(self) -> None:
         workflow = self.create_workflow()
         arguments = [

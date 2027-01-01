@@ -839,6 +839,9 @@ class _WaitInterruptGate:
 _active_wait_gate: _WaitInterruptGate | None = None
 
 
+HEARTBEAT_JOIN_TIMEOUT_SECONDS = 0.2
+
+
 def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str = "") -> int:
     gate = _active_wait_gate
     if gate is not None:
@@ -850,14 +853,23 @@ def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str 
     for timer in timers:
         timer.daemon = True
         timer.start()
+    interrupted = False
     try:
         with gate if gate is not None else contextlib.nullcontext():
             return child.wait()
+    except BaseException:
+        interrupted = True
+        raise
     finally:
         for timer in timers:
             timer.cancel()
-        for timer in timers:
-            timer.join()
+        if interrupted:
+            deadline = time.monotonic() + HEARTBEAT_JOIN_TIMEOUT_SECONDS
+            for timer in timers:
+                timer.join(max(0.0, deadline - time.monotonic()))
+        else:
+            for timer in timers:
+                timer.join()
 
 
 class ProcessLaunchOptions(TypedDict, total=False):
