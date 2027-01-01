@@ -68,8 +68,8 @@ a tie-break is yours to apply. Change the work through the worker and set the
 entry's `overridden_by` before releasing a push or merging.
 
 1. **Read and record.** Before a brief, sending `go`, releasing a worker-row
-   push, merging, or accepting a `retired` with no merged PR, and when the digest rechecks this row's choices,
-   read the user messages in every bot and task-lead thread that
+   push, merging, or accepting a `retired` with no merged PR, and when the
+   digest rechecks this row's choices, read the user messages in every bot and task-lead thread that
    [Apply holds](#ledger-gates) names, each from the row's own position in
    `overrides_checked`. Read a thread with no position there from the start; a
    new row has none, because its choice may have been overridden before the row
