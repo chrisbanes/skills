@@ -55,6 +55,14 @@ PATCH_ARGS = (
     "--submodule=short",
     "--ita-invisible-in-index",
 )
+STATUS_ARGS = (
+    "status",
+    "--porcelain=v2",
+    "-z",
+    "--no-renames",
+    "--untracked-files=normal",
+    "--ignore-submodules=none",
+)
 APPLY_CACHED = ("apply", "--cached", "--whitespace=nowarn", "--no-ignore-whitespace")
 
 
@@ -145,7 +153,7 @@ def _write_manifest(dest: Path, manifest: Dict[str, object]) -> None:
     target = _ensure_contained_path(dest, Path("manifest.json"))
     # A read-only manifest from an earlier backup must still be invalidated.
     if target.is_file() and not os.access(target, os.W_OK):
-        target.chmod(0o644)
+        target.chmod(target.stat().st_mode | stat.S_IWUSR)
     _write_bytes_contained(dest, Path("manifest.json"), data)
 
 
@@ -232,24 +240,52 @@ def _is_real_dir(path: Path) -> bool:
     return path.is_dir() and not path.is_symlink()
 
 
+def _gitlink_is_exact(path: Path, oid: str) -> bool:
+    """True when a gitlink hides nothing that the commit id does not reproduce.
+
+    Git reports no content under a gitlink without `.git`, and runs its nested
+    status with the submodule's own config, so check each level directly.
+    """
+    if not _is_real_dir(path):
+        return False
+    if not os.listdir(path):
+        return True
+    if not os.path.lexists(path / ".git"):
+        return False
+    head = _git(path, "rev-parse", "HEAD", check=False)
+    status = _git(path, *STATUS_ARGS, check=False)
+    return (
+        head.returncode == 0
+        and head.stdout.decode().strip() == oid
+        and status.returncode == 0
+        and not status.stdout
+        and all(_gitlink_is_exact(path / sub, sub_oid) for sub, sub_oid in _gitlinks(path))
+    )
+
+
+def _gitlinks(repo: Path) -> List[Tuple[str, str]]:
+    links = []
+    for entry in _split_z(_git(repo, "ls-files", "--stage", "-z").stdout):
+        meta, path = entry.split("\t", 1)
+        mode, oid, _ = meta.split(" ")
+        if mode == GITLINK:
+            links.append((path, oid))
+    return links
+
+
 def _refuse_unrestorable(repo: Path, intent_to_add: Set[str]) -> None:
     if _git(repo, "ls-files", "-u", "-z").stdout:
         raise ValueError("cannot back up an unmerged index; resolve the conflicts first")
-    status = _git(
-        repo,
-        "status",
-        "--porcelain=v2",
-        "-z",
-        "--no-renames",
-        "--untracked-files=normal",
-        "--ignore-submodules=none",
-    ).stdout
-    for entry in _split_z(status):
+    inexact = [path for path, oid in _gitlinks(repo) if not _gitlink_is_exact(repo / path, oid)]
+    # Also catches a tracked file replaced by a nested repository.
+    for entry in _split_z(_git(repo, *STATUS_ARGS).stdout):
         if not entry.startswith("1 "):
             continue
         _, xy, _, _, index_mode, worktree_mode, _, _, path = entry.split(" ", 8)
         if xy[1] != "." and GITLINK in (index_mode, worktree_mode):
-            raise ValueError(f"cannot back up unstaged submodule changes: {path}")
+            inexact.append(path)
+    if inexact:
+        raise ValueError(f"cannot back up unstaged submodule changes: {inexact[0]}")
     for path in sorted(intent_to_add):
         target = repo / path
         if not os.path.lexists(target) or _is_real_dir(target):
@@ -261,49 +297,20 @@ def _parents(rel: str) -> List[str]:
     return [parent.as_posix() for parent in reversed(PurePosixPath(rel).parents)][1:]
 
 
-def _disk_spelling(repo: Path, rel: str) -> str:
-    """The name an existing path has on disk; case can differ from git's."""
-    found = ""
-    for part in PurePosixPath(rel).parts:
-        prefix = f"{found}/" if found else ""
-        names = os.listdir(repo / found)
-        if part not in names:
-            part = next((n for n in names if _same_entry(repo, prefix + part, prefix + n)), part)
-        found = prefix + part
-    spelling = unicodedata.normalize("NFC", found)
-    return rel if spelling == unicodedata.normalize("NFC", rel) else spelling
-
-
 def _kept_after_index_removal(repo: Path) -> List[str]:
-    """Paths removed from the index but still on disk, ignored or not."""
-    statuses = _index_statuses(repo, "--ita-visible-in-index")
-    added = {_path_key(path): path for path, status in statuses if status == "A"}
-    stage = _split_z(_git(repo, "ls-files", "--stage", "-z").stdout)
-    gitlinks = [entry.split("\t", 1)[1] for entry in stage if entry.startswith(GITLINK)]
-    gitlinks_by_key = {_path_key(path): path for path in gitlinks}
-    kept = []
-    for path, status in sorted(statuses):
-        target = repo / path
-        if (
-            status != "D"
-            or not os.path.lexists(target)
-            or _symlink_parent(repo, Path(path)) is not None
-        ):
-            continue
-        # After a case-only rename the old spelling still resolves to the new file.
-        if _same_entry(repo, path, added.get(_path_key(path), "")):
-            continue
-        # Content that a submodule now owns is not the removed path.
-        if any(
-            _same_entry(repo, parent, gitlinks_by_key.get(_path_key(parent), ""))
-            for parent in _parents(path)
-        ):
-            continue
-        # A directory is only the removed path when it is a submodule kept on disk.
-        if _is_real_dir(target) and not os.path.lexists(target / ".git"):
-            continue
-        kept.append(_disk_spelling(repo, path))
-    return kept
+    """Untracked entries at, or replacing a parent of, paths removed from the index.
+
+    Listing from disk includes ignored files, gives each its current spelling
+    and leaves out anything a staged path or submodule now owns.
+    """
+    removed = {
+        _path_key(name)
+        for path, status in _index_statuses(repo, "--ita-visible-in-index")
+        if status == "D"
+        for name in (path, *_parents(path))
+    }
+    others = _split_z(_git(repo, "ls-files", "--others", "-z").stdout)
+    return [path for path in others if _path_key(path.rstrip("/")) in removed]
 
 
 def backup(
@@ -433,11 +440,17 @@ class TrackedPlan:
         }
         # `git diff HEAD` covers only paths with an index entry, so one missing from
         # the staged content can only be intent-to-add.
-        paths = {
-            name: set(_split_z(_git(self.repo, "ls-files", "-z", index=index).stdout))
-            for name, index in self.indexes.items()
-        }
-        return TrackedState(diffs["cached"], diffs["head"], paths["head"] - paths["cached"])
+        intent_to_add = self._paths("head") - self._paths("cached")
+        return TrackedState(diffs["cached"], diffs["head"], intent_to_add)
+
+    def staged_only(self) -> Set[str]:
+        """Staged paths that the backed-up worktree had no file for."""
+        return self._paths("cached") - self._paths("head")
+
+    def _paths(self, name: str) -> Set[str]:
+        return set(
+            _split_z(_git(self.repo, "ls-files", "-z", index=self.indexes[name]).stdout)
+        )
 
     def worktree_changes(self) -> Dict[str, Change]:
         out = _git(
@@ -485,7 +498,7 @@ class TrackedPlan:
         if "cached" in self.patch_paths:
             _git(self.repo, *APPLY_CACHED, str(self.patch_paths["cached"]))
         elif intent_to_add:
-            # Needs files on disk, so prove the index is writable with a no-op write.
+            # `git add -N` must wait for the files, so prove the index is writable with a no-op write.
             _git(self.repo, "read-tree", "-m", "HEAD")
         error = self.update_worktree(dry_run=False)
         if error:
@@ -501,24 +514,6 @@ class TrackedPlan:
                 "--pathspec-file-nul",
                 stdin=b"\0".join(os.fsencode(path) for path in sorted(intent_to_add)),
             )
-
-
-def _submodule_matches(path: Path, oid: str) -> bool:
-    head = _git(path, "rev-parse", "HEAD", check=False)
-    status = _git(
-        path,
-        "status",
-        "--porcelain",
-        "--untracked-files=normal",
-        "--ignore-submodules=none",
-        check=False,
-    )
-    return (
-        head.returncode == 0
-        and head.stdout.decode().strip() == oid
-        and status.returncode == 0
-        and not status.stdout
-    )
 
 
 def _matches_change(repo: Path, src: Path, rel: str, change: Change) -> bool:
@@ -539,6 +534,7 @@ def _plan_files(
     files_root: Path,
     copied: List[str],
     changes: Dict[str, Change],
+    staged_only: Set[str],
 ) -> Tuple[List[str], List[str], List[str]]:
     """Sort copied files into (to restore, to skip, conflicts) without writing.
 
@@ -595,13 +591,19 @@ def _plan_files(
         elif blocked(path):
             bad = True
         elif change.new_mode == GITLINK and os.path.lexists(target / ".git"):
-            bad = not _submodule_matches(target, change.new_oid)
+            bad = not _gitlink_is_exact(target, change.new_oid)
         else:
-            appears = change.old_mode == ABSENT or (
-                change.old_mode == GITLINK and change.new_mode != GITLINK
-            )
-            bad = appears and remains(path)
+            bad = change.old_mode in (ABSENT, GITLINK) and remains(path)
         if bad:
+            conflicts.append(path)
+    for path in sorted(staged_only):
+        # Git still reads the path as deleted under a symlink or a plain directory.
+        target = repo / path
+        if (
+            _symlink_parent(repo, Path(path)) is None
+            and (not _is_real_dir(target) or os.path.lexists(target / ".git"))
+            and remains(path)
+        ):
             conflicts.append(path)
 
     to_restore: List[str] = []
@@ -674,9 +676,8 @@ def restore(
     for name in ("cached", "head"):
         if not patches.get(name):
             continue
-        patch_path = Path(patches[name])
-        if not patch_path.is_file():
-            patch_path = src / f"{name}.patch"
+        # Not the recorded path: in a copied backup it names the original's patch.
+        patch_path = src / f"{name}.patch"
         if patch_path.is_file():
             patch_paths[name] = patch_path
         else:
@@ -687,6 +688,7 @@ def restore(
     with tempfile.TemporaryDirectory() as tmp:
         plan: Optional[TrackedPlan] = None
         changes: Dict[str, Change] = {}
+        staged_only: Set[str] = set()
         expected: Optional[TrackedState] = None
         already_applied = False
         if patch_paths:
@@ -709,8 +711,11 @@ def restore(
                         "patches": {name: error for name in patch_paths},
                     }
                 changes = plan.worktree_changes()
+                staged_only = plan.staged_only()
 
-        to_restore, skipped, conflicts = _plan_files(repo, files_root, copied, changes)
+        to_restore, skipped, conflicts = _plan_files(
+            repo, files_root, copied, changes, staged_only
+        )
         result["skipped_files"] = skipped
         update_error = None
         if plan and not already_applied and not conflicts:
