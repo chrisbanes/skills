@@ -615,6 +615,154 @@ class GradleRunProcessTest(GradleRunTestCase):
         assert child_pid is not None
         self.assert_process_gone(child_pid)
 
+    def test_sigint_during_timer_startup_records_interrupted_run(self) -> None:
+        workflow = self.create_workflow()
+        driver = (
+            "import signal, sys, threading\n"
+            f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            "import gradle_run as wrapper\n"
+            "real_timer = wrapper.threading.Timer\n"
+            "raised = False\n"
+            "class InterruptingTimer(real_timer):\n"
+            "    def start(self):\n"
+            "        global raised\n"
+            "        if not raised:\n"
+            "            raised = True\n"
+            "            real_set = self._started.set\n"
+            "            gate = threading.Event()\n"
+            "            def delayed_set():\n"
+            "                gate.wait(5)\n"
+            "                return real_set()\n"
+            "            self._started.set = delayed_set\n"
+            "            cond = self._started._cond\n"
+            "            real_release_save = cond._release_save\n"
+            "            def interrupt_after_release():\n"
+            "                saved = real_release_save()\n"
+            "                gate.set()\n"
+            "                signal.raise_signal(signal.SIGINT)\n"
+            "                return saved\n"
+            "            cond._release_save = interrupt_after_release\n"
+            "        return super().start()\n"
+            "wrapper.threading.Timer = InterruptingTimer\n"
+            "raise SystemExit(wrapper.main())\n"
+        )
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                driver,
+                "--root",
+                str(self.root),
+                "run",
+                "--workflow",
+                workflow,
+                "--scope",
+                "targeted",
+                "--question",
+                "Does SIGINT during timer startup record an interrupted run?",
+                "--",
+                str(self.gradle),
+                "--",
+                sys.executable,
+                "-c",
+                "import time; time.sleep(60)",
+            ],
+            text=True,
+            capture_output=True,
+            timeout=10,
+        )
+
+        self.assertEqual(result.returncode, 128 + signal.SIGINT, result.stderr)
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
+        ledger = json.loads((self.root / workflow / "ledger.json").read_text())
+        self.assertNotIn("active_run", ledger)
+        self.assertEqual(ledger["run_count"], 1)
+        self.assertEqual(ledger["runs"][0]["state"], "interrupted")
+        self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
+
+    def test_second_sigint_during_timer_join_still_records_interrupted_run(self) -> None:
+        workflow = self.create_workflow()
+        pid_file = self.root.parent / "timer-join-child.pid"
+        child_code = (
+            "from pathlib import Path; import os, time; "
+            f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
+            "time.sleep(60)"
+        )
+        joined_count = self.root.parent / "joined-count"
+        driver = (
+            "import signal, sys\n"
+            "from pathlib import Path\n"
+            f"sys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            "import gradle_run as wrapper\n"
+            "real_timer = wrapper.threading.Timer\n"
+            "second_sent = False\n"
+            "joined = 0\n"
+            "class InterruptingJoinTimer(real_timer):\n"
+            "    def join(self, timeout=None):\n"
+            "        global second_sent, joined\n"
+            "        if not second_sent:\n"
+            "            second_sent = True\n"
+            "            signal.raise_signal(signal.SIGINT)\n"
+            "        result = super().join(timeout)\n"
+            "        joined += 1\n"
+            f"        Path({str(joined_count)!r}).write_text(str(joined))\n"
+            "        return result\n"
+            "wrapper.threading.Timer = InterruptingJoinTimer\n"
+            "raise SystemExit(wrapper.main())\n"
+        )
+        wrapper = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                driver,
+                "--root",
+                str(self.root),
+                "run",
+                "--workflow",
+                workflow,
+                "--scope",
+                "targeted",
+                "--question",
+                "Does a second SIGINT during timer join still record an interrupted run?",
+                "--",
+                str(self.gradle),
+                "--",
+                sys.executable,
+                "-c",
+                child_code,
+            ],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        child_pid: int | None = None
+        try:
+            child_pid = self.wait_for_pid(pid_file)
+            wrapper.send_signal(signal.SIGINT)
+            stdout, stderr = wrapper.communicate(timeout=10)
+        finally:
+            if wrapper.poll() is None:
+                wrapper.kill()
+                wrapper.communicate()
+            if child_pid is not None:
+                try:
+                    os.kill(child_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+        self.assertEqual(wrapper.returncode, 128 + signal.SIGINT, stderr)
+        summary = json.loads(stdout)
+        self.assertEqual(summary["interrupted_signal"], signal.SIGINT)
+        self.assertEqual(int(joined_count.read_text()), len(GRADLE_RUN.HEARTBEAT_DELAYS))
+        ledger = json.loads((self.root / workflow / "ledger.json").read_text())
+        self.assertNotIn("active_run", ledger)
+        self.assertEqual(ledger["run_count"], 1)
+        self.assertEqual(ledger["runs"][0]["state"], "interrupted")
+        self.assertEqual(ledger["runs"][0]["interrupted_signal"], signal.SIGINT)
+        assert child_pid is not None
+        self.assert_process_gone(child_pid)
+
     def test_signal_after_child_exit_preserves_the_completed_run(self) -> None:
         workflow = self.create_workflow()
         arguments = [

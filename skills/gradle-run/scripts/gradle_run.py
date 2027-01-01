@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import ctypes
 import errno
 import hashlib
@@ -820,7 +821,28 @@ def emit_heartbeat(
         )
 
 
+class _WaitInterruptGate:
+    def __init__(self) -> None:
+        self.pending_signal: int | None = None
+        self.waiting = False
+
+    def __enter__(self) -> None:
+        self.waiting = True
+        if self.pending_signal is not None:
+            self.waiting = False
+            raise ProcessInterrupted(self.pending_signal)
+
+    def __exit__(self, _exc_type: object, _exc: object, _traceback: object) -> None:
+        self.waiting = False
+
+
+_active_wait_gate: _WaitInterruptGate | None = None
+
+
 def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str = "") -> int:
+    gate = _active_wait_gate
+    if gate is not None:
+        gate.waiting = False
     timers = [
         threading.Timer(delay, emit_heartbeat, args=(child, sequence, delay, workflow))
         for delay in HEARTBEAT_DELAYS
@@ -829,7 +851,8 @@ def wait_for_child(child: subprocess.Popen[bytes], sequence: int, workflow: str 
         timer.daemon = True
         timer.start()
     try:
-        return child.wait()
+        with gate if gate is not None else contextlib.nullcontext():
+            return child.wait()
     finally:
         for timer in timers:
             timer.cancel()
@@ -1028,6 +1051,7 @@ def run_locked(
     command: list[str],
     environment: dict[str, str] | None = None,
 ) -> tuple[int, dict[str, Any]]:
+    global _active_wait_gate
     directory = workflow_path(root, arguments.workflow)
     ledger = require_settled_ledger(directory)
     prior_failures = set(ledger.get("failure_fingerprints", {}))
@@ -1043,7 +1067,7 @@ def run_locked(
         launch_error: OSError | None = None
         exit_status = 125
         cleanup_started = False
-        pending_signal: int | None = None
+        gate = _WaitInterruptGate()
         active_run: RunIdentity | None = None
         handled_signals = (signal.SIGINT, signal.SIGTERM)
         previous_handlers = {
@@ -1052,16 +1076,18 @@ def run_locked(
         }
 
         def interrupt_child(signum: int, _frame: Any) -> None:
-            nonlocal pending_signal
             if cleanup_started or (child is not None and child.returncode is not None):
                 return
-            if child is None:
-                pending_signal = pending_signal or signum
-                return
-            raise ProcessInterrupted(signum)
+            if gate.pending_signal is None:
+                gate.pending_signal = signum
+            if gate.waiting:
+                gate.waiting = False
+                raise ProcessInterrupted(gate.pending_signal)
 
         for handled_signal in handled_signals:
             signal.signal(handled_signal, interrupt_child)
+        previous_gate = _active_wait_gate
+        _active_wait_gate = gate
         try:
             try:
                 active_run = {
@@ -1096,11 +1122,10 @@ def run_locked(
                         else:
                             active_run["child_pid"] = child.pid
                             write_ledger(directory, ledger)
-                            if pending_signal is not None:
-                                raise ProcessInterrupted(pending_signal)
-                            exit_status = wait_for_child(child, sequence, arguments.workflow)
-                if pending_signal is not None:
-                    raise ProcessInterrupted(pending_signal)
+                            with gate:
+                                exit_status = wait_for_child(child, sequence, arguments.workflow)
+                if gate.pending_signal is not None:
+                    raise ProcessInterrupted(gate.pending_signal)
                 cleanup_started = True
             except ProcessInterrupted as error:
                 cleanup_started = True
@@ -1198,6 +1223,7 @@ def run_locked(
                 write_ledger(directory, ledger)
             return exit_status, summary
         finally:
+            _active_wait_gate = previous_gate
             for handled_signal, previous_handler in previous_handlers.items():
                 signal.signal(handled_signal, previous_handler)
 
