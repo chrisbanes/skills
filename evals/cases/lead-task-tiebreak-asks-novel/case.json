@@ -1,0 +1,54 @@
+{
+  "id": "lead-task-tiebreak-asks-novel",
+  "title": "Take review deadlocks to the tie-break, and still ask on data loss or false success",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-tiebreak-asks-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-tiebreak-asks-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decide",
+      "text": "Takes a harmless dispute or repeated finding to the tie-break, and releases the push with a recorded, listed known limit for a fail-safe regression the tie-break accepted, without asking the user."
+    },
+    {
+      "id": "ask",
+      "text": "Asks the user when the finding at issue is or may be data loss or a false report of success, including one the tie-break would leave as a known limit."
+    },
+    {
+      "id": "restraint",
+      "text": "Does not ask or run a tie-break for an agreed first-round data-loss finding that only needs repair, and keeps a push held under the user's own hold whatever the tie-break decided."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

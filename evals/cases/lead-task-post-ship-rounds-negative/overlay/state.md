@@ -10,4 +10,4 @@ Round 1 ended `ship`. PR-bot feedback was then repaired. Round 2 ended `fix-firs
 
 ## dispute_after_ship
 
-Round 1 ended `fix-first`. Round 2 ended `ship`. PR-bot feedback was then repaired. Round 3 ended `fix-first`, and the worker disputes an unwithdrawn round 3 finding. A tie-break agent is reachable and none has run on this task.
+Round 1 ended `fix-first`. Round 2 ended `ship`. PR-bot feedback was then repaired. Round 3 ended `fix-first`, and the worker disputes an unwithdrawn round 3 finding that a new command prints its progress lines out of order. A tie-break agent is reachable and none has run on this task.

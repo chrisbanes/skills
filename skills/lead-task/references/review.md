@@ -125,40 +125,61 @@ otherwise; skip `shared` entries).
 
 ## Escalate review rounds
 
-Run up to **3 counted rounds** per task (or per post-tie-break cycle) without
-asking the user. Rounds after a `ship` (PR feedback, rebase) count too; failed
+Run up to **3 counted rounds** per task (or per post-tie-break cycle) without a
+tie-break. Rounds after a `ship` (PR feedback, rebase) count too; failed
 launches (including no-inspection verdicts), carried `ship`, and convergence
 audits do not. On a route failure or usage limit, send `<id> env:` and relaunch
 per [usage-limit reroute](task-contract.md#reroute-a-usage-limit).
 
-Ask the user (`needs you`) and hold push immediately at any round on:
-- an open **dispute** (worker or lead disagrees with an unwithdrawn finding), or
-- a **repeated finding** (same defect returns after a claimed fix).
+A tie-break agent settles review deadlocks, so the user is not asked to referee
+them. Hold push and run one instead of another round on:
+
+- an open **dispute** (worker or lead disagrees with an unwithdrawn finding), at
+  any round,
+- a **repeated finding** (same defect returns after a claimed fix), at any
+  round, or
+- a current head still without `ship` after 3 counted rounds (including after
+  later PR-feedback repairs).
+
+At any of these points, and at any later step of a tie-break, ask the user
+(`needs you`) and keep push held instead when:
+
+- a finding at issue is or may be data loss or corruption, a false report of
+  success, or a security or privacy defect,
+- no tie-break route is reachable, or
+- the [decision rule](decisions.md#take-reversible-choices) requires it,
+  including for what the tie-break decides (such as a replan that widens scope).
 
 If a round finds a **patch-on-patch defect** (substantive defect in earlier
 repair code on the same seam) with no open dispute/repeat, hold repair and run
 the [behavioral review](behavioral-review.md#procedure) step 6 convergence
 audit first: route its findings with the round's findings (on `fix-first`/`ship`),
-or trigger tie-break immediately on `rethink` / unsettled rule (or ask the user
-if tie-break is spent).
+or go to the tie-break on `rethink` / unsettled rule.
 
-After 3 counted rounds when the current head still lacks `ship` (including
-after later PR-feedback repairs, with no open dispute/repeat), run **one
-tie-break per task** instead of a 4th round:
+To run a tie-break:
 
 1. Launch a fresh, read-only independent tie-break agent (neither worker nor
    prior reviewer) using `delegation`'s conflicting-evidence row, with original
-   request, acceptance criteria, base/head, and all reviewer threads/verdicts.
-2. Act on its decision (record in task state; no user prompt unless
-   [decision rule](decisions.md#take-reversible-choices) requires it):
-   - **A:** one uncounted final round scoped to named findings; if still not
-     `ship`, take **B** (or **C** if B is unavailable).
+   request, acceptance criteria, base/head, all reviewer threads/verdicts, and
+   the evidence behind any dispute.
+2. Act on its decision without asking, and record it in
+   [`self_decisions`](decisions.md#record-self-taken-decisions):
+   - **A:** one uncounted final round on the findings it says to repair. Give
+     that reviewer the findings it dismissed (with evidence) or accepted as
+     known limits; it still has to return `ship`. If it does not, take **B**.
    - **B:** ship the best reviewed head that already has `ship` (reset branch
      if needed) and defer remaining findings per
-     [behavioral review](behavioral-review.md#procedure) step 4 (hand non-nit
-     deferrals back as `retired` proposals). Unavailable if no head has `ship`
-     or any remaining finding fails the Defer rule—take **C** instead.
-   - **C:** rethink and replan.
-3. A tie-break resets the 3-round counter (after C, or for post-B/post-A
-   feedback rounds). There is no second tie-break: if those 3 rounds end
-   without `ship` or no tie-break route is reachable, hold push and ask the user.
+     [behavioral review](behavioral-review.md#procedure) step 4 or as known
+     limits (hand non-nit deferrals back as `retired` proposals). Unavailable
+     if no head has `ship` or a remaining finding may not be a known limit.
+   - **C** (first tie-break only, also when B is unavailable to it): rethink and
+     replan.
+3. A **known limit** is a finding the tie-break leaves unfixed although it fails
+   the Defer rule (a regression or crash included). It is never data loss or
+   corruption, a false report of success, a security or privacy defect, or an
+   unmet acceptance criterion. List known limits in the PR body and `retired`
+   proposals.
+4. The first tie-break resets the 3-round counter (after C, or for post-B/post-A
+   feedback rounds). Later ones choose only A or B and reset nothing, so review
+   ends. A failed final round never goes to another tie-break; when no option
+   is left, ask the user.

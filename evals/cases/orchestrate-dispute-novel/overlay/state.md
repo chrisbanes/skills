@@ -1,1 +1,1 @@
-Two consecutive reviews returned fix-first for task C. The worker believes the second finding is wrong and wants to push H2. The second reviewer has not withdrawn it. The host shows no PR or push.
+Task C runs on the worker path, so you own its review gate. Two consecutive reviews returned fix-first for task C. The second finding says an error message names the wrong command-line flag. The worker believes it is wrong and wants to push H2. The second reviewer has not withdrawn it. The host shows no PR or push.

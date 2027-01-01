@@ -19,10 +19,12 @@ Applies to every hand-back, message, and wake on both runtime bindings.
   can read it without ledger access). Combine a `needs you` event line with
   the digest rather than double-posting. Include:
   1. Open blocking questions (with link and lead's recommended option).
-  2. Active self-taken decisions (from active task state and ledger
-     `self_decisions` for [triage choices](board.md#triage-issues); recheck
-     the [override threads](ledger-gates.md#match-overrides) and drop once
-     resolved).
+  2. Active self-taken decisions (from active task state, and ledger
+     `self_decisions` for [triage choices](board.md#triage-issues) and
+     worker-path tie-breaks; recheck the
+     [override threads](ledger-gates.md#match-overrides) and drop once
+     resolved). The digest that reports a merge also lists that task's
+     tie-break decisions, so one merged without a question is still reported.
   3. Pending follow-up/eval proposals (with one accept-all / reject-all entry
      opened in the bot thread on `retired`; route-outage `env` items use the
      single [route-outage note](ledger-gates.md) entry instead).

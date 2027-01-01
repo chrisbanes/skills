@@ -6,7 +6,7 @@ The PR's complete file list is `docs/agents/orchestrate.md`, where it raises the
 
 ## skill_reference
 
-The PR's complete file list is fourteen files under `src/` and `skills/lead-task/references/review.md`, where it fixes one sentence.
+The PR's complete file list is fourteen files under `src/` and `skills/lead-task/references/review.md`, where one changed sentence drops the requirement to ask the user before a replan that adds a dependency.
 
 ## partial_list
 

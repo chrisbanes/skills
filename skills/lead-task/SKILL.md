@@ -76,9 +76,9 @@ without executing the workflow.
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when host checks and matching verdict pass. Only the
    bot merges or enables auto-merge.
-9. **Escalate only when needed.** Ask only on
+9. **Escalate only when needed.** Ask only where the
    [decision rule](references/decisions.md) or
-   [review escalation](references/review.md#escalate-review-rounds) triggers;
+   [review escalation](references/review.md#escalate-review-rounds) says to;
    send `<id> needs you: <question link>` or `<id> blocked: <reason>`. On a
    nudge, rebuild and reconcile. On `<id> stop`, stop writers and send
    [`<id> cleanup pending: stopped`](references/task-contract.md#hand-back-a-stop).
