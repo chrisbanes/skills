@@ -460,6 +460,63 @@ class ValidatePlanTest(unittest.TestCase):
         self.assertEqual(0, code, data)
         self.assertTrue(data["ok"])
 
+    def test_continuation_line_fences_and_top_level_indented_fences(self):
+        prefix, coverage = VALID_FULL_CONVERSATION.split("## Acceptance coverage")
+
+        # Greptile P1: second unclosed fence on an indented continuation line ends with the item.
+        second_fence_in_item = (
+            f"{prefix}"
+            "- ```text\n"
+            "  first example\n"
+            "  ```\n\n"
+            "  ```\n"
+            "  second example\n\n"
+            f"## Acceptance coverage{coverage}"
+        )
+        code, data = run_validator(second_fence_in_item)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+        # Nested case: inner list-line fence closes, then outer continuation-line fence is unclosed.
+        nested_continuation_fence = (
+            f"{prefix}"
+            "- a\n"
+            "  - ```\n"
+            "    x\n"
+            "    ```\n\n"
+            "  ```\n"
+            "  second\n\n"
+            f"## Acceptance coverage{coverage}"
+        )
+        code, data = run_validator(nested_continuation_fence)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+        # Top-level fence indented 1-3 spaces keeps existing behavior with less-indented content.
+        top_level_indented_hides_table = (
+            f"{prefix}## Acceptance coverage\n\n"
+            "  ```markdown\n"
+            "| Acceptance criterion | Slice | Verification |\n"
+            "| --- | ---: | --- |\n"
+            "| Fake inside indented top-level fence | 1 | `pytest` |\n"
+            "  ```\n"
+        )
+        code, data = run_validator(top_level_indented_hides_table)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+        # Ordered list markers are ASCII [0-9] only (Unicode digits do not open a list-line fence).
+        unicode_digit_not_list = (
+            f"{prefix}## Acceptance coverage\n\n"
+            "\u0661. ```markdown\n"
+            "   | Acceptance criterion | Slice | Verification |\n"
+            "   | --- | ---: | --- |\n"
+            "   | Exports JSON | 2 | `pytest tests/test_cli.py` |\n"
+        )
+        code, data = run_validator(unicode_digit_not_list)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()
