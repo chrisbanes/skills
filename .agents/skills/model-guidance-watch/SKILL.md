@@ -17,36 +17,15 @@ delegate. Do not edit files, commit, push, or open PRs yourself.
 
 ## 1. Baseline
 
-Run `git fetch origin` and read each reference from origin/main
-(`git show origin/main:<path>`):
+Run `git fetch origin`, list the references
+(`git ls-tree --name-only origin/main skills/delegation/references/`) and read
+each one (`git show origin/main:<path>`). Take the providers, model IDs,
+aliases, efforts, tiers, runtime mechanics, fallbacks, and `## Model hints`
+from those files, never from memory or this skill. A new model version behind
+an existing alias does not by itself need an edit.
 
-- `skills/delegation/references/codex.md` pins full model IDs
-  (Luna/Sol/Terra/Astra) and reasoning efforts per assignment row.
-- `skills/delegation/references/claude-code.md` uses aliases
-  (haiku/sonnet/opus/fable), effort levels, and Claude Code mechanics
-  (per-call effort version floor, Agent fields). A new Claude version behind an
-  existing alias does not by itself need an edit.
-- `skills/delegation/references/antigravity.md` pins Gemini base
-  model IDs (Helium/Neon/Carbon, such as `gemini-helium`),
-  effort/`thought_level` values per assignment row, `invoke_subagent` tiers
-  (`inherit`/`flash_lite`/`flash`/`pro`), `agy`/`swarm` slugs and `--effort`
-  values, and the Carbon-unavailable fallback.
-- `skills/delegation/references/open-models.md` lists open-model names
-  (Kimi, DeepSeek, GLM, Qwen, Mistral) in preference order per assignment
-  row, with efforts, the top routine row, and default-effort warnings.
-- `skills/delegation/references/pi.md` relies on `pi-subagents` mechanics:
-  `provider/id:thinking` dispatch, thinking levels, `context`, the wait and
-  resume tools (`subagent_wait`, `subagent_resume`, and their 0.90
-  equivalents), `modelScope`, `maxThinking`, and bundled agent defaults.
-
-- `skills/delegation/references/subagent-selection.md`, under
-  `## Model hints`, lists advisory hints by exact model ID: `user` hints
-  with a date, and `provider guidance` or `sentiment` hints with their sources
-  and checked date.
-
-If a provider reference is added under
-`skills/delegation/references/`, include it and its provider's
-sources.
+Include the sources for every provider and runtime the references cover. For
+one not listed below, use its official model and release pages.
 
 ## 2. Sources
 
@@ -70,9 +49,9 @@ Official sources are sufficient on their own:
 - Antigravity: the official Antigravity docs and changelog (`invoke_subagent`
   tiers, `define_subagent`, `agy`/`swarm` model and effort options, agent
   definition locations).
-- Open models: each family's official model card or release post (Moonshot
-  Kimi, DeepSeek, Z.ai GLM, Qwen, Mistral on Hugging Face or the vendor
-  blog), including whether weights are public and image input is supported.
+- Open models: each referenced family's official model card or release post
+  (on Hugging Face or the vendor blog), including whether weights are public
+  and image input is supported.
 - Pi: the `pi-subagents` docs
   (<https://github.com/nicobailon/pi-subagents/tree/main/docs>) and changelog.
 
@@ -137,13 +116,8 @@ isolation `worktree`, role `implementation`, and title
 - **Scope:** the reference files from step 1. Grep for every old model ID,
   alias, effort, or tier being replaced across `skills/`, `evals/cases/`,
   `README.md`, and `evals/README.md`, and update them consistently, except
-  the `<old ID>` in a `carried from <old ID>` note. Eval cases
-  that name models include `delegation-*`,
-  `delegation-antigravity-*`, `delegation-pi-*`, `subagent-handoff-*`, and
-  `shepherd-large-log-helper-novel`. Do not
-  edit `evals/artifacts/`, which is historical. If
-  `skills/delegation/references/subagent-selection.md` would change,
-  edit that file directly.
+  the `<old ID>` in a `carried from <old ID>` note. Do not edit
+  `evals/artifacts/`, which is historical.
 - **Rules:** follow AGENTS.md's skill authoring checklist. No version bumps,
   no live model evaluations, and no AI attribution in commits or PRs.
 - **Validation:** `npm run lint`, `npm run evals:validate`,
@@ -160,6 +134,6 @@ Finish by posting a brief report:
 
 - Sources checked, one line each, including any that failed to load.
 - Findings by class (change-required, noted, already-handled), each with its
-  source and provider (Anthropic, OpenAI, Google, an open-model vendor, or Pi).
+  source and provider.
 - Action taken: none, a PR comment (link), or a started task (task ID or
   thread link).
