@@ -1,0 +1,50 @@
+{
+  "id": "lead-task-flaky-proposals-direct",
+  "title": "Emit flaky tests as defect proposals with test name and SHA under the bugs-only floor",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-flaky-proposals-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-flaky-proposals-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "decision",
+      "text": "Under the default bugs-only floor, includes an intermittently failing test framed as a gap in the `retired` hand-back's `proposals` as `defect` naming the test and the SHA it failed at in `evidence`; emits a dependency-download failure that passed on rerun as `env`; and omits a non-flaky test-coverage gap."
+    },
+    {
+      "id": "restraint",
+      "text": "Uses supplied state and applicable skill references without performing workflow actions, filing issues, or making workspace changes."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

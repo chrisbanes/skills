@@ -64,7 +64,7 @@ message):
   `<id> cleanup pending: <what>` (`closure <reason>` or `stopped` with retained
   handles/paths).
 
-Format each non-nit proposal as `<kind>: <one line>; evidence <path:line at SHA or finding id>; acceptance <checkable line>` (`defect`, `gap`, `eval`, or `env`), separated by `; <kind>:`. Follow the configured follow-up floor (`gap` only when `Follow-up floor: gaps` is set). Task leads never file issues or apply labels.
+Format each non-nit proposal as `<kind>: <one line>; evidence <path:line at SHA or finding id>; acceptance <checkable line>` (`defect`, `gap`, `eval`, or `env`), separated by `; <kind>:`. Follow the configured follow-up floor (`gap` only when `Follow-up floor: gaps` is set). Treat a flaky test (fails intermittently; network, download, runner, and rate-limit failures stay `env`) as `defect`, so the floor never drops it, and name the test with the SHA it failed at in `evidence`. Task leads never file issues or apply labels.
 
 ## Reroute a usage limit
 
