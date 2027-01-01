@@ -264,6 +264,361 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual(1, code)
             self.assertFalse(data["ok"])
 
+    def test_backup_refuses_symlinked_parent_without_modifying_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            outside = root / "outside"
+            outside.mkdir()
+            outside_file = outside / "secret.txt"
+            outside_file.write_text("untouched\n", encoding="utf-8")
+            _init_repo(repo)
+
+            # First backup captures a symlinked directory.
+            (repo / ".scratch").mkdir()
+            os.symlink(str(outside), repo / ".scratch/linkdir")
+            code, bak1 = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak1)
+            self.assertTrue((dest / "files/.scratch/linkdir").is_symlink())
+
+            # Replace the symlink in the checkout with a real directory and back up again.
+            (repo / ".scratch/linkdir").unlink()
+            (repo / ".scratch/linkdir").mkdir()
+            (repo / ".scratch/linkdir/secret.txt").write_text("new\n", encoding="utf-8")
+            (repo / ".scratch/linkdir/added.txt").write_text("added\n", encoding="utf-8")
+
+            code, bak2 = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(1, code, bak2)
+            self.assertFalse(bak2["ok"])
+            self.assertEqual("untouched\n", outside_file.read_text(encoding="utf-8"))
+            self.assertFalse((outside / "added.txt").exists())
+            self.assertEqual(
+                "new\n", (repo / ".scratch/linkdir/secret.txt").read_text(encoding="utf-8")
+            )
+
+    def test_backup_refuses_symlinked_file_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            outside = root / "outside"
+            outside.mkdir()
+            dest.mkdir()
+            os.symlink(str(outside), dest / "files")
+            _init_repo(repo)
+            (repo / "note.txt").write_text("hello\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(1, code, bak)
+            self.assertFalse(bak["ok"])
+            self.assertTrue((dest / "files").is_symlink())
+            self.assertFalse((outside / "note.txt").exists())
+
+    def test_backup_refuses_symlinked_manifest_and_patches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            outside = root / "outside"
+            outside.mkdir()
+            _init_repo(repo)
+            (repo / "app.txt").write_text("line1\nstaged\n", encoding="utf-8")
+            _git(repo, "add", "app.txt")
+            (repo / "app.txt").write_text("line1\nstaged\nunstaged\n", encoding="utf-8")
+
+            for target_name in ("manifest.json", "head.patch", "cached.patch"):
+                with self.subTest(target=target_name):
+                    dest = root / f"dest-{target_name}"
+                    dest.mkdir()
+                    sentinel = outside / f"sentinel-{target_name}"
+                    sentinel.write_text("keep\n", encoding="utf-8")
+                    os.symlink(str(sentinel), dest / target_name)
+
+                    code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+                    self.assertEqual(1, code, bak)
+                    self.assertFalse(bak["ok"])
+                    self.assertTrue((dest / target_name).is_symlink())
+                    self.assertEqual("keep\n", sentinel.read_text(encoding="utf-8"))
+
+    def test_restore_refuses_symlinked_parent_and_reports_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            outside = root / "outside"
+            outside.mkdir()
+            _init_repo(repo)
+
+            nested = repo / ".scratch/sub/data.txt"
+            nested.parent.mkdir(parents=True)
+            nested.write_text("saved\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            # Replace .scratch/sub with a symlink pointing outside the checkout.
+            nested.unlink()
+            nested.parent.rmdir()
+            os.symlink(str(outside), repo / ".scratch/sub")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertFalse((outside / "data.txt").exists())
+
+    def test_restore_refuses_symlinked_parent_created_by_patch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            outside = root / "outside"
+            outside.mkdir()
+            _init_repo(repo)
+
+            # Create a head.patch that introduces a tracked symlinked directory.
+            os.symlink(str(outside), repo / "linkdir")
+            _git(repo, "add", "linkdir")
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertIn("head", bak["patches"])
+
+            # Craft a backed-up file under that symlinked directory in the backup.
+            crafted = dest / "files/linkdir/escaped.txt"
+            crafted.parent.mkdir(parents=True, exist_ok=True)
+            crafted.write_text("escaped\n", encoding="utf-8")
+            manifest_path = dest / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["copied"] = ["linkdir/escaped.txt"]
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+            # Reset repo so linkdir does not exist prior to restore.
+            _git(repo, "reset", "--hard", "HEAD")
+            self.assertFalse(os.path.lexists(repo / "linkdir"))
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertFalse((outside / "escaped.txt").exists())
+
+    def test_symlinked_directory_content_still_round_trips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            outside = root / "outside"
+            outside.mkdir()
+            _init_repo(repo)
+
+            (repo / ".scratch/nested").mkdir(parents=True)
+            os.symlink(str(outside), repo / ".scratch/linkdir")
+            os.symlink("../app.txt", repo / ".scratch/nested/file-link")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+            self.assertIn(".scratch/linkdir", bak["copied"])
+            self.assertIn(".scratch/nested/file-link", bak["copied"])
+
+            (repo / ".scratch/linkdir").unlink()
+            (repo / ".scratch/nested/file-link").unlink()
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertTrue(res["ok"])
+            self.assertTrue((repo / ".scratch/linkdir").is_symlink())
+            self.assertEqual(str(outside), os.readlink(repo / ".scratch/linkdir"))
+            self.assertTrue((repo / ".scratch/nested/file-link").is_symlink())
+            self.assertEqual("../app.txt", os.readlink(repo / ".scratch/nested/file-link"))
+
+            # Second restore is idempotent.
+            code, res2 = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res2)
+            self.assertTrue(res2["ok"])
+            self.assertIn(".scratch/linkdir", res2["skipped_files"])
+            self.assertIn(".scratch/nested/file-link", res2["skipped_files"])
+
+    def test_restore_symlinked_parent_skips_identical_and_conflicts_on_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            outside = root / "outside"
+            outside.mkdir()
+            _init_repo(repo)
+
+            # Prepare tracked change + files under sub/, internal_link/, and after.txt.
+            (repo / "app.txt").write_text("line1\npatched\n", encoding="utf-8")
+            (repo / ".scratch/sub").mkdir(parents=True)
+            (repo / ".scratch/sub/identical.txt").write_text("same\n", encoding="utf-8")
+            (repo / ".scratch/sub/different.txt").write_text("backup\n", encoding="utf-8")
+            (repo / ".scratch/sub/missing.txt").write_text("new\n", encoding="utf-8")
+            (repo / ".scratch/internal_link").mkdir(parents=True)
+            (repo / ".scratch/internal_link/missing.txt").write_text("inside\n", encoding="utf-8")
+            (repo / ".scratch/after.txt").write_text("later\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            # Reset checkout and replace parent dirs with symlinks (external and in-repo).
+            _git(repo, "checkout", "--", "app.txt")
+            for p in (
+                repo / ".scratch/sub/identical.txt",
+                repo / ".scratch/sub/different.txt",
+                repo / ".scratch/sub/missing.txt",
+                repo / ".scratch/internal_link/missing.txt",
+                repo / ".scratch/after.txt",
+            ):
+                p.unlink()
+            (repo / ".scratch/sub").rmdir()
+            (repo / ".scratch/internal_link").rmdir()
+
+            (outside / "identical.txt").write_text("same\n", encoding="utf-8")
+            (outside / "different.txt").write_text("local\n", encoding="utf-8")
+            os.symlink(str(outside), repo / ".scratch/sub")
+            (repo / "real_dir").mkdir()
+            os.symlink(str(repo / "real_dir"), repo / ".scratch/internal_link")
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(1, code, res)
+            self.assertFalse(res["ok"])
+            self.assertEqual("applied", res["patches"]["head"])
+            self.assertIn(".scratch/sub/identical.txt", res["skipped_files"])
+            self.assertIn(".scratch/sub/different.txt", res["file_conflicts"])
+            self.assertIn(".scratch/sub/missing.txt", res["file_conflicts"])
+            self.assertIn(".scratch/internal_link/missing.txt", res["file_conflicts"])
+            self.assertIn(".scratch/after.txt", res["restored_files"])
+            self.assertFalse((outside / "missing.txt").exists())
+            self.assertEqual("local\n", (outside / "different.txt").read_text(encoding="utf-8"))
+            self.assertFalse((repo / "real_dir/missing.txt").exists())
+            self.assertEqual("later\n", (repo / ".scratch/after.txt").read_text(encoding="utf-8"))
+
+            # When only an identical file is restored through a symlinked parent, restore succeeds.
+            dest_ok = root / "artifacts-ok"
+            manifest = json.loads((dest / "manifest.json").read_text(encoding="utf-8"))
+            manifest["copied"] = [".scratch/sub/identical.txt"]
+            manifest["patches"] = {}
+            (dest_ok / "files/.scratch/sub").mkdir(parents=True)
+            (dest_ok / "files/.scratch/sub/identical.txt").write_text("same\n", encoding="utf-8")
+            (dest_ok / "manifest.json").write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            code, res_ok = _run_script("restore", "--repo", str(repo), "--src", str(dest_ok))
+            self.assertEqual(0, code, res_ok)
+            self.assertTrue(res_ok["ok"])
+            self.assertIn(".scratch/sub/identical.txt", res_ok["skipped_files"])
+
+    def test_backup_normalizes_in_repo_symlinked_parent_for_restore(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+
+            (repo / ".gitignore").write_text(".scratch/\n*.ign\n", encoding="utf-8")
+            (repo / "docs/reports").mkdir(parents=True)
+            (repo / "docs/reports/.keep").write_text("", encoding="utf-8")
+            os.symlink("docs/reports", repo / "reports")
+            _git(repo, "add", ".gitignore", "docs/reports/.keep", "reports")
+            _git(repo, "commit", "-q", "-m", "add tracked symlinked dir")
+
+            (repo / "docs/reports/r.ign").write_text("report data\n", encoding="utf-8")
+            os.symlink("../../app.txt", repo / "docs/reports/link.ign")
+
+            code, bak = _run_script(
+                "backup",
+                "--repo",
+                str(repo),
+                "--dest",
+                str(dest),
+                "--path",
+                "reports/r.ign",
+                "--path",
+                "reports/link.ign",
+                "--no-untracked",
+            )
+            self.assertEqual(0, code, bak)
+            self.assertIn("docs/reports/r.ign", bak["copied"])
+            self.assertIn("docs/reports/link.ign", bak["copied"])
+
+            (repo / "docs/reports/r.ign").unlink()
+            (repo / "docs/reports/link.ign").unlink()
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertTrue(res["ok"])
+            self.assertEqual("report data\n", (repo / "reports/r.ign").read_text(encoding="utf-8"))
+            self.assertTrue((repo / "docs/reports/link.ign").is_symlink())
+            self.assertEqual("../../app.txt", os.readlink(repo / "docs/reports/link.ign"))
+
+    def test_backup_accepts_dot_and_dot_slash_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            _init_repo(repo)
+            (repo / ".scratch").mkdir()
+            (repo / ".scratch/a.txt").write_text("hi\n", encoding="utf-8")
+
+            for rel_arg in (".", "./"):
+                with self.subTest(path=rel_arg):
+                    dest = root / f"dest-{len(rel_arg)}"
+                    code, bak = _run_script(
+                        "backup",
+                        "--repo",
+                        str(repo),
+                        "--dest",
+                        str(dest),
+                        "--path",
+                        rel_arg,
+                        "--no-untracked",
+                    )
+                    self.assertEqual(0, code, bak)
+                    self.assertTrue(bak["ok"])
+                    self.assertIn(".scratch/a.txt", bak["copied"])
+
+    def test_restore_reads_from_symlinked_file_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            external_store = root / "external_store"
+            _init_repo(repo)
+            (repo / "notes.md").write_text("from symlinked store\n", encoding="utf-8")
+
+            code, bak = _run_script("backup", "--repo", str(repo), "--dest", str(dest))
+            self.assertEqual(0, code, bak)
+
+            (dest / "files").rename(external_store)
+            os.symlink(str(external_store), dest / "files")
+            (repo / "notes.md").unlink()
+
+            code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
+            self.assertEqual(0, code, res)
+            self.assertTrue(res["ok"])
+            self.assertEqual(
+                "from symlinked store\n", (repo / "notes.md").read_text(encoding="utf-8")
+            )
+
+    def test_backup_skips_path_under_symlink_loop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            os.symlink("lnk", repo / "lnk")
+
+            code, bak = _run_script(
+                "backup",
+                "--repo",
+                str(repo),
+                "--dest",
+                str(dest),
+                "--path",
+                "lnk/x",
+                "--no-untracked",
+            )
+            self.assertEqual(0, code, bak)
+            self.assertTrue(bak["ok"])
+            self.assertEqual([], bak["copied"])
+
 
 if __name__ == "__main__":
     unittest.main()
