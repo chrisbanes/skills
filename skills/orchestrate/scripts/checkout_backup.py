@@ -54,14 +54,55 @@ def _head_sha(repo: Path) -> str:
 
 def _validate_relative(rel_str: str) -> Path:
     rel = Path(rel_str)
-    if rel.is_absolute() or ".." in rel.parts or not rel_str:
+    if rel.is_absolute() or ".." in rel.parts or not rel.parts:
         raise ValueError(f"path must be checkout-relative: {rel_str}")
     return rel
 
 
-def _copy_entry(src_root: Path, dst_root: Path, rel: Path) -> str:
+def _ensure_contained_path(
+    root: Path,
+    rel: Path,
+    *,
+    allow_leaf_symlink: bool = False,
+) -> Path:
+    if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+        raise ValueError(f"path must be relative to root: {rel}")
+    resolved_root = root.resolve()
+    current = resolved_root
+    for part in rel.parts[:-1]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"refusing to traverse symlinked parent: {current}")
+    target = current / rel.parts[-1]
+    if not allow_leaf_symlink and target.is_symlink():
+        raise ValueError(f"refusing to write through symlink: {target}")
+    resolved_parent = target.parent.resolve()
+    if resolved_parent != resolved_root and resolved_root not in resolved_parent.parents:
+        raise ValueError(f"path escapes root {resolved_root}: {target}")
+    return target
+
+
+def _write_bytes_contained(root: Path, rel: Path, data: bytes) -> Path:
+    target = _ensure_contained_path(root, rel, allow_leaf_symlink=False)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(target, flags, 0o666)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(data)
+    return target
+
+
+def _copy_entry(
+    src_root: Path,
+    dst_root: Path,
+    rel: Path,
+    *,
+    containment_root: Optional[Path] = None,
+) -> str:
+    root = containment_root or dst_root
+    rel_from_root = (dst_root / rel).relative_to(root)
+    dst = _ensure_contained_path(root, rel_from_root, allow_leaf_symlink=True)
     src = src_root / rel
-    dst = dst_root / rel
     dst.parent.mkdir(parents=True, exist_ok=True)
     if os.path.lexists(dst):
         dst.unlink()
@@ -92,7 +133,10 @@ def backup(
         raise ValueError("backup destination must be outside the checkout")
 
     head = _head_sha(repo)
-    files_root = dest / FILES_SUBDIR
+    files_root = _ensure_contained_path(dest, Path(FILES_SUBDIR), allow_leaf_symlink=False)
+    _ensure_contained_path(dest, Path("manifest.json"), allow_leaf_symlink=False)
+    _ensure_contained_path(dest, Path("head.patch"), allow_leaf_symlink=False)
+    _ensure_contained_path(dest, Path("cached.patch"), allow_leaf_symlink=False)
     copied: List[str] = []
     seen = set()
 
@@ -105,7 +149,7 @@ def backup(
             key = rel.as_posix()
             if key not in seen:
                 seen.add(key)
-                copied.append(_copy_entry(repo, files_root, rel))
+                copied.append(_copy_entry(repo, files_root, rel, containment_root=dest))
         elif target.is_dir():
             for root_dir, dirnames, filenames in os.walk(target, followlinks=False):
                 dirnames.sort()
@@ -120,7 +164,9 @@ def backup(
                         key = drel.as_posix()
                         if key not in seen:
                             seen.add(key)
-                            copied.append(_copy_entry(repo, files_root, drel))
+                            copied.append(
+                                _copy_entry(repo, files_root, drel, containment_root=dest)
+                            )
                     else:
                         kept_dirs.append(dname)
                 dirnames[:] = kept_dirs
@@ -130,7 +176,9 @@ def backup(
                     key = frel.as_posix()
                     if key not in seen:
                         seen.add(key)
-                        copied.append(_copy_entry(repo, files_root, frel))
+                        copied.append(
+                            _copy_entry(repo, files_root, frel, containment_root=dest)
+                        )
 
     for root_name in DEFAULT_SCRATCH_ROOTS:
         copy_target(root_name)
@@ -160,9 +208,7 @@ def backup(
     ):
         patch_bytes = _git(repo, *diff_args).stdout
         if patch_bytes:
-            dest.mkdir(parents=True, exist_ok=True)
-            patch_path = dest / f"{name}.patch"
-            patch_path.write_bytes(patch_bytes)
+            patch_path = _write_bytes_contained(dest, Path(f"{name}.patch"), patch_bytes)
             patches[name] = patch_path.as_posix()
 
     manifest = {
@@ -174,9 +220,10 @@ def backup(
         "copied": copied,
         "patches": patches,
     }
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    _write_bytes_contained(
+        dest,
+        Path("manifest.json"),
+        (json.dumps(manifest, indent=2) + "\n").encode("utf-8"),
     )
     return manifest
 
@@ -247,7 +294,10 @@ def restore(
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     files_subdir = manifest.get("files_dir")
-    files_root = (src / files_subdir) if files_subdir else src
+    if files_subdir:
+        files_root = _ensure_contained_path(src, _validate_relative(files_subdir))
+    else:
+        files_root = src
 
     current_head = _head_sha(repo)
     target_head = expected_head or manifest.get("head")
@@ -317,7 +367,7 @@ def restore(
     for rel_str in copied_list:
         rel = _validate_relative(rel_str)
         file_src = files_root / rel
-        file_dst = repo / rel
+        file_dst = _ensure_contained_path(repo, rel, allow_leaf_symlink=True)
         if os.path.lexists(file_dst):
             if _entries_identical(file_src, file_dst):
                 skipped_files.append(rel.as_posix())
