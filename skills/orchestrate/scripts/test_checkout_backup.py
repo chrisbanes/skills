@@ -480,16 +480,17 @@ class CheckoutBackupTest(unittest.TestCase):
             code, res = _run_script("restore", "--repo", str(repo), "--src", str(dest))
             self.assertEqual(1, code, res)
             self.assertFalse(res["ok"])
-            self.assertEqual("applied", res["patches"]["head"])
+            self.assertTrue(res["patches"]["head"].startswith("conflict:"))
+            self.assertEqual("line1\n", (repo / "app.txt").read_text(encoding="utf-8"))
             self.assertIn(".scratch/sub/identical.txt", res["skipped_files"])
             self.assertIn(".scratch/sub/different.txt", res["file_conflicts"])
             self.assertIn(".scratch/sub/missing.txt", res["file_conflicts"])
             self.assertIn(".scratch/internal_link/missing.txt", res["file_conflicts"])
-            self.assertIn(".scratch/after.txt", res["restored_files"])
+            self.assertEqual([], res["restored_files"])
             self.assertFalse((outside / "missing.txt").exists())
             self.assertEqual("local\n", (outside / "different.txt").read_text(encoding="utf-8"))
             self.assertFalse((repo / "real_dir/missing.txt").exists())
-            self.assertEqual("later\n", (repo / ".scratch/after.txt").read_text(encoding="utf-8"))
+            self.assertFalse((repo / ".scratch/after.txt").exists())
 
             # When only an identical file is restored through a symlinked parent, restore succeeds.
             dest_ok = root / "artifacts-ok"
@@ -618,6 +619,450 @@ class CheckoutBackupTest(unittest.TestCase):
             self.assertEqual(0, code, bak)
             self.assertTrue(bak["ok"])
             self.assertEqual([], bak["copied"])
+
+
+def _snapshot(repo: Path) -> dict[str, object]:
+    """Git state plus every file on disk outside the top-level .git."""
+    files = {}
+    for root, dirs, names in os.walk(repo):
+        if Path(root) == repo:
+            dirs[:] = [name for name in dirs if name != ".git"]
+            names = [name for name in names if name != ".git"]
+        for name in [*names, *dirs]:
+            path = Path(root) / name
+            rel = path.relative_to(repo).as_posix()
+            if path.is_symlink():
+                files[rel] = ("link", os.readlink(path))
+            elif path.is_dir():
+                files[rel] = ("dir",)
+            elif ".git" not in path.relative_to(repo).parts:
+                files[rel] = (path.stat().st_mode & 0o100, path.read_bytes())
+    return {**_git_state(repo), "stage": _git(repo, "ls-files", "--stage"), "files": files}
+
+
+def _git_state(repo: Path) -> dict[str, object]:
+    return {
+        "status": _git(repo, "status", "--porcelain"),
+        "cached": _git(repo, "diff", "--binary", "--cached"),
+        "head": _git(repo, "diff", "--binary", "HEAD"),
+    }
+
+
+class ExactStateTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.repo = self.root / "repo"
+        self.dest = self.root / "artifacts"
+        _init_repo(self.repo)
+
+    def write(self, rel: str, text: str, repo: Path | None = None) -> Path:
+        path = (repo or self.repo) / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def commit(self, **files: str) -> None:
+        for rel, text in files.items():
+            self.write(rel, text)
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-q", "-m", "setup")
+
+    def add_submodule(self) -> tuple[str, str]:
+        """Commit a submodule at `sub`; return its pinned and newer commits."""
+        lib = self.root / "lib"
+        _init_repo(lib)
+        _git(self.repo, "-c", "protocol.file.allow=always", "submodule", "add", "-q", str(lib), "sub")
+        self.commit()
+        sub = self.repo / "sub"
+        old = _git(sub, "rev-parse", "HEAD")
+        _git(sub, "-c", "user.name=T", "-c", "user.email=t@example.com",
+             "commit", "-q", "--allow-empty", "-m", "newer")
+        new = _git(sub, "rev-parse", "HEAD")
+        _git(sub, "checkout", "-q", old)
+        return old, new
+
+    def backup(self, *args: str) -> dict:
+        code, data = _run_script(
+            "backup", "--repo", str(self.repo), "--dest", str(self.dest), *args
+        )
+        self.assertEqual(0, code, data)
+        return data
+
+    def assert_backup_refused(self, message: str) -> None:
+        code, data = _run_script("backup", "--repo", str(self.repo), "--dest", str(self.dest))
+        self.assertEqual(1, code, data)
+        self.assertIn(message, data["error"])
+        self.assertEqual(["manifest.json"], os.listdir(self.dest))
+        self.assertFalse(json.loads((self.dest / "manifest.json").read_text())["ok"])
+
+    def restore(self, repo: Path) -> tuple[int, dict]:
+        return _run_script("restore", "--repo", str(repo), "--src", str(self.dest))
+
+    def assert_restores(self, repo: Path, state: dict[str, object]) -> None:
+        code, data = self.restore(repo)
+        self.assertEqual(0, code, data)
+        self.assertEqual(state, _git_state(repo))
+        applied = _snapshot(repo)
+        code, data = self.restore(repo)
+        self.assertEqual(0, code, data)
+        self.assertEqual({"already_applied"}, set(data["patches"].values()))
+        self.assertEqual(applied, _snapshot(repo))
+
+    def assert_refused(self, repo: Path) -> dict:
+        before = _snapshot(repo)
+        code, data = self.restore(repo)
+        self.assertEqual(1, code, data)
+        self.assertFalse(data["ok"])
+        self.assertEqual([], data.get("restored_files", []))
+        self.assertEqual(before, _snapshot(repo))
+        return data
+
+    def fresh(self) -> Path:
+        path = self.root / f"fresh-{len(list(self.root.iterdir()))}"
+        _git(self.repo, "worktree", "add", "-q", "--detach", str(path), "HEAD")
+        return path
+
+    def round_trip(self, *args: str) -> dict:
+        """Back up, then restore into the reset checkout and into a fresh worktree."""
+        state = _git_state(self.repo)
+        data = self.backup(*args)
+        fresh = self.fresh()
+        self.assert_restores(fresh, state)
+        _git(self.repo, "reset", "-q", "--hard")
+        _git(self.repo, "clean", "-qfd")
+        self.assert_restores(self.repo, state)
+        return data
+
+    # Backup captures or refuses.
+
+    def test_backup_refuses_unmerged_index(self):
+        _git(self.repo, "checkout", "-q", "-b", "other")
+        self.commit(**{"app.txt": "other\n"})
+        _git(self.repo, "checkout", "-q", "main")
+        self.commit(**{"app.txt": "main\n"})
+        with self.assertRaises(subprocess.CalledProcessError):
+            _git(self.repo, "merge", "other")
+        self.assert_backup_refused("unmerged")
+
+    def test_backup_refuses_unstaged_submodule_changes(self):
+        old, new = self.add_submodule()
+        sub = self.repo / "sub"
+        # Config that hides the change must not hide it from the backup.
+        _git(self.repo, "config", "submodule.sub.ignore", "all")
+        _git(self.repo, "config", "status.showUntrackedFiles", "no")
+        with self.subTest("pointer"):
+            _git(sub, "checkout", "-q", new)
+            self.assert_backup_refused("submodule changes: sub")
+            _git(sub, "checkout", "-q", old)
+        with self.subTest("untracked"):
+            (sub / "junk").write_text("x")
+            self.assert_backup_refused("submodule changes: sub")
+            (sub / "junk").unlink()
+        with self.subTest("dirty"):
+            (sub / "app.txt").write_text("dirty\n")
+            self.assert_backup_refused("submodule changes: sub")
+
+    def test_backup_refuses_intent_to_add_without_a_file(self):
+        path = self.write("new.txt", "x\n")
+        _git(self.repo, "add", "-N", "new.txt")
+        path.unlink()
+        self.assert_backup_refused("intent-to-add")
+
+    def test_restore_refuses_destination_of_failed_backup(self):
+        self.write("app.txt", "staged\n")
+        _git(self.repo, "add", "app.txt")
+        self.write("note.txt", "note\n")
+        for kind in ("partway", "refusal"):
+            with self.subTest(kind):
+                self.backup()
+                missing = self.write("new.txt", "x\n")
+                if kind == "partway":
+                    # The copy of zdir/f fails after the other files were copied.
+                    self.write("zdir/f", "x\n")
+                    blocker = self.dest / "files/zdir"
+                    blocker.write_text("in the way\n")
+                else:
+                    _git(self.repo, "add", "-N", "new.txt")
+                    missing.unlink()
+                code, data = _run_script(
+                    "backup", "--repo", str(self.repo), "--dest", str(self.dest)
+                )
+                self.assertEqual(1, code, data)
+                self.assertIn("did not complete", self.assert_refused(self.fresh())["error"])
+                if kind == "partway":
+                    blocker.unlink()
+                    (self.repo / "zdir/f").unlink()
+                    missing.unlink()
+                self.assertTrue((self.dest / "files/note.txt").exists())
+
+    # Restore is exact.
+
+    def test_staged_unstaged_and_deleted_states_round_trip(self):
+        self.commit(**{"gone.txt": "g\n", "both.txt": "1\n", "link": "file\n", "dir/f": "f\n"})
+        self.write("both.txt", "2\n")
+        self.write("added.txt", "a\n")
+        self.write("added-then-deleted.txt", "a\n")
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "rm", "-q", "gone.txt")
+        self.write("both.txt", "3\n")
+        (self.repo / "added-then-deleted.txt").unlink()
+        (self.repo / "link").unlink()
+        os.symlink("app.txt", self.repo / "link")
+        (self.repo / "dir/f").unlink()
+        (self.repo / "dir").rmdir()
+        self.write("dir", "untracked file where a directory was\n")
+        self.round_trip()
+
+    def test_unstaged_only_and_staged_only_round_trip(self):
+        for stage in (False, True):
+            with self.subTest(stage=stage):
+                self.write("app.txt", f"edited {stage}\n")
+                if stage:
+                    _git(self.repo, "add", "app.txt")
+                    self.write("app.txt", "line1\n")
+                self.round_trip()
+                _git(self.repo, "reset", "-q", "--hard")
+
+    def test_index_removed_file_survives_restore(self):
+        for ignored in (True, False):
+            with self.subTest(ignored=ignored):
+                name = "kept.ign" if ignored else "kept.txt"
+                self.commit(**{name: "old\n", ".gitignore": ".scratch/\n"})
+                self.commit(**{".gitignore": ".scratch/\n*.ign\n"})
+                _git(self.repo, "rm", "-q", "--cached", name)
+                self.write(name, "edited after removal\n")
+                data = self.round_trip()
+                self.assertIn(name, data["copied"])
+                self.assertEqual("edited after removal\n", (self.repo / name).read_text())
+                _git(self.repo, "reset", "-q", "--hard")
+
+    def test_mode_and_content_changes_on_awkward_names_round_trip(self):
+        names = ("caf\u00e9.sh", "x b/y.sh", 'quo"te\n.sh')
+        self.commit(**{name: "1\n" for name in names})
+        for content in (False, True):
+            for stage in (False, True):
+                with self.subTest(content=content, stage=stage):
+                    for name in names:
+                        os.chmod(self.repo / name, 0o755)
+                        if content:
+                            self.write(name, "2\n")
+                    if stage:
+                        _git(self.repo, "add", "-A")
+                    self.round_trip()
+                    for name in names:
+                        self.assertTrue(os.access(self.repo / name, os.X_OK))
+                    _git(self.repo, "reset", "-q", "--hard")
+
+    def test_case_only_rename_round_trips(self):
+        self.commit(**{"Dir/Name.txt": "n\n"})
+        _git(self.repo, "mv", "Dir/Name.txt", "Dir/name.txt")
+        data = self.round_trip()
+        self.assertEqual([], data["copied"])
+        self.assertEqual(["name.txt"], os.listdir(self.repo / "Dir"))
+
+    def test_intent_to_add_round_trips(self):
+        self.commit(**{"d/f": "tracked\n", "readd.txt": "1\n", ".gitignore": "*.ign\n"})
+        _git(self.repo, "rm", "-rq", "d")
+        _git(self.repo, "rm", "-q", "--cached", "readd.txt")
+        names = ("d", "readd.txt", "new.ign", "empty", "[a]*.txt")
+        self.write("d", "file replacing a directory\n")
+        self.write("new.ign", "ignored\n")
+        self.write("empty", "")
+        self.write("[a]*.txt", "glob\n")
+        self.write("a.txt", "untracked, matches the glob\n")
+        for name in names:
+            _git(self.repo, "--literal-pathspecs", "add", "-N", "-f", name)
+        self.round_trip()
+
+    def test_hostile_git_config_round_trips(self):
+        self.commit(**{"long.txt": "".join(f"{n}\n" for n in range(40))})
+        for key, value in {
+            "diff.context": "0",
+            "diff.noprefix": "true",
+            "diff.renames": "copies",
+            "diff.submodule": "log",
+            "apply.whitespace": "fix",
+            "core.quotePath": "false",
+        }.items():
+            _git(self.repo, "config", key, value)
+        self.write("long.txt", "".join(f"{n}  \n" if n == 20 else f"{n}\n" for n in range(40)))
+        _git(self.repo, "mv", "app.txt", "moved.txt")
+        self.round_trip()
+
+    def test_copied_tracked_file_matches_patched_content(self):
+        self.write("app.txt", "edited\n")
+        data = self.round_trip("--path", "app.txt")
+        self.assertIn("app.txt", data["copied"])
+
+    def test_backup_from_before_this_change_restores(self):
+        self.write("app.txt", "edited\n")
+        _git(self.repo, "mv", "app.txt", "moved.txt")
+        self.write("ita.txt", "i\n")
+        _git(self.repo, "add", "-N", "ita.txt")
+        state = _git_state(self.repo)
+        self.backup()
+        # Earlier versions wrote renames and abbreviated object ids.
+        for name, arg in (("head", "HEAD"), ("cached", "--cached")):
+            patch = _git(self.repo, "diff", "--binary", "-M", arg) + "\n"
+            (self.dest / f"{name}.patch").write_text(patch)
+        self.assert_restores(self.fresh(), state)
+
+    # Submodules.
+
+    def test_submodule_changes_restore_into_fresh_worktree(self):
+        _, new = self.add_submodule()
+        sub = self.repo / "sub"
+
+        def bump():
+            _git(sub, "checkout", "-q", new)
+            _git(self.repo, "add", "sub")
+
+        def remove():
+            _git(self.repo, "rm", "-qf", "sub")
+
+        def replace_with_file():
+            remove()
+            self.write("sub", "file\n")
+            _git(self.repo, "add", "sub")
+
+        def replace_with_directory():
+            remove()
+            self.write("sub/f", "file\n")
+            _git(self.repo, "add", "sub/f")
+
+        for change in (bump, remove, replace_with_file, replace_with_directory):
+            with self.subTest(change.__name__):
+                change()
+                state = _git_state(self.repo)
+                self.backup()
+                self.assert_restores(self.fresh(), state)
+                _git(self.repo, "reset", "-q", "--hard")
+                _git(self.repo, "submodule", "update", "-q", "--init", "--force")
+
+    def test_populated_submodule_that_cannot_match_is_refused(self):
+        old, new = self.add_submodule()
+        sub = self.repo / "sub"
+        _git(sub, "checkout", "-q", new)
+        _git(self.repo, "add", "sub")
+        self.backup()
+        _git(self.repo, "reset", "-q", "--hard")
+        _git(sub, "checkout", "-q", old)
+        self.assertEqual(["sub"], self.assert_refused(self.repo)["file_conflicts"])
+
+        _git(self.repo, "rm", "-q", "sub")
+        self.backup()
+        _git(self.repo, "reset", "-q", "--hard")
+        _git(self.repo, "submodule", "update", "-q", "--init")
+        self.assertEqual(["sub"], self.assert_refused(self.repo)["file_conflicts"])
+
+    def test_submodule_removed_from_index_but_kept_restores(self):
+        self.add_submodule()
+        _git(self.repo, "rm", "-q", "--cached", "sub")
+        state = _git_state(self.repo)
+        self.backup()
+        _git(self.repo, "reset", "-q")
+        self.assert_restores(self.repo, state)
+        self.assert_restores(self.fresh(), state)
+
+    # A refused restore changes nothing.
+
+    def staged_and_unstaged_backup(self) -> None:
+        self.write("app.txt", "staged\n")
+        _git(self.repo, "add", "app.txt")
+        self.write("app.txt", "unstaged\n")
+        self.write("note.txt", "note\n")
+        self.backup()
+
+    def test_other_tracked_changes_are_refused(self):
+        self.commit(**{"other.txt": "o\n"})
+        self.staged_and_unstaged_backup()
+        for edit in ("app.txt", "other.txt"):
+            for stage in (False, True):
+                with self.subTest(edit=edit, stage=stage):
+                    fresh = self.fresh()
+                    self.write(edit, "local\n", fresh)
+                    if stage:
+                        _git(fresh, "add", edit)
+                    data = self.assert_refused(fresh)
+                    self.assertTrue(data["patches"]["cached"].startswith("conflict:"))
+
+    def test_bad_worktree_patch_leaves_staged_patch_unapplied(self):
+        self.staged_and_unstaged_backup()
+        patch = self.dest / "head.patch"
+        patch.write_text(patch.read_text().replace("-line1", "-other"))
+        data = self.assert_refused(self.fresh())
+        self.assertTrue(data["patches"]["head"].startswith("conflict:"))
+
+    def test_expected_head_cannot_override_recorded_head(self):
+        self.staged_and_unstaged_backup()
+        fresh = self.fresh()
+        _git(fresh, "commit", "-q", "--allow-empty", "-m", "next")
+        head = _git(fresh, "rev-parse", "HEAD")
+        before = _snapshot(fresh)
+        code, data = _run_script(
+            "restore", "--repo", str(fresh), "--src", str(self.dest), "--expected-head", head
+        )
+        self.assertEqual(1, code, data)
+        self.assertEqual(before, _snapshot(fresh))
+
+    def test_obstructions_are_refused(self):
+        self.commit(**{".gitignore": "*.ign\n", "d/f": "f\n", "blob": "b\n"})
+        self.write("new.ign", "backup\n")
+        self.write("deep/er/new.txt", "backup\n")
+        _git(self.repo, "rm", "-rq", "d", "blob")
+        self.write("d", "file\n")
+        self.write("blob/inner", "x\n")
+        _git(self.repo, "add", "-f", "new.ign", "deep", "d", "blob")
+        self.write("note.txt", "note\n")
+        self.backup()
+        outside = self.root / "outside"
+        outside.mkdir()
+
+        def symlink(rel):
+            return lambda repo: os.symlink(str(outside), repo / rel)
+
+        cases = {
+            "ignored file": (lambda r: self.write("new.ign", "local\n", r), "new.ign"),
+            "directory": (lambda r: self.write("new.ign/x", "local\n", r), "new.ign"),
+            "symlink": (symlink("new.ign"), "new.ign"),
+            "parent file": (lambda r: self.write("deep", "local\n", r), "deep/er/new.txt"),
+            "parent symlink": (symlink("deep"), "deep/er/new.txt"),
+            "ignored in replaced directory": (lambda r: self.write("d/x.ign", "l\n", r), "d"),
+            "copied file": (lambda r: self.write("note.txt", "local\n", r), "note.txt"),
+            "copied file directory": (lambda r: self.write("note.txt/x", "l\n", r), "note.txt"),
+        }
+        for name, (obstruct, path) in cases.items():
+            with self.subTest(name):
+                fresh = self.fresh()
+                obstruct(fresh)
+                self.assertEqual([path], self.assert_refused(fresh)["file_conflicts"])
+                self.assertEqual([], os.listdir(outside))
+
+        with self.subTest("empty directories do not conflict"):
+            fresh = self.fresh()
+            (fresh / "note.txt/a/b").mkdir(parents=True)
+            (fresh / "d/a/b").mkdir(parents=True)
+            self.assert_restores(fresh, _git_state(self.repo))
+
+    def test_copied_file_differing_only_in_executable_bit_conflicts(self):
+        path = self.write("tool.sh", "x\n")
+        os.chmod(path, 0o755)
+        self.backup()
+        os.chmod(path, 0o644)
+        self.assertEqual(["tool.sh"], self.assert_refused(self.repo)["file_conflicts"])
+
+    def test_untracked_only_backup_restores_over_other_work(self):
+        self.write("note.txt", "note\n")
+        self.backup()
+        (self.repo / "note.txt").unlink()
+        self.commit(**{"next.txt": "n\n"})
+        self.write("app.txt", "local edit\n")
+        code, data = self.restore(self.repo)
+        self.assertEqual(0, code, data)
+        self.assertEqual("note\n", (self.repo / "note.txt").read_text())
+        self.assertEqual("local edit\n", (self.repo / "app.txt").read_text())
 
 
 if __name__ == "__main__":
