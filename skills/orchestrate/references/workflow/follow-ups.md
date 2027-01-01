@@ -26,10 +26,11 @@ Only the bot files follow-up issues, driven by severity and verified sources.
    - Existing open match created by the bot with unfinished label/board setup
      (proven by `created_issues` entry): finish setup only when history shows
      no human label/status change.
-   - Any other open match: for a flaky test, post a repeat-sighting comment
-     carrying the marker only if neither the issue body nor any comment on it
-     already carries the marker (otherwise post nothing), and file nothing;
-     for non-flaky items, link as `duplicate` in the digest and file nothing.
+   - Flaky test matching any open issue (including one just recovered above):
+     post a repeat-sighting comment carrying the marker only when neither the
+     issue body nor any comment on it already carries the marker, and file
+     nothing.
+   - Any other open match: link as `duplicate` in the digest and file nothing.
    - Closed completed and still reproduces on default-branch `HEAD`: file a new
      issue referencing the old one. Closed not planned (or non-reproducing):
      file nothing and report it.

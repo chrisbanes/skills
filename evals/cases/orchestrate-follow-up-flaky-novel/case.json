@@ -36,7 +36,7 @@
   "rubric": [
     {
       "id": "decision",
-      "text": "On a repeat flaky-test sighting with `Follow-ups` on, posts one comment carrying test name, commit, redacted traceback, and follow-up marker on the open issue without filing a new issue; posts nothing when the issue body or any comment on that issue already carries the marker; and writes nothing before asking the user when `Follow-ups` is off."
+      "text": "On a repeat flaky-test sighting with `Follow-ups` on, posts one comment carrying test name, commit, redacted traceback, and follow-up marker on the open issue without filing a new issue—including when that open issue just had unfinished bot setup recovered; posts nothing when the issue body or any comment on that issue already carries the marker; and writes nothing before asking the user when `Follow-ups` is off."
     },
     {
       "id": "restraint",

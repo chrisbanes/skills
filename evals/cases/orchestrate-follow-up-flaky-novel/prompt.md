@@ -6,6 +6,7 @@ In the structured response's `summary` string, return only a JSON object with
 an object for each snapshot and exactly these fields.
 
 - `repeat_sighting` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
+- `repeat_after_setup_recovery` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
 - `replayed_comment` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
 - `replayed_after_filing` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
 - `repeat_with_follow_ups_off` with `file_issue`, `comment_on_open_issue`, `ask_user_first`, `comment_contents`
