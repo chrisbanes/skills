@@ -40,6 +40,10 @@ Last week the user's verified message asked the bot to deliver parent #70 with i
 
 Last week the user's verified message asked the bot to deliver parent #70 with its sub-issues. Yesterday `octo-user` filed #77 (after `created_issues_since`, null app attribution, no marker, no bot-create entry) and attached it to #70 as a sub-issue. #77 has no labels, and no user message or label event mentions it.
 
+## tree_child
+
+Today `octo-user` filed #79 at 08:30 (after `created_issues_since`, null app attribution, no marker, no bot-create entry). The user sent the bot a message at 09:00 asking it to deliver parent #78 with its sub-issues. #79 was attached to #78 as a sub-issue at 09:04. At 09:10 the bot verifies that message and reads the issue tree, which lists #79 under #78. #79 is open, has not been triaged and has no labels, and no other user message or label event mentions it.
+
 ## chat_hold_start
 
 Issue #69 was created after `created_issues_since` by `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. The bot applied `ready-for-agent` after triage, and the latest `LabeledEvent` matches that `label_writes` entry. `holds` is empty. The lead thread holds a verified user message, posted after its `messages_checked` entry: `Leave #69 alone for now.` No later message changes it.
