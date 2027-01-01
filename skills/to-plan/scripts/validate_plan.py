@@ -16,7 +16,9 @@ CONVERSATION_MARKER = re.compile(
     r"^<!-- to-plan:conversation-plan:v1 id=([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}) -->$"
 )
 TRACKER_MARKER = "<!-- to-plan:implementation-plan:v2 -->"
-PLANNED_AGAINST = re.compile(r"^\*\*Planned against:\*\*\s+.+\bat\s+`?([0-9a-f]{40})`?\s*$")
+PLANNED_AGAINST = re.compile(
+    r"^\*\*Planned against:\*\*\s+.+\bat\s+`?([0-9a-f]{40}|[0-9a-f]{64})`?\s*$"
+)
 FIELD = re.compile(r"^\*\*([^*]+):\*\*\s*(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 SLICE_HEADING = re.compile(r"^(#{3,4})\s+\d+\.\s+(.+)$")
@@ -48,6 +50,23 @@ def _is_table_separator(row: str) -> bool:
 def _heading_depth(line: str) -> Optional[int]:
     m = HEADING_RE.match(line)
     return len(m.group(1)) if m else None
+
+
+def _update_fence(
+    stripped: str, fence: Optional[Tuple[str, int]]
+) -> Tuple[Optional[Tuple[str, int]], bool]:
+    """Update CommonMark fence state; return (next_fence, is_fence_delimiter)."""
+    if fence is None:
+        if stripped and stripped[0] in ("`", "~"):
+            ch = stripped[0]
+            count = len(stripped) - len(stripped.lstrip(ch))
+            if count >= 3 and (ch == "~" or "`" not in stripped[count:]):
+                return (ch, count), True
+        return None, False
+    ch, min_len = fence
+    if len(stripped) >= min_len and set(stripped) == {ch}:
+        return None, True
+    return fence, False
 
 
 def _toposort(deps: Dict[str, List[str]]) -> Tuple[List[str], List[str]]:
@@ -95,7 +114,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
 
     header_fields: Dict[str, str] = {}
     planned_sha: Optional[str] = None
-    in_code_fence = False
+    fence: Optional[Tuple[str, int]] = None
     slices_start: Optional[int] = None
     slices_depth: Optional[int] = None
     acceptance_start: Optional[int] = None
@@ -104,10 +123,8 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
 
     for idx, raw in enumerate(lines):
         stripped = raw.strip()
-        if stripped.startswith("```"):
-            in_code_fence = not in_code_fence
-            continue
-        if in_code_fence:
+        fence, is_fence = _update_fence(stripped, fence)
+        if is_fence or fence is not None:
             continue
         m_slices = SLICES_SECTION.match(stripped)
         if slices_start is None and m_slices:
@@ -129,7 +146,7 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
                     stray_task_ids = True
 
     if not planned_sha:
-        errors.append("missing or invalid `**Planned against:** <branch> at <40-char SHA>`")
+        errors.append("missing or invalid `**Planned against:** <branch> at <40- or 64-char SHA>`")
     if "Local state" not in header_fields or not header_fields["Local state"]:
         errors.append("missing `**Local state:**` header")
 
@@ -169,13 +186,11 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
     current_title: Optional[str] = None
     current_fields: Dict[str, str] = {}
     last_field: Optional[str] = None
-    in_code_fence = False
+    fence = None
     for raw in lines[slices_start + 1 :]:
         stripped = raw.strip()
-        if stripped.startswith("```"):
-            in_code_fence = not in_code_fence
-            continue
-        if in_code_fence:
+        fence, is_fence = _update_fence(stripped, fence)
+        if is_fence or fence is not None:
             continue
         m_slice = SLICE_HEADING.match(stripped)
         if m_slice and len(m_slice.group(1)) > slices_depth:
@@ -253,8 +268,12 @@ def validate_plan(text: str, required_format: Optional[str] = None) -> Dict[str,
     else:
         assert acceptance_depth is not None
         data_rows = 0
+        fence = None
         for raw in lines[acceptance_start + 1 :]:
             stripped = raw.strip()
+            fence, is_fence = _update_fence(stripped, fence)
+            if is_fence or fence is not None:
+                continue
             depth = _heading_depth(stripped)
             if depth is not None and depth <= acceptance_depth:
                 break

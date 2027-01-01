@@ -206,6 +206,104 @@ class ValidatePlanTest(unittest.TestCase):
         code, data = run_validator(dash_criterion)
         self.assertEqual(0, code, data)
 
+    def test_accepts_sha256_planned_against_hash(self):
+        sha256 = "b" * 64
+        plan = VALID_COMPACT_CONVERSATION.replace(SHA, sha256)
+        code, data = run_validator(plan)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+    def test_acceptance_coverage_ignores_fenced_tables_and_headings(self):
+        fenced_only = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "```markdown\n"
+            + "| Acceptance criterion | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Example only | 1 | `pytest` |\n"
+            + "```\n"
+        )
+        code, data = run_validator(fenced_only)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+        fenced_heading_before_table = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "```markdown\n"
+            + "## Example heading inside fence\n"
+            + "```\n\n"
+            + "| Acceptance criterion | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Exports JSON | 2 | `pytest tests/test_cli.py` |\n"
+        )
+        code, data = run_validator(fenced_heading_before_table)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+    def test_fences_handle_tildes_and_nested_longer_backtick_fences(self):
+        # Tilde fence containing only an example table must not satisfy coverage.
+        tilde_only = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "~~~markdown\n"
+            + "| Acceptance criterion | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Example only | 1 | `pytest` |\n"
+            + "~~~\n"
+        )
+        code, data = run_validator(tilde_only)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+        # Valid plan: 4-backtick fence containing a 3-backtick line before the real table.
+        nested_before_real = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "````markdown\n"
+            + "```text\n"
+            + "example snippet\n"
+            + "````\n\n"
+            + "| Acceptance criterion | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Exports JSON | 2 | `pytest tests/test_cli.py` |\n"
+        )
+        code, data = run_validator(nested_before_real)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
+        # Invalid plan: 4-backtick fence containing a 3-backtick line, no real coverage table,
+        # followed by a fenced table in a later section.
+        nested_then_later_fenced_table = (
+            VALID_FULL_CONVERSATION.split("## Acceptance coverage")[0]
+            + "## Acceptance coverage\n\n"
+            + "````markdown\n"
+            + "```text\n"
+            + "example snippet\n"
+            + "````\n\n"
+            + "## Notes\n\n"
+            + "```markdown\n"
+            + "| Not coverage | Slice | Verification |\n"
+            + "| --- | ---: | --- |\n"
+            + "| Fake row | 1 | `pytest` |\n"
+            + "```\n"
+        )
+        code, data = run_validator(nested_then_later_fenced_table)
+        self.assertEqual(1, code, data)
+        self.assertTrue(any("Acceptance coverage" in err for err in data["errors"]))
+
+        # Shared helper consistency: tilde fence in slices section ignores fake Task IDs.
+        tilde_in_slices = VALID_FULL_CONVERSATION.replace(
+            "**Validate:** From repo root, run `pytest tests/test_widget.py`; expect pass.",
+            "**Validate:** From repo root, run `pytest tests/test_widget.py`; expect pass.\n\n"
+            "~~~markdown\n"
+            "**Task ID:** `none`\n"
+            "~~~",
+        )
+        code, data = run_validator(tilde_in_slices)
+        self.assertEqual(0, code, data)
+        self.assertTrue(data["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

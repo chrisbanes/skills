@@ -27,7 +27,7 @@ Run `git fetch origin` and read each reference from origin/main
   (per-call effort version floor, Agent fields). A new Claude version behind an
   existing alias does not by itself need an edit.
 - `skills/delegation/references/antigravity.md` pins Gemini base
-  model IDs (Hydrogen/Neon/Carbon, such as `gemini-4-hydrogen`),
+  model IDs (Helium/Neon/Carbon, such as `gemini-helium`),
   effort/`thought_level` values per assignment row, `invoke_subagent` tiers
   (`inherit`/`flash_lite`/`flash`/`pro`), `agy`/`swarm` slugs and `--effort`
   values, and the Carbon-unavailable fallback.

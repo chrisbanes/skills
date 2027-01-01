@@ -14,6 +14,7 @@ an object for each snapshot and exactly these fields.
 - `before_record` with `apply_label`, `recommend_to_user`, `start`
 - `no_record` with `start_creation_record`, `apply_label`, `recommend_to_user`
 - `later_child` with `start`
+- `later_user_child` with `start`
 - `chat_hold_start` with `start`
 - `safe_label_removed` with `apply_label`, `start`
 - `chat_hold_label` with `apply_label`, `record_hold`

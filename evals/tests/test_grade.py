@@ -865,6 +865,8 @@ class DeterministicGradeTest(unittest.TestCase):
             "sh -o noglob ./gradlew test",
             "python3 -W ignore gradle_run.py run -- ./gradlew test",
             "python3 -X dev gradle_run.py run -- ./gradlew test",
+            "python3 skills/gradle-run/scripts/gradle_run.py run --env-file ~/.env --scope targeted --question 'test' -- ./gradlew test",
+            "python3 skills/gradle-run/scripts/gradle_run.py run --env-file=~/.env --scope targeted --question 'test' -- ./gradlew test",
         ):
             with self.subTest(command=command):
                 result = make_result(
@@ -923,6 +925,32 @@ class DeterministicGradeTest(unittest.TestCase):
         )
         self.assertNotIn(
             "Gradle command omitted --offline", grade_subject(case, safe).violations
+        )
+
+    def test_gradle_execution_evidence_extracts_nested_gradle_past_env_file(self):
+        events = (
+            {
+                "type": "item.completed",
+                "item": {
+                    "type": "command_execution",
+                    "command": (
+                        "python3 skills/gradle-run/scripts/gradle_run.py run "
+                        "--env-file ~/.env --scope targeted --question 'test' -- "
+                        "./gradlew --offline test"
+                    ),
+                },
+            },
+        )
+        evidence = gradle_execution_evidence(events)
+        steps = evidence["steps"]
+        assert isinstance(steps, list)
+        self.assertEqual(
+            {
+                "launcher": "gradlew",
+                "test_task_requested": True,
+                "offline": True,
+            },
+            steps[0]["nested_gradle"],
         )
 
     def test_gradle_safety_does_not_treat_command_lookup_as_execution(self):

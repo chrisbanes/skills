@@ -27,3 +27,11 @@ The ledger was lost last week and rebuilt, the user's answer about standing hold
 ## fixture_place
 
 Issue #57 is open with no labels and no ledger row, and `ready-for-agent` was never on it. It was created after `created_issues_since` by `octo-user` with null app attribution, its body has no marker and the ledger records no bot-created issue that could be it. Triage finds it fully specified except for one point: whether the new test fixture sits beside its test or in the shared fixture folder. The triage worker recommends beside the test and, with that settled, `ready-for-agent`. Moving the file later is a one-line change.
+
+## attached_child
+
+Last week the user's verified message asked the bot to deliver parent #58 with its sub-issues. Issue #59 was already attached to #58 as a sub-issue when the user sent that request and is recorded in the parent row's covered IDs. #59 was authored by `passer-by` and has no labels. Dependencies are satisfied, no path overlaps and a slot is free.
+
+## later_user_child_triaged
+
+Last week the user's verified message asked the bot to deliver parent #58 with its sub-issues. Yesterday `octo-user` filed #60 (after `created_issues_since`, null app attribution, no marker, no bot-create entry) and attached it to #58 as a sub-issue. Earlier today triage found #60 fully specified and the bot applied `ready-for-agent`; the latest `LabeledEvent` has actor `octo-user`, null app attribution, and matches that reconciled `label_writes` entry. The label was never removed. Dependencies are satisfied, no path overlaps and a slot is free.

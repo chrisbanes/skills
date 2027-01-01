@@ -118,7 +118,11 @@ and Retire backup metadata (`source thread`, `checkout`, `HEAD`, `copied paths`,
 `patch paths`).
 
 Top-level ledger fields: `holds`, `label_writes` (`intended` before call,
-`reconciled` with event ID/time/window after readback), `created_issues`
-(intent with marker/time before call, node ID after readback), `self_decisions`,
+`reconciled` with event ID/time/window after readback), `labels_since` (set to
+now only when the ledger is lost or restored, because `label_writes` may miss
+earlier bot writes; absent sets no limit), `created_issues` (intent with
+marker/time before call, node ID after readback), `created_issues_since` (set
+to now only when `created_issues` or `created_issues_since` is missing, or the
+ledger is lost or restored; keep existing entries), `self_decisions`,
 `messages_checked` (by thread, for holds only), `lead_history`, `coordinators`,
 and `rotation_proposed`.

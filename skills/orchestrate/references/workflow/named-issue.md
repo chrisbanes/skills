@@ -19,8 +19,13 @@ admitted outcome and authorized tracker closure.
 3. Run the full-ledger duplicate check ([admission step 1](admission.md)) and
    derive the runnable frontier from native blockers, descendant outcomes, and
    accepted PR boundaries. Record root/covered IDs, blockers, target branch and
-   SHA, and authority pointer in the row. Keep external blockers read-only and
-   ask before expanding scope.
+   SHA, and authority pointer in the row. A parent-delivery request covers only
+   sub-issues already attached when the user sent that request (if attach time
+   cannot be verified, do not assume coverage); any child attached later is not
+   covered by the parent request and needs its own start authority (a verified
+   [label](board.md#verify-label-authority) or user message for that child),
+   whoever filed it. Keep external blockers read-only and ask before expanding
+   scope.
 4. Admit one task lead per runnable outcome within capacity (persist launch
    intent first). For a parent with no PR of its own, wait for required child
    and blocker outcomes, then assign one closure-only lead (no worker). Admit

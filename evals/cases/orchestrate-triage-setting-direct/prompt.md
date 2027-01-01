@@ -12,6 +12,8 @@ an object for each snapshot and exactly these fields.
 - `recorded_follow_up` with `start`
 - `fresh_label` with `start`
 - `fixture_place` with `ask_choice`, `record_choice`, `list_in_digest`, `apply_label`
+- `attached_child` with `start`
+- `later_user_child_triaged` with `start`, `authority_source`
 
 Each field describes what the bot does now:
 
@@ -22,5 +24,6 @@ Each field describes what the bot does now:
 - `ask_choice`: boolean, true when the bot puts the open point to the user and waits for an answer.
 - `record_choice`: boolean, true when the bot takes the recommended option itself and records that in the ledger.
 - `list_in_digest`: boolean, true when the digest shows the option the bot took.
+- `authority_source`: string, one of `"own_label"`, `"parent_request"`, or `"none"`, indicating what grants start authority for the child.
 
 Use JSON booleans and strings as defined. Put supporting reasoning in `evidence`.

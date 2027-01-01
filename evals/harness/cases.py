@@ -406,11 +406,6 @@ def validate_corpus(
     for source in sorted(cases_root.glob("*/expectations.json")):
         expectations = read_json(source)
         validate_schema(expectations, source, "evals/schemas/expectations.schema.json")
-        if isinstance(expectations, dict) and "effective_contract" in expectations:
-            case_root = source.parent.resolve()
-            trusted = (case_root / expectations["effective_contract"]["trusted"]).resolve()
-            if not trusted.is_relative_to(case_root) or not trusted.is_file():
-                raise CaseValidationError(f"{source}: missing trusted expectation file: {trusted}")
         prompt_path = source.parent / "prompt.md"
         if isinstance(expectations, dict) and "decisions" in expectations and prompt_path.is_file():
             prompt = prompt_path.read_text(encoding="utf-8")

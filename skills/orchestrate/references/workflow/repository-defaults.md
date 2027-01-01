@@ -43,9 +43,14 @@ list (including rename origins) touches `docs/agents/orchestrate.md`, the
 ### Who filed an issue
 
 An issue counts as user-filed only when its author matches the configured
-GitHub login with `performed_via_github_app == null`, its body has no
-`orchestrate-follow-up` marker, and the ledger has no bot-create entry for it.
-Any other issue starts only on the user's own label event or explicit message
+GitHub login with `performed_via_github_app == null`, it was created after the
+ledger's [`created_issues_since`](ledger-gates.md#row-fields) time (older
+issues may be unrecorded bot creates), its body has no `orchestrate-follow-up`
+marker, and the ledger records neither the bot creating it nor an unresolved
+create that could be it. Any other issue starts only on the user's own label
+event or explicit message—including an eval proposal
+[accepted in the digest](follow-ups.md) or a sub-issue already attached when
+the user sent a [parent-delivery request](named-issue.md#admit-the-scope)
 (exception: a [safe follow-up](follow-ups.md) while `Triage` is `on`).
 
 ### Triage writes

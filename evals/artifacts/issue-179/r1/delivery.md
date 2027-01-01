@@ -17,14 +17,14 @@ The evidence preservation check compares worktree paths, file modes and blob has
 
 The first full run passed the wrapper suite and caught two suite-inventory
 assertions still set to 29 cases. The paired correction updates the matrix
-count and CLI call totals for 32 cases. The original failure is retained in
-`preflight-full-test.log`. The focused wrapper run skipped the existing
-procfs-dependent zombie test on macOS.
+count and CLI call totals for 32 cases. The original failure was captured in
+the preflight log (raw `.log` files removed per artifact policy). The focused
+wrapper run skipped the existing procfs-dependent zombie test on macOS.
 
 The corrected clean candidate `cc40859367893ff3d403d5ba9b9588fb0b3861c1`
 then passed the full offline `npm test` run. Node ran 7 tests, the main Python
 suite ran 366 with one procfs skip, and the evaluation harness ran 428. This
-result superseded only the two inventory failures retained in the preflight log.
+result superseded only those two inventory failures.
 
 ## Review repairs
 

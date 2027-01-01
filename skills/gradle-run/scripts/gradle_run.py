@@ -940,17 +940,30 @@ def read_env_file(path: Path) -> dict[str, str]:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        if line.startswith("export "):
-            line = line[len("export "):].lstrip()
+        if line.startswith(("export ", "export\t")):
+            line = line[len("export"):].lstrip(" \t")
         name, separator, value = line.partition("=")
         if not separator or not ENV_NAME.match(name):
             raise ValueError(f"--env-file line {number} is not NAME=VALUE")
-        if value[:1] == "'" and value[-1:] == "'" and len(value) > 1:
-            value = value[1:-1]
-        elif "$" in value or "`" in value:
-            raise ValueError(f"--env-file {name} uses shell expansion; give a literal value")
-        elif value[:1] == '"' and value[-1:] == '"' and len(value) > 1:
-            value = value[1:-1]
+        quote = value[:1]
+        if quote in ("'", '"'):
+            if len(value) < 2 or not value.endswith(quote):
+                if quote in value[1:]:
+                    raise ValueError(f"--env-file {name} has unexpected text after quoted value")
+                raise ValueError(f"--env-file {name} has an unterminated quoted value")
+            inner = value[1:-1]
+            if quote in inner:
+                raise ValueError(f"--env-file {name} has unexpected text after quoted value")
+            if quote == '"' and ("$" in inner or "`" in inner):
+                raise ValueError(f"--env-file {name} uses shell expansion; give a literal value")
+            value = inner
+        else:
+            if "'" in value or '"' in value:
+                raise ValueError(f"--env-file {name} has unexpected quotes in unquoted value")
+            if re.search(r"[ \t]#", value):
+                raise ValueError(f"--env-file {name} has an inline comment")
+            if "$" in value or "`" in value:
+                raise ValueError(f"--env-file {name} uses shell expansion; give a literal value")
         values[name] = value
     return values
 

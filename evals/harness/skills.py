@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+import yaml
+
 from evals.harness.cases import EvalCase
 from evals.harness.suites import PUBLIC_SKILLS
 from evals.validators._common import load_frontmatter
@@ -25,12 +27,13 @@ def automatically_invokable_public_skills(repo_root: Path) -> tuple[str, ...]:
         skill_dir = repo_root / "skills" / skill
         metadata = skill_dir / "agents" / "openai.yaml"
         frontmatter = load_frontmatter((skill_dir / "SKILL.md").read_text(encoding="utf-8"))
-        is_explicit_only = frontmatter.get("disable-model-invocation") is True or (
-            metadata.is_file()
-            and "allow_implicit_invocation: false"
-            in metadata.read_text(encoding="utf-8")
-        )
-        if not is_explicit_only:
+        codex_implicit = True
+        if metadata.is_file():
+            loaded = yaml.safe_load(metadata.read_text(encoding="utf-8"))
+            policy = loaded.get("policy") if isinstance(loaded, dict) else None
+            if isinstance(policy, dict):
+                codex_implicit = policy.get("allow_implicit_invocation", True) is not False
+        if frontmatter.get("disable-model-invocation") is not True and codex_implicit:
             implicitly_invokable.append(skill)
     return tuple(implicitly_invokable)
 
