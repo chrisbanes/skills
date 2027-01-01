@@ -86,7 +86,7 @@ def _ensure_contained_path(
 def _normalize_repo_rel(repo: Path, rel: Path) -> Path:
     if not rel.parts:
         return rel
-    resolved_parent = (repo / rel.parent).resolve()
+    resolved_parent = Path(os.path.realpath(repo / rel.parent))
     if resolved_parent == repo or repo in resolved_parent.parents:
         return resolved_parent.relative_to(repo) / rel.name
     return rel

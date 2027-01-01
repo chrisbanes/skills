@@ -597,6 +597,28 @@ class CheckoutBackupTest(unittest.TestCase):
                 "from symlinked store\n", (repo / "notes.md").read_text(encoding="utf-8")
             )
 
+    def test_backup_skips_path_under_symlink_loop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            dest = root / "artifacts"
+            _init_repo(repo)
+            os.symlink("lnk", repo / "lnk")
+
+            code, bak = _run_script(
+                "backup",
+                "--repo",
+                str(repo),
+                "--dest",
+                str(dest),
+                "--path",
+                "lnk/x",
+                "--no-untracked",
+            )
+            self.assertEqual(0, code, bak)
+            self.assertTrue(bak["ok"])
+            self.assertEqual([], bak["copied"])
+
 
 if __name__ == "__main__":
     unittest.main()
