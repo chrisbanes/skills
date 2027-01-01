@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -1099,6 +1100,33 @@ class ExactStateTest(unittest.TestCase):
                 self.assert_restores(fresh, state)
                 files = {path.relative_to(fresh).as_posix() for path in fresh.rglob("*.txt")}
                 self.assertEqual({"app.txt", "Dir/Sub/Name.txt", "New/Note.txt"}, files)
+
+    def test_path_typed_in_another_accent_form_copies_the_file_it_opens(self):
+        # Composed on disk, typed decomposed.
+        upper, lower = "Caf\u00e9.zz", "caf\u00e9.zz"
+        (self.repo / ".git/info/exclude").write_text("*.zz\n")
+        self.write(upper, "UP\n")
+        if (self.repo / lower).exists():
+            self.skipTest("needs a case-sensitive filesystem")
+        if not (self.repo / unicodedata.normalize("NFD", upper)).exists():
+            self.skipTest("needs a filesystem that ignores accent form")
+        self.write("app.txt", "edited\n")
+        for hard_linked in (False, True):
+            if hard_linked:
+                (self.repo / lower).unlink()
+                os.link(self.repo / upper, self.repo / lower)
+            else:
+                self.write(lower, "low\n")
+            for name in (upper, lower):
+                with self.subTest(name=name, hard_linked=hard_linked):
+                    data = self.backup("--path", unicodedata.normalize("NFD", name))
+                    self.assertEqual([name], data["copied"])
+                    fresh = self.fresh()
+                    self.assert_restores(fresh, _git_state(self.repo))
+                    self.assertEqual([name], [path.name for path in fresh.glob("*.zz")])
+                    self.assertEqual(
+                        (self.repo / name).read_bytes(), (fresh / name).read_bytes()
+                    )
 
     def test_hard_link_with_another_case_is_not_overwritten(self):
         self.commit(**{"Name.txt": "base\n"})

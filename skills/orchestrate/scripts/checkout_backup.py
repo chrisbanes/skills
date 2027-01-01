@@ -253,7 +253,14 @@ def _disk_spelling(repo: Path, rel: Path) -> Path:
     for part in rel.parts:
         names = os.listdir(repo / found)
         if part not in names:
-            part = next((name for name in names if _path_key(name) == _path_key(part)), part)
+            # Two hard links can both match; take the one that differs only in accent form.
+            accents = unicodedata.normalize("NFC", part)
+            names.sort(key=lambda name: unicodedata.normalize("NFC", name) != accents)
+            typed = (found / part).as_posix()
+            part = next(
+                (name for name in names if _same_entry(repo, (found / name).as_posix(), typed)),
+                part,
+            )
         found /= part
     return found
 
