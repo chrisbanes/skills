@@ -683,12 +683,7 @@ class GradleRunProcessTest(GradleRunTestCase):
 
     def test_second_sigint_during_timer_cancel_still_records_interrupted_run(self) -> None:
         workflow = self.create_workflow()
-        pid_file = self.root.parent / "timer-cancel-child.pid"
-        child_code = (
-            "from pathlib import Path; import os, time; "
-            f"Path({str(pid_file)!r}).write_text(str(os.getpid())); "
-            "time.sleep(60)"
-        )
+        waiting_file = self.root.parent / "timer-cancel-child-waiting.pid"
         cancelled_count = self.root.parent / "cancelled-count"
         driver = (
             "import signal, sys\n"
@@ -709,6 +704,14 @@ class GradleRunProcessTest(GradleRunTestCase):
             f"        Path({str(cancelled_count)!r}).write_text(str(cancelled))\n"
             "        return result\n"
             "wrapper.threading.Timer = InterruptingCancelTimer\n"
+            # A child PID alone can precede the timers; signal only once inside the gated wait.
+            "real_wait = wrapper.subprocess.Popen.wait\n"
+            "def reporting_wait(self, timeout=None):\n"
+            "    gate = wrapper._active_wait_gate\n"
+            "    if gate is not None and gate.waiting:\n"
+            f"        Path({str(waiting_file)!r}).write_text(str(self.pid))\n"
+            "    return real_wait(self, timeout)\n"
+            "wrapper.subprocess.Popen.wait = reporting_wait\n"
             "raise SystemExit(wrapper.main())\n"
         )
         wrapper = subprocess.Popen(
@@ -730,7 +733,7 @@ class GradleRunProcessTest(GradleRunTestCase):
                 "--",
                 sys.executable,
                 "-c",
-                child_code,
+                "import time; time.sleep(60)",
             ],
             text=True,
             stdout=subprocess.PIPE,
@@ -738,7 +741,7 @@ class GradleRunProcessTest(GradleRunTestCase):
         )
         child_pid: int | None = None
         try:
-            child_pid = self.wait_for_pid(pid_file)
+            child_pid = self.wait_for_pid(waiting_file)
             wrapper.send_signal(signal.SIGINT)
             stdout, stderr = wrapper.communicate(timeout=10)
         finally:
