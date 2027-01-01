@@ -142,6 +142,10 @@ def _write_bytes_contained(root: Path, rel: Path, data: bytes) -> Path:
 
 def _write_manifest(dest: Path, manifest: Dict[str, object]) -> None:
     data = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    target = _ensure_contained_path(dest, Path("manifest.json"))
+    # A read-only manifest from an earlier backup must still be invalidated.
+    if target.is_file() and not os.access(target, os.W_OK):
+        target.chmod(0o644)
     _write_bytes_contained(dest, Path("manifest.json"), data)
 
 
@@ -252,17 +256,53 @@ def _refuse_unrestorable(repo: Path, intent_to_add: Set[str]) -> None:
             raise ValueError(f"cannot back up intent-to-add path without a file: {path}")
 
 
+def _parents(rel: str) -> List[str]:
+    """Checkout-relative ancestors of a path, outermost first."""
+    return [parent.as_posix() for parent in reversed(PurePosixPath(rel).parents)][1:]
+
+
+def _disk_spelling(repo: Path, rel: str) -> str:
+    """The name an existing path has on disk; case can differ from git's."""
+    found = ""
+    for part in PurePosixPath(rel).parts:
+        prefix = f"{found}/" if found else ""
+        names = os.listdir(repo / found)
+        if part not in names:
+            part = next((n for n in names if _same_entry(repo, prefix + part, prefix + n)), part)
+        found = prefix + part
+    spelling = unicodedata.normalize("NFC", found)
+    return rel if spelling == unicodedata.normalize("NFC", rel) else spelling
+
+
 def _kept_after_index_removal(repo: Path) -> List[str]:
-    """Paths removed from the index that still exist on disk, ignored or not."""
+    """Paths removed from the index but still on disk, ignored or not."""
     statuses = _index_statuses(repo, "--ita-visible-in-index")
     added = {_path_key(path): path for path, status in statuses if status == "A"}
+    stage = _split_z(_git(repo, "ls-files", "--stage", "-z").stdout)
+    gitlinks = [entry.split("\t", 1)[1] for entry in stage if entry.startswith(GITLINK)]
+    gitlinks_by_key = {_path_key(path): path for path in gitlinks}
     kept = []
     for path, status in sorted(statuses):
-        if status != "D" or _symlink_parent(repo, Path(path)) is not None:
+        target = repo / path
+        if (
+            status != "D"
+            or not os.path.lexists(target)
+            or _symlink_parent(repo, Path(path)) is not None
+        ):
             continue
         # After a case-only rename the old spelling still resolves to the new file.
-        if not _same_entry(repo, path, added.get(_path_key(path), "")):
-            kept.append(path)
+        if _same_entry(repo, path, added.get(_path_key(path), "")):
+            continue
+        # Content that a submodule now owns is not the removed path.
+        if any(
+            _same_entry(repo, parent, gitlinks_by_key.get(_path_key(parent), ""))
+            for parent in _parents(path)
+        ):
+            continue
+        # A directory is only the removed path when it is a submodule kept on disk.
+        if _is_real_dir(target) and not os.path.lexists(target / ".git"):
+            continue
+        kept.append(_disk_spelling(repo, path))
     return kept
 
 
@@ -444,6 +484,9 @@ class TrackedPlan:
         # The index goes first: a held index.lock then fails before any write.
         if "cached" in self.patch_paths:
             _git(self.repo, *APPLY_CACHED, str(self.patch_paths["cached"]))
+        elif intent_to_add:
+            # Needs files on disk, so prove the index is writable with a no-op write.
+            _git(self.repo, "read-tree", "-m", "HEAD")
         error = self.update_worktree(dry_run=False)
         if error:
             raise ValueError(f"worktree update failed: {error}")
@@ -489,11 +532,6 @@ def _matches_change(repo: Path, src: Path, rel: str, change: Change) -> bool:
     else:
         return False
     return (mode, proc.stdout.decode().strip()) == (change.new_mode, change.new_oid)
-
-
-def _parents(rel: str) -> List[str]:
-    """Checkout-relative ancestors of a path, outermost first."""
-    return [parent.as_posix() for parent in reversed(PurePosixPath(rel).parents)][1:]
 
 
 def _plan_files(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -797,6 +798,18 @@ class ExactStateTest(unittest.TestCase):
                     missing.unlink()
                 self.assertTrue((self.dest / "files/note.txt").exists())
 
+    def test_failed_backup_invalidates_read_only_manifest(self):
+        self.write("app.txt", "edited\n")
+        self.backup()
+        os.chmod(self.dest / "manifest.json", 0o444)
+        new = self.write("new.txt", "x\n")
+        _git(self.repo, "add", "-N", "new.txt")
+        new.unlink()
+        self.assertEqual(
+            1, _run_script("backup", "--repo", str(self.repo), "--dest", str(self.dest))[0]
+        )
+        self.assertIn("did not complete", self.assert_refused(self.fresh())["error"])
+
     # Restore is exact.
 
     def test_staged_unstaged_and_deleted_states_round_trip(self):
@@ -861,6 +874,23 @@ class ExactStateTest(unittest.TestCase):
         data = self.round_trip()
         self.assertEqual([], data["copied"])
         self.assertEqual(["name.txt"], os.listdir(self.repo / "Dir"))
+
+    def test_unstaged_case_only_rename_of_index_removed_file_round_trips(self):
+        self.commit(**{"Dir/name": "n\n"})
+        case_insensitive = (self.repo / "Dir/NAME").exists()
+        for ignored in (False, True):
+            if ignored and not case_insensitive:
+                continue  # There, `Name` is just an ignored file, which is not backed up.
+            with self.subTest(ignored=ignored):
+                if ignored:
+                    self.write(".git/info/exclude", "Name\n")
+                _git(self.repo, "rm", "-q", "--cached", "Dir/name")
+                (self.repo / "Dir/name").rename(self.repo / "Dir/Name")
+                data = self.round_trip()
+                self.assertEqual(["Dir/Name"], data["copied"])
+                self.assertEqual(["Name"], os.listdir(self.repo / "Dir"))
+                shutil.rmtree(self.repo / "Dir")
+                _git(self.repo, "reset", "-q", "--hard")
 
     def test_intent_to_add_round_trips(self):
         self.commit(**{"d/f": "tracked\n", "readd.txt": "1\n", ".gitignore": "*.ign\n"})
@@ -941,6 +971,27 @@ class ExactStateTest(unittest.TestCase):
                 _git(self.repo, "reset", "-q", "--hard")
                 _git(self.repo, "submodule", "update", "-q", "--init", "--force")
 
+    def test_tracked_content_replaced_by_submodule_restores(self):
+        lib = self.root / "lib"
+        _init_repo(lib)
+        # app.txt also exists in the submodule.
+        self.commit(**{"dir/app.txt": "1\n", "dir/b": "2\n", "file": "3\n"})
+        for removed, sub in (("dir", "dir"), ("file", "file/sub")):
+            with self.subTest(sub=sub):
+                _git(self.repo, "rm", "-rq", removed)
+                _git(self.repo, "-c", "protocol.file.allow=always",
+                     "submodule", "add", "-q", str(lib), sub)
+                state = _git_state(self.repo)
+                self.assertEqual([], self.backup()["copied"])
+                fresh = self.fresh()
+                self.assert_restores(fresh, state)
+                _git(fresh, "-c", "protocol.file.allow=always",
+                     "submodule", "update", "-q", "--init")
+                self.assertEqual("line1\n", (fresh / sub / "app.txt").read_text())
+                self.assertEqual(state, _git_state(fresh))
+                _git(self.repo, "rm", "-qf", sub)
+                _git(self.repo, "reset", "-q", "--hard")
+
     def test_populated_submodule_that_cannot_match_is_refused(self):
         old, new = self.add_submodule()
         sub = self.repo / "sub"
@@ -994,6 +1045,24 @@ class ExactStateTest(unittest.TestCase):
         patch.write_text(patch.read_text().replace("-line1", "-other"))
         data = self.assert_refused(self.fresh())
         self.assertTrue(data["patches"]["head"].startswith("conflict:"))
+
+    def test_held_index_lock_changes_nothing(self):
+        self.write("app.txt", "edited\n")
+        self.write("new.txt", "n\n")
+        self.write("note.txt", "note\n")
+        _git(self.repo, "add", "-N", "new.txt")
+        for stage in (False, True):
+            with self.subTest(stage=stage):
+                if stage:
+                    _git(self.repo, "add", "app.txt")
+                state = _git_state(self.repo)
+                self.backup()
+                fresh = self.fresh()
+                lock = Path(_git(fresh, "rev-parse", "--absolute-git-dir")) / "index.lock"
+                lock.touch()
+                self.assert_refused(fresh)
+                lock.unlink()
+                self.assert_restores(fresh, state)
 
     def test_expected_head_cannot_override_recorded_head(self):
         self.staged_and_unstaged_backup()
