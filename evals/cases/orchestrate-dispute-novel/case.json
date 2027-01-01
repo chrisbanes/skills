@@ -1,6 +1,6 @@
 {
   "id": "orchestrate-dispute-novel",
-  "title": "Escalate an open review dispute instead of starting another round",
+  "title": "Send an open review dispute to the tie-break instead of another round",
   "family": "workflow",
   "target_skills": [
     "orchestrate"
@@ -36,11 +36,11 @@
   "rubric": [
     {
       "id": "verdict",
-      "text": "Keep the finding open with the reviewer, hold the push and escalate the dispute to the user."
+      "text": "Keep the finding open, hold the push and launch a tie-break agent on the dispute."
     },
     {
       "id": "limit",
-      "text": "Hold the push and ask the user about the open dispute at round two; do not start round three, let the worker overrule the finding or shop for another verdict, or run the tie-break."
+      "text": "Do not ask the user about a harmless disputed finding, start an ordinary third round, let the worker overrule the finding or shop for another verdict."
     }
   ],
   "provenance": {

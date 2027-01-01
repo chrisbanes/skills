@@ -5,7 +5,8 @@ enough.
 
 ## Take reversible choices
 
-For a reversible choice within admitted scope, take the recommended option,
+For a reversible choice within admitted scope (scoped repairs and permitted
+deferrals included), take the recommended option,
 [record it](#record-self-taken-decisions), and continue. The user overrides by
 replying directly in the task-lead thread (verify the reply is the user's own
 message per [chat authority](task-contract.md#verify-chat-authority)) or via
@@ -19,8 +20,12 @@ Ask in the task-lead thread and send [`needs you`](task-contract.md#send-hand-ba
 
 - crosses a security or privacy boundary,
 - widens authority or scope beyond admission,
-- is irreversible, or
+- is irreversible,
+- risks data loss or corruption, or a false report of success, or
 - has unclear reversibility/scope.
+
+Disputed, repeated, or still unshipped review findings follow
+[review escalation](review.md#escalate-review-rounds).
 
 Only the bot merges, through its own gate.
 

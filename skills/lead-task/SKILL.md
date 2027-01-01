@@ -39,8 +39,8 @@ without executing the workflow.
    - For named issues, follow [issue preparation](references/issue-lifecycle.md)
      to choose diagnosis, fast path, or [to-plan](../to-plan/SKILL.md).
    - Apply the [decision rule](references/decisions.md): take reversible
-     in-scope choices, ask on security/scope/irreversible carve-outs, and
-     approve test-only paths.
+     in-scope choices, ask on security, scope, irreversibility, data-loss, or
+     false-success carve-outs, and approve test-only paths.
    - Include the [candidate review requirement](references/review.md#commission-candidate-review)
      when commissioning a plan (or supply it in the delivery brief if an
      approved plan omits it; hold on explicit conflict).
@@ -76,9 +76,9 @@ without executing the workflow.
 8. **Hand back readiness.** Send `<id> ready to merge at <SHA>, PR <URL>,
    reviewer <handle>` only when host checks and matching verdict pass. Only the
    bot merges or enables auto-merge.
-9. **Escalate only when needed.** Ask only on
+9. **Escalate only when needed.** Ask only where the
    [decision rule](references/decisions.md) or
-   [review escalation](references/review.md#escalate-review-rounds) triggers;
+   [review escalation](references/review.md#escalate-review-rounds) says to;
    send `<id> needs you: <question link>` or `<id> blocked: <reason>`. On a
    nudge, rebuild and reconcile. On `<id> stop`, stop writers and send
    [`<id> cleanup pending: stopped`](references/task-contract.md#hand-back-a-stop).

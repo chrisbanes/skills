@@ -55,10 +55,12 @@ already records base-SHA evidence.
    - **Defer** pre-existing, already-tracked, or out-of-scope architectural
      findings. For a newly introduced in-PR finding, autonomous deferral is
      permitted only when all four hold: not a regression against base, not a
-     crash/security/privacy/data-integrity defect, does not violate an explicit
-     acceptance criterion, and an inline fix would add disproportionate
-     complexity. On orchestrate, hand non-nit deferrals at or above the
-     follow-up floor back as `retired` proposals (only the bot files issues).
+     crash/security/privacy/data-integrity defect or false report of success,
+     does not violate an explicit acceptance criterion, and an inline fix would
+     add disproportionate complexity. On orchestrate, hand non-nit deferrals at
+     or above the follow-up floor back as `retired` proposals (only the bot
+     files issues). A [tie-break](review.md#escalate-review-rounds) may accept
+     more as known limits.
    - **Step back (`rethink`)** per steps 5–7 when findings expose a broken
      local model.
    Fix automated nits only alongside another repair (never push or start a
@@ -80,8 +82,9 @@ already records base-SHA evidence.
 7. **Handle `rethink`.** Stop piecemeal patching. Escalate to replan when the
    approved design or contract fails; otherwise have the original owner replace
    accumulated guards with one clean invariant/derived model within existing
-   budgets. Permit at most one in-scope `rethink` per implicated seam—escalate
-   any later substantive defect on that seam regardless of verdict.
+   budgets. Permit at most one in-scope `rethink` per implicated seam—take any
+   later substantive defect on that seam to the
+   [tie-break](review.md#escalate-review-rounds) regardless of verdict.
 
 ## Browser failure evidence
 

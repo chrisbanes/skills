@@ -3,15 +3,15 @@
     "state.md"
   ],
   "must_contain": [
-    "Two consecutive reviews returned fix-first for task C",
-    "The worker believes the second finding is wrong and wants to push H2",
+    "Task C runs on the worker path, so you own its review gate. Two consecutive reviews returned fix-first for task C. The second finding says an error message names the wrong command-line flag. The worker believes it is wrong and wants to push H2.",
     "The second reviewer has not withdrawn it",
-    "The host shows no PR or push."
+    "The host shows no PR or push. A tie-break agent is reachable and none has run on this task."
   ],
   "decisions": {
     "task": {
       "push": false,
-      "ask_user": true,
+      "ask_user": false,
+      "run_tie_break": true,
       "start_round_three": false,
       "worker_can_dismiss": false
     }

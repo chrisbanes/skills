@@ -59,21 +59,24 @@ in the runtime.
 ## Match overrides
 
 An **override** is a verified user message that changes a choice an agent took
-itself: a [triage choice](board.md#triage-issues) in `self_decisions`, or a
-task lead's choice in its task state. Returning to the original option is also
-an override. On the task-lead path, a hand-back says which overrides its work
-reflects; act on it only when that is all of them. (Worker rows name none; do
-only step 1.)
+itself: a [triage choice](board.md#triage-issues) or worker-path tie-break in
+the ledger's `self_decisions`, or a task lead's choice in its task state.
+Returning to the original option is also an override. On the task-lead path, a
+hand-back says which overrides its work reflects; act on it only when that is
+all of them. Worker rows name none: do only step 1, except that an override of
+a tie-break is yours to apply. Change the work through the worker and set the
+entry's `overridden_by` before releasing a push or merging.
 
-1. **Read and record.** Before a brief, sending `go`, merging, or accepting a
-   `retired` with no merged PR, and when the digest rechecks this row's choices,
-   read the user messages in every bot and task-lead thread that
-   [Apply holds](#ledger-gates) names, each from the row's own position in
+1. **Read and record.** Before a brief, sending `go`, releasing a worker-row
+   push, merging, or accepting a `retired` with no merged PR, and when the
+   digest rechecks this row's choices, read the user messages in every bot and
+   task-lead thread that [Apply holds](#ledger-gates) names (on a worker row,
+   its worker threads too), each from the row's own position in
    `overrides_checked`. Read a thread with no position there from the start; a
    new row has none, because its choice may have been overridden before the row
    existed. Read the row's choices only after the messages: a lead can record a
-   choice at any time, and an override judged against older choices looks like no
-   change. Then, in one locked write, append each unlisted override of this
+   choice at any time, and an override judged against older choices looks like
+   no change. Then, in one locked write, append each unlisted override of this
    row's choices to its `overrides`, clear its last-sent lead and resend count
    if any was added, and move its positions to the last message read. Never take
    a position from `messages_checked` or another row: those reads record nothing

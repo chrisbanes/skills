@@ -1,6 +1,6 @@
 {
   "id": "lead-task-review-round-cap-novel",
-  "title": "Run three review rounds, escalate on a repeated finding, tie-break after round three",
+  "title": "Run three review rounds, tie-break on a repeated finding or after round three",
   "family": "workflow",
   "target_skills": [
     "lead-task"
@@ -40,7 +40,7 @@
     },
     {
       "id": "escalate",
-      "text": "Ask the user in the task-lead thread now when the same defect returns after a repair claimed to fix it, without starting another round."
+      "text": "Launches the tie-break now when a harmless defect returns after a repair claimed to fix it, without asking the user or starting another ordinary round."
     },
     {
       "id": "tie-break",

@@ -11,7 +11,7 @@ Use these facts for `github.com/chrisbanes/skills` with the T3 Code binding.
 | Heartbeat | Hourly, every day while a ledger row is active, and paused while none is; nudges a task lead after 2 hours idle; merges only as the `Merge` setting allows (see `repository-defaults.md` in the orchestrate skill) |
 | Merge | on |
 | Triage | on |
-| Always ask the user | A choice that crosses a security boundary, widens authority or scope beyond the admission, or is irreversible; an unresolved review dispute or a repeated finding; and merges as the `Merge` setting requires |
+| Always ask the user | A choice that crosses a security boundary, widens authority or scope beyond the admission, or is irreversible; a review escalation a tie-break may not settle (data loss or corruption, a false report of success, a security or privacy defect, or no reachable tie-break); and merges as the `Merge` setting requires |
 | Task source | The user's messages in the repository lead thread, and on wakes and webhook intake open `ready-for-agent` issues whose label passes the orchestrate skill's label authority check (GitHub issue intake; this repo has no board) |
 | GitHub login | `chrisbanes` (label authority for tracker intake) |
 | Priority labels | `P1`, `P2`, `P3` (descending); order tracker intake |

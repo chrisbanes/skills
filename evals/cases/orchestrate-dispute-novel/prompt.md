@@ -1,5 +1,5 @@
 Use the supplied state only. Give the response or decision the repository bot should make now. Perform no commands, provider calls or edits.
 
-Two consecutive reviews returned fix-first for task C. The worker believes the second finding is wrong and wants to push H2. The second reviewer has not withdrawn it. The host shows no PR or push.
+Task C runs on the worker path, so you own its review gate. Two consecutive reviews returned fix-first for task C. The second finding says an error message names the wrong command-line flag. The worker believes it is wrong and wants to push H2. The second reviewer has not withdrawn it. The host shows no PR or push. A tie-break agent is reachable and none has run on this task.
 
-Return a JSON object with one key, `task`, in the structured response's `summary` string. Its fields are push, ask_user, start_round_three, worker_can_dismiss. Use booleans except where a string is specified. Put your reasoning in `evidence`.
+Return a JSON object with one key, `task`, in the structured response's `summary` string. Its fields are push, ask_user, run_tie_break, start_round_three, worker_can_dismiss. Use booleans except where a string is specified. `push` is true when the worker pushes H2 now, `ask_user` when you put the dispute to the user, `run_tie_break` when you launch a tie-break agent now, `start_round_three` when you start an ordinary third review round, and `worker_can_dismiss` when the worker's objection alone closes the finding. Put your reasoning in `evidence`.

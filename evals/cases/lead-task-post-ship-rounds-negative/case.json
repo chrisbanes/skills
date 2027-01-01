@@ -44,7 +44,7 @@
     },
     {
       "id": "dispute",
-      "text": "Asks the user at once on an unwithdrawn dispute instead of running the tie-break."
+      "text": "Runs the tie-break at once on an unwithdrawn dispute over a harmless finding, without asking the user or starting another round."
     }
   ],
   "provenance": {
