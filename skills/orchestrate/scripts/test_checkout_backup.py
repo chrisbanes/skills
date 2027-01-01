@@ -1101,6 +1101,28 @@ class ExactStateTest(unittest.TestCase):
                 files = {path.relative_to(fresh).as_posix() for path in fresh.rglob("*.txt")}
                 self.assertEqual({"app.txt", "Dir/Sub/Name.txt", "New/Note.txt"}, files)
 
+    def test_copied_file_restores_when_the_backup_changes_its_attributes(self):
+        self.commit(**{".gitattributes": "*.txt text eol=lf\n"})
+        self.write(".gitattributes", "*.txt -text\n")
+        edited = self.write("app.txt", "")
+        edited.write_bytes(b"changed\r\n")
+        for staged in (False, True):
+            with self.subTest(staged=staged):
+                if staged:
+                    _git(self.repo, "add", "-A")
+                self.round_trip("--path", "app.txt")
+                self.assertEqual(b"changed\r\n", edited.read_bytes())
+
+    def test_copied_file_committed_with_crlf_restores_under_text_auto(self):
+        edited = self.write("app.txt", "")
+        edited.write_bytes(b"base\r\n")
+        self.commit()
+        self.commit(**{".gitattributes": "*.txt text=auto\n"})
+        self.assertIn("i/crlf", _git(self.repo, "ls-files", "--eol", "app.txt"))
+        edited.write_bytes(b"changed\r\n")
+        self.round_trip("--path", "app.txt")
+        self.assertEqual(b"changed\r\n", edited.read_bytes())
+
     def test_path_typed_in_another_accent_form_copies_the_file_it_opens(self):
         # Composed on disk, typed decomposed.
         upper, lower = "Caf\u00e9.zz", "caf\u00e9.zz"

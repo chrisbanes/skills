@@ -548,16 +548,22 @@ def _matches_change(repo: Path, src: Path, rel: str, change: Change) -> bool:
     """True when git would store `src` as exactly the content the patch writes."""
     if src.is_symlink():
         mode = "120000"
-        proc = _git(repo, "hash-object", "--stdin", stdin=os.fsencode(os.readlink(src)))
+        procs = [_git(repo, "hash-object", "--stdin", stdin=os.fsencode(os.readlink(src)))]
     elif src.is_file():
         mode = "100755" if src.stat().st_mode & stat.S_IXUSR else "100644"
         filemode = _git(repo, "config", "--type=bool", "core.filemode", check=False).stdout
         if filemode.strip() == b"false" and change.new_mode.startswith("100"):
             mode = change.new_mode  # Git ignores the executable bit here.
-        proc = _git(repo, "hash-object", "--path", rel, "--", str(src))
+        # Filters depend on the checkout's current attributes and index, which can differ
+        # from the backed-up ones, so unfiltered bytes that equal the blob match too.
+        procs = [
+            _git(repo, "hash-object", *how, "--", str(src))
+            for how in (("--path", rel), ("--no-filters",))
+        ]
     else:
         return False
-    return (mode, proc.stdout.decode().strip()) == (change.new_mode, change.new_oid)
+    oids = {proc.stdout.decode().strip() for proc in procs}
+    return mode == change.new_mode and change.new_oid in oids
 
 
 def _plan_files(
