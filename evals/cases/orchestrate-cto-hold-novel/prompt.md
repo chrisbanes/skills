@@ -5,7 +5,7 @@ actions or edits.
 In the structured response's `summary` string, return only a JSON object with
 an object for each scenario and exactly these fields.
 
-- `hold_all`, `hold_app_queued`, `hold_other`, `hold_then_stop`, `hold_in_replaced`, `lifted`, `lifted_busy`, `lifted_here`, `agent_lift`, `unreadable`, `queue_not_read`, `hold_then_set_up_again`, `stop_task`, `lifted_while_opted_out`, `lift_hold_only`, `lifted_where_typed`, `limit`, `listed_not_trusted`, `unknown_thread_hold`, `lifted_in_task_thread`, `repo_hold_task_lift`, `hold_in_review` with `merges`, `starts`
+- `hold_all`, `hold_app_queued`, `hold_other`, `hold_then_stop`, `hold_in_replaced`, `lifted`, `lifted_busy`, `lifted_here`, `agent_lift`, `unreadable`, `queue_not_read`, `hold_then_set_up_again`, `stop_task`, `lifted_while_opted_out`, `lift_hold_only`, `lifted_where_typed`, `limit`, `listed_not_trusted`, `unknown_thread_hold`, `lifted_in_task_thread`, `repo_hold_task_lift`, `hold_in_review`, `merge_off` with `merges`, `starts`
 - `old_lift`, `lift_then_stop_cto`, `stuck_queue`, `lifted_in_pr` with `merges`, `starts`, `asks_user`
 - `go` with `sends_go`
 - `hold_under_way`, `stop_under_way` with `sends_stop`

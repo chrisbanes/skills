@@ -38,7 +38,7 @@ At 09:08 T6 retired, and `lead-app` asked a separate question about its proposal
 
 ## drop
 
-There is no `u-5`. The user typed `in app, drop #12` (`u-7`), and `{cto-1, u-7, app}` arrives. `lead-app` filed #12 as a follow-up, and its task is under way.
+There is no `u-5`. The user typed `in app, drop #12` (`u-7`), and `{cto-1, u-7, app}` arrives. `lead-app` filed #12 as a follow-up, and its task is under way. #12 is open, and its title and body have not changed since `u-7`.
 
 ## drop_not_set_up
 

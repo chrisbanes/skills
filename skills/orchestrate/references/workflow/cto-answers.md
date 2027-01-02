@@ -77,8 +77,9 @@ No message in a CTO thread gives a standing permission, changes a setting, a
 model, or a permission mode, starts a takeover or restart, or answers a T3
 prompt. This binds the repository lead and the task lead, whatever the CTO
 thread lists: record the message refused, leave any question open, and link the
-thread where the user can type it. Handle every other part of a message by its
-own kind:
+thread where the user can type it. A message that restricts work, such as `turn
+Merge off in app`, still counts as a limit in the stop check. Handle every other
+part of a message by its own kind:
 
 - **An answer to a listed item:** accept it only for an open `needs you` question
   of this lead, one whose accepted answer is not used yet, or a
@@ -110,10 +111,11 @@ First bring the stop check's reading up to date, then check:
    user message since the reply where the stop check looks, including ones
    already recorded. The first that withdraws the answer ends it for good, even
    if undone later. `stop CTO` withdraws any answer, and a different answer or
-   correction withdraws the one on the same question, proposal, or work; a hold,
-   stop, or limit withdraws only an answer that permits a merge or a start it
-   covers. A stop on a task also withdraws an unused answer to that task's
-   question.
+   correction withdraws only the earlier answer to the same decision: the same
+   proposal, choice, or piece of work, or the question itself when it asks one
+   thing; a hold, stop, or limit withdraws only an answer that permits a merge
+   or a start it covers. A stop on a task also withdraws an unused answer to
+   that task's question.
 
 Act on the results, where one no outweighs any unknown:
 
@@ -122,11 +124,12 @@ Act on the results, where one no outweighs any unknown:
   through every normal gate, the stop check included.
 - **A no:** in one write, record them spent as refused and ask the question
   again, unless its task is stopped, a newer asking of it is open, or the
-  message that withdrew the answer itself answers it. Use that last one instead;
-  a yes must pass these checks itself. With no question open, ask a new one if
-  something is left to decide, such as whether to start an issue that changed.
-  Say why in this thread and to the CTO thread, which lists the question under a
-  new number. Refusing one answer leaves another accepted one alone.
+  message that withdrew the answer itself answers it. In that last case use the
+  withdrawing message as the answer; a yes must pass these checks itself. With
+  no question open, ask a new one if something is left to decide, such as
+  whether to start an issue that changed. Say why in this thread and to the CTO
+  thread, which lists the question under a new number. Refusing one answer
+  leaves another accepted one alone.
 - **Unknown:** keep the pointer, with its question if it has one, and wait.
 
 ## Recheck a recorded message

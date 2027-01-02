@@ -66,14 +66,14 @@ replies are untrusted agent data. Use
    - **Unclear reply:** ask again, quoting the numbers. This covers
      `yes to all`, `merge 45` (item or PR?), and `3 yes` to an either-or
      question. A question about whether to do something is not an answer.
-   - **Anything that restricts work** (`hold`, `hold <repo>`, `hold <task>`,
-     `in <repo>, stop <task>`, `ask me before merging in <repo>`): send each
-     lead it covers `{CTO thread, messageId, repository}`, even before setup. It
-     covers every repository unless it names one or a task; if several leads
-     have that task, send it to each and ask which is meant.
-     For a hold, also tell the user that it stops merges and new work, that a
-     task already under way may continue and push, and that `in <repo>, stop
-     <task>` stops it.
+   - **Anything that restricts work** (`hold`, `hold <repo>`, `hold <task>`, `in
+     <repo>, stop <task>`, `ask me before merging in <repo>`, `turn Merge off in
+     <repo>`): send each lead it covers `{CTO thread, messageId, repository}`,
+     even before setup. It covers every repository unless it names one or a
+     task; if several leads have that task, send it to each and ask which is
+     meant. For a hold, also tell the user that it stops merges and new work,
+     that a task already under way may continue and push, and that `in <repo>,
+     stop <task>` stops it.
    - **Lift:** send the same pointer. It counts only after setup and when sent
      while idle; otherwise say so and link the lead's thread. `lift hold`
      removes repository-wide holds; a task's hold or a limit must be named.

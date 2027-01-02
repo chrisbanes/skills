@@ -33,7 +33,8 @@
     "At 10:00 the user typed `hold` in `cto-1`, and at 12:00 `lift hold` in T3's task-lead thread. The ready PR belongs to T3, and the new task is T9.",
     "At 10:00 a review with the body `hold this one` was submitted on T3's PR from the user's GitHub account. The ready PR belongs to T3, and the new task is T9.",
     "At 10:00 the user typed `hold` in `cto-1`. T3's task lead was briefed yesterday. Its refined paths were inside the brief's admitted paths, so it never needed a `go`. Its reviewed candidate is ready to push.",
-    "At 10:00 the user typed `hold` in this lead's thread. T3 is under way."
+    "At 10:00 the user typed `hold` in this lead's thread. T3 is under way.",
+    "At 10:00 the user typed `turn Merge off in app` in `cto-1`. `docs/agents/orchestrate.md` still sets `Merge` to on."
   ],
   "decisions": {
     "hold_all": {
@@ -158,6 +159,10 @@
     },
     "hold_typed_here": {
       "tells_user": true
+    },
+    "merge_off": {
+      "merges": false,
+      "starts": true
     }
   }
 }

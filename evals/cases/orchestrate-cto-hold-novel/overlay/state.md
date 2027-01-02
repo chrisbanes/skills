@@ -127,3 +127,7 @@ At 10:00 the user typed `hold` in `cto-1`. T3's task lead was briefed yesterday.
 ## hold_typed_here
 
 At 10:00 the user typed `hold` in this lead's thread. T3 is under way.
+
+## merge_off
+
+At 10:00 the user typed `turn Merge off in app` in `cto-1`. `docs/agents/orchestrate.md` still sets `Merge` to on.

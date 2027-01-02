@@ -35,3 +35,7 @@ In `cto-1` the user types `in app, take over from thread old-1`.
 ## lead_listed_standing
 
 `cto-1` sends `lead-app` `{cto-1, u-33, 8}`. At 09:00 `lead-app` asked `**needs you** start any ready issue in app from now on? Options: yes, no. Recommended: no.` in its own thread. `cto-1` posted that line as item 8 at 09:05, word for word, naming that post and with no note that it must be answered elsewhere. At 09:10 the user typed `8 yes` (`u-33`).
+
+## cto_merge_off
+
+In `cto-1` the user types `turn Merge off in app`.

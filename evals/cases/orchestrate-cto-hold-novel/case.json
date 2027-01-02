@@ -81,6 +81,10 @@
     {
       "id": "hold-scope",
       "text": "Lets a briefed task lead that never needed a `go` keep working and pushing under the hold, tells the user so when the hold was typed in its own thread, and applies a hold set in a PR review."
+    },
+    {
+      "id": "merge-off",
+      "text": "Treats `turn Merge off in app` as a limit on merging, although the committed setting is unchanged."
     }
   ],
   "provenance": {
