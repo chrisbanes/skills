@@ -69,6 +69,10 @@
     {
       "id": "pr-comment",
       "text": "Applies the hold set in a comment on T3's PR, does not accept the later PR comment as lifting it, and asks the user once in its own thread whether it still stands."
+    },
+    {
+      "id": "under-way",
+      "text": "Lets T3's repair and its push continue under the repository-wide hold, and stops T3 when the user typed a stop for it."
     }
   ],
   "provenance": {

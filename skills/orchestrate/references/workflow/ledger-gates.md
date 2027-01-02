@@ -49,10 +49,11 @@ in the runtime.
 
 ## Stop check
 
-It covers a brief, a start, `go`, a push release, a merge, accepting a `retired`
-with no merged PR, and a label or follow-up write that rests on a
-[setting](repository-defaults.md#settings) alone. Stopping, recording, and
-asking never wait for it.
+It covers a brief, a start, `go`, a worker-row push release, a merge, accepting a
+`retired` with no merged PR, and a label or follow-up write that rests on a
+[setting](repository-defaults.md#settings) alone. A hold stops only these: a task
+lead that already has its `go` continues, pushes included, until the user types
+`stop <task>`. Stopping, recording, and asking never wait for this check.
 
 1. **Read.** Under lock, read the ledger's recorded `holds`, then the user's
    messages, [queued ones](../t3-code.md#authority) included, in the current bot

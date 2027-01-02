@@ -53,3 +53,7 @@ Unless a line says otherwise, each user item below reads `createdBy: "user"`, no
 ## missing_file
 
 `cto.json` does not exist, but the ledger records `cto-1` as the current CTO thread and `cto-0` as replaced. `cto-1` sends an answer pointer to a message the user typed a minute ago.
+
+## saved_in_between
+
+`cto.json` has the current entry for `cto-1`, set up at 08:00. `cto-2` sends `{cto-2, s-9, setup}`; the user typed `s-9` at 12:00. `cto-2` has no parent and no inherited or imported item. `lead-web` read the file and finished every setup check. Before it took the file's lock, another lead saved `cto-3`, set up at 12:05, as the current entry and marked `cto-1` `replaced: true`. `cto-2` is not in the file.

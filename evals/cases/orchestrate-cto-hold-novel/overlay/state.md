@@ -99,3 +99,11 @@ At 10:00 the user typed `in app, stop T3` in `cto-1`. No pointer about it has ar
 ## lifted_in_pr
 
 At 10:00 the comment `hold until I have tried it` was posted on T3's PR from the user's GitHub account, and at 12:00 the comment `Tried it, the hold can be lifted.` from the same account. Nothing else mentions this hold, and the user has not been asked about it. The ready PR belongs to T3, and the new task is T9.
+
+## hold_under_way
+
+At 10:00 the user typed `hold` in `cto-1`. T3's task lead got its `go` yesterday. Its worker is repairing a review finding, and the task lead will release the push when that is done.
+
+## stop_under_way
+
+At 10:00 the user typed `in app, stop T3` in `cto-1`. T3's task lead got its `go` yesterday. Its worker is repairing a review finding, and the task lead will release the push when that is done.

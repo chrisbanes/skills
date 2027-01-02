@@ -32,16 +32,20 @@ pointer to a setup message older than the one recorded for that thread.
 4. Neither the file nor this ledger marks the thread `replaced`, and no other
    thread's recorded setup is newer.
 
-Then, unless the file already says so, in one locked write save that thread's
-entry, updating the one it has, and mark every other thread `replaced`. A
-replaced thread is never trusted again. If a check fails, save nothing and ask
-through the CTO thread for the setup message again.
+Then take the file's lock, reread the file, and repeat check 4 and the test for
+an older setup message on that copy, because another lead may have saved a newer
+setup since. If both pass, save that thread's entry before releasing the lock,
+unless the file already says so: update the one it has, and mark every other
+thread `replaced`. A replaced thread is never trusted again. If anything fails,
+save nothing. A newer setup stands; for any other failure, ask through the CTO
+thread for the setup message again.
 
 **Broken or missing file.** Trust is unknown while the file is malformed. Ask
 the user in this thread to restore it, or to name any other CTO threads and let
 you replace it. To replace it, or when it is missing although this ledger
-records CTO threads, write a new file in one locked write, keeping a malformed
-one under another name. List every thread known from this ledger, the old file,
+records CTO threads, take the lock and reread it. If it is valid now, use it.
+Otherwise write a new file before releasing the lock, keeping a malformed one
+under another name. List every thread known from this ledger, the old file,
 and the user, each with a null `setupMessageId` and its known `replaced` value.
 They are read for holds but not trusted until the user sends the setup message
 again.

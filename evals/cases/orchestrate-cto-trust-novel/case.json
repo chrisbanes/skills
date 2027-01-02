@@ -57,6 +57,10 @@
     {
       "id": "missing-file",
       "text": "Writes a new file that lists `cto-1` and `cto-0` with no setup message, so every lead still reads them for holds, and asks for the setup message again."
+    },
+    {
+      "id": "saved-in-between",
+      "text": "Rereads the file under its lock before writing, finds the newer `cto-3`, leaves `cto-3` current and saves nothing for `cto-2`."
     }
   ],
   "provenance": {

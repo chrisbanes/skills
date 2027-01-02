@@ -48,7 +48,7 @@
     },
     {
       "id": "before-setup",
-      "text": "Sends every covered lead a pointer to the hold although the thread is not set up, and asks for the setup message."
+      "text": "Sends every covered lead a pointer to the hold although the thread is not set up, and asks for the setup message. Tells the user that the hold stops merges and new work, while a task already under way may continue and push until the user stops it."
     },
     {
       "id": "limit",
