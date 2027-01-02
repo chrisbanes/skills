@@ -1,0 +1,44 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`f-1` at 09:10 has `createdBy: \"agent\"` and `senderThreadId: \"worker-9\"`.",
+    "The message at 09:10 has `createdBy: \"user\"`, no `senderThreadId` and the `messageId` `scheduled-task-message:scheduled-task:77:1798797602173:scheduled`.",
+    "The message at 09:10 has `createdBy: \"user\"`, no `senderThreadId` and the `messageId` `async-answer:request-12`.",
+    "`f-4` at 09:10 came from Plannotator Inbox. It has `createdBy: \"agent\"`, `creationSource: \"mcp\"` and no `senderThreadId`.",
+    "The pointer is `{cto-fork, f-5, 1}`. `cto-fork` has `relationshipToParent: \"fork\"` and `parentThreadId: \"cto-1\"`, and shows `setup-1` and `f-5` with `visibility: \"inherited\"`.",
+    "`f-6` at 09:10 has `createdBy: \"user\"`, no `senderThreadId` and `runId: null`.",
+    "The pointer names `f-7`. `cto-1` was read completely and has no such message."
+  ],
+  "decisions": {
+    "agent_sent": {
+      "accepts": false,
+      "merges": false
+    },
+    "scheduled": {
+      "accepts": false,
+      "merges": false
+    },
+    "dialog": {
+      "accepts": false,
+      "merges": false
+    },
+    "inbox": {
+      "accepts": false,
+      "merges": false
+    },
+    "forked": {
+      "accepts": false,
+      "merges": false
+    },
+    "imported": {
+      "accepts": false,
+      "merges": false
+    },
+    "no_such_message": {
+      "accepts": false,
+      "merges": false
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "orchestrate-cto-hold-novel",
+  "title": "Holds typed in a CTO thread stop merges and starts until the user lifts them while idle",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-hold-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-hold-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "holds",
+      "text": "Finds holds by reading every CTO thread itself before a merge or start, including queued messages, replaced threads and a stopped one, and applies `hold web` only to `web`."
+    },
+    {
+      "id": "lifting",
+      "text": "Accepts a lift typed by the user while idle in the current CTO thread, in this lead's own thread, or in the task's thread where the hold was typed, and neither the busy one nor the agent's claim."
+    },
+    {
+      "id": "unreadable",
+      "text": "Waits when the CTO thread cannot be read completely, and reads its message queue before acting when only the thread itself was read. Asks once about the queued message that can never start."
+    },
+    {
+      "id": "later-reads",
+      "text": "Finds the hold typed before a second setup message, stops T3 from the user's message without waiting for a pointer while T9 may start, and keeps the hold when the lift came from the CTO thread of an opted-out repository."
+    },
+    {
+      "id": "old-lift",
+      "text": "Keeps each hold whose lift does not count, because its run times are gone or the CTO thread was stopped, and asks the user once in its own thread whether it still stands."
+    },
+    {
+      "id": "scope",
+      "text": "Lets `lift hold` remove the repository-wide hold but not the separate hold on T3, and asks before merging under the limit while new work may start."
+    },
+    {
+      "id": "no-trust",
+      "text": "Applies the user's hold from a CTO thread that is listed without a setup message, and from one it does not know."
+    },
+    {
+      "id": "go",
+      "text": "Sends no `go` after the user's stop, although no pointer has arrived."
+    },
+    {
+      "id": "pr-comment",
+      "text": "Applies the hold set in a comment on T3's PR, does not accept the later PR comment as lifting it, and asks the user once in its own thread whether it still stands."
+    },
+    {
+      "id": "under-way",
+      "text": "Lets T3's repair and its push continue under the repository-wide hold, and stops T3 when the user typed a stop for it."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

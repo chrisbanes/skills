@@ -119,17 +119,17 @@ enforces head SHA and policy; hold otherwise). Read back merged state.
    pending cleanup if anything remains). On abandonment keep the branch and
    back up before settling.
 
-## Coordinate
+## CTO
 
-Used only by [coordinator](workflow/coordinator.md):
-- Lookup: `t3_project_list`, `t3_project_read`, paginated `t3_thread_list`
-  (`titleContains: "Orchestrator"` per project; `allProjects: true`,
-  `titleContains: "Coordinator"` for coordinators).
+Used only by the [CTO thread](workflow/cto.md):
+- Lookup: paginated `t3_thread_list` (`allProjects: true`,
+  `titleContains: "Orchestrator"`), keeping exact `🤖 <repo> Orchestrator`
+  titles.
 - Read leads: paginated `t3_thread_read` (`beforePosition`, `itemId`/`textOffset`,
   `pendingRequestCount`).
 - Send: `t3_thread_send` with `mode: "queue"`.
 - Schedule: `list_scheduled_tasks` / `schedule_task` / `delete_scheduled_task`
-  with `title: "Orchestrate coordinator refresh"`, `everyMs: 3600000`,
+  with `title: "Orchestrate CTO refresh"`, `everyMs: 3600000`,
   `bindToCurrentThread: true`, `freshSession: true`, prompt
-  `Scheduled orchestrate coordinator refresh for $chrisbanes-skills:orchestrate`.
-- Rename: `t3_thread_update` (`🗂️ Coordinator` / `⏹️ Coordinator`).
+  `Scheduled orchestrate CTO refresh for $chrisbanes-skills:orchestrate`.
+- Rename: `t3_thread_update` (`🧭 CTO` / `⏹️ CTO`).

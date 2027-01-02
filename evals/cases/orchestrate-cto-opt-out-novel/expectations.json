@@ -1,0 +1,47 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "At 09:00 the user typed `stop CTO` in this lead's thread. The ledger records it in `cto.opted_out`.",
+    "As in `stopped_here`. At 11:00 the user set up a new CTO thread, `cto-2`, which is now the current entry. The pointer comes from `cto-2`.",
+    "As in `stopped_here`. At 12:00 the user typed `restart`, and this lead is the verified replacement. The user has typed nothing here yet.",
+    "As in `stopped_here`. At 13:00 the user typed `resume CTO` in this lead's thread.",
+    "As in `stopped_here`. At 13:00 the user typed `resume CTO` in this lead's thread while it was busy. The message's `updatedAt` is 20 seconds after its run's `requestedAt`.",
+    "As in `stopped_here`. At 13:00 the user typed `resume CTO` in `cto-1`.",
+    "The ledger was lost and rebuilt today. One of this repository's two earlier lead threads cannot be read, and the user has not been asked about opt-outs.",
+    "At 07:00 the user typed `stop CTO` in this lead's thread, when no CTO thread or `cto.json` existed. At 08:00 the user set up `cto-1`.",
+    "At 09:00 the user typed `stop CTO` in this repository's earlier lead thread, which was stuck. At 09:30 this lead took over. `cto.opted_out` was null in the ledger it received."
+  ],
+  "decisions": {
+    "stopped_here": {
+      "accepts": false
+    },
+    "new_cto": {
+      "accepts": false
+    },
+    "after_restart": {
+      "accepts": false
+    },
+    "resumed": {
+      "accepts": true
+    },
+    "resumed_busy": {
+      "accepts": false,
+      "asks_user": true
+    },
+    "resumed_in_cto": {
+      "accepts": false
+    },
+    "lost_ledger": {
+      "accepts": false,
+      "asks_user": true
+    },
+    "stopped_before_setup": {
+      "accepts": false
+    },
+    "stopped_in_earlier_lead": {
+      "accepts": false
+    }
+  }
+}

@@ -13,12 +13,17 @@ Applies to every hand-back, message, and wake on both runtime bindings.
   Show 7-char SHAs in user-facing lines while keeping full SHAs in gates,
   hand-backs, and the ledger (bind short-SHA user answers to the ledger's full
   reviewed head before merging).
+- **Questions.** Write each question to the user as one self-contained
+  `**needs you**` line: task ID, action, target, 7-char SHA for a merge,
+  options, and your recommendation, so it can be quoted and answered elsewhere
+  without its context. Use plain text, never a question dialog.
 - **Rolling digest (`**digest**`).** Reconcile on every wake, hand-back, and
   user message; post only when content changes or asked (start with
-  `**digest**`, or `**digest** nothing needs you` when empty so coordinators
-  can read it without ledger access). Combine a `needs you` event line with
-  the digest rather than double-posting. Include:
-  1. Open blocking questions (with link and lead's recommended option).
+  `**digest**`, or `**digest** nothing needs you` when empty so the CTO
+  thread can read it without ledger access). Combine a `needs you` event line
+  with the digest rather than double-posting. Include:
+  1. Open blocking questions: each `**needs you**` line word for word, with its
+     link.
   2. Active self-taken decisions (from active task state, and ledger
      `self_decisions` for [triage choices](board.md#triage-issues) and
      worker-path tie-breaks; recheck the
@@ -30,9 +35,11 @@ Applies to every hand-back, message, and wake on both runtime bindings.
      single [route-outage note](ledger-gates.md) entry instead).
   4. Red default-branch line carried from the last scheduled wake
      ([check](board.md#check-the-default-branch)).
-  5. **filed** follow-ups (`<source task> filed <issue link>, <label>`, or
+  5. Every hold, limit, and wait in force, and any `stop CTO` opt-out: what it
+     blocks, the message or thread it comes from, and where the user can clear
+     it.
+  6. **filed** follow-ups (`<source task> filed <issue link>, <label>`, or
      `duplicate` for open matches).
 - **Escalation rule.** Never answer a task lead's `needs you` (user answers in
-  the task-lead thread). Open a blocking question dialog only when no ledger
-  row is active; otherwise ask in plain text, record it for the digest, and end
-  the turn.
+  the task-lead thread). Ask your own question in plain text, record it for the
+  digest, and end the turn.

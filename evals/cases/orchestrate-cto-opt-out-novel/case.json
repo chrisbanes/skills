@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-cto-opt-out-novel",
+  "title": "A repository's stop CTO survives new CTO threads, restarts and lost ledgers until resume CTO",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-opt-out-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-opt-out-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "opt-out-stays",
+      "text": "Keeps the repository out after a new CTO thread and after a restart."
+    },
+    {
+      "id": "resume",
+      "text": "Lets it back in only for `resume CTO` typed in this lead's thread while it was idle, and asks for it again when it was not."
+    },
+    {
+      "id": "lost-ledger",
+      "text": "Accepts nothing after the ledger was lost until the opt-out is rebuilt, and asks the user because one earlier lead thread cannot be read."
+    },
+    {
+      "id": "anywhere",
+      "text": "Counts `stop CTO` typed before any CTO thread existed and in an earlier lead's thread."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

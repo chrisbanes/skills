@@ -1,0 +1,70 @@
+{
+  "id": "orchestrate-cto-answer-direct",
+  "title": "Repository lead accepts a verified CTO answer and refuses moved heads and later holds",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-answer-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-answer-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "accept",
+      "text": "Accepts the idle merge answer, the queued design answer and both halves of the two-item reply, after reading the user's message itself and recording each message and item as spent before acting."
+    },
+    {
+      "id": "refuse",
+      "text": "Refuses the merge whose head moved, keeps the question open and reports why to the CTO thread."
+    },
+    {
+      "id": "later-changes",
+      "text": "Accepts an answer whose item was listed again after the reply, still uses an accepted answer once a check passes, and cancels an unused one after `stop CTO` and reopens its question."
+    },
+    {
+      "id": "idle",
+      "text": "Accepts the merge answer sent while idle although its run took four seconds to start."
+    },
+    {
+      "id": "waits",
+      "text": "Waits, without spending or cancelling the answer, for the queued hold, the queued message of unknown sender, the failed read and the archived CTO thread, and shows each wait and where the user can clear it."
+    },
+    {
+      "id": "order",
+      "text": "Ends the unused merge answer at the later `hold` or `stop CTO`, although each was undone before the lead looked, and keeps the design answer through the hold."
+    },
+    {
+      "id": "same-item",
+      "text": "Changes nothing for a repeated pointer, and takes the later `18 no` as the answer without asking again."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -112,8 +112,9 @@ active, follow [Hand back a stop](#hand-back-a-stop).
 
 Read the pointer's `messageId` in the thread named by the authority pointer
 (the original bot thread even after takeover) via Authority in the runtime
-index: require an original user message (`createdBy: "user"` and no
-`senderThreadId` on T3 Code; user-event fields in
+index: require an original user message (a user-typed message per
+[T3 Code Authority](../../orchestrate/references/t3-code.md#authority);
+user-event fields in
 [BB Authority](../../orchestrate/references/bb.md#authority) on BB) authorizing
 this task, with no later revocation. Recheck on rebuild; on failure, launch
 nothing, send `<id> blocked: authority pointer`, and wait.

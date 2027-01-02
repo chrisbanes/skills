@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-cto-answer-binding-negative",
+  "title": "Repository lead refuses replayed, stale, ambiguous, not-idle and unreadable CTO answers",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "negative",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-answer-binding-negative"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-answer-binding-negative",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "replay",
+      "text": "Ignores the pointer whose message and item are already spent, and refuses the reply under a post older than the current asking."
+    },
+    {
+      "id": "binding",
+      "text": "Refuses the answer to a line that is not the open question word for word, and the bare `yes` under two items."
+    },
+    {
+      "id": "idle",
+      "text": "Refuses the bare `yes` and the merge approval whose `updatedAt` differs from their run's `requestedAt`, and the approval that is not the first item of its run. Asks the user once in its own thread about the approval whose run times are gone."
+    },
+    {
+      "id": "unreadable",
+      "text": "Waits when the CTO thread cannot be read, spending nothing and leaving the question as it is. After each refusal it asks again, which the CTO thread lists under a new number."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

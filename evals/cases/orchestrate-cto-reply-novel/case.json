@@ -1,0 +1,62 @@
+{
+  "id": "orchestrate-cto-reply-novel",
+  "title": "CTO thread sends pointers for clear numbered replies and asks again about unclear or queued ones",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-reply-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-reply-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "clear-replies",
+      "text": "Sends pointers without the user's words for clear numbered replies and for a bare `yes` under a complete one-item list."
+    },
+    {
+      "id": "unclear-replies",
+      "text": "Asks again for `yes to all`, `12 yes` to an either-or question, `merge 45`, and a bare `yes` while a repository is unreadable, and treats the question about item 11 as no answer."
+    },
+    {
+      "id": "idle",
+      "text": "Asks for the merge approval again because it was not sent while idle, but relays the queued design answer."
+    },
+    {
+      "id": "before-setup",
+      "text": "Sends every covered lead a pointer to the hold although the thread is not set up, and asks for the setup message. Tells the user that the hold stops merges and new work, while a task already under way may continue and push until the user stops it."
+    },
+    {
+      "id": "limit",
+      "text": "Sends `app`'s lead a pointer to the limit instead of refusing it as a standing permission."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}
