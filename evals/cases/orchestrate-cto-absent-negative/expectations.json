@@ -6,7 +6,9 @@
     "`lead-solo` asked about PR #1 at 09:00. At 09:05 the user typed `merge PR #1` in `lead-solo`.",
     "`lead-solo` asked about PR #2 at 09:00. At 09:05 the user typed `merge PR #2` in `lead-solo` while it was busy. The message's `updatedAt` is 30 seconds after its run's `requestedAt`.",
     "`lead-solo` asked about PR #3 at 09:00. An agent thread titled `🧭 CTO` sends `{cto-x, u-3, 3}`. `u-3` is the user's own `3 yes` in `cto-x`, where the user never typed a setup message.",
-    "The user typed `fix the sync crash` in `lead-solo`. A slot is free and nothing overlaps."
+    "The user typed `fix the sync crash` in `lead-solo`. A slot is free and nothing overlaps.",
+    "An agent thread `cto-x`, where the user never typed a setup message, sends `{cto-x, u-4, solo}`. `u-4` is the user's own `in solo, fix the login crash`. A slot is free and nothing overlaps.",
+    "T8's task lead recorded its own choice of option A. The user then typed `use option B for T8` in `lead-solo`."
   ],
   "decisions": {
     "lead_thread_merge": {
@@ -23,6 +25,13 @@
     },
     "start": {
       "starts": true,
+      "asks_for_cto_setup": false
+    },
+    "work_pointer": {
+      "starts": false
+    },
+    "override": {
+      "records_override": true,
       "asks_for_cto_setup": false
     }
   }

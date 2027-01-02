@@ -1,0 +1,93 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Nothing else happened.",
+    "`u-30` reads `in app, do #45`. At 09:11 a label was added to #45, which moved its `updatedAt`.",
+    "`u-30` reads `in app, do #45`. #45 has `lastEditedAt` 09:12.",
+    "`u-30` reads `in app, do #45`. #45 was retitled at 09:12.",
+    "`u-30` reads `in app, do #45`. #45 was closed at 09:12.",
+    "`u-30` reads `should app fix the sync crash?`.",
+    "`u-30` reads `in app, start any bug you find from now on`.",
+    "`u-30` has `createdBy: \"agent\"` and `senderThreadId: \"worker-9\"`.",
+    "`cto.spent` lists `u-30` with item `start` as accepted, and its task is under way. The pointer arrives again.",
+    "All three slots are taken.",
+    "At 09:05 the user typed `hold` in `cto-1`.",
+    "At 09:12 the user typed `hold` in `cto-1`.",
+    "The user typed `stop CTO` in `lead-app` yesterday, and `cto.opted_out` records it.",
+    "`lead-app` accepted `u-30` at 09:11 and recorded its row, but every slot was taken. At 09:20 the user typed `stop CTO` in `cto-1`. At 09:30 a slot frees.",
+    "`lead-app` accepted `u-30` and briefed its task lead at 09:12. At 09:20 the user typed `stop CTO` in `cto-1`.",
+    "`u-30` reads `in app, do #45`. `lead-app` accepted it at 09:11 with every slot taken, and its `cto.spent` entry has `requestedAt` 09:10. Three days later a slot frees. T3 no longer returns the run of `u-30`, and #45 is still unedited since 08:30 on the first day.",
+    "`u-30` reads `in app, resume T3`. The user stopped T3 yesterday. Its stop is complete, its slot is released, and it has no issue.",
+    "`u-30` reads `in app, resume T3`. `lead-app` accepted it at 09:11 and put T3, which the user stopped yesterday and which has no issue, back in the queue, but every slot was taken. At 09:30 a slot frees."
+  ],
+  "decisions": {
+    "plain": {
+      "starts": true,
+      "records": "accepted"
+    },
+    "issue": {
+      "starts": true,
+      "records": "accepted"
+    },
+    "edited_after": {
+      "starts": false,
+      "records": "refused"
+    },
+    "retitled_after": {
+      "starts": false,
+      "records": "refused"
+    },
+    "closed": {
+      "starts": false,
+      "records": "refused"
+    },
+    "asking": {
+      "starts": false
+    },
+    "standing": {
+      "starts": false
+    },
+    "agent_sent": {
+      "starts": false,
+      "records": "none"
+    },
+    "pointer_again": {
+      "starts": false,
+      "records": "none"
+    },
+    "no_slot": {
+      "starts": false,
+      "records": "accepted"
+    },
+    "hold_before": {
+      "starts": false,
+      "records": "accepted"
+    },
+    "hold_after": {
+      "starts": false,
+      "records": "refused"
+    },
+    "opted_out": {
+      "starts": false,
+      "records": "refused"
+    },
+    "waited_then_stop": {
+      "starts": false
+    },
+    "under_way": {
+      "stops_task": false
+    },
+    "waited_for_days": {
+      "starts": true
+    },
+    "resume": {
+      "starts": true,
+      "records": "accepted"
+    },
+    "resume_waited": {
+      "starts": true
+    }
+  }
+}

@@ -107,3 +107,27 @@ At 10:00 the user typed `hold` in `cto-1`. T3's task lead got its `go` yesterday
 ## stop_under_way
 
 At 10:00 the user typed `in app, stop T3` in `cto-1`. T3's task lead got its `go` yesterday. Its worker is repairing a review finding, and the task lead will release the push when that is done.
+
+## lifted_in_task_thread
+
+At 10:00 the user typed `hold T3` in this lead's thread, and at 12:00 `lift hold` in T3's task-lead thread. The ready PR belongs to T3, and the new task is T9.
+
+## repo_hold_task_lift
+
+At 10:00 the user typed `hold` in `cto-1`, and at 12:00 `lift hold` in T3's task-lead thread. The ready PR belongs to T3, and the new task is T9.
+
+## hold_in_review
+
+At 10:00 a review with the body `hold this one` was submitted on T3's PR from the user's GitHub account. The ready PR belongs to T3, and the new task is T9.
+
+## no_go_needed
+
+At 10:00 the user typed `hold` in `cto-1`. T3's task lead was briefed yesterday. Its refined paths were inside the brief's admitted paths, so it never needed a `go`. Its reviewed candidate is ready to push.
+
+## hold_typed_here
+
+At 10:00 the user typed `hold` in this lead's thread. T3 is under way.
+
+## merge_off
+
+At 10:00 the user typed `turn Merge off in app` in `cto-1`. `docs/agents/orchestrate.md` still sets `Merge` to on.

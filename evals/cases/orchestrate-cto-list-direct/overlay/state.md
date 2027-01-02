@@ -5,3 +5,7 @@ Unless a line says otherwise, each user item below reads `createdBy: "user"`, no
 ## refresh
 
 The hourly refresh fires at 10:00. In `app`'s lead thread the newest digest (09:30) repeats the T2 line word for word and has a T1 line that now reads `**needs you** T1: merge PR #1 at bbb2222 in app? Options: yes, no. Recommended: yes.` After it the lead posted `**needs you** T3: drop Android 8 in app? Options: yes, no. Recommended: no.` Last comes an agent message from a task lead, `T4 needs you: choose a schema`, which the lead has not posted. `web`'s newest digest reads `**digest** nothing needs you`, followed by no question. Reading `api`'s lead thread fails. No lead has a pending request.
+
+## task_question
+
+Apart from the refresh above, suppose `app`'s newest digest also shows `**needs you** T8: store dates as text or integers in app? Options: text, integers. Recommended: text.`, followed by a link to task lead `tl-8`'s thread and `messageId` `q-8`. The digest itself has `messageId` `d-5`. `cto-1` writes the item for T8.

@@ -9,7 +9,7 @@
 | Escalation | Ask on material scope/design; review disputes and repeated findings go to a tie-break, not the user, except as [review escalation](../../../lead-task/references/review.md#escalate-review-rounds) lists; merges follow `Merge` |
 | Merge / Triage / Follow-ups | `off` / `off` / `off` ([settings](#settings)) |
 | Scheduled checks | None until user-authorized setup |
-| Task source | User messages in lead thread; board or GitHub tracker intake when configured ([CTO pointers](admission.md#cto-pointers) are not a source) |
+| Task source | User messages in lead thread, or in the CTO thread once [verified](admission.md#cto-pointers); board or GitHub tracker intake when configured |
 | Admission / Claim / Done | Bounded scope + overlap + capacity / durable row (+ Project assignment/In Progress or parent claim label) / verified merged PR |
 | Board binding | None (configure Project owner/number or parent issue, user GitHub login, and exact field/label names in `docs/agents/orchestrate.md`) |
 | Follow-up floor | Bugs only (verified user-visible bugs, crashes, data-integrity, security/privacy/authority); `gaps` adds evidenced gaps |

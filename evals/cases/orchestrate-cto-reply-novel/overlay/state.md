@@ -45,3 +45,19 @@ Nobody has typed the setup message in this thread, and `cto.json` does not exist
 ## limit
 
 The user types `ask me before merging in app`.
+
+## task_item
+
+The newest list also has item 46, which quotes a question that task lead `tl-9` of `app` asked in its own thread. The user types `46 option B`.
+
+## new_work
+
+The user types `in app, fix the sync crash`.
+
+## override
+
+The user types `in web, use option B for T2`.
+
+## no_repository
+
+The user types `fix the sync crash`.

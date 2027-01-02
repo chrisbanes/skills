@@ -52,11 +52,14 @@ Only the bot files follow-up issues, driven by severity and verified sources.
 6. **Eval proposals.** Group one issue per skill/theme (never add eval cases to
    a PR automatically). A verified digest reply applies `ready-for-agent` and
    starts only the eval proposals in that digest entry that the reply accepts,
-   using the user's reply (bot thread + `messageId`) as the chat authority
+   using the user's reply (its thread + `messageId`) as the chat authority
    pointer—never the bot-written label; when no slot is free, record each
    accepted eval proposal as a class-2 user-message-admitted row in
    [wake fill](board.md#run-a-wake). Proposals the reply rejects close as not
    planned; unaccepted items stay untouched.
+   A reply typed in a CTO thread passes
+   [its checks](cto-answers.md#proposal-replies) first, whatever kind of
+   proposal it decides.
 7. **Report and undo.** List filed items in the **filed** digest group. On
    `"Drop #N"`, stop via [board stop](board.md#stop-and-resume) if started and
    close as not planned. Account for every proposal and read back all writes.

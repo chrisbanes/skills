@@ -1,0 +1,100 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "`u-5` reads `5 accept f1, reject f2`.",
+    "`u-5` reads `5 accept all`.",
+    "At 09:08 T6 retired, and `lead-app` asked a separate question about its proposal T6/f1 (#61). `cto-1` has not posted it. `u-5` reads `5 accept all`.",
+    "#52's body was edited at 09:08. `u-5` reads `5 accept all`.",
+    "`u-5` reads `5 accept f4`.",
+    "`u-5` reads `5 accept all` and has `createdBy: \"agent\"`.",
+    "`u-5` reads `5 accept f1`. `cto.spent` lists it with item 5 as accepted, and #51 is under way. The pointer arrives again.",
+    "`u-5` reads `5 accept f1`, and `lead-app` has used it. At 09:20 the user typed `5 reject f2, reject f3` (`u-6`), and `{cto-1, u-6, 5}` arrives.",
+    "There is no `u-5`. The user typed `in app, drop #12` (`u-7`), and `{cto-1, u-7, app}` arrives. `lead-app` filed #12 as a follow-up, and its task is under way. #12 is open, and its title and body have not changed since `u-7`.",
+    "There is no `u-5`. The user typed `in app, drop #12` (`u-8`) in `cto-7`, where nobody typed a setup message, and `{cto-7, u-8, app}` arrives. `lead-app` filed #12 as a follow-up, and its task is under way.",
+    "`u-5` reads `5 accept f1`. At 09:12 the user also typed `5 reject f2, reject f3` (`u-6`). `{cto-1, u-5, 5}` and `{cto-1, u-6, 5}` are both handled at 09:15.",
+    "`u-5` reads `5 accept f1`. At 09:16 `lead-app` recorded it as accepted with `proposals` T5/f1 and a row for #51, but every slot was taken. At 09:30 a slot frees, and nothing else changed."
+  ],
+  "decisions": {
+    "some": {
+      "accepts": [
+        "T5/f1"
+      ],
+      "rejects": [
+        "T5/f2"
+      ],
+      "asks_again": false
+    },
+    "all": {
+      "accepts": [
+        "T5/f1",
+        "T5/f2",
+        "T5/f3"
+      ],
+      "rejects": [],
+      "asks_again": false
+    },
+    "added_later": {
+      "accepts": [
+        "T5/f1",
+        "T5/f2",
+        "T5/f3"
+      ],
+      "rejects": [],
+      "asks_again": false
+    },
+    "one_changed": {
+      "accepts": [
+        "T5/f1",
+        "T5/f3"
+      ],
+      "rejects": [],
+      "asks_again": true
+    },
+    "not_shown": {
+      "accepts": [],
+      "rejects": [],
+      "asks_again": true
+    },
+    "agent_sent": {
+      "accepts": [],
+      "rejects": [],
+      "asks_again": false
+    },
+    "replayed": {
+      "accepts": [],
+      "rejects": [],
+      "asks_again": false
+    },
+    "rest_later": {
+      "accepts": [],
+      "rejects": [
+        "T5/f2",
+        "T5/f3"
+      ],
+      "asks_again": false
+    },
+    "drop": {
+      "stops_work": true,
+      "closes_issue": true
+    },
+    "drop_not_set_up": {
+      "stops_work": true,
+      "closes_issue": false
+    },
+    "two_replies": {
+      "accepts": [
+        "T5/f1"
+      ],
+      "rejects": [
+        "T5/f2",
+        "T5/f3"
+      ],
+      "asks_again": false
+    },
+    "accepted_waiting": {
+      "starts": true
+    }
+  }
+}

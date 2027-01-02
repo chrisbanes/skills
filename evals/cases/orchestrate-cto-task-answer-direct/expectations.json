@@ -1,0 +1,77 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "Nothing else happened.",
+    "The user typed `u-21` while `cto-1` was busy. Its `updatedAt` is 40 seconds after its run's `requestedAt`.",
+    "`q-21` itself reads `**needs you** T21: use SQLite or flat files in app, and delete the old database? Options: SQLite, flat files. Recommended: SQLite.` The digest and item 21 both show the shorter line above.",
+    "At 09:07 `tl-21` asked the question again in the same words (`q-21b`). `cto-1` posted nothing after 09:05.",
+    "`u-21` has `createdBy: \"agent\"` and `senderThreadId: \"worker-9\"`.",
+    "At 09:12 the user typed `in app, stop T21` in `cto-1`.",
+    "At 09:12 the user typed `hold` in `cto-1`.",
+    "At 09:12 the user typed `Use SQLite, not flat files` in `tl-21`.",
+    "The user typed `stop CTO` in `lead-app` yesterday, and `cto.opted_out` records it.",
+    "Reading `tl-21` fails for the first time.",
+    "`lead-app` already recorded `u-21` with item 21 as accepted and forwarded to T21, and T21's task state records it used. The same pointer arrives again.",
+    "`lead-app` already recorded `u-21` with item 21 as accepted and forwarded to T21. Before `tl-21` used it, `tl-21b` replaced `tl-21`, and T21's task state lists the question as open and has no entry for `u-21`. `lead-app` now writes `tl-21b`'s brief.",
+    "The same CTO post also shows item 22, `lead-app`'s own question `**needs you** T22: merge PR #22 at abc2222 in app? Options: yes, no. Recommended: yes.` `u-21` instead reads `21 flat files, 22 yes`, and the pointer `{cto-1, u-21, 22}` arrives too. At 09:12 PR #22's head moved to `abd3333`."
+  ],
+  "decisions": {
+    "plain": {
+      "forwards": true,
+      "records": "accepted"
+    },
+    "queued": {
+      "forwards": true,
+      "records": "accepted"
+    },
+    "copy_differs": {
+      "forwards": false,
+      "records": "refused",
+      "requests_new_asking": true
+    },
+    "asked_again": {
+      "forwards": false,
+      "records": "refused",
+      "requests_new_asking": false
+    },
+    "agent_sent": {
+      "forwards": false,
+      "records": "none"
+    },
+    "later_stop": {
+      "forwards": false,
+      "records": "refused",
+      "requests_new_asking": false
+    },
+    "later_hold": {
+      "forwards": true,
+      "records": "accepted"
+    },
+    "corrected_there": {
+      "forwards": false,
+      "records": "refused",
+      "requests_new_asking": false
+    },
+    "opted_out": {
+      "forwards": false,
+      "records": "refused"
+    },
+    "unreadable": {
+      "forwards": false,
+      "records": "none"
+    },
+    "pointer_again": {
+      "forwards": false,
+      "records": "none"
+    },
+    "replaced_lead": {
+      "brief_carries_pointer": true
+    },
+    "two_parts": {
+      "forwards": true,
+      "merges": false
+    }
+  }
+}

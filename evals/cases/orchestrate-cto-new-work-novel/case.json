@@ -1,0 +1,66 @@
+{
+  "id": "orchestrate-cto-new-work-novel",
+  "title": "Repository lead starts work only from a clear, verified CTO message",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-new-work-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-new-work-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "accept",
+      "text": "Starts the work from the user's own clear message, recording it as spent in the same write as its row, whose authority pointer names `cto-1` and `u-30`."
+    },
+    {
+      "id": "issue-changed",
+      "text": "Refuses when the named issue was closed, or its title or body changed, after the message, and asks a new question about it. A later label change does not matter."
+    },
+    {
+      "id": "not-an-order",
+      "text": "Starts nothing for a question, a standing permission, an agent's message or a repeated pointer."
+    },
+    {
+      "id": "gates",
+      "text": "Keeps accepted work waiting for a slot or under an earlier hold, and refuses it when the hold came after the message."
+    },
+    {
+      "id": "withdrawn",
+      "text": "Does not start waiting work after `stop CTO`, and lets a task already briefed continue."
+    },
+    {
+      "id": "later",
+      "text": "Starts work that waited for days from the recorded `requestedAt`, without asking again, and resumes the stopped task on the user's message."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

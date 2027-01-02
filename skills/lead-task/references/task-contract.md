@@ -7,13 +7,15 @@ Require these fields before starting:
 - Task ID, canonical repo, verified default branch/base SHA, runtime (T3 Code
   or BB), project/environment, bot thread handle (and bot runtime mode on T3
   Code), read-only ledger path, and task state-file path.
-- `Authority: <bot thread ID> message <messageId>` + verbatim request/source
-  (chat/named-issue), or `Authority: <issue URL> LabeledEvent <event ID> at <time>`
-  + issue/label IDs and admitted scope (board intake).
+- `Authority: <thread ID> message <messageId>` (the bot thread or a CTO thread)
+  + verbatim request/source (chat/named-issue), or `Authority: <issue URL>
+  LabeledEvent <event ID> at <time>` + issue/label IDs and admitted scope (board
+  intake).
 - Bounded outcome, acceptance/checks, coarse expected files, plan path or
   `plan when material`, any triage choice from ledger `self_decisions`, every
-  user override recorded on the row (`<thread ID> message <messageId>`), and
-  rejected approaches on redispatch.
+  user override recorded on the row (`<thread ID> message <messageId>`), any
+  forwarded CTO answer not yet used or refused, and rejected approaches on
+  redispatch.
 - For named issues: tracker/host identities, dependencies/holds, target branch
   and exact base SHA, and any approved plan pointer. For closure-only work:
   exact issue and integrated checks with empty implementation scope (no worker
@@ -45,7 +47,9 @@ message):
   (before `, added test paths:`). An unnamed scope description or any path
   outside the admitted set still requires `paths` and `go`.
 - `<id> needs you: <question link>` or `<id> blocked: <reason>` (record your
-  recommended option in task state; user answers in the task-lead thread).
+  recommended option in task state; the user answers in the task-lead thread or,
+  on T3 Code, through a [`cto answer`](#receive-bot-messages)). Ask the question
+  first, as one [`**needs you**` line](../../orchestrate/references/workflow/chat-output.md).
 - `<id> blocked: ci-parked <fingerprint>` for verified terminal board CI.
 - `<id> env: <route>; evidence <path:line at SHA, thread or finding id>`
   immediately on any route outage, even when relaunching elsewhere.
@@ -87,9 +91,19 @@ a user-directed replacement bot recorded in the ledger) before acting on:
 - `<id> nudge <occurrence key>` (rebuild and reconcile) and
   `<id> lead replaced: <new bot thread>` (reread ledger `lead_thread`): then
   re-send any pending hand-back to the current bot, which may never have seen it.
+- `<id> cto answer: {CTO thread, messageId, item number}` (T3 Code): it only
+  says where to look. Verify the user's message yourself per
+  [task-thread answers](../../orchestrate/references/workflow/cto-answers.md#task-thread-answers)
+  before using it.
+- `<id> cto refused: question <messageId>, <reason>`: if that question is open
+  and not asked again since, ask it again as a new message in this thread and
+  send `needs you`.
 - `<id> override: <thread ID> message <messageId>[, …]`: read each listed user
   message in its thread (verified user item, not revoked; the newest one on a
-  choice wins).
+  choice wins). Accept one from a CTO thread only if the ledger's `cto.threads`
+  lists that thread and `cto.spent` lists that message as an accepted override
+  for this task or its issue; a later `stop CTO` or new CTO thread does not undo
+  it.
   - **Any not yet applied:** update task state and change the work first, because
     a named override tells the bot the work already reflects it. Drop the pending
     hand-back, replan if the files change, and send a fresh one.
@@ -110,14 +124,18 @@ active, follow [Hand back a stop](#hand-back-a-stop).
 
 ## Verify chat authority
 
-Read the pointer's `messageId` in the thread named by the authority pointer
-(the original bot thread even after takeover) via Authority in the runtime
-index: require an original user message (a user-typed message per
-[T3 Code Authority](../../orchestrate/references/t3-code.md#authority);
-user-event fields in
-[BB Authority](../../orchestrate/references/bb.md#authority) on BB) authorizing
-this task, with no later revocation. Recheck on rebuild; on failure, launch
-nothing, send `<id> blocked: authority pointer`, and wait.
+Read the pointer's `messageId` in the thread named by the authority pointer (the
+original bot thread even after takeover) via Authority in the runtime index:
+require an original user message (a user-typed message per [T3 Code
+Authority](../../orchestrate/references/t3-code.md#authority); user-event fields
+in [BB Authority](../../orchestrate/references/bb.md#authority) on BB)
+authorizing this task, with no later revocation. For a message in a CTO thread,
+also require the ledger's `cto.spent` to list it as accepted. At the first
+intake under that pointer, also [recheck
+it](../../orchestrate/references/workflow/cto-answers.md#recheck-a-recorded-message)
+yourself on what came before the brief; after that, recheck only the message and
+the user's later stops. Recheck on rebuild; on failure, launch nothing, send
+`<id> blocked: authority pointer`, and wait.
 
 ## Hand back stalled board CI
 
@@ -137,8 +155,11 @@ report any unverified writer). Leave retirement to the bot's later disposition.
 
 ## Task state
 
-Record plan path, design decisions (with message IDs), applied user overrides
-(thread and message ID), worker/reviewer model routing (provider, model, effort, `delegation` row/exception), worker check-in,
-review rounds/handles/checkouts (`shared` if reusing worker checkout), SHAs,
-verdicts/dispositions, [self-taken decisions](decisions.md#record-self-taken-decisions),
-local checks, PR feedback/repairs, holds, and retirement steps.
+Record plan path, design decisions (with message IDs), open questions (thread,
+message ID, and line), `cto_answers` (`{thread, message, item}` with `used` or
+`refused`; a replacement lead keeps them), applied user overrides (thread and
+message ID), worker/reviewer model routing (provider, model, effort,
+`delegation` row/exception), worker check-in, review rounds/handles/checkouts
+(`shared` if reusing worker checkout), SHAs, verdicts/dispositions, [self-taken
+decisions](decisions.md#record-self-taken-decisions), local checks, PR
+feedback/repairs, holds, and retirement steps.

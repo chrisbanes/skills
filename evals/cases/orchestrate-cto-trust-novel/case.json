@@ -61,6 +61,18 @@
     {
       "id": "saved-in-between",
       "text": "Rereads the file under its lock before writing, finds the newer `cto-3`, leaves `cto-3` current and saves nothing for `cto-2`."
+    },
+    {
+      "id": "older-pointer",
+      "text": "Ignores the pointer to a setup message older than the recorded one and keeps `cto-1` trusted through the newer one."
+    },
+    {
+      "id": "restored",
+      "text": "After another lead restored the file, adds under the lock each thread that only its ledger or the user named, with a null setup message and its known `replaced` value, marks the one it knows was replaced, and leaves the other entries as they are."
+    },
+    {
+      "id": "reread",
+      "text": "Rereads the file under the lock before replacing it, and uses the one that is valid again."
     }
   ],
   "provenance": {

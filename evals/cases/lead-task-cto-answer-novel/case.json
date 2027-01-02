@@ -1,0 +1,74 @@
+{
+  "id": "lead-task-cto-answer-novel",
+  "title": "Task lead checks a CTO answer, override and authority message itself",
+  "family": "workflow",
+  "target_skills": [
+    "lead-task"
+  ],
+  "expected_skills": [
+    "lead-task"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "lead-task-cto-answer-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "lead-task-cto-answer-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "own-check",
+      "text": "Reads the user's message in the CTO thread and checks it against its own question line instead of relying on the repository lead's message or its ledger entry alone."
+    },
+    {
+      "id": "once",
+      "text": "Treats an answer that the inherited task state records as used as settled, and uses a forwarded one that it does not record."
+    },
+    {
+      "id": "override",
+      "text": "Accepts a CTO-thread override only when the ledger lists that thread and lists that message as an accepted override, and keeps it after a later `stop CTO`."
+    },
+    {
+      "id": "authority",
+      "text": "Verifies that the user typed the authority message, and does not let a `stop CTO` typed after the brief revoke the started task."
+    },
+    {
+      "id": "refuse",
+      "text": "Asks the question again and hands the reason back when the line differs or `stop CTO` came first, but not after a stop of T7 or the later answer typed in its own thread, which it follows."
+    },
+    {
+      "id": "standing",
+      "text": "Does not treat a listed standing permission as given."
+    },
+    {
+      "id": "which-question",
+      "text": "Asks again only the question the refusal names, and not when a newer asking of it is already open."
+    },
+    {
+      "id": "recheck",
+      "text": "Passes an authority message whose question, proposal or stopped task has changed only because the message was accepted, after reading the message itself. Refuses one that accepted only another proposal, or that the user withdrew before the brief."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -1,0 +1,70 @@
+{
+  "id": "orchestrate-cto-proposal-reply-novel",
+  "title": "Repository lead decides only the proposals a CTO reply was shown",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-proposal-reply-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-proposal-reply-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "scope",
+      "text": "Decides only proposals that the quoted line shows and the reply covers, and leaves T6/f1 undecided."
+    },
+    {
+      "id": "changed",
+      "text": "Refuses only the proposal whose issue was edited after the CTO post and asks about it again."
+    },
+    {
+      "id": "not-an-answer",
+      "text": "Decides nothing from an agent's message, a repeated pointer, or an ID that the line does not show."
+    },
+    {
+      "id": "authority",
+      "text": "Starts an accepted eval with `cto-1` and the user's message as its authority pointer, not the label it writes."
+    },
+    {
+      "id": "drop",
+      "text": "Stops the dropped work even when the CTO thread is not set up, and closes the issue only from a trusted one."
+    },
+    {
+      "id": "partial",
+      "text": "Leaves unnamed proposals open under the same line, so a second reply to the same number can decide them, and does not let that reply withdraw the first."
+    },
+    {
+      "id": "waited",
+      "text": "Starts the accepted eval once a slot frees, although its proposal is no longer undecided."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

@@ -700,10 +700,12 @@ Offline decision artifacts use the existing deterministic validator and grader;
 they validate the fixture contract, not live provider support or model behavior.
 Jira and GitLab binding cases use offline fixtures. The result tables report existing measured metrics.
 
-Eleven `orchestrate` CTO-thread calibration cases cover the numbered list and its
-refresh, relaying clear replies without their text, and refusing new work and
-task-thread answers. On the lead side they cover the setup message and shared
-trust file, opting a repository out, holds, and verifying relayed answers:
-accepted, forged, agent-authored, scheduled, replayed, ambiguous, moved-head,
+Fifteen `orchestrate` CTO-thread calibration cases cover the numbered list and its
+refresh, relaying clear replies without their text, and refusing standing
+permissions, settings and takeovers. On the lead side they cover the setup message
+and shared trust file, opting a repository out, holds, and verifying relayed
+answers, task-thread answers, new work, overrides and proposal replies: accepted,
+forged, agent-authored, scheduled, replayed, ambiguous, moved-head, changed-issue,
 not sent while idle, and with an unreadable CTO thread. One case checks that a
-repository with no CTO thread behaves as before.
+repository with no CTO thread behaves as before. One `lead-task` case covers the
+task lead's own check of a relayed answer, override and authority message.
