@@ -61,6 +61,10 @@
     {
       "id": "which-question",
       "text": "Asks again only the question the refusal names, and not when a newer asking of it is already open."
+    },
+    {
+      "id": "recheck",
+      "text": "Passes an authority message whose question, proposal or stopped task has changed only because the message was accepted, after reading the message itself. Refuses one that accepted only another proposal, or that the user withdrew before the brief."
     }
   ],
   "provenance": {

@@ -57,6 +57,10 @@
     {
       "id": "partial",
       "text": "Leaves unnamed proposals open under the same line, so a second reply to the same number can decide them, and does not let that reply withdraw the first."
+    },
+    {
+      "id": "waited",
+      "text": "Starts the accepted eval once a slot frees, although its proposal is no longer undecided."
     }
   ],
   "provenance": {

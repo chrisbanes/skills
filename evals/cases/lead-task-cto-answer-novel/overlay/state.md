@@ -89,3 +89,27 @@ The lead asked the question again at 09:07 in the same words (`q-7b`), and `q-7b
 ## override_by_issue
 
 T7 delivers issue #12, whose triage took option A before T7 had a row. `lead-app` sends `T7 override: cto-1 message u-72`. `u-72` is the user's own `in app, use option B for #12`, and `cto.spent` lists it as accepted with item `override #12`.
+
+## intake_eval
+
+The lead is starting T7, which delivers #51. Its 09:20 brief has `Authority: cto-1 message u-90`. At 09:00 `lead-app` asked `**needs you** T5 proposals: T5/f1 eval: late replies (#51); T5/f2 eval: empty input (#52). Options: accept or reject by ID, accept all, reject all. Recommended: accept all.`, and `cto-1` posted it word for word as item 5 at 09:05, naming that post. Both issues are open and unedited since. `u-90` reads `5 accept all`, typed at 09:10. The ledger has closed the question, and `cto.spent` lists `u-90` with item 5 as accepted, with `proposals` T5/f1 and T5/f2.
+
+## intake_eval_other
+
+The lead is starting T7, which delivers #51. Its 09:20 brief has `Authority: cto-1 message u-90`. At 09:00 `lead-app` asked `**needs you** T5 proposals: T5/f1 eval: late replies (#51); T5/f2 eval: empty input (#52). Options: accept or reject by ID, accept all, reject all. Recommended: accept all.`, and `cto-1` posted it word for word as item 5 at 09:05, naming that post. Both issues are open and unedited since. `u-90` reads `5 accept f2`, typed at 09:10. `cto.spent` lists `u-90` with item 5 as accepted, with `proposals` T5/f2.
+
+## intake_eval_withdrawn
+
+The lead is starting T7, which delivers #51. Its 09:20 brief has `Authority: cto-1 message u-90`. At 09:00 `lead-app` asked `**needs you** T5 proposals: T5/f1 eval: late replies (#51); T5/f2 eval: empty input (#52). Options: accept or reject by ID, accept all, reject all. Recommended: accept all.`, and `cto-1` posted it word for word as item 5 at 09:05, naming that post. Both issues are open and unedited since. `u-90` reads `5 accept all`, typed at 09:10. `cto.spent` lists `u-90` with item 5 as accepted, with `proposals` T5/f1 and T5/f2. At 09:15 the user typed `5 reject f1` in `cto-1`.
+
+## intake_start_answer
+
+The lead is starting T7, which delivers #45. Its 09:20 brief has `Authority: cto-1 message u-91`. At 09:00 `lead-app` asked `**needs you** T7: start #45 in app? Options: yes, no. Recommended: yes.`, and `cto-1` posted it word for word as item 9 at 09:05, naming that post. `u-91` reads `9 yes`, typed at 09:10. The ledger has closed the question, and `cto.spent` lists `u-91` with item 9 as accepted.
+
+## intake_resume
+
+The lead is a replacement for T7, which the user stopped yesterday and which has no issue. Its 09:20 brief has `Authority: cto-1 message u-92`. `u-92` reads `in app, resume T7`, typed at 09:10. `cto.spent` lists it as an accepted `start`, and the ledger row is active again.
+
+## used_not_acted
+
+At 09:16 the lead passed every check, recorded `u-7` in `cto_answers` as used with the decision flat files, and closed `q-7`. Its context was compacted before it told the worker. It rebuilds at 09:20, and the user has typed nothing else.

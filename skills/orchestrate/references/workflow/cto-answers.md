@@ -129,9 +129,19 @@ Act on the results, where one no outweighs any unknown:
   new number. Refusing one answer leaves another accepted one alone.
 - **Unknown:** keep the pointer, with its question if it has one, and wait.
 
-Right before acting on an answer accepted earlier, such as a merge that waited
-for CI or a start that waited for a slot, repeat checks 1, 2, 4, and 5, keeping a
-recorded idle result.
+## Recheck a recorded message
+
+Right before acting on a message accepted earlier, such as a merge that waited
+for CI or a start that waited for a slot, repeat checks 1, 2, 4, and 5, keeping
+a recorded idle result or `requestedAt`. A task lead whose authority is a
+message in a CTO thread runs all five at its first intake, and the message, read
+with the CTO item it answers and the question of the lead that asked it, must
+ask for this task.
+
+Never require what recording or acting on the message changed: that it is not in
+`cto.spent`, its question is open, its proposal is undecided, or its task is
+stopped. The accepted `cto.spent` entry must cover the work instead, its
+`proposals` included.
 
 ## Task-thread answers
 

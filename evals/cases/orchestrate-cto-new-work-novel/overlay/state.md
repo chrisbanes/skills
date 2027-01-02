@@ -71,3 +71,7 @@ The user typed `stop CTO` in `lead-app` yesterday, and `cto.opted_out` records i
 ## resume
 
 `u-30` reads `in app, resume T3`. The user stopped T3 yesterday. Its stop is complete, its slot is released, and it has no issue.
+
+## resume_waited
+
+`u-30` reads `in app, resume T3`. `lead-app` accepted it at 09:11 and put T3, which the user stopped yesterday and which has no issue, back in the queue, but every slot was taken. At 09:30 a slot frees.

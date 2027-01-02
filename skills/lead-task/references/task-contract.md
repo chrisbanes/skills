@@ -131,12 +131,11 @@ Authority](../../orchestrate/references/t3-code.md#authority); user-event fields
 in [BB Authority](../../orchestrate/references/bb.md#authority) on BB)
 authorizing this task, with no later revocation. For a message in a CTO thread,
 also require the ledger's `cto.spent` to list it as accepted. At the first
-intake under that pointer, also run its checks in [CTO
-answers](../../orchestrate/references/workflow/cto-answers.md#verify-an-answer)
-on what came before the brief, reading a numbered reply with the CTO item it
-answers; after that, recheck only the message and the user's later stops.
-Recheck on rebuild; on failure, launch nothing, send `<id> blocked: authority
-pointer`, and wait.
+intake under that pointer, also [recheck
+it](../../orchestrate/references/workflow/cto-answers.md#recheck-a-recorded-message)
+yourself on what came before the brief; after that, recheck only the message and
+the user's later stops. Recheck on rebuild; on failure, launch nothing, send
+`<id> blocked: authority pointer`, and wait.
 
 ## Hand back stalled board CI
 

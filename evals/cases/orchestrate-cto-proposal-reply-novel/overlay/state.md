@@ -47,3 +47,7 @@ There is no `u-5`. The user typed `in app, drop #12` (`u-8`) in `cto-7`, where n
 ## two_replies
 
 `u-5` reads `5 accept f1`. At 09:12 the user also typed `5 reject f2, reject f3` (`u-6`). `{cto-1, u-5, 5}` and `{cto-1, u-6, 5}` are both handled at 09:15.
+
+## accepted_waiting
+
+`u-5` reads `5 accept f1`. At 09:16 `lead-app` recorded it as accepted with `proposals` T5/f1 and a row for #51, but every slot was taken. At 09:30 a slot frees, and nothing else changed.
