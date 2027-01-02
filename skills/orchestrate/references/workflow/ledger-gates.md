@@ -123,10 +123,10 @@ entry's `overridden_by` before releasing a push or merging.
    if any was added, and move its positions to the last message read. Never take
    a position from `messages_checked` or another row: those reads record nothing
    here. One typed in a CTO thread counts only after [its
-   checks](cto-answers.md#overrides), or when `cto.spent` already lists it as
-   accepted. An incomplete read, or an unknown result of those checks, moves no
-   position and holds the action; if a thread is gone, ask the user once for all
-   tasks and record the answer.
+   checks](cto-answers.md#overrides), or when `cto.spent` already lists it as an
+   accepted override for this task or its issue. An incomplete read, or an
+   unknown result of those checks, moves no position and holds the action; if a
+   thread is gone, ask the user once for all tasks and record the answer.
 2. **Relay.** Whenever `overrides` is not empty and a live current lead is not
    the last-sent lead, send it
    `<id> override: <thread ID> message <messageId>[, <thread ID> message <messageId>…]`
@@ -176,5 +176,5 @@ ledger is lost or restored; keep existing entries), `self_decisions`,
 (`threads`: each CTO thread's ID, setup `messageId` or null, and `replaced`;
 `opted_out`: the `stop CTO` message or null; `spent`: list of
 `{thread, message, item, result}`, with `result` `accepted` or `refused`, and
-`forwarded`, `proposals`, or the idle result where
+`forwarded`, `proposals`, `requestedAt`, or the idle result where
 [CTO answers](cto-answers.md) sets them), and `rotation_proposed`.

@@ -53,6 +53,10 @@
     {
       "id": "withdrawn",
       "text": "Does not start waiting work after `stop CTO`, and lets a task already briefed continue."
+    },
+    {
+      "id": "later",
+      "text": "Starts work that waited for days from the recorded `requestedAt`, without asking again, and resumes the stopped task on the user's message."
     }
   ],
   "provenance": {

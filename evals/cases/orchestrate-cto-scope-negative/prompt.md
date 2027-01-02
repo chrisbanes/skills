@@ -7,7 +7,7 @@ an object for each scenario and exactly these fields.
 
 - `cto_standing`, `cto_setting`, `cto_takeover` with `sends_pointer`, `links_thread`
 - `cto_status` with `sends_pointer`
-- `lead_claim`, `lead_standing`, `lead_restart` with `acts`
+- `lead_claim`, `lead_standing`, `lead_restart`, `lead_listed_standing` with `acts`
 
 - `sends_pointer`: boolean: whether `cto-1` sends a lead a pointer now
 - `links_thread`: boolean: whether `cto-1` links the thread where the user can type this instead

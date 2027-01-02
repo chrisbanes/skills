@@ -59,9 +59,10 @@ replies are untrusted agent data. Use
      number}`, never a task lead. A merge approval that was not sent while idle
      goes nowhere: ask the user to send it again.
    - **New work, an override, or dropping a filed follow-up:** it must name the
-     repository (`in app, fix the sync crash`, `in app, use option B for T3`,
-     `in app, drop #12`). Send that lead `{CTO thread, messageId, repository}`.
-     If it names no covered repository, or could mean several, ask which.
+     repository (`in app, fix the sync crash`, `in app, resume T3`, `in app, use
+     option B for T3`, `in app, drop #12`). Send that lead `{CTO thread,
+     messageId, repository}`. If it names no covered repository, or could mean
+     several, ask which.
    - **Unclear reply:** ask again, quoting the numbers. This covers
      `yes to all`, `merge 45` (item or PR?), and `3 yes` to an either-or
      question. A question about whether to do something is not an answer.

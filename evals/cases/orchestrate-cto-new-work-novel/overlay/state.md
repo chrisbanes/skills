@@ -63,3 +63,11 @@ The user typed `stop CTO` in `lead-app` yesterday, and `cto.opted_out` records i
 ## under_way
 
 `lead-app` accepted `u-30` and briefed its task lead at 09:12. At 09:20 the user typed `stop CTO` in `cto-1`.
+
+## waited_for_days
+
+`u-30` reads `in app, do #45`. `lead-app` accepted it at 09:11 with every slot taken, and its `cto.spent` entry has `requestedAt` 09:10. Three days later a slot frees. T3 no longer returns the run of `u-30`, and #45 is still unedited since 08:30 on the first day.
+
+## resume
+
+`u-30` reads `in app, resume T3`. The user stopped T3 yesterday. Its stop is complete, its slot is released, and it has no issue.

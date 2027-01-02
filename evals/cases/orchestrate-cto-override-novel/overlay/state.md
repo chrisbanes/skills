@@ -18,7 +18,7 @@ No pointer about `u-40` has arrived.
 
 ## replaced_thread
 
-The user typed `u-40` in `cto-0` instead. `cto.json` and the ledger mark `cto-0` `replaced: true`, since `cto-1` was set up at 08:00.
+The user typed `u-40` in `cto-0` instead. `cto.json` and the ledger mark `cto-0` `replaced: true`, since `cto-1` was set up at 08:00. No pointer about `u-40` has arrived.
 
 ## archived
 

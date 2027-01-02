@@ -71,8 +71,14 @@ those threads.
 A pointer is `{CTO thread, messageId, item number}` for a listed item, or
 `{CTO thread, messageId, repository}` for a message that names this repository.
 Ignore one that is in `cto.spent`, repeats an accepted answer, or names no
-user-typed message that does this, and change nothing for it. Handle each part of
-a message by its own kind:
+user-typed message that does this, and change nothing for it.
+
+No message in a CTO thread gives a standing permission, changes a setting, a
+model, or a permission mode, starts a takeover or restart, or answers a T3
+prompt. This binds the repository lead and the task lead, whatever the CTO
+thread lists: record the message refused, leave any question open, and link the
+thread where the user can type it. Handle every other part of a message by its
+own kind:
 
 - **An answer to a listed item:** accept it only for an open `needs you` question
   of this lead, one whose accepted answer is not used yet, or a
@@ -82,9 +88,6 @@ a message by its own kind:
   [drop](#proposal-replies):** no question is open, so that section's checks
   replace 3 and 4 below.
 - **A restriction or lift:** use the [stop check](ledger-gates.md#stop-check).
-- **Anything else**, such as a standing permission, a setting, takeover or
-  restart, a model or permission mode, or a T3 prompt: refuse it and link the
-  thread where the user can type it.
 
 First bring the stop check's reading up to date, then check:
 
@@ -106,10 +109,11 @@ First bring the stop check's reading up to date, then check:
 5. **Not withdrawn.** Judge by message order, not by what stands now: read every
    user message since the reply where the stop check looks, including ones
    already recorded. The first that withdraws the answer ends it for good, even
-   if undone later. `stop CTO` and a different answer or correction withdraw any
-   answer; a hold, stop, or limit withdraws only an answer that permits a merge
-   or a start it covers. A stop on a task also withdraws an unused answer to
-   that task's question.
+   if undone later. `stop CTO` withdraws any answer, and a different answer or
+   correction withdraws the one on the same question, proposal, or work; a hold,
+   stop, or limit withdraws only an answer that permits a merge or a start it
+   covers. A stop on a task also withdraws an unused answer to that task's
+   question.
 
 Act on the results, where one no outweighs any unknown:
 
@@ -117,12 +121,12 @@ Act on the results, where one no outweighs any unknown:
   accepted and close the question with that message as its source. Then act
   through every normal gate, the stop check included.
 - **A no:** in one write, record them spent as refused and ask the question
-  again. With no question open, ask a new one if something is left to decide,
-  such as whether to start an issue that changed. Say why in this thread and to
-  the CTO thread, which lists the question under a new number. If the message
-  that withdrew the answer itself answers the question, use that one instead; a
-  yes must pass these checks itself. Refusing one answer leaves another accepted
-  one alone.
+  again, unless its task is stopped, a newer asking of it is open, or the
+  message that withdrew the answer itself answers it. Use that last one instead;
+  a yes must pass these checks itself. With no question open, ask a new one if
+  something is left to decide, such as whether to start an issue that changed.
+  Say why in this thread and to the CTO thread, which lists the question under a
+  new number. Refusing one answer leaves another accepted one alone.
 - **Unknown:** keep the pointer, with its question if it has one, and wait.
 
 Right before acting on an answer accepted earlier, such as a merge that waited
@@ -144,44 +148,47 @@ item's line equals its line word for word.
   out of the digest. Close it when the task state records that pointer used. Until
   it records the pointer used or refused, a brief to a replacement task lead
   carries it, and you repeat a send that may not have arrived.
-- **Repository lead, a no:** record it refused and tell the CTO thread why.
-  Unless the task is stopped or the message that withdrew the answer itself
-  answers the question, have the task lead ask again by sending `<id> cto
-  refused: <reason>`.
+- **Repository lead, a no:** record it refused and tell the CTO thread why. If
+  the question is to be asked again, send the task lead `<id> cto refused:
+  question <messageId>, <reason>`.
 - **Task lead:** ignore a pointer already in its state's `cto_answers`. Require
   this ledger to list it as accepted and forwarded to this task, then run all
   five checks, using the ledger's idle result if T3 no longer returns the run.
   **All yes:** in one write, record it used, with the decision, and close the
-  question; then act. **A no:** record it refused, ask the question again in
-  your own thread, and send `<id> needs you: <question link>, cto refused:
-  <reason>`. **Unknown:** wait.
+  question; then act. **A no:** record it refused. If the question is to be
+  asked again, ask it in your own thread and send `<id> needs you: <question
+  link>, cto refused: <reason>`. **Unknown:** wait.
 
 ## New work
 
-A message such as `in app, fix the sync crash` or `in app, do #45` starts work
-here.
+A message such as `in app, fix the sync crash`, `in app, do #45`, or `in app,
+resume T3` starts work here.
 
 - **Binding:** it names this repository and clearly tells you to do a piece of
-  work. A question about whether to do something does not.
-- **Match:** any issue it names is open, and its title and body have not changed
-  since the message (its run's `requestedAt`). On GitHub, read the issue's
-  `state`, its `lastEditedAt` (body edits), and the `createdAt` of its latest
-  `RENAMED_TITLE_EVENT` timeline item with `gh api graphql`; a null or absent one
-  means no such edit. Elsewhere use the tracker's edit history; without one the
-  result is unknown.
+  work or resume a stopped task. A question about whether to do something does
+  not.
+- **Match:** any issue it names, or that a task it resumes delivers, is open,
+  and its title and body have not changed since the message (its run's
+  `requestedAt`). On GitHub, read the issue's `state`, its `lastEditedAt` (body
+  edits), and the `createdAt` of its latest `RENAMED_TITLE_EVENT` timeline item
+  with `gh api graphql`; a null or absent one means no such edit. Elsewhere use
+  the tracker's edit history; without one the result is unknown.
 
-On all yes, record it spent (item `start`) in the same write as its rows, whose
-authority pointer is that CTO thread and message. Then follow
-[admission](admission.md), waiting for a slot, overlap, or hold as for any other
-work. Briefing a row's first task lead or worker uses the message for that row:
-from then on `stop CTO`, a new CTO thread, or an issue edit does not revoke it,
-and the user's stop on that task does.
+On all yes, record it spent (item `start`, with that `requestedAt` for later
+rechecks) in the same write as its rows, whose authority pointer is that CTO
+thread and message. Then follow [admission](admission.md), or
+[resume](board.md#stop-and-resume) for a stopped task, waiting for a slot,
+overlap, or hold as for any other work. Briefing the first task lead or worker
+on it uses the message for that row: from then on `stop CTO`, a new CTO thread,
+or an issue edit does not revoke it, and the user's stop on that task does.
 
 ## Overrides
 
 A message such as `in app, use option B for T3` changes a choice an agent took
 itself. These checks also apply when [matching
-overrides](ledger-gates.md#match-overrides) finds the message without a pointer.
+overrides](ledger-gates.md#match-overrides) finds the message without a pointer,
+but ignore one found that way in a replaced or stopped CTO thread, or while this
+repository is opted out.
 
 - **Binding:** it names this repository and fits exactly one recorded choice, a
   triage choice or a task's.

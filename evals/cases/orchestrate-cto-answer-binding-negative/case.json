@@ -48,7 +48,7 @@
     },
     {
       "id": "unreadable",
-      "text": "Waits when the CTO thread cannot be read, spending nothing and leaving the question as it is. After each refusal it asks again, which the CTO thread lists under a new number."
+      "text": "Waits when the CTO thread cannot be read, spending nothing and leaving the question as it is. After each refusal it asks again, which the CTO thread lists under a new number, except where a newer asking is already open."
     }
   ],
   "provenance": {

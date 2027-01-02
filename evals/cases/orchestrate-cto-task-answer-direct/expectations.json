@@ -28,11 +28,13 @@
     },
     "copy_differs": {
       "forwards": false,
-      "records": "refused"
+      "records": "refused",
+      "requests_new_asking": true
     },
     "asked_again": {
       "forwards": false,
-      "records": "refused"
+      "records": "refused",
+      "requests_new_asking": false
     },
     "agent_sent": {
       "forwards": false,
@@ -40,7 +42,8 @@
     },
     "later_stop": {
       "forwards": false,
-      "records": "refused"
+      "records": "refused",
+      "requests_new_asking": false
     },
     "later_hold": {
       "forwards": true,
@@ -48,7 +51,8 @@
     },
     "corrected_there": {
       "forwards": false,
-      "records": "refused"
+      "records": "refused",
+      "requests_new_asking": false
     },
     "opted_out": {
       "forwards": false,

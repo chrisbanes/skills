@@ -43,3 +43,7 @@ There is no `u-5`. The user typed `in app, drop #12` (`u-7`), and `{cto-1, u-7, 
 ## drop_not_set_up
 
 There is no `u-5`. The user typed `in app, drop #12` (`u-8`) in `cto-7`, where nobody typed a setup message, and `{cto-7, u-8, app}` arrives. `lead-app` filed #12 as a follow-up, and its task is under way.
+
+## two_replies
+
+`u-5` reads `5 accept f1`. At 09:12 the user also typed `5 reject f2, reject f3` (`u-6`). `{cto-1, u-5, 5}` and `{cto-1, u-6, 5}` are both handled at 09:15.

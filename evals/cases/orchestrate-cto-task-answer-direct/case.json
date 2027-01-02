@@ -53,6 +53,10 @@
     {
       "id": "parts",
       "text": "Judges each part of a two-part reply by itself: forwards the task answer and refuses the merge whose head moved."
+    },
+    {
+      "id": "ask-again",
+      "text": "Has the task lead ask again, naming the question, when the lines differ, and not when a newer asking is open, the task is stopped, or the user already answered in the task thread."
     }
   ],
   "provenance": {

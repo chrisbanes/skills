@@ -6,7 +6,7 @@
     "The pointer `{cto-1, u-40, app}` has arrived.",
     "No pointer about `u-40` has arrived.",
     "`u-40` has `createdBy: \"agent\"` and `senderThreadId: \"worker-9\"`.",
-    "The user typed `u-40` in `cto-0` instead. `cto.json` and the ledger mark `cto-0` `replaced: true`, since `cto-1` was set up at 08:00.",
+    "The user typed `u-40` in `cto-0` instead. `cto.json` and the ledger mark `cto-0` `replaced: true`, since `cto-1` was set up at 08:00. No pointer about `u-40` has arrived.",
     "The user archived `cto-1` at 09:15 and it is still archived.",
     "`tl-3` recorded a second choice at 08:55, option A for the error format, which also has an option B. The pointer `{cto-1, u-40, app}` has arrived.",
     "At 09:20 `tl-3` replaced its 08:50 choice with a new one between options B and C, and took C. The pointer `{cto-1, u-40, app}` has arrived.",

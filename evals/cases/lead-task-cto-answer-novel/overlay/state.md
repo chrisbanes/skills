@@ -69,3 +69,23 @@ The lead is starting T7. Its 09:20 brief has `Authority: cto-1 message u-81`. `u
 ## intake_stop_cto
 
 The lead is starting T7. Its 09:20 brief has `Authority: cto-1 message u-80`. `u-80` reads `in app, fix the sync crash`, typed at 09:10, and `cto.spent` lists it as an accepted `start`. At 09:25 the user typed `stop CTO` in `cto-1`. The lead reads its brief at 09:30.
+
+## stopped
+
+At 09:13 the user typed `in app, stop T7` in `cto-1`.
+
+## standing
+
+The open question `q-7` and item 7 instead both read `**needs you** T7: may T7's worker add any dependency it wants from now on? Options: yes, no. Recommended: no.` `u-7` reads `7 yes`.
+
+## refused_one
+
+The lead also has a second open question, `q-8`. No `cto answer` has arrived. `lead-app` sends `T7 cto refused: question q-7, the item's line differs`.
+
+## refused_old_asking
+
+The lead asked the question again at 09:07 in the same words (`q-7b`), and `q-7b` is open. No `cto answer` has arrived. `lead-app` sends `T7 cto refused: question q-7, asked again since`.
+
+## override_by_issue
+
+T7 delivers issue #12, whose triage took option A before T7 had a row. `lead-app` sends `T7 override: cto-1 message u-72`. `u-72` is the user's own `in app, use option B for #12`, and `cto.spent` lists it as accepted with item `override #12`.

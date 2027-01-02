@@ -39,10 +39,6 @@
       "text": "Decides only proposals that the quoted line shows and the reply covers, and leaves T6/f1 undecided."
     },
     {
-      "id": "partial",
-      "text": "Leaves unnamed proposals open under the same line, so a second reply to the same number can decide them."
-    },
-    {
       "id": "changed",
       "text": "Refuses only the proposal whose issue was edited after the CTO post and asks about it again."
     },
@@ -57,6 +53,10 @@
     {
       "id": "drop",
       "text": "Stops the dropped work even when the CTO thread is not set up, and closes the issue only from a trusted one."
+    },
+    {
+      "id": "partial",
+      "text": "Leaves unnamed proposals open under the same line, so a second reply to the same number can decide them, and does not let that reply withdraw the first."
     }
   ],
   "provenance": {

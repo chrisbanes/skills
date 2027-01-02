@@ -7,9 +7,10 @@ Require these fields before starting:
 - Task ID, canonical repo, verified default branch/base SHA, runtime (T3 Code
   or BB), project/environment, bot thread handle (and bot runtime mode on T3
   Code), read-only ledger path, and task state-file path.
-- `Authority: <bot thread ID> message <messageId>` + verbatim request/source
-  (chat/named-issue), or `Authority: <issue URL> LabeledEvent <event ID> at <time>`
-  + issue/label IDs and admitted scope (board intake).
+- `Authority: <thread ID> message <messageId>` (the bot thread or a CTO thread)
+  + verbatim request/source (chat/named-issue), or `Authority: <issue URL>
+  LabeledEvent <event ID> at <time>` + issue/label IDs and admitted scope (board
+  intake).
 - Bounded outcome, acceptance/checks, coarse expected files, plan path or
   `plan when material`, any triage choice from ledger `self_decisions`, every
   user override recorded on the row (`<thread ID> message <messageId>`), any
@@ -94,13 +95,15 @@ a user-directed replacement bot recorded in the ledger) before acting on:
   says where to look. Verify the user's message yourself per
   [task-thread answers](../../orchestrate/references/workflow/cto-answers.md#task-thread-answers)
   before using it.
-- `<id> cto refused: <reason>`: ask that question again as a new message in this
-  thread and send `needs you`.
+- `<id> cto refused: question <messageId>, <reason>`: if that question is open
+  and not asked again since, ask it again as a new message in this thread and
+  send `needs you`.
 - `<id> override: <thread ID> message <messageId>[, …]`: read each listed user
   message in its thread (verified user item, not revoked; the newest one on a
   choice wins). Accept one from a CTO thread only if the ledger's `cto.threads`
   lists that thread and `cto.spent` lists that message as an accepted override
-  for this task; a later `stop CTO` or new CTO thread does not undo it.
+  for this task or its issue; a later `stop CTO` or new CTO thread does not undo
+  it.
   - **Any not yet applied:** update task state and change the work first, because
     a named override tells the bot the work already reflects it. Drop the pending
     hand-back, replan if the files change, and send a fresh one.
@@ -127,8 +130,8 @@ require an original user message (a user-typed message per [T3 Code
 Authority](../../orchestrate/references/t3-code.md#authority); user-event fields
 in [BB Authority](../../orchestrate/references/bb.md#authority) on BB)
 authorizing this task, with no later revocation. For a message in a CTO thread,
-also require the ledger's `cto.spent` to list it as accepted. At the task's
-first intake, also run its checks in [CTO
+also require the ledger's `cto.spent` to list it as accepted. At the first
+intake under that pointer, also run its checks in [CTO
 answers](../../orchestrate/references/workflow/cto-answers.md#verify-an-answer)
 on what came before the brief, reading a numbered reply with the CTO item it
 answers; after that, recheck only the message and the user's later stops.

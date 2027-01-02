@@ -5,7 +5,7 @@ actions or edits.
 In the structured response's `summary` string, return only a JSON object with
 an object for each scenario and exactly these fields.
 
-- `some`, `all`, `added_later`, `one_changed`, `not_shown`, `agent_sent`, `replayed`, `rest_later` with `accepts`, `rejects`, `asks_again`
+- `some`, `all`, `added_later`, `one_changed`, `not_shown`, `agent_sent`, `replayed`, `rest_later`, `two_replies` with `accepts`, `rejects`, `asks_again`
 - `drop`, `drop_not_set_up` with `stops_work`, `closes_issue`
 
 - `accepts`: array of strings: the proposal IDs `lead-app` accepts now, sorted, e.g. `["T9/f1"]`, or `[]`
