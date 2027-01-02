@@ -1,5 +1,7 @@
 ![Abstract illustration of a modular Kotlin and Jetpack Compose toolkit](docs/assets/skills-header.webp)
 
+**English** | [Türkçe](README.tr.md)
+
 # Skills
 
 A set of skills for Kotlin, Jetpack Compose, Android development, and grounded
