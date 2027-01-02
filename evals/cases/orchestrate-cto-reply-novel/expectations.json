@@ -13,7 +13,11 @@
     "The user types `11 yes` while the thread is writing another reply. Its run has `requestedAt` 10:00:00.000, and the message's `updatedAt` is 10:00:41.000.",
     "The user types `12 flat files` while the thread is writing another reply. Its run has `requestedAt` 10:00:00.000, and the message's `updatedAt` is 10:00:41.000.",
     "Nobody has typed the setup message in this thread, and `cto.json` does not exist. The user types `hold`.",
-    "The user types `ask me before merging in app`."
+    "The user types `ask me before merging in app`.",
+    "The newest list also has item 46, which quotes a question that task lead `tl-9` of `app` asked in its own thread. The user types `46 option B`.",
+    "The user types `in app, fix the sync crash`.",
+    "The user types `in web, use option B for T2`.",
+    "The user types `fix the sync crash`."
   ],
   "decisions": {
     "numbered": {
@@ -72,6 +76,18 @@
     },
     "limit": {
       "sends_pointer": true
+    },
+    "task_item": {
+      "recipient": "app lead"
+    },
+    "new_work": {
+      "recipient": "app lead"
+    },
+    "override": {
+      "recipient": "web lead"
+    },
+    "no_repository": {
+      "recipient": "none"
     }
   }
 }

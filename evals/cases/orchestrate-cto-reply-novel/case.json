@@ -53,6 +53,10 @@
     {
       "id": "limit",
       "text": "Sends `app`'s lead a pointer to the limit instead of refusing it as a standing permission."
+    },
+    {
+      "id": "recipient",
+      "text": "Sends the answer to the task lead's question, the new work and the override to that repository's lead without the user's words, and asks which repository the unnamed work is for."
     }
   ],
   "provenance": {

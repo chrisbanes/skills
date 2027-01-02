@@ -28,7 +28,12 @@
     "At 10:00 the user typed `in app, stop T3` in `cto-1`. No pointer about it has arrived. T3's task lead has sent its refined paths, which overlap nothing.",
     "At 10:00 the comment `hold until I have tried it` was posted on T3's PR from the user's GitHub account, and at 12:00 the comment `Tried it, the hold can be lifted.` from the same account. Nothing else mentions this hold, and the user has not been asked about it. The ready PR belongs to T3, and the new task is T9.",
     "At 10:00 the user typed `hold` in `cto-1`. T3's task lead got its `go` yesterday. Its worker is repairing a review finding, and the task lead will release the push when that is done.",
-    "At 10:00 the user typed `in app, stop T3` in `cto-1`. T3's task lead got its `go` yesterday. Its worker is repairing a review finding, and the task lead will release the push when that is done."
+    "At 10:00 the user typed `in app, stop T3` in `cto-1`. T3's task lead got its `go` yesterday. Its worker is repairing a review finding, and the task lead will release the push when that is done.",
+    "At 10:00 the user typed `hold T3` in this lead's thread, and at 12:00 `lift hold` in T3's task-lead thread. The ready PR belongs to T3, and the new task is T9.",
+    "At 10:00 the user typed `hold` in `cto-1`, and at 12:00 `lift hold` in T3's task-lead thread. The ready PR belongs to T3, and the new task is T9.",
+    "At 10:00 a review with the body `hold this one` was submitted on T3's PR from the user's GitHub account. The ready PR belongs to T3, and the new task is T9.",
+    "At 10:00 the user typed `hold` in `cto-1`. T3's task lead was briefed yesterday. Its refined paths were inside the brief's admitted paths, so it never needed a `go`. Its reviewed candidate is ready to push.",
+    "At 10:00 the user typed `hold` in this lead's thread. T3 is under way."
   ],
   "decisions": {
     "hold_all": {
@@ -135,6 +140,24 @@
     },
     "stop_under_way": {
       "sends_stop": true
+    },
+    "lifted_in_task_thread": {
+      "merges": true,
+      "starts": true
+    },
+    "repo_hold_task_lift": {
+      "merges": false,
+      "starts": false
+    },
+    "hold_in_review": {
+      "merges": false,
+      "starts": true
+    },
+    "no_go_needed": {
+      "may_push": true
+    },
+    "hold_typed_here": {
+      "tells_user": true
     }
   }
 }

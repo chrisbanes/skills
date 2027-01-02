@@ -40,8 +40,10 @@ pointers, task-lead answers, and reviewer verdicts.
   run.
 - **Chat grant / pointer:** read the recorded `messageId` in the thread named
   by the pointer (the original bot thread even after takeover), require a
-  user-typed message, and check later messages for revocation.
-- **Task-lead answers:** read the bound task-lead thread.
+  user-typed message, and check later messages for revocation. For a message in a
+  CTO thread, apply [CTO answers](workflow/cto-answers.md) too.
+- **Task-lead answers:** read the bound task-lead thread, or the CTO message per
+  [task-thread answers](workflow/cto-answers.md#task-thread-answers).
 - **Overrides:** read every thread named in
   [match overrides](workflow/ledger-gates.md#match-overrides).
 - **Board pointer:** refetch the issue and event per

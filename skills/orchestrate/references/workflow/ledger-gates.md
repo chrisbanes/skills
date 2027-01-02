@@ -22,16 +22,18 @@ in the runtime.
    under lock before sending `lead replaced` (only `restart` carries
    non-merge/non-setting standing grants, rechecked against their original
    source message).
-4. **Persist open questions.** Record every user question as a `needs you`
-   entry (`question`, `blocked action`, `question messageId`) and keep the
-   action blocked until the reply is verified (in the bot thread, or through
-   [CTO answers](cto-answers.md) on T3 Code, for bot questions, or the bound
-   task-lead thread for task-lead questions—verifying original user sender
-   metadata per runtime Authority). Close a permission question if a committed
-   setting now authorizes it and the stop check passes (never close hold,
-   unknown-fact, or bot-rule-change questions). Verify
-   label-started authority per [board authority](board.md#verify-label-authority)
-   and message-started pointers per [chat authority](../../../lead-task/references/task-contract.md#verify-chat-authority).
+4. **Persist open questions.** Record every user question as a `needs you` entry
+   (`question`, `blocked action`, `question messageId`, and the thread for a
+   task lead's question) and keep the action blocked until the reply is
+   verified: in the bot thread for bot questions, in the bound task-lead thread
+   for task-lead questions, or for either through [CTO answers](cto-answers.md)
+   on T3 Code, verifying original user sender metadata per runtime Authority.
+   Close a permission question if a committed setting now authorizes it and the
+   stop check passes (never close hold, unknown-fact, or bot-rule-change
+   questions). Verify label-started authority per [board
+   authority](board.md#verify-label-authority) and message-started pointers per
+   [chat
+   authority](../../../lead-task/references/task-contract.md#verify-chat-authority).
 5. **Leave out finished rows on reads.** Filter a row out of Rebuild's view
    when ALL hold: `state: done`, verified structured merge record (merge commit
    + reviewed head verified at host), complete structured cleanup record (all
@@ -49,11 +51,13 @@ in the runtime.
 
 ## Stop check
 
-It covers a brief, a start, `go`, a worker-row push release, a merge, accepting a
-`retired` with no merged PR, and a label or follow-up write that rests on a
-[setting](repository-defaults.md#settings) alone. A hold stops only these: a task
-lead that already has its `go` continues, pushes included, until the user types
-`stop <task>`. Stopping, recording, and asking never wait for this check.
+It covers a brief, a start, `go`, a worker-row push release, a merge, accepting
+a `retired` with no merged PR, and a label or follow-up write that rests on a
+[setting](repository-defaults.md#settings) alone. The user's hold stops only
+these: a briefed task lead that is not waiting for a `go` continues, pushes
+included, until the user types `stop <task>`. When you record a hold typed
+outside a CTO thread, tell the user this in your thread. Stopping, recording,
+and asking never wait for this check.
 
 1. **Read.** Under lock, read the ledger's recorded `holds`, then the user's
    messages, [queued ones](../t3-code.md#authority) included, in the current bot
@@ -71,15 +75,15 @@ lead that already has its `go` continues, pushes included, until the user types
    through `stop CTO`, a new CTO thread, takeover, and restart. A stopped task
    follows [board stop](board.md#stop-and-resume), resuming included.
 3. **Lifting needs all of it.** A lift removes only what it names: `lift hold`
-   removes repository-wide holds or, typed in a task's own thread, that task's
-   hold, and never another task's hold or a limit. It counts in this lead's
-   thread, in the task's thread where the user typed the hold, or in the current
-   trusted CTO thread unless this repository is opted out. A PR comment can set
-   a hold but never lift one. In a T3 Code thread a lift must be [sent while
-   idle](../t3-code.md#authority). If a user's lift, or a PR comment that reads
-   like one, does not count, keep the hold and ask once in this lead's thread
-   whether it still stands, saying to answer there. A hold the bot set on
-   evidence clears on evidence.
+   removes repository-wide holds or, typed in a task's own thread, every hold on
+   that task wherever it was typed, and never another task's hold or a limit. It
+   counts in this lead's thread, in a task's own thread for that task, or in the
+   current trusted CTO thread unless this repository is opted out. A PR comment
+   or review can set a hold but never lift one. In a T3 Code thread a lift must
+   be [sent while idle](../t3-code.md#authority). If a user's lift, or a PR
+   comment or review that reads like one, does not count, keep the hold and ask
+   once in this lead's thread whether it still stands, saying to answer there. A
+   hold the bot set on evidence clears on evidence.
 4. **Decide.** This check and each one in [CTO answers](cto-answers.md) ends in
    one of three results:
    - **Yes:** everything was read and nothing is against it. Go on.
@@ -107,9 +111,9 @@ entry's `overridden_by` before releasing a push or merging.
 
 1. **Read and record.** Before a brief, sending `go`, releasing a worker-row
    push, merging, or accepting a `retired` with no merged PR, and when the
-   digest rechecks this row's choices, read the user messages in every bot and
-   task-lead thread that the [stop check](#stop-check) names (on a worker row,
-   its worker threads too), each from the row's own position in
+   digest rechecks this row's choices, read the user messages in every bot,
+   task-lead, and CTO thread that the [stop check](#stop-check) names (on a
+   worker row, its worker threads too), each from the row's own position in
    `overrides_checked`. Read a thread with no position there from the start; a
    new row has none, because its choice may have been overridden before the row
    existed. Read the row's choices only after the messages: a lead can record a
@@ -118,8 +122,11 @@ entry's `overridden_by` before releasing a push or merging.
    row's choices to its `overrides`, clear its last-sent lead and resend count
    if any was added, and move its positions to the last message read. Never take
    a position from `messages_checked` or another row: those reads record nothing
-   here. An incomplete read moves no position and holds the action; if a thread
-   is gone, ask the user once for all tasks and record the answer.
+   here. One typed in a CTO thread counts only after [its
+   checks](cto-answers.md#overrides), or when `cto.spent` already lists it as
+   accepted. An incomplete read, or an unknown result of those checks, moves no
+   position and holds the action; if a thread is gone, ask the user once for all
+   tasks and record the answer.
 2. **Relay.** Whenever `overrides` is not empty and a live current lead is not
    the last-sent lead, send it
    `<id> override: <thread ID> message <messageId>[, <thread ID> message <messageId>…]`
@@ -168,4 +175,6 @@ ledger is lost or restored; keep existing entries), `self_decisions`,
 `messages_checked` (by thread, for holds only), `lead_history`, `cto`
 (`threads`: each CTO thread's ID, setup `messageId` or null, and `replaced`;
 `opted_out`: the `stop CTO` message or null; `spent`: list of
-`{thread, message, item}`), and `rotation_proposed`.
+`{thread, message, item, result}`, with `result` `accepted` or `refused`, and
+`forwarded`, `proposals`, or the idle result where
+[CTO answers](cto-answers.md) sets them), and `rotation_proposed`.

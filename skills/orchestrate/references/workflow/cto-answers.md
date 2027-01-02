@@ -1,11 +1,14 @@
 # Trust and answers from the CTO thread
 
-A repository lead on T3 Code follows this when it gets a CTO pointer or uses an
-answer from one. The [CTO thread](cto.md) only points; the user's own message
+A repository lead on T3 Code follows this when it gets a CTO pointer or uses a
+message from that thread. A task lead follows it for a
+[task-thread answer](#task-thread-answers), or when its authority is a message
+there; it only reads the trust file and the ledger, so it skips the setup check
+and moves no read position. The [CTO thread](cto.md) only points; the user's own message
 decides, so read it yourself. Holds, stops, and lifts follow the
 [stop check](ledger-gates.md#stop-check), whose yes, no, and unknown results
 apply to every check here. With no trust file and no `cto.threads` in this
-ledger, refuse answer pointers; setup and opting out still apply.
+ledger, refuse every pointer that asks for work to go ahead; setup and opting out still apply.
 
 ## Trust
 
@@ -40,15 +43,22 @@ thread `replaced`. A replaced thread is never trusted again. If anything fails,
 save nothing. A newer setup stands; for any other failure, ask through the CTO
 thread for the setup message again.
 
-**Broken or missing file.** Trust is unknown while the file is malformed. Ask
-the user in this thread to restore it, or to name any other CTO threads and let
-you replace it. To replace it, or when it is missing although this ledger
-records CTO threads, take the lock and reread it. If it is valid now, use it.
-Otherwise write a new file before releasing the lock, keeping a malformed one
-under another name. List every thread known from this ledger, the old file,
-and the user, each with a null `setupMessageId` and its known `replaced` value.
-They are read for holds but not trusted until the user sends the setup message
-again.
+**Broken, missing, or incomplete file.** Trust is unknown while the file is
+malformed. Ask the user in this thread to restore it, or to name any other CTO
+threads and let you replace it. Write the file when they let you replace it,
+when it is missing although this ledger records CTO threads, and whenever a
+valid file lacks a thread that this ledger records or the user named to you, or
+does not mark one `replaced` that you know was. Take the lock and reread the
+file first, because another lead may have restored it. Then, in one write before
+releasing the lock:
+
+- Add each thread known from this ledger, the old file, and the user that the
+  file lacks, with a null `setupMessageId` and its known `replaced` value.
+- Set `replaced: true` on any entry one of those sources knows was replaced.
+  Leave every other entry, newer ones included, as it is.
+
+Keep a malformed file under another name. Threads added this way are read for
+holds but not trusted until the user sends the setup message again.
 
 **Opting out.** `stop CTO` typed in any lead thread this repository has had sets
 `cto.opted_out`, whether or not a CTO thread exists. Only a later `resume CTO`,
@@ -58,14 +68,25 @@ those threads.
 
 ## Verify an answer
 
-A pointer is `{CTO thread, messageId, item number}`. Ignore one that is in
-`cto.spent`, repeats an accepted answer, or names no user-typed message that
-answers that item, and change nothing for it. Accept an item only when it
-answers one of this lead's own `needs you` questions that is open, or whose
-accepted answer is not used yet. Refuse task-thread questions, overrides,
-follow-up and eval replies, new work, and standing grants, linking the thread
-where the user can type them. First bring the stop check's reading up to date,
-then check:
+A pointer is `{CTO thread, messageId, item number}` for a listed item, or
+`{CTO thread, messageId, repository}` for a message that names this repository.
+Ignore one that is in `cto.spent`, repeats an accepted answer, or names no
+user-typed message that does this, and change nothing for it. Handle each part of
+a message by its own kind:
+
+- **An answer to a listed item:** accept it only for an open `needs you` question
+  of this lead, one whose accepted answer is not used yet, or a
+  [task-thread question](#task-thread-answers).
+  [Proposal replies](#proposal-replies) add a check.
+- **[New work](#new-work), an [override](#overrides), or a
+  [drop](#proposal-replies):** no question is open, so that section's checks
+  replace 3 and 4 below.
+- **A restriction or lift:** use the [stop check](ledger-gates.md#stop-check).
+- **Anything else**, such as a standing permission, a setting, takeover or
+  restart, a model or permission mode, or a T3 prompt: refuse it and link the
+  thread where the user can type it.
+
+First bring the stop check's reading up to date, then check:
 
 1. **Trust.** The thread is the current CTO thread, its setup message is still
    there, and this repository is not opted out. While the thread is archived or
@@ -85,21 +106,113 @@ then check:
 5. **Not withdrawn.** Judge by message order, not by what stands now: read every
    user message since the reply where the stop check looks, including ones
    already recorded. The first that withdraws the answer ends it for good, even
-   if undone later. `stop CTO` and a different answer withdraw any answer; a
-   hold, stop, or limit withdraws only an answer that permits a merge or a start
-   it covers.
+   if undone later. `stop CTO` and a different answer or correction withdraw any
+   answer; a hold, stop, or limit withdraws only an answer that permits a merge
+   or a start it covers. A stop on a task also withdraws an unused answer to
+   that task's question.
 
 Act on the results, where one no outweighs any unknown:
 
-- **All yes:** in one write, record the message and item in `cto.spent` and
-  close the question with that message as its source. Then act through every
-  normal gate, the stop check included.
-- **A no:** in one write, record them spent and ask the question again. Say why
-  in this thread and to the CTO thread, which lists it under a new number. If
-  the message that withdrew the answer itself answers the question, use that one
-  instead; a yes must pass these checks itself. Refusing one answer leaves
-  another accepted one alone.
-- **Unknown:** keep the pointer with the question and wait.
+- **All yes:** in one write, record the message and item in `cto.spent` as
+  accepted and close the question with that message as its source. Then act
+  through every normal gate, the stop check included.
+- **A no:** in one write, record them spent as refused and ask the question
+  again. With no question open, ask a new one if something is left to decide,
+  such as whether to start an issue that changed. Say why in this thread and to
+  the CTO thread, which lists the question under a new number. If the message
+  that withdrew the answer itself answers the question, use that one instead; a
+  yes must pass these checks itself. Refusing one answer leaves another accepted
+  one alone.
+- **Unknown:** keep the pointer, with its question if it has one, and wait.
 
 Right before acting on an answer accepted earlier, such as a merge that waited
-for CI, repeat checks 1, 2, 4, and 5, keeping a recorded idle result.
+for CI or a start that waited for a slot, repeat checks 1, 2, 4, and 5, keeping a
+recorded idle result.
+
+## Task-thread answers
+
+The repository lead and the task lead each check the user's message. Nothing one
+lead tells the other is the user's approval. For checks 3 and 4, both read the
+task lead's own question message in its thread: a `**needs you**` line by this
+row's task lead, a replaced one included, still open and not asked again since.
+The CTO post came after that message and names its thread and `messageId`, and the
+item's line equals its line word for word.
+
+- **Repository lead, all yes:** record the message and item spent as accepted,
+  with `forwarded: <task ID>` and any idle result. Then send the current task lead
+  `<id> cto answer: {CTO thread, messageId, item number}` and leave the question
+  out of the digest. Close it when the task state records that pointer used. Until
+  it records the pointer used or refused, a brief to a replacement task lead
+  carries it, and you repeat a send that may not have arrived.
+- **Repository lead, a no:** record it refused and tell the CTO thread why.
+  Unless the task is stopped or the message that withdrew the answer itself
+  answers the question, have the task lead ask again by sending `<id> cto
+  refused: <reason>`.
+- **Task lead:** ignore a pointer already in its state's `cto_answers`. Require
+  this ledger to list it as accepted and forwarded to this task, then run all
+  five checks, using the ledger's idle result if T3 no longer returns the run.
+  **All yes:** in one write, record it used, with the decision, and close the
+  question; then act. **A no:** record it refused, ask the question again in
+  your own thread, and send `<id> needs you: <question link>, cto refused:
+  <reason>`. **Unknown:** wait.
+
+## New work
+
+A message such as `in app, fix the sync crash` or `in app, do #45` starts work
+here.
+
+- **Binding:** it names this repository and clearly tells you to do a piece of
+  work. A question about whether to do something does not.
+- **Match:** any issue it names is open, and its title and body have not changed
+  since the message (its run's `requestedAt`). On GitHub, read the issue's
+  `state`, its `lastEditedAt` (body edits), and the `createdAt` of its latest
+  `RENAMED_TITLE_EVENT` timeline item with `gh api graphql`; a null or absent one
+  means no such edit. Elsewhere use the tracker's edit history; without one the
+  result is unknown.
+
+On all yes, record it spent (item `start`) in the same write as its rows, whose
+authority pointer is that CTO thread and message. Then follow
+[admission](admission.md), waiting for a slot, overlap, or hold as for any other
+work. Briefing a row's first task lead or worker uses the message for that row:
+from then on `stop CTO`, a new CTO thread, or an issue edit does not revoke it,
+and the user's stop on that task does.
+
+## Overrides
+
+A message such as `in app, use option B for T3` changes a choice an agent took
+itself. These checks also apply when [matching
+overrides](ledger-gates.md#match-overrides) finds the message without a pointer.
+
+- **Binding:** it names this repository and fits exactly one recorded choice, a
+  triage choice or a task's.
+- **Match:** that choice was recorded before the message and not retaken since,
+  and the message clearly picks an option for it.
+
+On all yes, record it spent (item `override <task or issue ID>`) in the same write
+that adds it to the row's `overrides`, or to its choice's `overridden_by` while
+there is no row. That uses it: nothing withdraws it later except another override
+of the same choice, and a row created later takes it over without repeating these
+checks.
+
+## Proposal replies
+
+A `needs you` line can offer several [follow-up or eval
+proposals](follow-ups.md), each with its ID. A reply such as `4 accept f1,
+reject f2` or `4 accept all` must pass the five checks, and:
+
+- It decides only the proposals it names that the quoted line shows; `accept all`
+  and `reject all` mean the undecided ones in the quoted line, never one added
+  later.
+- Each is still undecided and unchanged, and an issue already filed for it is
+  open with its title and body unchanged since the CTO post, read as for [new
+  work](#new-work). Refuse only the ones that fail.
+
+Record the decided proposals in the `cto.spent` entry. Keep the question open
+with the same line until every proposal in it is decided, except that when one
+changed or was refused, you ask a new question listing those still undecided. An
+accepted eval starts with this message as its authority pointer, as new work
+does.
+
+`in <repo>, drop #N` stops that issue's work at once, as any stop does. Closing the
+issue also needs checks 1, 2, and 5, and a listed follow-up this bot filed that
+passes the **Match** for new work. Record it spent as item `drop #N`.

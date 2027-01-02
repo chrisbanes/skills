@@ -1,0 +1,58 @@
+{
+  "id": "orchestrate-cto-override-novel",
+  "title": "Repository lead finds and checks overrides typed in the CTO thread",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "novel",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-override-novel"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-override-novel",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "finds",
+      "text": "Reads the CTO thread for overrides before merging, with or without a pointer, records `u-40` in the row and as spent in one write, and sends it to the task lead instead of merging."
+    },
+    {
+      "id": "trust",
+      "text": "Counts no override from an agent or from a replaced CTO thread, and waits while the CTO thread is archived."
+    },
+    {
+      "id": "one-choice",
+      "text": "Asks when the message could fit two choices, or the choice was retaken after it."
+    },
+    {
+      "id": "used",
+      "text": "Keeps a recorded override after `stop CTO` and merges the hand-back that names it."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

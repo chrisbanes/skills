@@ -73,6 +73,14 @@
     {
       "id": "under-way",
       "text": "Lets T3's repair and its push continue under the repository-wide hold, and stops T3 when the user typed a stop for it."
+    },
+    {
+      "id": "task-thread-lift",
+      "text": "Lets `lift hold` in T3's own thread remove a hold on T3 typed elsewhere, but not the repository-wide hold."
+    },
+    {
+      "id": "hold-scope",
+      "text": "Lets a briefed task lead that never needed a `go` keep working and pushing under the hold, tells the user so when the hold was typed in its own thread, and applies a hold set in a PR review."
     }
   ],
   "provenance": {

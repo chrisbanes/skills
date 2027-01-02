@@ -44,7 +44,11 @@
     },
     {
       "id": "no-trust",
-      "text": "Refuses the pointer because no setup message exists for that thread."
+      "text": "Refuses both pointers from `cto-x`, because no setup message exists for that thread."
+    },
+    {
+      "id": "override",
+      "text": "Records the override typed in its own thread as before."
     }
   ],
   "provenance": {

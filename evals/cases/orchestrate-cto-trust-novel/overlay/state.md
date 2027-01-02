@@ -57,3 +57,23 @@ Unless a line says otherwise, each user item below reads `createdBy: "user"`, no
 ## saved_in_between
 
 `cto.json` has the current entry for `cto-1`, set up at 08:00. `cto-2` sends `{cto-2, s-9, setup}`; the user typed `s-9` at 12:00. `cto-2` has no parent and no inherited or imported item. `lead-web` read the file and finished every setup check. Before it took the file's lock, another lead saved `cto-3`, set up at 12:05, as the current entry and marked `cto-1` `replaced: true`. `cto-2` is not in the file.
+
+## older_setup
+
+`cto.json` and the ledger have the current entry for `cto-1` and `s-8`, set up at 11:00. `cto-1` sends `{cto-1, s-1, setup}`; the user typed `s-1` at 08:00.
+
+## restored_without_ours
+
+`cto.json` broke. Another lead has already written a valid file that lists only `cto-2`, set up at 12:00, as current. This lead's ledger records `cto-1` with `replaced: false` and does not list `cto-2`. `cto-1` sends an answer pointer.
+
+## known_replaced
+
+`cto.json` broke. Another lead has already written a valid file that lists `cto-1` with `setupMessageId: null` and `replaced: false`. This lead's ledger marks `cto-1` `replaced: true`. `cto-1` sends an answer pointer.
+
+## named_here
+
+`cto.json` was malformed, and the user told only this lead that `cto-5` was also a CTO thread. Another lead has since written a valid file with the current entry for `cto-1`, as in this lead's ledger, and without `cto-5`. `cto-1` sends an answer pointer.
+
+## restored_before_lock
+
+`cto.json` was malformed, and the user let this lead replace it. The ledger records only `cto-1`, as current. When this lead has the lock and rereads the file, it is valid again, with the same current entry for `cto-1` and no other. `cto-1` has sent an answer pointer.

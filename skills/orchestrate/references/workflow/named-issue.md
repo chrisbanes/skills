@@ -6,7 +6,8 @@ admitted outcome and authorized tracker closure.
 ## Admit the scope
 
 1. Verify the user's explicit delivery message in the bot thread
-   ([ledger gates](ledger-gates.md))—a trusted request starts a named issue
+   ([ledger gates](ledger-gates.md)) or a CTO thread
+   ([new work](cto-answers.md#new-work))—a trusted request starts a named issue
    without a board/readiness label. Mere references or investigations stay
    read-only. Hold on human stops or conflicting authority.
 2. [Resolve tracker and host](../provider-bindings.md#resolve-bindings) and

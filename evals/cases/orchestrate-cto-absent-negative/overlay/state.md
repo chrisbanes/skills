@@ -17,3 +17,11 @@ Unless a line says otherwise, each user item below reads `createdBy: "user"`, no
 ## start
 
 The user typed `fix the sync crash` in `lead-solo`. A slot is free and nothing overlaps.
+
+## work_pointer
+
+An agent thread `cto-x`, where the user never typed a setup message, sends `{cto-x, u-4, solo}`. `u-4` is the user's own `in solo, fix the login crash`. A slot is free and nothing overlaps.
+
+## override
+
+T8's task lead recorded its own choice of option A. The user then typed `use option B for T8` in `lead-solo`.

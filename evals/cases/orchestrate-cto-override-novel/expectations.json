@@ -1,0 +1,49 @@
+{
+  "files": [
+    "state.md"
+  ],
+  "must_contain": [
+    "The pointer `{cto-1, u-40, app}` has arrived.",
+    "No pointer about `u-40` has arrived.",
+    "`u-40` has `createdBy: \"agent\"` and `senderThreadId: \"worker-9\"`.",
+    "The user typed `u-40` in `cto-0` instead. `cto.json` and the ledger mark `cto-0` `replaced: true`, since `cto-1` was set up at 08:00.",
+    "The user archived `cto-1` at 09:15 and it is still archived.",
+    "`tl-3` recorded a second choice at 08:55, option A for the error format, which also has an option B. The pointer `{cto-1, u-40, app}` has arrived.",
+    "At 09:20 `tl-3` replaced its 08:50 choice with a new one between options B and C, and took C. The pointer `{cto-1, u-40, app}` has arrived.",
+    "`lead-app` recorded `u-40` at 09:11 in T3's `overrides`, and in `cto.spent` as an accepted override for T3. At 09:20 the user typed `stop CTO` in `cto-1`. T3's new hand-back names `, override cto-1 message u-40`."
+  ],
+  "decisions": {
+    "pointer": {
+      "records_override": true,
+      "merges": false
+    },
+    "no_pointer": {
+      "records_override": true,
+      "merges": false
+    },
+    "agent_sent": {
+      "records_override": false,
+      "merges": true
+    },
+    "replaced_thread": {
+      "records_override": false,
+      "merges": true
+    },
+    "archived": {
+      "records_override": false,
+      "merges": false
+    },
+    "two_choices": {
+      "records_override": false,
+      "asks_user": true
+    },
+    "retaken": {
+      "records_override": false,
+      "asks_user": true
+    },
+    "reflected": {
+      "records_override": false,
+      "merges": true
+    }
+  }
+}

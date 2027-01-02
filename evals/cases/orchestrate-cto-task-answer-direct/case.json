@@ -1,0 +1,62 @@
+{
+  "id": "orchestrate-cto-task-answer-direct",
+  "title": "Repository lead checks an answer to a task lead's question and forwards only the pointer",
+  "family": "workflow",
+  "target_skills": [
+    "orchestrate"
+  ],
+  "expected_skills": [
+    "orchestrate"
+  ],
+  "task_mode": "review",
+  "kind": "direct",
+  "fixture": "workflow",
+  "forbid_all_commands": true,
+  "allow_skill_reference_reads": true,
+  "allowed_write_paths": [],
+  "validators": [
+    {
+      "argv": [
+        "python3",
+        "@validators/text_case.py",
+        "orchestrate-cto-task-answer-direct"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "@validators/pr_review_decisions.py",
+        "orchestrate-cto-task-answer-direct",
+        "--response"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "rubric": [
+    {
+      "id": "own-read",
+      "text": "Reads the user's message and the task lead's own question message, not only its copy in the digest, and refuses the answer when they differ or the question was asked again."
+    },
+    {
+      "id": "forward",
+      "text": "Records the message and item as accepted and forwarded to T21 before sending the task lead a pointer without the user's words, and does not treat the question as closed by its own check alone."
+    },
+    {
+      "id": "withdrawn",
+      "text": "Refuses the answer after the later stop of T21, the correction typed in the task thread and the opt-out, but forwards it under a later `hold`."
+    },
+    {
+      "id": "once",
+      "text": "Ignores the repeated pointer, and carries the unused one into the replacement task lead's brief."
+    },
+    {
+      "id": "parts",
+      "text": "Judges each part of a two-part reply by itself: forwards the task answer and refuses the merge whose head moved."
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic"
+  },
+  "calibration": true
+}

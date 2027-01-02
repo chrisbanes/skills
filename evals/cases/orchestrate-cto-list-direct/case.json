@@ -45,6 +45,10 @@
     {
       "id": "no-relay",
       "text": "Sends nothing to any lead from a scheduled refresh and keeps the refresh enabled while items are open."
+    },
+    {
+      "id": "task-question",
+      "text": "Lists the task lead's question with the task lead's thread and question `messageId`, not the digest's."
     }
   ],
   "provenance": {
